@@ -1,0 +1,127 @@
+import 'dart:io';
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:path/path.dart' as p;
+import 'tables.dart';
+
+part 'app_database.g.dart';
+
+/// قاعدة بيانات التطبيق المحلية المبنية على Drift لضمان Type-Safety كامل
+@DriftDatabase(tables: [
+  UserProfilesTable,
+  LearningGoalsTable,
+  StudyPlansTable,
+  HobbiesTable,
+  UserHobbiesTable,
+  AudioAssetsTable,
+  LessonsTable,
+  VocabularyItemsTable,
+  PhrasesTable,
+  DialoguesTable,
+  DialogueLinesTable,
+  ExercisesTable,
+  QuizQuestionsTable,
+  QuizAttemptsTable,
+  SkillScoresTable,
+  ReviewCardsTable,
+  DailyProgressTable,
+  MasteryResultsTable,
+  ConversationSessionsTable,
+  TutorMessagesTable,
+  AppSettingsTable,
+])
+class AppDatabase extends _$AppDatabase {
+  AppDatabase([QueryExecutor? e]) : super(e ?? _openConnection());
+
+  @override
+  int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (Migrator m) async {
+          await m.createAll();
+        },
+        beforeOpen: (details) async {
+          // تفعيل القيود والمفاتيح الأجنبية في SQLite
+          await customStatement('PRAGMA foreign_keys = ON');
+        },
+      );
+
+  // =================== عمليات المستخدم والخطة (User Queries) ===================
+
+  Future<UserProfilesTableData?> getUserProfile(String userId) =>
+      (select(userProfilesTable)..where((t) => t.id.equals(userId))).getSingleOrNull();
+
+  Future<int> insertOrUpdateUserProfile(UserProfilesTableCompanion entry) =>
+      into(userProfilesTable).insertOnConflictUpdate(entry);
+
+  Future<StudyPlansTableData?> getActiveStudyPlan(String userId) => (select(studyPlansTable)
+        ..where((t) => t.userId.equals(userId) & t.isActive.equals(true)))
+      .getSingleOrNull();
+
+  Future<int> insertStudyPlan(StudyPlansTableCompanion entry) =>
+      into(studyPlansTable).insert(entry);
+
+  // =================== عمليات الدروس والمحتوى (Content Queries) ===================
+
+  Future<List<LessonsTableData>> getLessonsForHobby(String hobbyId) =>
+      (select(lessonsTable)..where((t) => t.hobbyId.equals(hobbyId))).get();
+
+  Future<List<VocabularyItemsTableData>> getVocabularyForLesson(String lessonId) =>
+      (select(vocabularyItemsTable)..where((t) => t.lessonId.equals(lessonId))).get();
+
+  Future<List<PhrasesTableData>> getPhrasesForLesson(String lessonId) =>
+      (select(phrasesTable)..where((t) => t.lessonId.equals(lessonId))).get();
+
+  Future<DialoguesTableData?> getDialogueForLesson(String lessonId) =>
+      (select(dialoguesTable)..where((t) => t.lessonId.equals(lessonId))).getSingleOrNull();
+
+  Future<List<DialogueLinesTableData>> getDialogueLines(String dialogueId) =>
+      (select(dialogueLinesTable)
+            ..where((t) => t.dialogueId.equals(dialogueId))
+            ..orderBy([(t) => OrderingTerm(expression: t.lineOrder)]))
+          .get();
+
+  Future<List<ExercisesTableData>> getExercisesForLesson(String lessonId) =>
+      (select(exercisesTable)
+            ..where((t) => t.lessonId.equals(lessonId))
+            ..orderBy([(t) => OrderingTerm(expression: t.orderIndex)]))
+          .get();
+
+  // =================== عمليات المراجعة المتباعدة (Spaced Repetition) ===================
+
+  Future<List<ReviewCardsTableData>> getDueReviewCards(String userId, DateTime cutoffDate) =>
+      (select(reviewCardsTable)
+            ..where((t) => t.userId.equals(userId) & t.nextReviewAt.isSmallerOrEqualValue(cutoffDate))
+            ..orderBy([(t) => OrderingTerm(expression: t.nextReviewAt)]))
+          .get();
+
+  Future<int> updateReviewCard(ReviewCardsTableCompanion card) =>
+      (update(reviewCardsTable)..where((t) => t.id.equals(card.id.value))).write(card);
+
+  // =================== عمليات الاختبارات وتحديد المستوى (Quizzes) ===================
+
+  Future<List<QuizQuestionsTableData>> getAllQuizQuestions() =>
+      select(quizQuestionsTable).get();
+
+  Future<List<QuizQuestionsTableData>> getQuizQuestionsBySkill(String skillType) =>
+      (select(quizQuestionsTable)..where((t) => t.skillType.equals(skillType))).get();
+
+  Future<int> insertQuizAttempt(QuizAttemptsTableCompanion attempt) =>
+      into(quizAttemptsTable).insert(attempt);
+
+  Future<void> insertSkillScores(List<SkillScoresTableCompanion> scores) async {
+    await batch((batch) {
+      batch.insertAll(skillScoresTable, scores);
+    });
+  }
+}
+
+LazyDatabase _openConnection() {
+  return LazyDatabase(() async {
+    final dbFolder = await getApplicationDocumentsDirectory();
+    final file = File(p.join(dbFolder.path, 'english_journey_60_drift.sqlite'));
+    return NativeDatabase.createInBackground(file);
+  });
+}
