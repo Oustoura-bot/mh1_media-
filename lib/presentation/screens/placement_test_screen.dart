@@ -156,7 +156,7 @@ class PlacementTestScreen extends ConsumerWidget {
                               fontStyle: FontStyle.italic,
                               height: 1.6,
                             ),
-                            dir: TextDirection.ltr,
+                            textDirection: TextDirection.ltr,
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -171,7 +171,7 @@ class PlacementTestScreen extends ConsumerWidget {
                           fontWeight: FontWeight.bold,
                           height: 1.5,
                         ),
-                        dir: TextDirection.ltr,
+                        textDirection: TextDirection.ltr,
                       ),
                       const SizedBox(height: 20),
 
@@ -246,7 +246,7 @@ class PlacementTestScreen extends ConsumerWidget {
                                         fontSize: 14,
                                         fontWeight: FontWeight.w600,
                                       ),
-                                      dir: TextDirection.ltr,
+                                      textDirection: TextDirection.ltr,
                                     ),
                                   ),
                                   if (isSubmitted && isCorrect)
