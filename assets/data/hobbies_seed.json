@@ -1,0 +1,583 @@
+{
+  "hobbies": [
+    {
+      "id": "hobby_travel",
+      "key": "travel",
+      "name_ar": "السفر والسياحة",
+      "name_en": "Travel & Tourism",
+      "icon": "plane",
+      "is_default": true,
+      "lessons": [
+        {
+          "id": "les_trv_01",
+          "unit_number": 1,
+          "lesson_number": 1,
+          "title_ar": "في المطار: إنهاء إجراءات السفر",
+          "title_en": "At the Airport: Check-in",
+          "cefr_level": "A1",
+          "target_skill": "vocabulary",
+          "estimated_minutes": 15,
+          "vocabulary": [
+            {
+              "word_en": "Passport",
+              "phonetic": "/ˈpɑːspɔːt/",
+              "meaning_ar": "جواز سفر",
+              "part_of_speech": "noun",
+              "example_sentence_en": "Here is my passport and ticket.",
+              "example_sentence_ar": "تفضل، هذا جواز سفري وتذكرتي.",
+              "collocation_en": "valid passport",
+              "collocation_ar": "جواز سفر سارٍ"
+            },
+            {
+              "word_en": "Flight",
+              "phonetic": "/flaɪt/",
+              "meaning_ar": "رحلة طيران",
+              "part_of_speech": "noun",
+              "example_sentence_en": "My flight departs at ten in the morning.",
+              "example_sentence_ar": "رحلتي تقلع عند العاشرة صباحاً.",
+              "collocation_en": "direct flight",
+              "collocation_ar": "رحلة مباشرة"
+            },
+            {
+              "word_en": "Luggage",
+              "phonetic": "/ˈlʌɡɪdʒ/",
+              "meaning_ar": "أمتعة وحقائب",
+              "part_of_speech": "noun",
+              "example_sentence_en": "I have one piece of checked luggage.",
+              "example_sentence_ar": "لدي قطعة واحدة من الأمتعة المشحونة.",
+              "collocation_en": "hand luggage",
+              "collocation_ar": "حقيبة يد"
+            },
+            {
+              "word_en": "Boarding pass",
+              "phonetic": "/ˈbɔːdɪŋ pɑːs/",
+              "meaning_ar": "بطاقة الصعود للطائرة",
+              "part_of_speech": "noun",
+              "example_sentence_en": "Keep your boarding pass in your hand.",
+              "example_sentence_ar": "احتفظ ببطاقة صعود الطائرة في يدك.",
+              "collocation_en": "print boarding pass",
+              "collocation_ar": "طباعة بطاقة الصعود"
+            },
+            {
+              "word_en": "Gate",
+              "phonetic": "/ɡeɪt/",
+              "meaning_ar": "بوابة الصعود",
+              "part_of_speech": "noun",
+              "example_sentence_en": "Which gate does the plane leave from?",
+              "example_sentence_ar": "من أي بوابة تغادر الطائرة؟",
+              "collocation_en": "departure gate",
+              "collocation_ar": "بوابة المغادرة"
+            },
+            {
+              "word_en": "Arrival",
+              "phonetic": "/əˈraɪvəl/",
+              "meaning_ar": "الوصول",
+              "part_of_speech": "noun",
+              "example_sentence_en": "The estimated arrival time is noon.",
+              "example_sentence_ar": "الوقت المتوقع للوصول هو وقت الظهيرة.",
+              "collocation_en": "arrivals hall",
+              "collocation_ar": "صالة القادمين"
+            },
+            {
+              "word_en": "Window seat",
+              "phonetic": "/ˈwɪndəʊ siːt/",
+              "meaning_ar": "مقعد بجانب النافذة",
+              "part_of_speech": "noun",
+              "example_sentence_en": "I prefer a window seat to enjoy the view.",
+              "example_sentence_ar": "أفضل مقعداً بجانب النافذة للاستمتاع بالمنظر.",
+              "collocation_en": "request a window seat",
+              "collocation_ar": "طلب مقعد بجانب النافذة"
+            },
+            {
+              "word_en": "Delay",
+              "phonetic": "/dɪˈleɪ/",
+              "meaning_ar": "تأخير / يتأخر",
+              "part_of_speech": "noun",
+              "example_sentence_en": "There is a short delay due to weather.",
+              "example_sentence_ar": "هناك تأخير بسيط بسبب حالة الطقس.",
+              "collocation_en": "flight delay",
+              "collocation_ar": "تأخر الرحلة"
+            }
+          ],
+          "phrases": [
+            {
+              "phrase_en": "I would like to check in for my flight.",
+              "phrase_ar": "أود إنهاء إجراءات السفر لرحلتي.",
+              "usage_note_ar": "تقال لموظف الكاونتر فور وصولك للمطار."
+            },
+            {
+              "phrase_en": "Could I have a window seat, please?",
+              "phrase_ar": "هل يمكنني الحصول على مقعد بجانب النافذة من فضلك؟",
+              "usage_note_ar": "طلب مؤدب وواضح لاختيار المقعد المفضل."
+            },
+            {
+              "phrase_en": "How many bags can I take as carry-on?",
+              "phrase_ar": "كم عدد الحقائب المسموح بحملها داخل مقصورة الطائرة؟",
+              "usage_note_ar": "للاستفسار عن وزن وحجم حقائب اليد."
+            },
+            {
+              "phrase_en": "Where is Gate B12 located?",
+              "phrase_ar": "أين تقع البوابة B12؟",
+              "usage_note_ar": "للسؤال عن وجهة بوابتك بعد التفتيش الأمني."
+            },
+            {
+              "phrase_en": "Have a safe flight!",
+              "phrase_ar": "أتمنى لك رحلة آمنة وسعيدة!",
+              "usage_note_ar": "عبارة توديع تسمعها دائماً من طاقم المطار."
+            }
+          ],
+          "dialogue": {
+            "title_ar": "حوار في كاونتر المطار",
+            "lines": [
+              {
+                "speaker": "Agent",
+                "line_order": 1,
+                "text_en": "Good morning. May I see your passport and ticket, please?",
+                "text_ar": "صباح الخير. هل يمكنني رؤية جواز سفرك وتذكرتك من فضلك؟"
+              },
+              {
+                "speaker": "Traveler",
+                "line_order": 2,
+                "text_en": "Good morning! Yes, here they are.",
+                "text_ar": "صباح الخير! نعم، تفضل ها هما."
+              },
+              {
+                "speaker": "Agent",
+                "line_order": 3,
+                "text_en": "Thank you. Do you have any bags to check in today?",
+                "text_ar": "شكراً لك. هل لديك أي حقائب لشحنها اليوم؟"
+              },
+              {
+                "speaker": "Traveler",
+                "line_order": 4,
+                "text_en": "Just this single suitcase, and I have one backpack with me.",
+                "text_ar": "فقط هذه الحقيبة الكبيرة، ولدي حقيبة ظهر واحدة معي."
+              },
+              {
+                "speaker": "Agent",
+                "line_order": 5,
+                "text_en": "Perfect. Here is your boarding pass. Gate B12 opens at 10:15.",
+                "text_ar": "ممتاز. ها هي بطاقة الصعود الخاصة بك. البوابة B12 تفتح عند 10:15."
+              },
+              {
+                "speaker": "Traveler",
+                "line_order": 6,
+                "text_en": "Thank you very much for your kind help!",
+                "text_ar": "شكراً جزيلاً لك على مساعدتك الكريمة!"
+              }
+            ]
+          },
+          "exercises": [
+            {
+              "type": "mcq",
+              "prompt_ar": "ما هي الوثيقة الأساسية التي يسألك عنها موظف المطار أولاً؟",
+              "payload_json": "[\"Passport\", \"Umbrella\", \"Menu\", \"Keyboard\"]",
+              "correct_answer_json": "\"Passport\"",
+              "explanation_ar": "Passport (جواز السفر) هو الوثيقة الرسمية الأولى المطلوبة للتأكد من هويتك."
+            },
+            {
+              "type": "word_order",
+              "prompt_ar": "رتب الكلمات لتكوين جملة طلب مقعد النافذة:",
+              "payload_json": "[\"seat,\", \"a\", \"Could\", \"I\", \"have\", \"window\", \"please?\"]",
+              "correct_answer_json": "\"Could I have a window seat, please?\"",
+              "explanation_ar": "الترتيب القواعدي المؤدب يبدأ بـ Could I have ثم الاسم مع الصفة window seat."
+            },
+            {
+              "type": "dictation",
+              "prompt_ar": "استمع إلى الجملة واكتب الكلمة الناقصة: Gate B12 opens at noon.",
+              "payload_json": "{\"sentence\": \"Gate B12 opens at noon.\", \"missing_word\": \"Gate\"}",
+              "correct_answer_json": "\"Gate\"",
+              "explanation_ar": "كلمة Gate تعني بوابة المطار."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hobby_football",
+      "key": "football",
+      "name_ar": "كرة القدم والرياضة",
+      "name_en": "Football & Sports",
+      "icon": "trophy",
+      "is_default": true,
+      "lessons": [
+        {
+          "id": "les_ftb_01",
+          "unit_number": 1,
+          "lesson_number": 1,
+          "title_ar": "في الملعب: الفريق والنتيجة",
+          "title_en": "At the Stadium: Team & Score",
+          "cefr_level": "A1",
+          "target_skill": "vocabulary",
+          "estimated_minutes": 15,
+          "vocabulary": [
+            {
+              "word_en": "Stadium",
+              "phonetic": "/ˈsteɪdiəm/",
+              "meaning_ar": "ملعب / استاد",
+              "part_of_speech": "noun",
+              "example_sentence_en": "The stadium is full of excited fans.",
+              "example_sentence_ar": "الاستاد مليء بالجماهير المتحمسة.",
+              "collocation_en": "packed stadium",
+              "collocation_ar": "استاد ممتلئ بالجماهير"
+            },
+            {
+              "word_en": "Score",
+              "phonetic": "/skɔː/",
+              "meaning_ar": "يسجل / نتيجة المباراة",
+              "part_of_speech": "verb",
+              "example_sentence_en": "He wants to score a winning goal.",
+              "example_sentence_ar": "هو يريد تسجيل هدف الفوز.",
+              "collocation_en": "final score",
+              "collocation_ar": "النتيجة النهائية"
+            },
+            {
+              "word_en": "Team",
+              "phonetic": "/tiːm/",
+              "meaning_ar": "فريق",
+              "part_of_speech": "noun",
+              "example_sentence_en": "Our team wears blue jerseys.",
+              "example_sentence_ar": "فريقنا يرتدي قمصاناً زرقاء.",
+              "collocation_en": "home team",
+              "collocation_ar": "الفريق المضيف"
+            },
+            {
+              "word_en": "Referee",
+              "phonetic": "/ˌrefəˈriː/",
+              "meaning_ar": "حكم المباراة",
+              "part_of_speech": "noun",
+              "example_sentence_en": "The referee blew the final whistle.",
+              "example_sentence_ar": "أطلق الحكم صافرة النهاية.",
+              "collocation_en": "match referee",
+              "collocation_ar": "حكم اللقاء"
+            },
+            {
+              "word_en": "Goalkeeper",
+              "phonetic": "/ˈɡəʊlˌkiːpə/",
+              "meaning_ar": "حارس المرمى",
+              "part_of_speech": "noun",
+              "example_sentence_en": "The goalkeeper made an incredible save.",
+              "example_sentence_ar": "قام حارس المرمى بتصدٍّ مذهل.",
+              "collocation_en": "starting goalkeeper",
+              "collocation_ar": "حارس المرمى الأساسي"
+            },
+            {
+              "word_en": "Pass",
+              "phonetic": "/pɑːs/",
+              "meaning_ar": "يمرر / تمريرة",
+              "part_of_speech": "verb",
+              "example_sentence_en": "Pass the ball quickly to the striker.",
+              "example_sentence_ar": "مرر الكرة سريعاً للمهاجم.",
+              "collocation_en": "accurate pass",
+              "collocation_ar": "تمريرة دقيقة"
+            },
+            {
+              "word_en": "Striker",
+              "phonetic": "/ˈstraɪkə/",
+              "meaning_ar": "مهاجم صريح",
+              "part_of_speech": "noun",
+              "example_sentence_en": "The striker scored two brilliant goals.",
+              "example_sentence_ar": "سجل المهاجم هدفين رائعين.",
+              "collocation_en": "top striker",
+              "collocation_ar": "كبير المهاجمين"
+            },
+            {
+              "word_en": "Halftime",
+              "phonetic": "/ˈhɑːftaɪm/",
+              "meaning_ar": "استراحة بين الشوطين",
+              "part_of_speech": "noun",
+              "example_sentence_en": "The players rested in the locker room at halftime.",
+              "example_sentence_ar": "استراح اللاعبون في غرفة الملابس بين الشوطين.",
+              "collocation_en": "reach halftime",
+              "collocation_ar": "بلوغ استراحة الشوطين"
+            }
+          ],
+          "phrases": [
+            {
+              "phrase_en": "What is the current score?",
+              "phrase_ar": "كم النتيجة الحالية للمباراة؟",
+              "usage_note_ar": "للسؤال السريع عن نتيجة مباراة جارية."
+            },
+            {
+              "phrase_en": "Who scored the first goal?",
+              "phrase_ar": "من سجل الهدف الأول؟",
+              "usage_note_ar": "للسؤال عن هوية صاحب الهدف."
+            },
+            {
+              "phrase_en": "That was an amazing save!",
+              "phrase_ar": "كان ذلك تصدياً مذهلاً لحارس المرمى!",
+              "usage_note_ar": "تقال للإشادة بحارس المرمى."
+            },
+            {
+              "phrase_en": "Our team played very well tonight.",
+              "phrase_ar": "لعب فريقنا بشكل رائع جداً هذه الليلة.",
+              "usage_note_ar": "للإشادة بأداء المجموعة بعد المباراة."
+            },
+            {
+              "phrase_en": "The referee blew the whistle.",
+              "phrase_ar": "أطلق الحكم الصافرة.",
+              "usage_note_ar": "لوصف إيقاف اللعب أو انتهاء المباراة."
+            }
+          ],
+          "dialogue": {
+            "title_ar": "حوار بين مشجعين في المدرجات",
+            "lines": [
+              {
+                "speaker": "Zaid",
+                "line_order": 1,
+                "text_en": "What an incredible atmosphere inside this stadium!",
+                "text_ar": "يا لها من أجواء مذهلة داخل هذا الاستاد!"
+              },
+              {
+                "speaker": "Tariq",
+                "line_order": 2,
+                "text_en": "Yes! Look at our striker running with the ball.",
+                "text_ar": "نعم! انظر إلى مهاجمنا وهو يركض بالكرة."
+              },
+              {
+                "speaker": "Zaid",
+                "line_order": 3,
+                "text_en": "He needs to pass the ball right now!",
+                "text_ar": "إنه يحتاج إلى تمرير الكرة الآن حالاً!"
+              },
+              {
+                "speaker": "Tariq",
+                "line_order": 4,
+                "text_en": "He shoots... and he scores! What a goal!",
+                "text_ar": "إنه يسدد... ويسجل! يا له من هدف رائع!"
+              },
+              {
+                "speaker": "Zaid",
+                "line_order": 5,
+                "text_en": "That makes the score two to one for our team.",
+                "text_ar": "هذا يجعل النتيجة هدفين لهدف لصالح فريقنا."
+              },
+              {
+                "speaker": "Tariq",
+                "line_order": 6,
+                "text_en": "Brilliant! Only five minutes left before the referee's whistle.",
+                "text_ar": "رائع! بقي خمس دقائق فقط قبل صافرة الحكم النهائية."
+              }
+            ]
+          },
+          "exercises": [
+            {
+              "type": "mcq",
+              "prompt_ar": "من هو اللاعب المسؤول عن حماية الشباك ومنع الأهداف؟",
+              "payload_json": "[\"Goalkeeper\", \"Referee\", \"Passenger\", \"Pilot\"]",
+              "correct_answer_json": "\"Goalkeeper\"",
+              "explanation_ar": "Goalkeeper (حارس المرمى) هو اللاعب الذي يقف في المرمى لمنع الكرة من تجاوزه."
+            },
+            {
+              "type": "word_order",
+              "prompt_ar": "رتب الكلمات للسؤال عن نتيجة اللقاء:",
+              "payload_json": "[\"current\", \"What\", \"is\", \"score?\", \"the\"]",
+              "correct_answer_json": "\"What is the current score?\"",
+              "explanation_ar": "السؤال يبدأ بأداة الاستفهام What يتبعها فعل الكون is ثم الاسم the current score."
+            },
+            {
+              "type": "dictation",
+              "prompt_ar": "استمع واكتب الكلمة الناقصة: The referee blew the whistle.",
+              "payload_json": "{\"sentence\": \"The referee blew the whistle.\", \"missing_word\": \"referee\"}",
+              "correct_answer_json": "\"referee\"",
+              "explanation_ar": "Referee تعني حكم المباراة."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hobby_tech",
+      "key": "technology",
+      "name_ar": "التكنولوجيا والبرمجة",
+      "name_en": "Technology & Coding",
+      "icon": "code",
+      "is_default": true,
+      "lessons": [
+        {
+          "id": "les_tch_01",
+          "unit_number": 1,
+          "lesson_number": 1,
+          "title_ar": "في العمل التقني: الحاسوب والإنترنت",
+          "title_en": "In Tech Work: Computer & Internet",
+          "cefr_level": "A1",
+          "target_skill": "vocabulary",
+          "estimated_minutes": 15,
+          "vocabulary": [
+            {
+              "word_en": "Computer",
+              "phonetic": "/kəmˈpjuːtə/",
+              "meaning_ar": "حاسوب / كمبيوتر",
+              "part_of_speech": "noun",
+              "example_sentence_en": "I turn on my computer every morning.",
+              "example_sentence_ar": "أقوم بتشغيل حاسوبي كل صباح.",
+              "collocation_en": "personal computer",
+              "collocation_ar": "حاسوب شخصي"
+            },
+            {
+              "word_en": "Internet",
+              "phonetic": "/ˈɪntənet/",
+              "meaning_ar": "شبكة الإنترنت",
+              "part_of_speech": "noun",
+              "example_sentence_en": "This application works completely without internet.",
+              "example_sentence_ar": "هذا التطبيق يعمل بالكامل بدون إنترنت.",
+              "collocation_en": "high-speed internet",
+              "collocation_ar": "إنترنت عالي السرعة"
+            },
+            {
+              "word_en": "Code",
+              "phonetic": "/kəʊd/",
+              "meaning_ar": "شفرة برمجية / يبرمج",
+              "part_of_speech": "noun",
+              "example_sentence_en": "She writes clean and testable code.",
+              "example_sentence_ar": "هي تكتب كوداً نظيفاً وقابلاً للاختبار.",
+              "collocation_en": "source code",
+              "collocation_ar": "الكود المصدري"
+            },
+            {
+              "word_en": "App",
+              "phonetic": "/æp/",
+              "meaning_ar": "تطبيق برمجي",
+              "part_of_speech": "noun",
+              "example_sentence_en": "Download this offline learning app today.",
+              "example_sentence_ar": "حمّل هذا التطبيق التعليمي الذي يعمل دون إنترنت اليوم.",
+              "collocation_en": "mobile app",
+              "collocation_ar": "تطبيق هاتف"
+            },
+            {
+              "word_en": "Password",
+              "phonetic": "/ˈpɑːswɜːd/",
+              "meaning_ar": "كلمة مرور سرية",
+              "part_of_speech": "noun",
+              "example_sentence_en": "Choose a strong password with numbers and letters.",
+              "example_sentence_ar": "اختر كلمة مرور قوية تحتوي أرقاماً وحروفاً.",
+              "collocation_en": "reset password",
+              "collocation_ar": "إعادة تعيين كلمة المرور"
+            },
+            {
+              "word_en": "File",
+              "phonetic": "/faɪl/",
+              "meaning_ar": "ملف رقمي",
+              "part_of_speech": "noun",
+              "example_sentence_en": "Save your file before closing the window.",
+              "example_sentence_ar": "احفظ ملفك قبل إغلاق النافذة.",
+              "collocation_en": "save file",
+              "collocation_ar": "حفظ الملف"
+            },
+            {
+              "word_en": "Screen",
+              "phonetic": "/skriːn/",
+              "meaning_ar": "شاشة العرض",
+              "part_of_speech": "noun",
+              "example_sentence_en": "The mobile screen shows my daily progress.",
+              "example_sentence_ar": "شاشة الهاتف تعرض تقدمي اليومي.",
+              "collocation_en": "touch screen",
+              "collocation_ar": "شاشة لمس"
+            },
+            {
+              "word_en": "Database",
+              "phonetic": "/ˈdeɪtəbeɪs/",
+              "meaning_ar": "قاعدة بيانات",
+              "part_of_speech": "noun",
+              "example_sentence_en": "The local SQLite database stores all lessons securely.",
+              "example_sentence_ar": "قاعدة بيانات SQLite المحلية تخزن جميع الدروس بأمان.",
+              "collocation_en": "local database",
+              "collocation_ar": "قاعدة بيانات محلية"
+            }
+          ],
+          "phrases": [
+            {
+              "phrase_en": "How do I save this file locally?",
+              "phrase_ar": "كيف أقوم بحفظ هذا الملف محلياً؟",
+              "usage_note_ar": "للسؤال عن حفظ البيانات داخل ذاكرة الجهاز."
+            },
+            {
+              "phrase_en": "The application runs smoothly offline.",
+              "phrase_ar": "التطبيق يعمل بسلاسة دون اتصال بالإنترنت.",
+              "usage_note_ar": "لوصف برمجيات تعمل دون الحاجة لشبكة."
+            },
+            {
+              "phrase_en": "I need to reset my password.",
+              "phrase_ar": "أحتاج إلى إعادة تعيين كلمة مروري.",
+              "usage_note_ar": "شائعة عند مواجهة صعوبة في تسجيل الدخول للأنظمة."
+            },
+            {
+              "phrase_en": "Please check the latest code update.",
+              "phrase_ar": "يرجى فحص التحديث البرمجي الأخير.",
+              "usage_note_ar": "تقال بين المطورين عند رفع ميزة جديدة."
+            },
+            {
+              "phrase_en": "My computer battery is low.",
+              "phrase_ar": "بطارية حاسوبي منخفضة.",
+              "usage_note_ar": "للتعبير عن الحاجة للشاحن أثناء العمل."
+            }
+          ],
+          "dialogue": {
+            "title_ar": "حوار بين مطور ومصمم واجهات",
+            "lines": [
+              {
+                "speaker": "Huda",
+                "line_order": 1,
+                "text_en": "Did you test the new offline database on the mobile device?",
+                "text_ar": "هل اختبرت قاعدة البيانات المحلية الجديدة على الهاتف؟"
+              },
+              {
+                "speaker": "Anas",
+                "line_order": 2,
+                "text_en": "Yes! The lessons load instantly without any network connection.",
+                "text_ar": "نعم! الدروس تفتح فوراً وبدون أي اتصال بالشبكة."
+              },
+              {
+                "speaker": "Huda",
+                "line_order": 3,
+                "text_en": "That is wonderful. Does it store the user's daily progress?",
+                "text_ar": "هذا رائع. هل تحفظ تقدم المستخدم اليومي؟"
+              },
+              {
+                "speaker": "Anas",
+                "line_order": 4,
+                "text_en": "Yes, every completed lesson and vocabulary review is saved.",
+                "text_ar": "نعم، كل درس مكتمل ومراجعة للمفردات يتم حفظها."
+              },
+              {
+                "speaker": "Huda",
+                "line_order": 5,
+                "text_en": "Let us prepare the commit and push the clean code.",
+                "text_ar": "دعنا نجهز التغييرات ونرفع الكود النظيف."
+              },
+              {
+                "speaker": "Anas",
+                "line_order": 6,
+                "text_en": "Agreed. Everything is ready for the next release.",
+                "text_ar": "متفق معك. كل شيء جاهز للإصدار القادم."
+              }
+            ]
+          },
+          "exercises": [
+            {
+              "type": "mcq",
+              "prompt_ar": "ما هو المصطلح التقني المستخدم للشفرة التي يكتبها المبرمج؟",
+              "payload_json": "[\"Code\", \"Luggage\", \"Whistle\", \"Stadium\"]",
+              "correct_answer_json": "\"Code\"",
+              "explanation_ar": "Code (الكود البرمجي) هي الأوامر والتعليمات البرمجية."
+            },
+            {
+              "type": "word_order",
+              "prompt_ar": "رتب الكلمات لوصف عمل التطبيق دون إنترنت:",
+              "payload_json": "[\"runs\", \"smoothly\", \"The\", \"offline.\", \"application\"]",
+              "correct_answer_json": "\"The application runs smoothly offline.\"",
+              "explanation_ar": "الفاعل The application يليه الفعل runs ثم الحال smoothly والظرف offline."
+            },
+            {
+              "type": "dictation",
+              "prompt_ar": "استمع واكتب الكلمة الناقصة: The local database is fast.",
+              "payload_json": "{\"sentence\": \"The local database is fast.\", \"missing_word\": \"database\"}",
+              "correct_answer_json": "\"database\"",
+              "explanation_ar": "Database تعني قاعدة بيانات."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
