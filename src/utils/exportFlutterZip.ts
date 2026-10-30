@@ -109,6 +109,19 @@ subprojects {
 tasks.register("clean", Delete) {
     delete rootProject.buildDir
 }
+    `
+  );
+
+  androidFolder?.file(
+    'gradle.properties',
+    `android.useAndroidX=true
+android.enableJetifier=true
+org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8
+org.gradle.daemon=true
+org.gradle.parallel=true
+org.gradle.caching=true
+kotlin.code.style=official
+kotlin.jvm.target.validation.mode=warning
 `
   );
 
