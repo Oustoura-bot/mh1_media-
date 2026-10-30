@@ -1,0 +1,295 @@
+{
+  "test_title_ar": "اختبار تحديد المستوى المبدئي (30 سؤالاً أصلياً)",
+  "test_disclaimer_ar": "هذا الاختبار إرشادي مبدئي لتخصيص خطتك الدراسية وليس شهادة رسمية. يمكنك إعادة الاختبار بعد مرور 30 يوماً لقياس التقدم الحقيقي.",
+  "total_questions": 30,
+  "skills_breakdown": {
+    "vocabulary": 10,
+    "grammar": 10,
+    "reading": 5,
+    "listening": 5,
+    "writing": "غير مقاس في الاختبار المبدئي دون اتصال",
+    "speaking": "غير مقاس في الاختبار المبدئي دون اتصال"
+  },
+  "questions": [
+    {
+      "id": "q_voc_01",
+      "skill": "vocabulary",
+      "level": "A1",
+      "question": "At the airport counter: 'Excuse me, could you please show me your ________ and boarding pass?'",
+      "options": ["passport", "receipt", "remote", "blanket"],
+      "correct_index": 0,
+      "explanation_ar": "الكلمة المناسبة لسياق المطار ومكتب الصعود للطائرة هي passport (جواز السفر)."
+    },
+    {
+      "id": "q_voc_02",
+      "skill": "vocabulary",
+      "level": "A1",
+      "question": "After the football match: 'Our team worked hard and managed to ________ the opening goal in the final minute.'",
+      "options": ["score", "borrow", "download", "repair"],
+      "correct_index": 0,
+      "explanation_ar": "في سياق كرة القدم، نستخدم الفعل score مع goal (يسجل هدفاً)."
+    },
+    {
+      "id": "q_voc_03",
+      "skill": "vocabulary",
+      "level": "A1",
+      "question": "At the hotel reception: 'I have a ________ under the name of Omar for two nights.'",
+      "options": ["reservation", "prescription", "device", "penalty"],
+      "correct_index": 0,
+      "explanation_ar": "في الفندق، نستخدم كلمة reservation (حجز مسبق)."
+    },
+    {
+      "id": "q_voc_04",
+      "skill": "vocabulary",
+      "level": "A2",
+      "question": "Working on a laptop: 'Make sure to save your work frequently so you do not ________ important project files.'",
+      "options": ["lose", "postpone", "lend", "spill"],
+      "correct_index": 0,
+      "explanation_ar": "في سياق الحاسوب، نتجنب lose files (فقدان الملفات)."
+    },
+    {
+      "id": "q_voc_05",
+      "skill": "vocabulary",
+      "level": "A2",
+      "question": "Before traveling abroad: 'It is always a good idea to ________ foreign currency before you land.'",
+      "options": ["exchange", "delete", "whistle", "refuse"],
+      "correct_index": 0,
+      "explanation_ar": "نستخدم exchange currency (تصريف أو استبدال العملة)."
+    },
+    {
+      "id": "q_voc_06",
+      "skill": "vocabulary",
+      "level": "A2",
+      "question": "In a software company: 'The mobile app crashed because of an unexpected software ________ in the latest update.'",
+      "options": ["bug", "stadium", "luggage", "recipe"],
+      "correct_index": 0,
+      "explanation_ar": "في مصطلحات البرمجة والتكنولوجيا، bug تعني خطأ برمجي."
+    },
+    {
+      "id": "q_voc_07",
+      "skill": "vocabulary",
+      "level": "B1",
+      "question": "Regarding project schedule: 'The meeting was ________ until Thursday morning because the project lead was delayed.'",
+      "options": ["postponed", "celebrated", "consumed", "tackled"],
+      "correct_index": 0,
+      "explanation_ar": "الفعل postponed يعني تم تأجيله إلى موعد لاحق."
+    },
+    {
+      "id": "q_voc_08",
+      "skill": "vocabulary",
+      "level": "B1",
+      "question": "In football training: 'The coach praised the defender for his exceptional ________ and stamina across the ninety minutes.'",
+      "options": ["endurance", "complaint", "currency", "souvenir"],
+      "correct_index": 0,
+      "explanation_ar": "كلمة endurance تعني قوة التحمل والصلابة البدنية."
+    },
+    {
+      "id": "q_voc_09",
+      "skill": "vocabulary",
+      "level": "B2",
+      "question": "In technology innovation: 'Cloud infrastructure provides ________ solutions that can grow seamlessly as user demand increases.'",
+      "options": ["scalable", "fragile", "temporary", "confidential"],
+      "correct_index": 0,
+      "explanation_ar": "كلمة scalable تعني قابلة للتوسع والتكيف مع نمو الأحمال والبيانات."
+    },
+    {
+      "id": "q_voc_10",
+      "skill": "vocabulary",
+      "level": "B2",
+      "question": "In international travel negotiations: 'The airline offered a full voucher to ________ passengers affected by the sudden cancellation.'",
+      "options": ["compensate", "penalize", "neglect", "distort"],
+      "correct_index": 0,
+      "explanation_ar": "الفعل compensate يعني تعويض المتضررين."
+    },
+    {
+      "id": "q_grm_01",
+      "skill": "grammar",
+      "level": "A1",
+      "question": "Every day before work, Sami ________ a cup of black coffee while reading tech news.",
+      "options": ["drinks", "drink", "is drink", "drank"],
+      "correct_index": 0,
+      "explanation_ar": "مضارع بسيط مع الفاعل المفرد الغائب (Sami) يأخذ drinks مع s الشخص الثالث."
+    },
+    {
+      "id": "q_grm_02",
+      "skill": "grammar",
+      "level": "A1",
+      "question": "Look at the stadium right now! The players ________ out onto the pitch.",
+      "options": ["are walking", "walks", "walked", "were walk"],
+      "correct_index": 0,
+      "explanation_ar": "مضارع مستمر يعبر عن حدث يقع لحظة الحديث (Look! ... are walking)."
+    },
+    {
+      "id": "q_grm_03",
+      "skill": "grammar",
+      "level": "A1",
+      "question": "Yesterday evening, we ________ our flight tickets online through the travel agency app.",
+      "options": ["booked", "book", "are booking", "booking"],
+      "correct_index": 0,
+      "explanation_ar": "الزمن ماضٍ بسيط لوجود دلالة زمنية ماضية (Yesterday evening)."
+    },
+    {
+      "id": "q_grm_04",
+      "skill": "grammar",
+      "level": "A2",
+      "question": "I don't have ________ luggage today; only this small carry-on backpack.",
+      "options": ["much", "many", "few", "a few"],
+      "correct_index": 0,
+      "explanation_ar": "كلمة luggage اسم غير معدود (uncountable)، لذا نستخدم much في النفي."
+    },
+    {
+      "id": "q_grm_05",
+      "skill": "grammar",
+      "level": "A2",
+      "question": "The goalkeeper was tired because he ________ three difficult shots in ten minutes.",
+      "options": ["had stopped", "has stop", "stops", "was stop"],
+      "correct_index": 0,
+      "explanation_ar": "ماضٍ تام (had stopped) لبيان حدث تم واكتمل قبل حدث ماضٍ آخر (was tired)."
+    },
+    {
+      "id": "q_grm_06",
+      "skill": "grammar",
+      "level": "A2",
+      "question": "If you install this offline translator on your mobile phone, it ________ you during your vacation.",
+      "options": ["will help", "helped", "would helped", "helps not"],
+      "correct_index": 0,
+      "explanation_ar": "الحالة الشرطية الأولى (First Conditional): مضارع بسيط في فعل الشرط يتبعه will + مصدر."
+    },
+    {
+      "id": "q_grm_07",
+      "skill": "grammar",
+      "level": "B1",
+      "question": "Since 2021, our tech engineering department ________ five cross-platform applications.",
+      "options": ["has developed", "developed", "develops", "is develop"],
+      "correct_index": 0,
+      "explanation_ar": "مضارع تام (has developed) لوجود Since مع تاريخ ماضٍ ممتد أثره للحاضر."
+    },
+    {
+      "id": "q_grm_08",
+      "skill": "grammar",
+      "level": "B1",
+      "question": "The tactical analysis video ________ by the head coach before the players entered the locker room.",
+      "options": ["had been reviewed", "was review", "has review", "reviewed"],
+      "correct_index": 0,
+      "explanation_ar": "مبني للمجهول في زمن الماضي التام (had been reviewed)."
+    },
+    {
+      "id": "q_grm_09",
+      "skill": "grammar",
+      "level": "B2",
+      "question": "Had we checked the boarding gate departure screen earlier, we ________ our connecting flight.",
+      "options": ["would not have missed", "will not miss", "did not miss", "had not missed"],
+      "correct_index": 0,
+      "explanation_ar": "صيغة القلب في الشرط الثالث (Inversion in Third Conditional): Had we checked ... would not have missed."
+    },
+    {
+      "id": "q_grm_10",
+      "skill": "grammar",
+      "level": "B2",
+      "question": "The lead developer insisted that the new database module ________ thoroughly tested before production deployment.",
+      "options": ["be", "is", "was", "has been"],
+      "correct_index": 0,
+      "explanation_ar": "صيغة Subjunctive بعد أفعال الطلب والإصرار (insisted that + subject + bare infinitive 'be')."
+    },
+    {
+      "id": "q_rd_01",
+      "skill": "reading",
+      "level": "A1",
+      "context": "Notice at London King's Cross station: 'Passengers heading to Terminal 4 must change trains at Hatton Cross. The airport shuttle bus runs every 12 minutes.'",
+      "question": "Where should passengers change trains to reach Terminal 4?",
+      "options": ["At Hatton Cross", "At London King's Cross", "At Terminal 2", "On the airport shuttle"],
+      "correct_index": 0,
+      "explanation_ar": "النص يوضح صراحة: must change trains at Hatton Cross."
+    },
+    {
+      "id": "q_rd_02",
+      "skill": "reading",
+      "level": "A2",
+      "context": "Email from a team manager: 'Good morning all. Please note that the main server will undergo routine maintenance tonight between 11:00 PM and 2:00 AM. Offline local copies of your code will remain fully accessible on your workstations.'",
+      "question": "Can developers still work on their local computers during the maintenance period?",
+      "options": ["Yes, because offline local copies remain accessible", "No, all computers must be shut down", "Only if they get special permission", "No, the internet will be disconnected"],
+      "correct_index": 0,
+      "explanation_ar": "النص يؤكد: Offline local copies of your code will remain fully accessible on your workstations."
+    },
+    {
+      "id": "q_rd_03",
+      "skill": "reading",
+      "level": "B1",
+      "context": "Post-match report: 'Despite trailing by one goal at halftime, the underdog squad turned the match around in the second half through disciplined pressing and quick counter-attacks, securing their first away victory of the season.'",
+      "question": "What primary tactic helped the winning team overcome their deficit?",
+      "options": ["Disciplined pressing and quick counter-attacks", "Playing defensive all second half", "Replacing all defenders", "Relying on referee penalties"],
+      "correct_index": 0,
+      "explanation_ar": "يذكر التقرير بوضوح: through disciplined pressing and quick counter-attacks."
+    },
+    {
+      "id": "q_rd_04",
+      "skill": "reading",
+      "level": "B1",
+      "context": "Article on language acquisition: 'Learners often assume that fluency requires speaking without any pauses. In reality, communicative competence focuses on conveying intended meaning clearly, employing self-correction, and maintaining natural rhythm.'",
+      "question": "According to the passage, what is the core focus of communicative competence?",
+      "options": ["Conveying clear meaning and maintaining natural rhythm", "Never making any grammatical pauses", "Memorizing whole dictionary pages", "Translating every sentence into one's native language"],
+      "correct_index": 0,
+      "explanation_ar": "النص يوضح: conveying intended meaning clearly, employing self-correction, and maintaining natural rhythm."
+    },
+    {
+      "id": "q_rd_05",
+      "skill": "reading",
+      "level": "B2",
+      "context": "Tech editorial: 'While machine translation has advanced through transformer architectures, nuanced cultural idioms and pragmatic intent still require human discernment. Over-reliance on automated tools without contextual verification often leads to subtle miscommunications in high-stakes negotiations.'",
+      "question": "What is the author's primary argument regarding automated translation in critical contexts?",
+      "options": ["It requires contextual human verification to avoid subtle miscommunication", "It has completely eliminated the need for human language skills", "It is unable to process any sentence structure accurately", "It should only be used for entertainment purposes"],
+      "correct_index": 0,
+      "explanation_ar": "يوضح الكاتب أن الترجمة الآلية تحتاج إلى تحقق بشري سياقي لتفادي سوء الفهم في المفاوضات الحساسة."
+    },
+    {
+      "id": "q_lis_01",
+      "skill": "listening",
+      "level": "A1",
+      "context": "Audio prompt: Speaker announces flight details: 'Attention all passengers on flight QR 402 to Doha. Boarding is now commencing through Gate B14.'",
+      "question": "Which boarding gate was announced in the audio message?",
+      "options": ["Gate B14", "Gate D40", "Gate A12", "Gate C04"],
+      "correct_index": 0,
+      "explanation_ar": "الإعلان ذكر صراحة: Gate B14."
+    },
+    {
+      "id": "q_lis_02",
+      "skill": "listening",
+      "level": "A2",
+      "context": "Audio prompt: A hotel receptionist explains: 'Breakfast is served on the third floor from 6:30 AM until 10:00 AM on weekdays, and until 10:30 AM on weekends.'",
+      "question": "Until what time can guests enjoy breakfast on Sunday (weekend)?",
+      "options": ["10:30 AM", "6:30 AM", "9:00 AM", "12:00 PM"],
+      "correct_index": 0,
+      "explanation_ar": "الفترة المحددة لنهاية الإفطار في عطلة نهاية الأسبوع هي 10:30 AM."
+    },
+    {
+      "id": "q_lis_03",
+      "skill": "listening",
+      "level": "A2",
+      "context": "Audio prompt: Coach giving instructions: 'Remember, we must keep possession in midfield during the first fifteen minutes. Do not rush the final pass.'",
+      "question": "What did the coach advise the players regarding the final pass?",
+      "options": ["Not to rush it", "To play it immediately", "To shoot from midfield", "To stop passing entirely"],
+      "correct_index": 0,
+      "explanation_ar": "نصيحة المدرب كانت: Do not rush the final pass (عدم التسرع في التمريرة الأخيرة)."
+    },
+    {
+      "id": "q_lis_04",
+      "skill": "listening",
+      "level": "B1",
+      "context": "Audio prompt: Software lead speaking in a standup: 'We have resolved the cache invalidation issue, so the offline mode is now saving battery life by nearly forty percent.'",
+      "question": "How much battery life was saved by resolving the offline cache issue?",
+      "options": ["Nearly 40 percent", "Over 75 percent", "Only 14 percent", "Exactly 4 percent"],
+      "correct_index": 0,
+      "explanation_ar": "المتحدث ذكر: saving battery life by nearly forty percent."
+    },
+    {
+      "id": "q_lis_05",
+      "skill": "listening",
+      "level": "B2",
+      "context": "Audio prompt: Travel expert in a podcast: 'Rather than exchanging currency at airport kiosks, which frequently carry steep markups, savvy travelers withdraw modest local cash directly from bank ATMs using no-foreign-transaction-fee cards.'",
+      "question": "Why does the speaker discourage exchanging money at airport kiosks?",
+      "options": ["Because they typically charge high markup fees", "Because they do not accept electronic cards", "Because foreign cash is illegal at airports", "Because ATMs are closed on weekends"],
+      "correct_index": 0,
+      "explanation_ar": "السبب هو: frequently carry steep markups (هوامش رسوم مرتفعة جداً)."
+    }
+  ]
+}
