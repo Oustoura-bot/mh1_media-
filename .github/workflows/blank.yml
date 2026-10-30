@@ -24,8 +24,12 @@ jobs:
           flutter-version: '3.27.4'
           channel: 'stable'
 
-      # هذا السطر سيقوم بإنشاء مجلد أندرويد سليم تلقائياً
-      - name: Auto-Generate Android Folder
+      # 1. حذف أي مجلد أندرويد قديم (سواء كان بحرف كبير أو صغير)
+      - name: Remove Old Android Folder
+        run: rm -rf android Android
+
+      # 2. إنشاء مجلد أندرويد جديد ونظيف ومتوافق مع Flutter 3.27.4
+      - name: Recreate Android Folder
         run: flutter create . --platforms=android
 
       - name: Build Release APK
