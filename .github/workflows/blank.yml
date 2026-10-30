@@ -16,6 +16,7 @@ jobs:
         with:
           distribution: 'zulu'
           java-version: '17'
+          cache: 'gradle'
 
       - name: Setup Flutter SDK
         uses: subosito/flutter-action@v2
@@ -23,7 +24,7 @@ jobs:
           flutter-version: '3.27.4'
           channel: 'stable'
 
-      # هذا السطر هو "السحر" الذي سيقوم بإنشاء مجلد android الصحيح تلقائياً
+      # هذا السطر سيقوم بإنشاء مجلد أندرويد سليم تلقائياً
       - name: Auto-Generate Android Folder
         run: flutter create . --platforms=android
 
