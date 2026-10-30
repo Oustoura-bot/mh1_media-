@@ -1,44 +1,62 @@
 name: Build English Journey 60 Android APK
+
 on:
   push:
+    branches: [ "main", "master" ]
+  pull_request:
     branches: [ "main", "master" ]
   workflow_dispatch:
 
 jobs:
-  build:
+  build-apk:
+    name: Build Release APK
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout Code
+      - name: Checkout Code Repository
         uses: actions/checkout@v4
 
-      - name: Setup JDK 17
+      - name: Set up Java Development Kit (JDK 17)
         uses: actions/setup-java@v4
         with:
           distribution: 'zulu'
           java-version: '17'
           cache: 'gradle'
 
-      - name: Setup Flutter SDK
+      - name: Set up Flutter SDK (3.24.x)
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.27.4'
+          flutter-version: '3.24.5'
           channel: 'stable'
+          cache: true
 
-      # 1. حذف أي مجلد أندرويد قديم (سواء كان بحرف كبير أو صغير)
-      - name: Remove Old Android Folder
-        run: rm -rf android Android
+      - name: Verify Flutter & Environment
+        run: flutter doctor -v
 
-      # 2. إنشاء مجلد أندرويد جديد ونظيف ومتوافق مع Flutter 3.27.4
-      - name: Recreate Android Folder
-        run: flutter create . --platforms=android
+      - name: Install Flutter Dependencies
+        run: flutter pub get
 
       - name: Build Release APK
         run: |
-          flutter pub get
-          flutter build apk --release
+          flutter build apk --release --split-per-abi || flutter build apk --release
 
-      - name: Upload APK Artifact
+      - name: Find & Rename Generated APKs
+        run: |
+          mkdir -p output_apks
+          find build/app/outputs/flutter-apk/ -name "*.apk" -exec cp {} output_apks/ \;
+          ls -la output_apks/
+
+      - name: Upload APK as Build Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: English_Journey_60_APK
-          path: build/app/outputs/flutter-apk/*.apk
+          name: English_Journey_60_Android_APK
+          path: output_apks/*.apk
+          retention-days: 30
+
+      - name: Create GitHub Release with APK (Optional on tag or dispatch)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v1
+        with:
+          files: output_apks/*.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
