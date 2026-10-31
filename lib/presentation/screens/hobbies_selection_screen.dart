@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
-import '../providers/navigation_provider.dart';
 import '../providers/onboarding_provider.dart';
 
 /// شاشة اختيار الهوايات: السفر، كرة القدم، التكنولوجيا، مع إمكانية كتابة هواية مخصصة
@@ -54,7 +54,7 @@ class _HobbiesSelectionScreenState extends ConsumerState<HobbiesSelectionScreen>
         leading: IconButton(
           icon: const Icon(Icons.arrow_forward_ios_rounded, color: AppColors.textWhite, size: 20),
           onPressed: () {
-            ref.read(onboardingStepProvider.notifier).state = OnboardingStep.goal;
+            context.go('/goal');
           },
         ),
       ),
@@ -209,7 +209,7 @@ class _HobbiesSelectionScreenState extends ConsumerState<HobbiesSelectionScreen>
                   ),
                   onPressed: () {
                     // الانتقال إلى التطبيق الرئيسي والخطة
-                    ref.read(onboardingStepProvider.notifier).state = OnboardingStep.mainApp;
+                    context.go('/home');
                   },
                   child: const Text(
                     'اعتماد الخطة وبدء الرحلة',

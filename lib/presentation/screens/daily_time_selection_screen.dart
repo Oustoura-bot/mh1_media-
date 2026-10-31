@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
-import '../providers/navigation_provider.dart';
 import '../providers/onboarding_provider.dart';
 
 /// شاشة اختيار وقت الدراسة اليومي: 5، 10، 15، 20، 30، 45، 60 دقيقة
@@ -30,7 +30,7 @@ class DailyTimeSelectionScreen extends ConsumerWidget {
         leading: IconButton(
           icon: const Icon(Icons.arrow_forward_ios_rounded, color: AppColors.textWhite, size: 20),
           onPressed: () {
-            ref.read(onboardingStepProvider.notifier).state = OnboardingStep.duration;
+            context.go('/duration');
           },
         ),
       ),
@@ -154,7 +154,7 @@ class DailyTimeSelectionScreen extends ConsumerWidget {
                     ),
                   ),
                   onPressed: () {
-                    ref.read(onboardingStepProvider.notifier).state = OnboardingStep.goal;
+                    context.go('/goal');
                   },
                   child: const Text(
                     'التالي: اختيار هدف التعلم',

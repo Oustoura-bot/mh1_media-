@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/enums/learning_goal_type.dart';
-import '../providers/navigation_provider.dart';
 import '../providers/onboarding_provider.dart';
 
 /// شاشة اختيار هدف التعلم: سفر، وظيفة، دراسة، محادثة، أفلام، كتب، هجرة، أو مخصص
@@ -45,7 +45,7 @@ class _GoalSelectionScreenState extends ConsumerState<GoalSelectionScreen> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_forward_ios_rounded, color: AppColors.textWhite, size: 20),
           onPressed: () {
-            ref.read(onboardingStepProvider.notifier).state = OnboardingStep.dailyTime;
+            context.go('/daily-time');
           },
         ),
       ),
@@ -180,7 +180,7 @@ class _GoalSelectionScreenState extends ConsumerState<GoalSelectionScreen> {
                     ),
                   ),
                   onPressed: () {
-                    ref.read(onboardingStepProvider.notifier).state = OnboardingStep.hobbies;
+                    context.go('/hobbies');
                   },
                   child: const Text(
                     'التالي: اختيار الهوايات والاهتمامات',
