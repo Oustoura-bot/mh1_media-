@@ -42,7 +42,6 @@ dependencies:
 
   # Audio playback & Speech (Local offline first)
   audioplayers: ^6.1.0
-  flutter_tts: 4.2.2
 
   # Utilities & Formatting
   intl: ^0.19.0
