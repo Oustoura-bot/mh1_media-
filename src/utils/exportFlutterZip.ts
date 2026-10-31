@@ -42,7 +42,7 @@ dependencies:
 
   # Audio playback & Speech (Local offline first)
   audioplayers: ^6.1.0
-  flutter_tts: ^4.2.2
+  flutter_tts: 4.2.2
 
   # Utilities & Formatting
   intl: ^0.19.0
@@ -146,7 +146,7 @@ kotlin.jvm.target.validation.mode=warning
 plugins {
     id "dev.flutter.flutter-plugin-loader" version "1.0.0"
     id "com.android.application" version "8.3.2" apply false
-    id "org.jetbrains.kotlin.android" version "1.9.22" apply false
+    id "org.jetbrains.kotlin.android" version "2.0.21" apply false
 }
 include ":app"
 `
