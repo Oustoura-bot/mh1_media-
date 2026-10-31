@@ -1,5 +1,5 @@
 import '../../core/enums/cefr_level.dart';
-import '../../core/enums/exercise_type.dart';
+import '../../core/enums/learning_goal_type.dart';
 import '../../core/enums/skill_type.dart';
 
 /// الهواية والاهتمام
