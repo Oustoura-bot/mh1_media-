@@ -214,6 +214,59 @@ flutter {
 `
   );
 
+  const resFolder = srcMain?.folder('res');
+  resFolder?.folder('drawable')?.file(
+    'launch_background.xml',
+    `<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/launch_background" />
+</layer-list>
+`
+  );
+  resFolder?.folder('values')?.file(
+    'colors.xml',
+    `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="launch_background">#0B0F19</color>
+    <color name="icon_background">#00E5B0</color>
+</resources>
+`
+  );
+  resFolder?.folder('values')?.file(
+    'styles.xml',
+    `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="LaunchTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@drawable/launch_background</item>
+        <item name="android:colorAccent">#00E5B0</item>
+        <item name="android:statusBarColor">#0B0F19</item>
+        <item name="android:navigationBarColor">#0B0F19</item>
+    </style>
+    <style name="NormalTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@drawable/launch_background</item>
+        <item name="android:colorAccent">#00E5B0</item>
+        <item name="android:statusBarColor">#0B0F19</item>
+        <item name="android:navigationBarColor">#0B0F19</item>
+    </style>
+</resources>
+`
+  );
+  resFolder?.folder('mipmap')?.file(
+    'ic_launcher.xml',
+    `<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#00E5B0" android:pathData="M24,3A21,21 0,1 0,24 45A21,21 0,1 0,24 3" />
+    <path android:fillColor="#0B0F19" android:pathData="M13,13h5l6,7 6,-7h5v22h-5V21l-6,7 -6,-7v14h-5z" />
+</vector>
+`
+  );
+
   // GitHub Actions workflow
   const ghFolder = zip.folder('.github')?.folder('workflows');
   ghFolder?.file(
