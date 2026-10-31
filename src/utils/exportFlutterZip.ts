@@ -19,9 +19,10 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  flutter_localizations:
-    sdk: flutter
-  
+	  flutter_localizations:
+	    sdk: flutter
+	  cupertino_icons: ^1.0.8
+	  
   # Navigation (GoRouter)
   go_router: ^14.8.1
 
