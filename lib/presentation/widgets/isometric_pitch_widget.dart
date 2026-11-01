@@ -9,6 +9,8 @@ class IsometricPitchWidget extends StatefulWidget {
   final String titleEn;
   final VoidCallback? onActionPressed;
   final String? actionButtonText;
+  final double? ballAnimValue;
+  final bool showText;
 
   const IsometricPitchWidget({
     super.key,
@@ -16,6 +18,8 @@ class IsometricPitchWidget extends StatefulWidget {
     this.titleEn = 'No matches are available right now',
     this.onActionPressed,
     this.actionButtonText,
+    this.ballAnimValue,
+    this.showText = true,
   });
 
   @override
@@ -46,7 +50,8 @@ class _IsometricPitchWidgetState extends State<IsometricPitchWidget>
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
-        final floatOffset = math.sin(_controller.value * math.pi) * 8.0;
+        final currentAnim = widget.ballAnimValue ?? _controller.value;
+        final floatOffset = math.sin(currentAnim * math.pi) * 8.0;
 
         return Column(
           mainAxisSize: MainAxisSize.min,
@@ -59,36 +64,37 @@ class _IsometricPitchWidgetState extends State<IsometricPitchWidget>
                 width: 220,
                 height: 190,
                 child: CustomPaint(
-                  painter: _PitchAndFlamesPainter(animationValue: _controller.value),
+                  painter: _PitchAndFlamesPainter(animationValue: currentAnim),
                 ),
               ),
             ),
-            const SizedBox(height: 24),
-
-            // العنوان العربي بالخط العريض
-            Text(
-              widget.titleAr,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.textWhite,
-                fontSize: 18,
-                fontWeight: FontWeight.w900,
-                fontFamily: 'Cairo',
+            if (widget.showText && widget.titleAr.isNotEmpty) ...[
+              const SizedBox(height: 24),
+              // العنوان العربي بالخط العريض
+              Text(
+                widget.titleAr,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: AppColors.textWhite,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                  fontFamily: 'Cairo',
+                ),
               ),
-            ),
-            const SizedBox(height: 6),
+              const SizedBox(height: 6),
 
-            // العنوان الإنجليزي الرمادي
-            Text(
-              widget.titleEn,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.textMuted,
-                fontSize: 13,
-                fontFamily: 'Roboto',
-                fontWeight: FontWeight.w500,
+              // العنوان الإنجليزي الرمادي
+              Text(
+                widget.titleEn,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: AppColors.textMuted,
+                  fontSize: 13,
+                  fontFamily: 'Roboto',
+                  fontWeight: FontWeight.w500,
+                ),
               ),
-            ),
+            ],
 
             if (widget.actionButtonText != null) ...[
               const SizedBox(height: 20),

@@ -181,7 +181,10 @@ class _SpacedRepetitionScreenState extends State<SpacedRepetitionScreen> {
         const SizedBox(
           width: 220,
           height: 180,
-          child: IsometricPitchWidget(ballAnimValue: 0.8),
+          child: IsometricPitchWidget(
+            ballAnimValue: 0.8,
+            showText: false,
+          ),
         ),
         const SizedBox(height: 16),
         const Text(
