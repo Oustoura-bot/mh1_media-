@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/enums/learning_goal_type.dart';
 import '../providers/navigation_provider.dart';
@@ -46,6 +47,11 @@ class _GoalSelectionScreenState extends ConsumerState<GoalSelectionScreen> {
           icon: const Icon(Icons.arrow_forward_ios_rounded, color: AppColors.textWhite, size: 20),
           onPressed: () {
             ref.read(onboardingStepProvider.notifier).state = OnboardingStep.dailyTime;
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/daily-time');
+            }
           },
         ),
       ),
@@ -181,6 +187,7 @@ class _GoalSelectionScreenState extends ConsumerState<GoalSelectionScreen> {
                   ),
                   onPressed: () {
                     ref.read(onboardingStepProvider.notifier).state = OnboardingStep.hobbies;
+                    context.push('/hobbies');
                   },
                   child: const Text(
                     'التالي: اختيار الهوايات والاهتمامات',

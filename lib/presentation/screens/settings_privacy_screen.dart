@@ -23,7 +23,13 @@ class _SettingsPrivacyScreenState extends State<SettingsPrivacyScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: CustomTopBar(
-        onMenuPressed: () => _showBeOutModal(context),
+        onMenuPressed: () {
+          if (Navigator.of(context).canPop()) {
+            Navigator.of(context).pop();
+          } else {
+            _showBeOutModal(context);
+          }
+        },
         onRefreshPressed: () {},
       ),
       body: SafeArea(

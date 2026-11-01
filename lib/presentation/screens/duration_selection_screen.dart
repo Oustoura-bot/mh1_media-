@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../providers/navigation_provider.dart';
 import '../providers/onboarding_provider.dart';
@@ -28,6 +29,11 @@ class DurationSelectionScreen extends ConsumerWidget {
           icon: const Icon(Icons.arrow_forward_ios_rounded, color: AppColors.textWhite, size: 20),
           onPressed: () {
             ref.read(onboardingStepProvider.notifier).state = OnboardingStep.welcome;
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/');
+            }
           },
         ),
       ),
@@ -184,6 +190,7 @@ class DurationSelectionScreen extends ConsumerWidget {
                   ),
                   onPressed: () {
                     ref.read(onboardingStepProvider.notifier).state = OnboardingStep.dailyTime;
+                    context.push('/daily-time');
                   },
                   child: const Text(
                     'التالي: وقت الدراسة اليومي',

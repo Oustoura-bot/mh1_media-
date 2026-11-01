@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../widgets/custom_top_bar.dart';
 
@@ -211,9 +212,7 @@ class _LessonScreenState extends State<LessonScreen> with SingleTickerProviderSt
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 ),
                 onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('الانتقال لاختبار إتقان الدرس (Screen 10)')),
-                  );
+                  context.push('/mastery-quiz');
                 },
                 icon: const Icon(Icons.arrow_forward_rounded, size: 18),
                 label: const Text(

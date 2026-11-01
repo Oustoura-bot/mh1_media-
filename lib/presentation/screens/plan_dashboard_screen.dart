@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../providers/onboarding_provider.dart';
 
@@ -242,12 +243,7 @@ class PlanDashboardScreen extends ConsumerWidget {
                       ),
                     ),
                     onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('بدء الدرس التأسيسي الأول...'),
-                          duration: Duration(seconds: 1),
-                        ),
-                      );
+                      context.push('/lesson');
                     },
                     child: const Text(
                       'ابدأ درس اليوم (15 دقيقة)',

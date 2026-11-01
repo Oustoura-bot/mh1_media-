@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../providers/navigation_provider.dart';
 import '../providers/onboarding_provider.dart';
@@ -31,6 +32,11 @@ class DailyTimeSelectionScreen extends ConsumerWidget {
           icon: const Icon(Icons.arrow_forward_ios_rounded, color: AppColors.textWhite, size: 20),
           onPressed: () {
             ref.read(onboardingStepProvider.notifier).state = OnboardingStep.duration;
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/duration');
+            }
           },
         ),
       ),
@@ -155,6 +161,7 @@ class DailyTimeSelectionScreen extends ConsumerWidget {
                   ),
                   onPressed: () {
                     ref.read(onboardingStepProvider.notifier).state = OnboardingStep.goal;
+                    context.push('/goal');
                   },
                   child: const Text(
                     'التالي: اختيار هدف التعلم',

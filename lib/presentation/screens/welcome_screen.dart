@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../providers/navigation_provider.dart';
 import '../widgets/custom_modal_dialog.dart';
@@ -163,6 +164,7 @@ class WelcomeScreen extends ConsumerWidget {
                       ),
                       onPressed: () {
                         ref.read(onboardingStepProvider.notifier).state = OnboardingStep.duration;
+                        context.push('/duration');
                       },
                       child: const Text(
                         'ابدأ تخصيص خطتك',

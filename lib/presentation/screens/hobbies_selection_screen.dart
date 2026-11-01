@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../providers/navigation_provider.dart';
 import '../providers/onboarding_provider.dart';
@@ -55,6 +56,11 @@ class _HobbiesSelectionScreenState extends ConsumerState<HobbiesSelectionScreen>
           icon: const Icon(Icons.arrow_forward_ios_rounded, color: AppColors.textWhite, size: 20),
           onPressed: () {
             ref.read(onboardingStepProvider.notifier).state = OnboardingStep.goal;
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/goal');
+            }
           },
         ),
       ),
@@ -196,29 +202,49 @@ class _HobbiesSelectionScreenState extends ConsumerState<HobbiesSelectionScreen>
                 ),
               ),
 
-              SizedBox(
-                height: 50,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryTurquoise,
-                    foregroundColor: const Color(0xFF0B0F19),
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+              Column(
+                children: [
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primaryTurquoise,
+                        foregroundColor: const Color(0xFF0B0F19),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                      ),
+                      onPressed: () {
+                        ref.read(onboardingStepProvider.notifier).state = OnboardingStep.placementTestIntro;
+                        context.push('/placement-test');
+                      },
+                      child: const Text(
+                        'بدء اختبار تحديد المستوى (30 سؤال)',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
                     ),
                   ),
-                  onPressed: () {
-                    // الانتقال إلى التطبيق الرئيسي والخطة
-                    ref.read(onboardingStepProvider.notifier).state = OnboardingStep.mainApp;
-                  },
-                  child: const Text(
-                    'اعتماد الخطة وبدء الرحلة',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w900,
+                  const SizedBox(height: 10),
+                  TextButton(
+                    onPressed: () {
+                      ref.read(onboardingStepProvider.notifier).state = OnboardingStep.mainApp;
+                      context.go('/home');
+                    },
+                    child: const Text(
+                      'تخطي الاختبار والبدء بالخطة فوراً (مستوى Pre-A1)',
+                      style: TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: 12,
+                        decoration: TextDecoration.underline,
+                      ),
                     ),
                   ),
-                ),
+                ],
               ),
             ],
           ),
