@@ -1,0 +1,23 @@
+# Node & Vite
+node_modules/
+dist/
+dist-ssr/
+*.local
+.env
+.env.*.local
+
+# AI Studio
+.aistudio/
+
+# Flutter / Dart
+.dart_tool/
+.packages
+build/
+*.zip
+
+# Android
+android/.gradle/
+android/local.properties
+android/captures/
+android/gradleBuild/
+android/app/build/

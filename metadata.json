@@ -1,0 +1,8 @@
+{
+  "name": "Remix English Journey 60 - رحلة الإنجليزية 60",
+  "description": "تطبيق تعليمي تفاعلي لتعلم اللغة الإنجليزية بدون إنترنت بخطط 14/30/60/90 يوماً وتخصيص حسب الهوايات وفق إطار CEFR.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
