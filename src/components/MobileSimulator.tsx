@@ -698,8 +698,19 @@ export function MobileSimulator() {
                 </div>
 
                 <div className="bg-[#141c2b] border border-[#1e2a3f] rounded-2xl p-4 space-y-2">
-                  <div className="text-xs font-bold text-white font-sans text-left" dir="ltr">
-                    {placementQuestions[placementIdx].qEn}
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="text-xs font-bold text-white font-sans text-left flex-1" dir="ltr">
+                      {placementQuestions[placementIdx].qEn}
+                    </div>
+                    <button
+                      onClick={() => speak(placementQuestions[placementIdx].qEn, `placement_${placementIdx}`)}
+                      className={`p-1.5 rounded-lg bg-[#090D16] transition cursor-pointer shrink-0 ${
+                        speakingId === `placement_${placementIdx}` ? 'text-white bg-[#15E5B4]' : 'text-[#15E5B4] hover:bg-[#15E5B4]/20'
+                      }`}
+                      title="استماع للنطق الصوتي أوفلاين"
+                    >
+                      <Volume2 className="w-4 h-4" />
+                    </button>
                   </div>
                   <div className="text-[11px] text-[#8b9bb4]">
                     {placementQuestions[placementIdx].qAr}

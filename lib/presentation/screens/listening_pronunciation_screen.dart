@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/services/offline_tts_service.dart';
 import '../widgets/custom_top_bar.dart';
 
 /// الشاشة 12: شاشة الاستماع والنطق (Listening & Pronunciation Screen)
@@ -21,19 +22,37 @@ class _ListeningPronunciationScreenState extends State<ListeningPronunciationScr
       'sentenceEn': 'Could you please direct me to the departure lounge?',
       'sentenceAr': 'هل يمكنك توجيهي إلى صالة المغادرة من فضلك؟',
       'phonetic': '/kʊd juː pliːz daɪˈrɛkt miː tuː ðə dɪˈpɑːtʃə laʊndʒ/',
-      'context': 'المطار • السؤال عن الاتجاهات',
+      'context': 'السفر • السؤال عن الاتجاهات بالمطار',
     },
     {
       'sentenceEn': 'I have a connecting flight in Frankfurt with two hours layover.',
       'sentenceAr': 'لدي رحلة مواصلة في فرانكفورت مع توقف لمدة ساعتين.',
       'phonetic': '/aɪ hæv ə kəˈnɛktɪŋ flaɪt ɪn ˈfræŋkfɜːt wɪð tuː ˈaʊəz ˈleɪˌoʊvə/',
-      'context': 'المطار • رحلات الترانزيت',
+      'context': 'السفر • رحلات الترانزيت وحقائب السفر',
     },
     {
-      'sentenceEn': 'Excuse me, is this the final boarding call for flight BA142?',
-      'sentenceAr': 'معذرة، هل هذا هو النداء الأخير لصعود الرحلة BA142؟',
-      'phonetic': '/ɪkˈskjuːz miː, ɪz ðɪs ðə ˈfaɪnl ˈbɔːdɪŋ kɔːl fɔː flaɪt/',
-      'context': 'المطار • نداء البوابة',
+      'sentenceEn': 'The winger crossed the ball cleanly into the penalty box.',
+      'sentenceAr': 'أرسل الجناح كرة عرضية متقنة إلى داخل منطقة الجزاء.',
+      'phonetic': '/ðə ˈwɪŋə krɒst ðə bɔːl ˈkliːnli ˈɪntuː ðə ˈpɛnlti bɒks/',
+      'context': 'كرة القدم • التكتيك والتمريرات الحاسمة',
+    },
+    {
+      'sentenceEn': 'Our goalkeeper made an incredible diving save in extra time.',
+      'sentenceAr': 'قام حارس مرمانا بإنقاذ إعجازي بارتماءة في الوقت الإضافي.',
+      'phonetic': '/ˈaʊə ˈɡəʊlˌkiːpə meɪd ən ɪnˈkrɛdəbl ˈdaɪvɪŋ seɪv ɪn ˈɛkstrə taɪm/',
+      'context': 'كرة القدم • حراسة المرمى ونهاية المباراة',
+    },
+    {
+      'sentenceEn': 'You should commit the branch and write tests for edge cases.',
+      'sentenceAr': 'يجب عليك اعتماد الفرع البرمجي وكتابة اختبارات للحالات الخاصة.',
+      'phonetic': '/juː ʃʊd kəˈmɪt ðə brɑːntʃ ænd raɪt tɛsts fɔːr ɛdʒ ˈkeɪsɪz/',
+      'context': 'التقنية • إدارة الشيفرة وضبط الجودة',
+    },
+    {
+      'sentenceEn': 'All user progress is cached locally in SQLite for fast offline access.',
+      'sentenceAr': 'يتم تخزين تقدم المستخدم محلياً في SQLite للوصول السريع دون إنترنت.',
+      'phonetic': '/ɔːl ˈjuːzə ˈprəʊɡrɛs ɪz kæʃt ˈləʊkəli ɪn ˌɛskjuːˌɛlˈaɪt/',
+      'context': 'التقنية • قواعد البيانات والأداء المحلي',
     },
   ];
 
@@ -148,7 +167,10 @@ class _ListeningPronunciationScreenState extends State<ListeningPronunciationScr
                               DropdownMenuItem(value: 1.2, child: Text('1.2x سريع', style: TextStyle(color: AppColors.textWhite, fontSize: 11))),
                             ],
                             onChanged: (val) {
-                              if (val != null) setState(() => _speed = val);
+                              if (val != null) {
+                                setState(() => _speed = val);
+                                OfflineTtsService().setRate(val);
+                              }
                             },
                           ),
                         ),
@@ -157,13 +179,19 @@ class _ListeningPronunciationScreenState extends State<ListeningPronunciationScr
                         // زر التشغيل الدائري
                         GestureDetector(
                           onTap: () {
-                            setState(() => _isPlaying = !_isPlaying);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(_isPlaying ? 'جاري التشغيل بسرعة ${_speed}x...' : 'تم إيقاف الصوت مؤقتاً'),
-                                duration: const Duration(milliseconds: 700),
-                              ),
-                            );
+                            if (_isPlaying) {
+                              OfflineTtsService().stop();
+                              setState(() => _isPlaying = false);
+                            } else {
+                              setState(() => _isPlaying = true);
+                              OfflineTtsService().speak(activeSample['sentenceEn']!, rate: _speed * 0.45);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('جاري نطق الجملة بسرعة ${_speed}x دون إنترنت...'),
+                                  duration: const Duration(milliseconds: 1200),
+                                ),
+                              );
+                            }
                           },
                           child: Container(
                             width: 60,

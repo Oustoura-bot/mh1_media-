@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/theme/app_theme.dart';
+import 'core/services/offline_tts_service.dart';
 import 'presentation/navigation/app_router.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  OfflineTtsService().init();
   ErrorWidget.builder = (FlutterErrorDetails details) {
     return StartupErrorScreen(message: details.exceptionAsString());
   };

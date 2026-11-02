@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/services/offline_tts_service.dart';
 import '../widgets/custom_top_bar.dart';
 import '../widgets/isometric_pitch_widget.dart';
 
@@ -267,15 +268,28 @@ class _SpacedRepetitionScreenState extends State<SpacedRepetitionScreen> {
                     ),
                   ),
                   const Spacer(),
-                  Text(
-                    card['word']!,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: AppColors.textWhite,
-                      fontSize: 32,
-                      fontWeight: FontWeight.w900,
-                      fontFamily: 'Roboto',
-                    ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        card['word']!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: AppColors.textWhite,
+                          fontSize: 30,
+                          fontWeight: FontWeight.w900,
+                          fontFamily: 'Roboto',
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      IconButton(
+                        onPressed: () {
+                          OfflineTtsService().speak(card['word']!);
+                        },
+                        icon: const Icon(Icons.volume_up_rounded, color: AppColors.primaryTurquoise, size: 24),
+                        style: IconButton.styleFrom(backgroundColor: AppColors.background),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 6),
                   Text(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/services/offline_tts_service.dart';
 import '../widgets/custom_top_bar.dart';
 
 /// الشاشة 9: شاشة الدرس التفاعلي (Lesson Screen)
@@ -276,8 +277,12 @@ class _LessonScreenState extends State<LessonScreen> with SingleTickerProviderSt
                   ),
                   IconButton(
                     onPressed: () {
+                      OfflineTtsService().speak(item['word']!);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('تشغيل نطق "${item['word']}" أوفلاين')),
+                        SnackBar(
+                          content: Text('نطق "${item['word']}" أوفلاين'),
+                          duration: const Duration(milliseconds: 1000),
+                        ),
                       );
                     },
                     icon: const Icon(Icons.volume_up_rounded, color: AppColors.primaryTurquoise),
@@ -358,7 +363,12 @@ class _LessonScreenState extends State<LessonScreen> with SingleTickerProviderSt
                       ),
                     ),
                   ),
-                  const Icon(Icons.volume_up_rounded, color: AppColors.primaryTurquoise, size: 20),
+                  IconButton(
+                    icon: const Icon(Icons.volume_up_rounded, color: AppColors.primaryTurquoise, size: 20),
+                    onPressed: () {
+                      OfflineTtsService().speak(item['phraseEn']!);
+                    },
+                  ),
                 ],
               ),
               const SizedBox(height: 6),
@@ -474,7 +484,12 @@ class _LessonScreenState extends State<LessonScreen> with SingleTickerProviderSt
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      const Icon(Icons.volume_up_rounded, color: AppColors.primaryTurquoise, size: 16),
+                      IconButton(
+                        icon: const Icon(Icons.volume_up_rounded, color: AppColors.primaryTurquoise, size: 18),
+                        onPressed: () {
+                          OfflineTtsService().speak(line['en']!);
+                        },
+                      ),
                     ],
                   ),
                   const SizedBox(height: 4),

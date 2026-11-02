@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/enums/skill_type.dart';
+import '../../core/services/offline_tts_service.dart';
 import '../providers/adaptive_quiz_provider.dart';
 import 'quiz_result_screen.dart';
 
@@ -126,9 +127,11 @@ class PlacementTestScreen extends ConsumerWidget {
                               ),
                               icon: const Icon(Icons.volume_up_rounded, size: 22),
                               onPressed: () {
+                                final textToSpeak = question.contextParagraphEn ?? question.questionTextEn;
+                                OfflineTtsService().speak(textToSpeak);
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
-                                    content: Text('تشغيل ملف الاستماع الصوتي المحلي...'),
+                                    content: Text('تشغيل النطق الصوتي بالإنجليزية دون إنترنت...'),
                                     duration: Duration(milliseconds: 1500),
                                   ),
                                 );
@@ -304,16 +307,16 @@ class PlacementTestScreen extends ConsumerWidget {
                 height: 50,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: session.selectedOptionIndex == null
+                    backgroundColor: (!session.showFeedback && session.selectedOptionIndex == null)
                         ? AppColors.surface
                         : AppColors.primaryTurquoise,
-                    foregroundColor: session.selectedOptionIndex == null
+                    foregroundColor: (!session.showFeedback && session.selectedOptionIndex == null)
                         ? AppColors.textMuted
                         : const Color(0xFF0B0F19),
                     elevation: 0,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   ),
-                  onPressed: session.selectedOptionIndex == null
+                  onPressed: (!session.showFeedback && session.selectedOptionIndex == null)
                       ? null
                       : () {
                           if (!session.showFeedback) {
