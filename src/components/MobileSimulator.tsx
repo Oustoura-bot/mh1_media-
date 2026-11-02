@@ -36,13 +36,22 @@ import {
   CheckSquare,
   Briefcase,
   GraduationCap,
-  Tv,
   Film,
-  FileText
+  FileText,
+  Utensils,
+  Gamepad2,
+  Dumbbell
 } from 'lucide-react';
 import { travelLessons } from '../data/travelCurriculumData';
 import { techLessons } from '../data/techCurriculumData';
 import { footballLessons } from '../data/footballCurriculumData';
+import {
+  cookingLessons,
+  cinemaLessons,
+  gamingLessons,
+  businessLessons,
+  fitnessLessons,
+} from '../data/allHobbiesCurriculumData';
 import { OfflineNlpEngine, availableScenarios, GrammarCorrection } from '../data/offlineNlpEngine';
 
 // All 16 screens required by the project brief
@@ -86,7 +95,9 @@ export function MobileSimulator() {
   const [selectedDailyTime, setSelectedDailyTime] = useState<number>(15);
   const [selectedGoal, setSelectedGoal] = useState<string>('travel');
   const [customGoal, setCustomGoal] = useState<string>('');
-  const [activeHobby, setActiveHobby] = useState<'travel' | 'tech' | 'football'>('travel');
+  const [activeHobby, setActiveHobby] = useState<
+    'travel' | 'tech' | 'football' | 'cooking' | 'cinema' | 'gaming' | 'business' | 'fitness' | 'custom'
+  >('travel');
   const [customHobby, setCustomHobby] = useState<string>('');
   const [selectedLevel, setSelectedLevel] = useState<'A1' | 'A2' | 'B1' | 'B2'>('A1');
   const [lessonSubTab, setLessonSubTab] = useState<'vocab' | 'phrases' | 'dialogue'>('vocab');
@@ -200,12 +211,25 @@ export function MobileSimulator() {
 
   // Get active lesson based on hobby and level
   const getCurrentLesson = () => {
-    if (activeHobby === 'travel') {
-      return travelLessons.find((l) => l.cefrLevel === selectedLevel) || travelLessons[0];
-    } else if (activeHobby === 'tech') {
-      return techLessons.find((l) => l.cefrLevel === selectedLevel) || techLessons[0];
-    } else {
-      return footballLessons.find((l) => l.cefrLevel === selectedLevel) || footballLessons[0];
+    switch (activeHobby) {
+      case 'tech':
+        return techLessons.find((l) => l.cefrLevel === selectedLevel) || techLessons[0];
+      case 'football':
+        return footballLessons.find((l) => l.cefrLevel === selectedLevel) || footballLessons[0];
+      case 'cooking':
+        return cookingLessons.find((l) => l.cefrLevel === selectedLevel) || cookingLessons[0];
+      case 'cinema':
+        return cinemaLessons.find((l) => l.cefrLevel === selectedLevel) || cinemaLessons[0];
+      case 'gaming':
+        return gamingLessons.find((l) => l.cefrLevel === selectedLevel) || gamingLessons[0];
+      case 'business':
+        return businessLessons.find((l) => l.cefrLevel === selectedLevel) || businessLessons[0];
+      case 'fitness':
+        return fitnessLessons.find((l) => l.cefrLevel === selectedLevel) || fitnessLessons[0];
+      case 'custom':
+      case 'travel':
+      default:
+        return travelLessons.find((l) => l.cefrLevel === selectedLevel) || travelLessons[0];
     }
   };
 
@@ -449,7 +473,7 @@ export function MobileSimulator() {
                   onClick={() => navigateTo('duration')}
                   className="w-full py-3.5 rounded-2xl bg-[#15E5B4] text-[#090D16] font-black text-sm hover:bg-[#00C799] transition shadow-lg shadow-[#15E5B4]/25 cursor-pointer"
                 >
-                  ابدأ رحلة التعلم الآن 🚀
+                  ابدأ تخصيص خطتك
                 </button>
               </div>
             )}
@@ -630,11 +654,16 @@ export function MobileSimulator() {
                   <p className="text-xs text-[#8b9bb4]">يتم توليد جميع مفرداتك وسيناريوهاتك في هذا السياق</p>
                 </div>
 
-                <div className="space-y-2">
+                <div className="space-y-2 max-h-[340px] overflow-y-auto pr-1">
                   {[
                     { id: 'travel', label: 'السفر والمطارات والفنادق (Travel)', icon: Plane, desc: 'حجز التذاكر، الجمارك، الإقامة، والتعامل مع الطوارئ' },
-                    { id: 'tech', label: 'التقنية والبرمجة والذكاء الاصطناعي (Tech)', icon: Cpu, desc: 'مصطلحات الكود، هندسة البرمجيات، والاجتماعات التقنية' },
                     { id: 'football', label: 'كرة القدم والرياضة (Football)', icon: Trophy, desc: 'تكتيكات المباريات، التعليق الرياضي، وإحصائيات الفرق' },
+                    { id: 'tech', label: 'التقنية والبرمجة والذكاء الاصطناعي (Tech)', icon: Cpu, desc: 'مصطلحات الكود، هندسة البرمجيات، والاجتماعات التقنية' },
+                    { id: 'cooking', label: 'الطبخ وفنون الطهي والمطاعم (Cooking)', icon: Utensils, desc: 'الوصفات، مقادير الأطباق، النكهات، ومصطلحات المطابخ' },
+                    { id: 'cinema', label: 'السينما والأفلام والإخراج (Cinema)', icon: Film, desc: 'حبكة الفيلم، الإخراج، التصوير، وأداء الممثلين' },
+                    { id: 'gaming', label: 'ألعاب الفيديو والرياضات الإلكترونية (Gaming)', icon: Gamepad2, desc: 'أسلوب اللعب، التكتيكات التعاونية، وبطولات الجيمينج' },
+                    { id: 'business', label: 'ريادة الأعمال والعمل الحر (Business)', icon: Briefcase, desc: 'عروض الاستثمار، التفاوض، عقود الصفقات، والمقابلات' },
+                    { id: 'fitness', label: 'اللياقة البدنية والجيم (Fitness)', icon: Dumbbell, desc: 'تمارين القوة، التكرارات، التغذية، والتحمل البدني' },
                   ].map((h) => {
                     const isSel = activeHobby === h.id;
                     const Icon = h.icon;
@@ -642,13 +671,13 @@ export function MobileSimulator() {
                       <button
                         key={h.id}
                         onClick={() => setActiveHobby(h.id as any)}
-                        className={`w-full p-3 rounded-2xl border text-right transition cursor-pointer flex items-center justify-between ${
+                        className={`w-full p-2.5 rounded-2xl border text-right transition cursor-pointer flex items-center justify-between ${
                           isSel ? 'bg-[#142436] border-[#00e5b0] shadow-sm' : 'bg-[#141c2b] border-[#1e2a3f] text-[#8b9bb4]'
                         }`}
                       >
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2.5">
                           <div className={`p-2 rounded-xl ${isSel ? 'bg-[#00e5b0] text-[#0b0f19]' : 'bg-[#0b0f19] text-[#8b9bb4]'}`}>
-                            <Icon className="w-5 h-5" />
+                            <Icon className="w-4 h-4" />
                           </div>
                           <div>
                             <div className={`text-xs font-black ${isSel ? 'text-white' : 'text-[#8b9bb4]'}`}>{h.label}</div>
@@ -659,6 +688,20 @@ export function MobileSimulator() {
                       </button>
                     );
                   })}
+                </div>
+
+                <div className="space-y-1.5 pt-1">
+                  <span className="text-[11px] text-[#8b9bb4] font-bold">أو اكتب هوايتك الخاصة:</span>
+                  <input
+                    type="text"
+                    value={customHobby}
+                    onChange={(e) => {
+                      setCustomHobby(e.target.value);
+                      if (e.target.value.trim().length > 0) setActiveHobby('custom');
+                    }}
+                    placeholder="مثال: التصوير، الفلك، الفلسفة، الموسيقى..."
+                    className="w-full bg-[#141c2b] border border-[#1e2a3f] focus:border-[#00e5b0] rounded-xl px-3 py-2 text-xs text-white placeholder-[#5a6b85] focus:outline-none"
+                  />
                 </div>
 
                 <div className="pt-2 flex gap-2">

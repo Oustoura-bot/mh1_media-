@@ -12,6 +12,7 @@ class PlanDashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final onboarding = ref.watch(onboardingProvider);
     final prediction = onboarding.prediction;
+    final hobbyContent = onboarding.activeHobbyContent;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
@@ -48,31 +49,46 @@ class PlanDashboardScreen extends ConsumerWidget {
                         ),
                       ),
                     ),
-                    Text(
-                      '${onboarding.selectedDailyMinutes} دقيقة يومياً',
-                      style: const TextStyle(
-                        color: AppColors.textMuted,
-                        fontSize: 12,
-                      ),
+                    Row(
+                      children: [
+                        Icon(hobbyContent.hobbyIcon, color: AppColors.primaryTurquoise, size: 16),
+                        const SizedBox(width: 4),
+                        Text(
+                          hobbyContent.hobbyTitleAr,
+                          style: const TextStyle(
+                            color: AppColors.textWhite,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
                 const SizedBox(height: 14),
-                const Text(
-                  'في المطار: إنهاء إجراءات السفر والصعود',
-                  style: TextStyle(
+                Text(
+                  hobbyContent.unitTitleAr,
+                  style: const TextStyle(
                     color: AppColors.textWhite,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text(
-                  'At the Airport: Check-in & Boarding Pass',
-                  style: TextStyle(
+                Text(
+                  hobbyContent.unitTitleEn,
+                  style: const TextStyle(
                     color: AppColors.textMuted,
                     fontSize: 13,
                     fontFamily: 'Roboto',
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  hobbyContent.summaryAr,
+                  style: const TextStyle(
+                    color: AppColors.textSubtle,
+                    fontSize: 11,
                   ),
                 ),
                 const SizedBox(height: 16),

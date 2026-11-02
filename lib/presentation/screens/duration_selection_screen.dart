@@ -190,7 +190,11 @@ class DurationSelectionScreen extends ConsumerWidget {
                   ),
                   onPressed: () {
                     ref.read(onboardingStepProvider.notifier).state = OnboardingStep.dailyTime;
-                    context.push('/daily-time');
+                    try {
+                      context.push('/daily-time');
+                    } catch (_) {
+                      context.go('/daily-time');
+                    }
                   },
                   child: const Text(
                     'التالي: وقت الدراسة اليومي',

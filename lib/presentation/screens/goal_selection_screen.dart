@@ -187,7 +187,11 @@ class _GoalSelectionScreenState extends ConsumerState<GoalSelectionScreen> {
                   ),
                   onPressed: () {
                     ref.read(onboardingStepProvider.notifier).state = OnboardingStep.hobbies;
-                    context.push('/hobbies');
+                    try {
+                      context.push('/hobbies');
+                    } catch (_) {
+                      context.go('/hobbies');
+                    }
                   },
                   child: const Text(
                     'التالي: اختيار الهوايات والاهتمامات',

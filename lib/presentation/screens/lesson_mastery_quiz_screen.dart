@@ -1,55 +1,40 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
+import '../providers/onboarding_provider.dart';
 import '../widgets/custom_top_bar.dart';
 
 /// الشاشة 10: شاشة اختبار إتقان الدرس (Lesson Mastery Quiz)
-/// تقييم فوري 100% أوفلاين مع قياس الدقة وإضافة الكلمات لنظام لايتنر
-class LessonMasteryQuizScreen extends StatefulWidget {
-  final String lessonTitleAr;
-
-  const LessonMasteryQuizScreen({
-    super.key,
-    this.lessonTitleAr = 'الوحدة 1: في المطار وإنهاء إجراءات السفر',
-  });
+/// تقييم فوري 100% أوفلاين مع قياس الدقة وإضافة الكلمات لنظام لايتنر حسب الهواية المختارة
+class LessonMasteryQuizScreen extends ConsumerStatefulWidget {
+  const LessonMasteryQuizScreen({super.key});
 
   @override
-  State<LessonMasteryQuizScreen> createState() => _LessonMasteryQuizScreenState();
+  ConsumerState<LessonMasteryQuizScreen> createState() => _LessonMasteryQuizScreenState();
 }
 
-class _LessonMasteryQuizScreenState extends State<LessonMasteryQuizScreen> {
+class _LessonMasteryQuizScreenState extends ConsumerState<LessonMasteryQuizScreen> {
   int _currentQuestionIndex = 0;
   int? _selectedOptionIndex;
   bool _isAnswerSubmitted = false;
   int _correctAnswersCount = 0;
 
-  final List<Map<String, dynamic>> _questions = [
-    {
-      'questionEn': 'What document do you show to board the airplane?',
-      'questionAr': 'ما هي الوثيقة التي تبرزها للصعود إلى الطائرة؟',
-      'options': ['Hotel reservation', 'Boarding pass', 'Driver license', 'Luggage receipt'],
-      'correctIndex': 1,
-      'explanation': 'Boarding pass تعني بطاقة صعود الطائرة، وهي الإلزامية للمرور بالبوابة.',
-    },
-    {
-      'questionEn': 'Which word means "أمتعة / حقائب السفر"?',
-      'questionAr': 'أي الكلمات التالية تعني أمتعة أو حقائب السفر؟',
-      'options': ['Flight', 'Window', 'Luggage', 'Departure'],
-      'correctIndex': 2,
-      'explanation': 'Luggage هي الكلمة الإنجليزية للأمتعة والحقائب.',
-    },
-    {
-      'questionEn': 'Complete the sentence: "Could I have a ______ seat, please?"',
-      'questionAr': 'أكمل الجملة: هل يمكنني الحصول على مقعد بجانب النافذة؟',
-      'options': ['window', 'sky', 'ground', 'fast'],
-      'correctIndex': 0,
-      'explanation': 'Window seat تعني مقعد بجانب النافذة في الطائرة.',
-    },
-  ];
-
   @override
   Widget build(BuildContext context) {
-    final currentQ = _questions[_currentQuestionIndex];
-    final isLastQuestion = _currentQuestionIndex == _questions.length - 1;
+    final onboarding = ref.watch(onboardingProvider);
+    final hobbyContent = onboarding.activeHobbyContent;
+    final questions = hobbyContent.masteryQuestions;
+
+    final currentQ = questions.isNotEmpty
+        ? questions[_currentQuestionIndex.clamp(0, questions.length - 1)]
+        : {
+            'questionEn': 'Which word belongs to your hobby?',
+            'questionAr': 'أي الكلمات تنتمي لمجال اهتمامك؟',
+            'options': ['Practice', 'Offside', 'Luggage', 'Delay'],
+            'correctIndex': 0,
+            'explanation': 'الممارسة المستمرة تثبت الكلمات في الذاكرة.',
+          };
+    final isLastQuestion = _currentQuestionIndex >= questions.length - 1;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -83,7 +68,7 @@ class _LessonMasteryQuizScreenState extends State<LessonMasteryQuizScreen> {
                       border: Border.all(color: AppColors.border),
                     ),
                     child: Text(
-                      'الدرجة: $_correctAnswersCount / ${_questions.length}',
+                      'الدرجة: $_correctAnswersCount / ${questions.length}',
                       style: const TextStyle(color: AppColors.textWhite, fontSize: 11, fontWeight: FontWeight.bold),
                     ),
                   ),
@@ -95,7 +80,7 @@ class _LessonMasteryQuizScreenState extends State<LessonMasteryQuizScreen> {
               ClipRRect(
                 borderRadius: BorderRadius.circular(6),
                 child: LinearProgressIndicator(
-                  value: (_currentQuestionIndex + 1) / _questions.length,
+                  value: questions.isNotEmpty ? (_currentQuestionIndex + 1) / questions.length : 1.0,
                   backgroundColor: AppColors.surface,
                   valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primaryTurquoise),
                   minHeight: 6,
@@ -284,7 +269,7 @@ class _LessonMasteryQuizScreenState extends State<LessonMasteryQuizScreen> {
           children: [
             const Icon(Icons.stars_rounded, color: AppColors.primaryTurquoise, size: 54),
             const SizedBox(height: 12),
-            Text('حققت $_correctAnswersCount من ${_questions.length} إجابات صحيحة!', style: const TextStyle(color: AppColors.textWhite, fontSize: 14)),
+            Text('حققت $_correctAnswersCount من ${ref.read(onboardingProvider).activeHobbyContent.masteryQuestions.length} إجابات صحيحة!', style: const TextStyle(color: AppColors.textWhite, fontSize: 14)),
             const SizedBox(height: 6),
             const Text('تم ترحيل الكلمات الجديدة تلقائياً إلى الصندوق 1 في نظام لايتنر للمراجعة المتباعدة.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.textMuted, fontSize: 11)),
           ],

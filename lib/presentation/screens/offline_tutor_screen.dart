@@ -1,37 +1,170 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/services/offline_tts_service.dart';
+import '../providers/onboarding_provider.dart';
 import '../widgets/custom_top_bar.dart';
 
 /// الشاشة 13: شاشة AI English Tutor
-/// محاكي محادثات إنجليزية تفاعلية يعمل أوفلاين 100% بقواعد نحوية محلية
-class OfflineTutorScreen extends StatefulWidget {
+/// محاكي محادثات إنجليزية تفاعلية يعمل أوفلاين 100% متكيف مع هواية المستخدم
+class OfflineTutorScreen extends ConsumerStatefulWidget {
   const OfflineTutorScreen({super.key});
 
   @override
-  State<OfflineTutorScreen> createState() => _OfflineTutorScreenState();
+  ConsumerState<OfflineTutorScreen> createState() => _OfflineTutorScreenState();
 }
 
-class _OfflineTutorScreenState extends State<OfflineTutorScreen> {
+class _OfflineTutorScreenState extends ConsumerState<OfflineTutorScreen> {
   final TextEditingController _textController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
 
-  String _selectedScenario = 'airport';
+  String? _selectedScenario;
+  final List<Map<String, dynamic>> _messages = [];
 
-  final List<Map<String, dynamic>> _messages = [
-    {
-      'sender': 'tutor',
-      'textEn': 'Good morning! Welcome to the airline check-in counter. May I please see your passport and booking reference?',
-      'textAr': 'صباح الخير! مرحباً بك في مكتب تسجيل الرحلات. هل يمكنني رؤية جواز سفرك ورمز الحجز؟',
-      'correction': null,
-      'suggestions': [
-        'Good morning! Here is my passport and e-ticket.',
-        'I would like to check in for my flight, please.',
-        'Can I request a window seat, please?',
-      ],
-    },
-  ];
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _initDefaultScenario();
+    });
+  }
+
+  void _initDefaultScenario() {
+    final onboarding = ref.read(onboardingProvider);
+    final hobby = onboarding.primaryHobby;
+    _setScenario(hobby, customHobby: onboarding.customHobbyText);
+  }
+
+  void _setScenario(String scenarioId, {String customHobby = ''}) {
+    setState(() {
+      _selectedScenario = scenarioId;
+      _messages.clear();
+
+      Map<String, dynamic> initialMessage;
+      switch (scenarioId) {
+        case 'football':
+          initialMessage = {
+            'sender': 'tutor',
+            'textEn': 'Coach says: Great tactical performance in the first half! What strategy should we focus on to secure the three points?',
+            'textAr': 'يقول المدرب: أداء تكتيكي رائع في الشوط الأول! ما هي الاستراتيجية التي يجب التركيز عليها لضمان النقاط الثلاث؟',
+            'correction': null,
+            'suggestions': [
+              'We should press higher on their defense.',
+              'Our midfielders need to control the tempo.',
+              'Let us rely on quick counter-attacks.',
+            ],
+          };
+          break;
+        case 'technology':
+          initialMessage = {
+            'sender': 'tutor',
+            'textEn': 'Lead Architect: Welcome to the code review! We found an issue with database concurrency in the offline cache. How should we refactor it?',
+            'textAr': 'كبير المهندسين: مرحباً بك في مراجعة الكود! وجدنا مشكلة في التزامن بقاعدة البيانات المؤقتة دون إنترنت. كيف ينبغي إعادة هيكلتها؟',
+            'correction': null,
+            'suggestions': [
+              'We can use an offline SQLite lock transaction.',
+              'Let us write unit tests for edge cases first.',
+              'I will optimize the asynchronous queries.',
+            ],
+          };
+          break;
+        case 'cooking':
+          initialMessage = {
+            'sender': 'tutor',
+            'textEn': 'Head Chef: Welcome to the kitchen! We are preparing the signature dish for tonight. How should we season the ingredients?',
+            'textAr': 'كبير الطهاة: مرحباً بك في المطبخ! نحن نعد الطبق الرئيسي الليلة. كيف ينبغي تتبيل المكونات؟',
+            'correction': null,
+            'suggestions': [
+              'We should add a pinch of sea salt and black pepper.',
+              'Let us marinate the meat for two hours first.',
+              'I will simmer the sauce on low heat.',
+            ],
+          };
+          break;
+        case 'cinema':
+          initialMessage = {
+            'sender': 'tutor',
+            'textEn': 'Film Critic: Welcome to our movie podcast! What did you think of the director’s visual storytelling and the cinematography in that film?',
+            'textAr': 'ناقد سينمائي: مرحباً بك في بودكاست السينما! ما رأيك في السرد البصري للمخرج والتصوير السينمائي في هذا الفيلم؟',
+            'correction': null,
+            'suggestions': [
+              'The cinematography and lighting were breathtaking.',
+              'The plot twist at the climax was totally unexpected.',
+              'The lead actor gave an Oscar-worthy performance.',
+            ],
+          };
+          break;
+        case 'gaming':
+          initialMessage = {
+            'sender': 'tutor',
+            'textEn': 'Squad Leader: Team, the championship finals match starts in 2 minutes! Are your keybinds ready and what is our drop zone?',
+            'textAr': 'قائد الفريق: يا شباب، نهائي البطولة يبدأ خلال دقيقتين! هل أزرار التحكم جاهزة وما هي منطقة هبوطنا؟',
+            'correction': null,
+            'suggestions': [
+              'My ping is low and my headset is ready.',
+              'Let us take high ground and secure loot early.',
+              'Watch my back while I heal!',
+            ],
+          };
+          break;
+        case 'business':
+          initialMessage = {
+            'sender': 'tutor',
+            'textEn': 'Managing Partner: Good morning! We are pitching our project to international investors this afternoon. How should we present our value proposition?',
+            'textAr': 'الشريك الإداري: صباح الخير! سنعرض مشروعنا على مستثمرين دوليين هذا المساء. كيف ينبغي أن نقدم القيمة الفريدة للمشروع؟',
+            'correction': null,
+            'suggestions': [
+              'We should highlight our solid return on investment.',
+              'Let us demonstrate our scalable offline architecture.',
+              'I have prepared a concise 5-minute presentation.',
+            ],
+          };
+          break;
+        case 'fitness':
+          initialMessage = {
+            'sender': 'tutor',
+            'textEn': 'Fitness Coach: Good morning! Today is high-intensity strength day. Have you stretched properly and how many reps are we aiming for?',
+            'textAr': 'مدرب اللياقة: صباح الخير! اليوم مخصص لتمارين القوة عالية الشدة. هل قمت بالإحماء وكم تكراراً نستهدف؟',
+            'correction': null,
+            'suggestions': [
+              'I am warmed up and ready for 4 sets of 12 reps.',
+              'Let us focus on proper lifting form and posture.',
+              'I will track my protein and hydration today.',
+            ],
+          };
+          break;
+        case 'custom':
+          initialMessage = {
+            'sender': 'tutor',
+            'textEn': 'Tutor: Welcome! I am excited to practice English with you in your passion: ${customHobby.isNotEmpty ? customHobby : "your favorite interest"}. What would you like to discuss today?',
+            'textAr': 'المعلم: مرحباً بك! أنا متحمس لممارسة الإنجليزية معك في شغفك المفضل. ما الذي ترغب بالتحدث عنه اليوم؟',
+            'correction': null,
+            'suggestions': [
+              'I want to learn essential vocabulary for my hobby.',
+              'Can you ask me a question about this topic?',
+              'Let us practice a realistic conversation.',
+            ],
+          };
+          break;
+        case 'travel':
+        default:
+          initialMessage = {
+            'sender': 'tutor',
+            'textEn': 'Airline Agent: Good morning! Welcome to the airport check-in counter. May I please inspect your passport and booking reference?',
+            'textAr': 'موظف الطيران: صباح الخير! مرحباً بك في مكتب تسجيل الرحلات. هل يمكنني فحص جواز سفرك ورمز الحجز؟',
+            'correction': null,
+            'suggestions': [
+              'Good morning! Here is my passport and e-ticket.',
+              'I would like to check in for my flight, please.',
+              'Can I request a window seat, please?',
+            ],
+          };
+          break;
+      }
+      _messages.add(initialMessage);
+    });
+  }
 
   @override
   void dispose() {
@@ -90,87 +223,117 @@ class _OfflineTutorScreenState extends State<OfflineTutorScreen> {
         'suggestions': null,
       });
 
-      // ردود محلية غنية حسب السيناريو النشط
-      String botEn = 'Thank you! I have checked your request.';
-      String botAr = 'شكراً لك! لقد تحققت من طلبك.';
-      List<String> nextSuggestions = [
-        'Could you tell me more about this?',
-        'Thank you for your assistance!',
-      ];
+      // ردود محلية غنية وفورية حسب الهواية والسيناريو دون إنترنت
+      String botEn;
+      String botAr;
+      List<String> nextSuggestions;
 
-      if (_selectedScenario == 'airport') {
+      final scenario = _selectedScenario ?? 'travel';
+      if (scenario == 'football') {
         if (_messages.length <= 3) {
-          botEn = 'I found your booking. Would you like to check any luggage today or only hand carry?';
-          botAr = 'وجدت حجزك. هل ترغب في شحن أي حقائب سفر اليوم أم أمتعة يدوية فقط؟';
+          botEn = 'Spot on analysis! If our wingers deliver accurate crosses into the penalty box, our striker will score for sure.';
+          botAr = 'تحليل دقيق في الصميم! إذا أرسل الأجنحة عرضيات دقيقة داخل منطقة الجزاء سيسجل مهاجمنا حتماً.';
           nextSuggestions = [
-            'Yes, I have one suitcase to check in.',
-            'Only this backpack, please.',
-            'Can I take a laptop bag inside the cabin?',
+            'Let us defend with high intensity!',
+            'What about substitutions for the second half?',
           ];
         } else {
-          botEn = 'Everything is confirmed! Here is your boarding pass. Gate 18 opens at 14:30. Have a safe flight!';
-          botAr = 'تم تأكيد كل شيء! إليك بطاقة صعود الطائرة. البوابة 18 تفتح عند الساعة 14:30. رحلة آمنة!';
-          nextSuggestions = ['Thank you very much!', 'Have a nice day!'];
+          botEn = 'Final whistle blows! That was a 2-1 victory. Fantastic teamwork and tactical discipline today!';
+          botAr = 'صافرة النهاية تنطلق! فوز ثمين 2-1. عمل جماعي وانضباط تكتيكي رائع اليوم!';
+          nextSuggestions = ['Three points secured!', 'Onto the next match!'];
         }
-      } else if (_selectedScenario == 'hotel') {
+      } else if (scenario == 'technology') {
         if (_messages.length <= 3) {
-          botEn = 'Welcome to the Grand Horizon Hotel. We have a deluxe double room reserved under your name. Breakfast is served from 7 to 10 AM.';
-          botAr = 'مرحباً بك في فندق جراند هورايزون. لدينا غرفة مزدوجة فاخرة محجوزة باسمك. الإفطار يُقدم من 7 إلى 10 صباحاً.';
+          botEn = 'Excellent approach. Applying atomic transactions in SQLite prevents race conditions during offline data sync.';
+          botAr = 'نهج ممتاز. تطبيق المعاملات الذرية في SQLite يمنع تعارض البيانات أثناء المزامنة أوفلاين.';
           nextSuggestions = [
-            'What time is checkout tomorrow?',
-            'Could I get the Wi-Fi password, please?',
-            'Is room service available 24 hours?',
+            'We will run benchmark tests.',
+            'The code is clean and passes all linter checks.',
           ];
         } else {
-          botEn = 'Here is your electronic room key for room 402 on the fourth floor. Elevators are to your right. Enjoy your stay!';
-          botAr = 'إليك مفتاح غرفتك الإلكتروني للغرفة 402 في الطابق الرابع. المصاعد على يمينك. إقامة ممتعة!';
-          nextSuggestions = ['Thank you, that is very helpful!', 'See you later!'];
+          botEn = 'All tests passed with 100% coverage. Pull request merged to main branch. Great engineering collaboration!';
+          botAr = 'اجتازت جميع الاختبارات بنسبة تغطية 100%. تم دمج طلب السحب في الفرع الرئيسي بنجاح!';
+          nextSuggestions = ['Deployment completed!', 'Ready for production!'];
         }
-      } else if (_selectedScenario == 'football') {
+      } else if (scenario == 'cooking') {
         if (_messages.length <= 3) {
-          botEn = 'Great match today! Our defense played very solid, but what do you think we need to improve for the next half?';
-          botAr = 'مباراة رائعة اليوم! خط دفاعنا كان متماسكاً جداً، لكن ما الذي تعتقد أننا بحاجة لتحسينه في الشوط الثاني؟';
+          botEn = 'Perfect technique! Letting the flavors blend slowly enhances the aroma and texture of the dish.';
+          botAr = 'تقنية مثالية! ترك النكهات تمتزج ببطء يعزز الرائحة وقوام الطبق.';
           nextSuggestions = [
-            'We need to create more counter-attack chances.',
-            'Our striker needs better passing from the midfield.',
-            'We should press higher on their wingers.',
+            'Garnish with fresh herbs before serving.',
+            'The presentation looks mouth-watering!',
           ];
         } else {
-          botEn = 'Agreed! If the midfielders keep possession and supply crosses to the penalty box, we will score for sure!';
-          botAr = 'متفق تماماً! إذا حافظ لاعبو الوسط على الاستحواذ وأرسلوا عرضيات لمنطقة الجزاء سنسجل حتماً!';
-          nextSuggestions = ['Let us win the three points!', 'Great tactical analysis!'];
+          botEn = 'The customers loved the meal! Five-star reviews across the board. You have genuine culinary talent!';
+          botAr = 'نال الطبق إعجاب الزبائن بشدة! تقييمات 5 نجوم. لديك موهبة طهي أصيلة!';
+          nextSuggestions = ['Bon appétit!', 'Ready for the next recipe!'];
         }
-      } else if (_selectedScenario == 'tech') {
+      } else if (scenario == 'cinema') {
         if (_messages.length <= 3) {
-          botEn = 'Hello engineer! I noticed a null pointer exception in the repository layer. How should we refactor the data flow?';
-          botAr = 'أهلاً يا مهندس! لاحظت استثناء مؤشر فارغ في طبقة المستودع. كيف ينبغي أن نعيد هيكلة تدفق البيانات؟';
+          botEn = 'I completely agree. The director’s use of natural lighting created an immersive and emotional atmosphere.';
+          botAr = 'أتفق معك تماماً. استخدام المخرج للإضاءة الطبيعية خلق أجواء غامرة ومؤثرة عاطفياً.';
           nextSuggestions = [
-            'We should add null safety checks and default fallbacks.',
-            'Let us write unit tests for the edge cases first.',
-            'We can cache the offline database queries.',
+            'The musical score added so much tension.',
+            'The climax left everyone speechless.',
           ];
         } else {
-          botEn = 'Spot on! Adding strict null checks and unit tests will make our offline database rock solid. Let us commit the code!';
-          botAr = 'بالضبط! إضافة فحوصات الأمان واختبارات الوحدة ستجعل قاعدة البيانات المحلية متينة جداً. دعنا نعتمد الكود!';
-          nextSuggestions = ['Commit and push changes!', 'Code review is approved.'];
+          botEn = 'This film will certainly go down as a modern classic. Outstanding critique and conversation!';
+          botAr = 'هذا العمل سيُصنف بالتأكيد كأحد الكلاسيكيات الحديثة. نقاش ونقد سينمائي راقٍ جداً!';
+          nextSuggestions = ['Can not wait for the sequel!', 'Great cinematic discussion!'];
+        }
+      } else if (scenario == 'gaming') {
+        if (_messages.length <= 3) {
+          botEn = 'Enemy squad spotted at 180 degrees south! Maintain cover and synchronize your abilities now!';
+          botAr = 'تم رصد فرقة العدو عند زاوية 180 جنوباً! حافظ على الساتر ونسق قدراتك الآن!';
+          nextSuggestions = [
+            'I am reloading and providing cover fire!',
+            'Flanking them from the left flank!',
+          ];
+        } else {
+          botEn = 'Victory Royale! Champion title secured! That was incredible coordination under pressure!';
+          botAr = 'انتصار ساحق! تم حسم لقب البطولة! كان تنسيقاً رائعاً تحت الضغط!';
+          nextSuggestions = ['GG well played!', 'Rank up achieved!'];
+        }
+      } else if (scenario == 'business') {
+        if (_messages.length <= 3) {
+          botEn = 'The investors are nodding in agreement. Emphasizing predictable unit economics and market growth was key.';
+          botAr = 'المستثمرون يومئون بالموافقة. التركيز على اقتصاديات الوحدة ونمو السوق كان عاملاً حاسماً.';
+          nextSuggestions = [
+            'Our competitive advantage is unique.',
+            'We are ready to execute our roadmap.',
+          ];
+        } else {
+          botEn = 'Term sheet signed! They committed full seed funding. Congratulations on closing the strategic deal!';
+          botAr = 'تم توقيع وثيقة الشروط! التزموا بتمويل الجولة كاملة. تهانينا على إتمام الصفقة الاستراتيجية!';
+          nextSuggestions = ['Onward and upward!', 'Excited for next quarter!'];
+        }
+      } else if (scenario == 'fitness') {
+        if (_messages.length <= 3) {
+          botEn = 'Keep your back straight and breathe out during the contraction. Consistent form builds strength safely.';
+          botAr = 'حافظ على استقامة ظهرك وازفر أثناء الانقباض العضلي. الأداء السليم يبني القوة بأمان.';
+          nextSuggestions = [
+            'Last rep was clean and strong!',
+            'Taking a 60-second rest before set two.',
+          ];
+        } else {
+          botEn = 'Workout crushed! You burned 450 calories and set a new personal record. Don’t forget post-workout protein!';
+          botAr = 'أكملت التمرين بنجاح باهر! حرقت 450 سعرة وحققت رقماً قياسياً جديداً. لا تنسَ بروتين الاستشفاء!';
+          nextSuggestions = ['Feeling energized!', 'Rest and recover for tomorrow!'];
         }
       } else {
-        // interview
+        // travel
         if (_messages.length <= 3) {
-          botEn = 'Welcome to the interview. Could you please briefly tell me about your background and strongest skills?';
-          botAr = 'مرحباً بك في المقابلة. هل يمكنك إخباري باختصار عن خلفيتك وأقوى مهاراتك؟';
+          botEn = 'Everything checks out! Would you prefer an aisle seat or a window seat near the front of the plane?';
+          botAr = 'كل البيانات سليمة! هل تفضل مقعداً بجانب الممر أم مقعداً بجانب النافذة قرب مقدمة الطائرة؟';
           nextSuggestions = [
-            'I have three years of experience building reliable software.',
-            'My greatest strength is problem-solving and self-learning.',
-            'I am very committed to writing clean and maintainable code.',
+            'A window seat, please.',
+            'An aisle seat would be ideal.',
+            'Is there any extra legroom available?',
           ];
         } else {
-          botEn = 'Impressive! You articulate your strengths clearly. Do you have any questions for us regarding the position?';
-          botAr = 'مبهر! أنت تعبر عن نقاط قوتك بوضوح. هل لديك أي أسئلة لنا بخصوص المنصب؟';
-          nextSuggestions = [
-            'What does a typical day look like in this role?',
-            'What are the main growth opportunities in the team?',
-          ];
+          botEn = 'Here is your boarding pass. Gate 18 is now boarding. Have a pleasant flight and enjoy your trip!';
+          botAr = 'إليك بطاقة الصعود للطائرة. الصعود جارٍ الآن عند البوابة 18. رحلة سعيدة واستمتع برحلتك!';
+          nextSuggestions = ['Thank you so much!', 'Have a great day!'];
         }
       }
 
@@ -183,6 +346,7 @@ class _OfflineTutorScreenState extends State<OfflineTutorScreen> {
       });
     });
 
+    // تمرير القائمة لأسفل تلقائياً
     Future.delayed(const Duration(milliseconds: 100), () {
       if (_scrollController.hasClients) {
         _scrollController.animateTo(
@@ -196,11 +360,16 @@ class _OfflineTutorScreenState extends State<OfflineTutorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final onboarding = ref.watch(onboardingProvider);
+    final activeHobbyKey = _selectedScenario ?? onboarding.primaryHobby;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: CustomTopBar(
         onMenuPressed: () => Navigator.of(context).pop(),
-        onRefreshPressed: () {},
+        onRefreshPressed: () {
+          _initDefaultScenario();
+        },
       ),
       body: SafeArea(
         child: Column(
@@ -253,23 +422,31 @@ class _OfflineTutorScreenState extends State<OfflineTutorScreen> {
               ),
             ),
 
-            // شريط اختيار السيناريو
+            // شريط اختيار السيناريو متكيف مع جميع الهوايات
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               color: AppColors.surfaceLight,
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    _buildScenarioChip('airport', '✈️ في المطار'),
-                    const SizedBox(width: 8),
-                    _buildScenarioChip('hotel', '🏨 في الفندق'),
-                    const SizedBox(width: 8),
+                    _buildScenarioChip('travel', '✈️ السفر والمطارات'),
+                    const SizedBox(width: 6),
                     _buildScenarioChip('football', '⚽ كرة القدم والتكتيك'),
-                    const SizedBox(width: 8),
-                    _buildScenarioChip('tech', '💻 التقنية والبرمجة'),
-                    const SizedBox(width: 8),
-                    _buildScenarioChip('interview', '💼 مقابلة عمل'),
+                    const SizedBox(width: 6),
+                    _buildScenarioChip('technology', '💻 التقنية والبرمجة'),
+                    const SizedBox(width: 6),
+                    _buildScenarioChip('cooking', '🍳 الطبخ والمأكولات'),
+                    const SizedBox(width: 6),
+                    _buildScenarioChip('cinema', '🎬 السينما والأفلام'),
+                    const SizedBox(width: 6),
+                    _buildScenarioChip('gaming', '🎮 ألعاب الفيديو'),
+                    const SizedBox(width: 6),
+                    _buildScenarioChip('business', '💼 الأعمال والوظيفة'),
+                    const SizedBox(width: 6),
+                    _buildScenarioChip('fitness', '🏋️‍♂️ اللياقة والجيم'),
+                    const SizedBox(width: 6),
+                    _buildScenarioChip('custom', '✨ هواية خاصة'),
                   ],
                 ),
               ),
@@ -284,69 +461,94 @@ class _OfflineTutorScreenState extends State<OfflineTutorScreen> {
                 separatorBuilder: (_, __) => const SizedBox(height: 12),
                 itemBuilder: (context, index) {
                   final msg = _messages[index];
-                  final isTutor = msg['sender'] == 'tutor';
+                  final isUser = msg['sender'] == 'user';
 
                   return Align(
-                    alignment: isTutor ? Alignment.centerRight : Alignment.centerLeft,
+                    alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
                     child: Container(
-                      constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.84),
+                      constraints: BoxConstraints(
+                        maxWidth: MediaQuery.of(context).size.width * 0.85,
+                      ),
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: isTutor ? AppColors.surface : AppColors.primaryTurquoiseGlow,
-                        borderRadius: BorderRadius.circular(18),
+                        color: isUser ? const Color(0xFF142436) : AppColors.surface,
+                        borderRadius: BorderRadius.only(
+                          topLeft: const Radius.circular(16),
+                          topRight: const Radius.circular(16),
+                          bottomLeft: Radius.circular(isUser ? 16 : 4),
+                          bottomRight: Radius.circular(isUser ? 4 : 16),
+                        ),
                         border: Border.all(
-                          color: isTutor ? AppColors.border : AppColors.primaryTurquoise.withOpacity(0.4),
+                          color: isUser ? AppColors.primaryTurquoise : AppColors.border,
                         ),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          // صف رأس الفقاعة
                           Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            mainAxisSize: MainAxisSize.min,
                             children: [
+                              Icon(
+                                isUser ? Icons.person_rounded : Icons.smart_toy_rounded,
+                                color: isUser ? AppColors.primaryTurquoise : AppColors.accentTeal,
+                                size: 14,
+                              ),
+                              const SizedBox(width: 6),
                               Text(
-                                isTutor ? '🤖 المعلم الذكي أوفلاين' : '👤 أنت',
+                                isUser ? 'أنت' : 'AI Tutor',
                                 style: TextStyle(
-                                  color: isTutor ? AppColors.primaryTurquoise : AppColors.textWhite,
-                                  fontSize: 11,
+                                  color: isUser ? AppColors.primaryTurquoise : AppColors.accentTeal,
+                                  fontSize: 10,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              IconButton(
-                                constraints: const BoxConstraints(),
-                                padding: EdgeInsets.zero,
-                                onPressed: () {
-                                  OfflineTtsService().speak(msg['textEn'] as String);
-                                },
-                                icon: const Icon(Icons.volume_up_rounded, color: AppColors.primaryTurquoise, size: 16),
-                              ),
+                              const Spacer(),
+                              if (!isUser && msg['textEn'] != null)
+                                InkWell(
+                                  onTap: () => OfflineTtsService().speak(msg['textEn'] as String),
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: const Padding(
+                                    padding: EdgeInsets.all(4.0),
+                                    child: Icon(Icons.volume_up_rounded, color: AppColors.primaryTurquoise, size: 16),
+                                  ),
+                                ),
                             ],
                           ),
                           const SizedBox(height: 6),
+
+                          // النص الإنجليزي
                           Text(
                             msg['textEn'] as String,
                             style: const TextStyle(
                               color: AppColors.textWhite,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
                               fontFamily: 'Roboto',
+                              fontWeight: FontWeight.w500,
+                              height: 1.4,
                             ),
                           ),
+
+                          // الترجمة العربية للـ Tutor
                           if (msg['textAr'] != null) ...[
                             const SizedBox(height: 4),
                             Text(
                               msg['textAr'] as String,
-                              style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                              style: const TextStyle(
+                                color: AppColors.textMuted,
+                                fontSize: 11,
+                                height: 1.3,
+                              ),
                             ),
                           ],
 
-                          // تنبيه التصحيح النحوي الفوري
+                          // التنبيه النحوي الذكي الفوري إن وجد خطأ
                           if (msg['correction'] != null) ...[
                             const SizedBox(height: 8),
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: const Color(0x22FFB703),
+                                color: const Color(0xFF23180D),
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(color: AppColors.accentAmber),
                               ),
@@ -445,21 +647,12 @@ class _OfflineTutorScreenState extends State<OfflineTutorScreen> {
     final isSelected = _selectedScenario == id;
     return InkWell(
       onTap: () {
-        setState(() {
-          _selectedScenario = id;
-          _messages.clear();
-          _messages.add({
-            'sender': 'tutor',
-            'textEn': 'Hello! Let us begin our role-play conversation in $label. How can I help you today?',
-            'textAr': 'مرحباً! لنبدأ محادثة لعب الأدوار في $label. كيف يمكنني مساعدتك اليوم؟',
-            'correction': null,
-            'suggestions': ['Good day! Nice to meet you.', 'I am ready to practice!'],
-          });
-        });
+        final onboarding = ref.read(onboardingProvider);
+        _setScenario(id, customHobby: onboarding.customHobbyText);
       },
       borderRadius: BorderRadius.circular(20),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
           color: isSelected ? AppColors.primaryTurquoise : AppColors.background,
           borderRadius: BorderRadius.circular(20),

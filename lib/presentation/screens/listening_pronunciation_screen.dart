@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/services/offline_tts_service.dart';
+import '../providers/onboarding_provider.dart';
 import '../widgets/custom_top_bar.dart';
 
 /// الشاشة 12: شاشة الاستماع والنطق (Listening & Pronunciation Screen)
-/// تدعم الاستماع بسرعات متعددة (0.8x, 1.0x) وعرض المقاطع الصوتية والنطق الصحيح
-class ListeningPronunciationScreen extends StatefulWidget {
+/// تدعم الاستماع بسرعات متعددة (0.8x, 1.0x, 1.2x) وعرض المقاطع الصوتية والنطق الصحيح حسب الهواية
+class ListeningPronunciationScreen extends ConsumerStatefulWidget {
   const ListeningPronunciationScreen({super.key});
 
   @override
-  State<ListeningPronunciationScreen> createState() => _ListeningPronunciationScreenState();
+  ConsumerState<ListeningPronunciationScreen> createState() => _ListeningPronunciationScreenState();
 }
 
-class _ListeningPronunciationScreenState extends State<ListeningPronunciationScreen> {
+class _ListeningPronunciationScreenState extends ConsumerState<ListeningPronunciationScreen> {
   double _speed = 1.0;
   bool _isPlaying = false;
   int _activeItemIndex = 0;
@@ -58,7 +60,13 @@ class _ListeningPronunciationScreenState extends State<ListeningPronunciationScr
 
   @override
   Widget build(BuildContext context) {
-    final activeSample = _audioSamples[_activeItemIndex];
+    final onboarding = ref.watch(onboardingProvider);
+    final hobbyContent = onboarding.activeHobbyContent;
+    final samples = [
+      ...hobbyContent.listeningSamples,
+      ..._audioSamples.where((s) => !hobbyContent.listeningSamples.any((hs) => hs['sentenceEn'] == s['sentenceEn'])),
+    ];
+    final activeSample = samples[_activeItemIndex.clamp(0, samples.length - 1)];
 
     return Scaffold(
       backgroundColor: AppColors.background,

@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/services/offline_tts_service.dart';
+import '../providers/onboarding_provider.dart';
 import '../widgets/custom_top_bar.dart';
 import '../widgets/isometric_pitch_widget.dart';
 
 /// الشاشة 11: شاشة مراجعة الكلمات المتباعدة (Spaced Repetition / Leitner Screen)
-/// تدعم تقليب البطاقة الفلاشية، والصناديق الخمسة، وعند اكتمال المراجعة تعرض الملعب 3D الآيزومتري من الصورة 1
-class SpacedRepetitionScreen extends StatefulWidget {
+/// تدعم تقليب البطاقة الفلاشية، والصناديق الخمسة حسب الهواية، وعند اكتمال المراجعة تعرض الملعب 3D الآيزومتري
+class SpacedRepetitionScreen extends ConsumerStatefulWidget {
   const SpacedRepetitionScreen({super.key});
 
   @override
-  State<SpacedRepetitionScreen> createState() => _SpacedRepetitionScreenState();
+  ConsumerState<SpacedRepetitionScreen> createState() => _SpacedRepetitionScreenState();
 }
 
-class _SpacedRepetitionScreenState extends State<SpacedRepetitionScreen> {
+class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen> {
   int _activeBox = 2;
   bool _isFlipped = false;
   int _currentCardIdx = 0;
@@ -226,7 +228,9 @@ class _SpacedRepetitionScreenState extends State<SpacedRepetitionScreen> {
   }
 
   Widget _buildFlashcardView() {
-    final card = _dueCards[_currentCardIdx % _dueCards.length];
+    final hobbyContent = ref.watch(onboardingProvider).activeHobbyContent;
+    final dueCards = hobbyContent.flashcards.isNotEmpty ? hobbyContent.flashcards : _dueCards;
+    final card = dueCards[_currentCardIdx % dueCards.length];
 
     return Column(
       children: [

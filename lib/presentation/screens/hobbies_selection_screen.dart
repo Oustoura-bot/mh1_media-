@@ -5,7 +5,9 @@ import '../../core/theme/app_theme.dart';
 import '../providers/navigation_provider.dart';
 import '../providers/onboarding_provider.dart';
 
-/// شاشة اختيار الهوايات: السفر، كرة القدم، التكنولوجيا، مع إمكانية كتابة هواية مخصصة
+import '../../core/services/curriculum_service.dart';
+
+/// شاشة اختيار الهوايات: السفر، كرة القدم، التكنولوجيا، الطبخ، السينما، الألعاب، الأعمال، اللياقة، مع كتابة هواية مخصصة
 class HobbiesSelectionScreen extends ConsumerStatefulWidget {
   const HobbiesSelectionScreen({super.key});
 
@@ -27,26 +29,7 @@ class _HobbiesSelectionScreenState extends ConsumerState<HobbiesSelectionScreen>
     final onboarding = ref.watch(onboardingProvider);
     final notifier = ref.read(onboardingProvider.notifier);
 
-    final hobbies = [
-      {
-        'key': 'travel',
-        'title': 'السفر والسياحة',
-        'sub': 'المطار، الفندق، التذاكر والمدن العالمية',
-        'icon': Icons.flight_rounded,
-      },
-      {
-        'key': 'football',
-        'title': 'كرة القدم والرياضة',
-        'sub': 'الملعب، الفرق، أهداف المباريات والتحليل',
-        'icon': Icons.sports_soccer_rounded,
-      },
-      {
-        'key': 'technology',
-        'title': 'التكنولوجيا والبرمجة',
-        'sub': 'الحاسوب، التطبيقات، الإنترنت والذكاء الاصطناعي',
-        'icon': Icons.terminal_rounded,
-      },
-    ];
+    final hobbies = CurriculumService.allAvailableHobbies;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -218,7 +201,11 @@ class _HobbiesSelectionScreenState extends ConsumerState<HobbiesSelectionScreen>
                       ),
                       onPressed: () {
                         ref.read(onboardingStepProvider.notifier).state = OnboardingStep.placementTestIntro;
-                        context.push('/placement-test');
+                        try {
+                          context.push('/placement-test');
+                        } catch (_) {
+                          context.go('/placement-test');
+                        }
                       },
                       child: const Text(
                         'بدء اختبار تحديد المستوى (30 سؤال)',

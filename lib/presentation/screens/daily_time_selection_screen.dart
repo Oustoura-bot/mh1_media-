@@ -161,7 +161,11 @@ class DailyTimeSelectionScreen extends ConsumerWidget {
                   ),
                   onPressed: () {
                     ref.read(onboardingStepProvider.notifier).state = OnboardingStep.goal;
-                    context.push('/goal');
+                    try {
+                      context.push('/goal');
+                    } catch (_) {
+                      context.go('/goal');
+                    }
                   },
                   child: const Text(
                     'التالي: اختيار هدف التعلم',

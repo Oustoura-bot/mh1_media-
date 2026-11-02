@@ -164,7 +164,11 @@ class WelcomeScreen extends ConsumerWidget {
                       ),
                       onPressed: () {
                         ref.read(onboardingStepProvider.notifier).state = OnboardingStep.duration;
-                        context.push('/duration');
+                        try {
+                          context.push('/duration');
+                        } catch (_) {
+                          context.go('/duration');
+                        }
                       },
                       child: const Text(
                         'ابدأ تخصيص خطتك',

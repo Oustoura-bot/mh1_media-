@@ -2,13 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/enums/cefr_level.dart';
 import '../../core/enums/learning_goal_type.dart';
 import '../../core/algorithms/cefr_prediction_engine.dart';
+import '../../core/services/curriculum_service.dart';
 
 class OnboardingState {
   final int selectedDays; // 14, 30, 60, 90
   final int selectedDailyMinutes; // 5, 10, 15, 20, 30, 45, 60
   final LearningGoalType selectedGoal;
   final String customGoalText;
-  final List<String> selectedHobbies; // travel, football, tech, etc.
+  final List<String> selectedHobbies; // travel, football, technology, cooking, cinema, gaming, business, fitness
   final String customHobbyText;
   final CefrLevel currentLevel;
   final CefrLevel targetLevel;
@@ -23,6 +24,13 @@ class OnboardingState {
     this.currentLevel = CefrLevel.preA1,
     this.targetLevel = CefrLevel.b1,
   });
+
+  String get primaryHobby => selectedHobbies.isNotEmpty ? selectedHobbies.first : 'travel';
+
+  HobbyLessonContent get activeHobbyContent => CurriculumService.getContentForHobby(
+        primaryHobby,
+        customHobbyText: customHobbyText,
+      );
 
   OnboardingState copyWith({
     int? selectedDays,
