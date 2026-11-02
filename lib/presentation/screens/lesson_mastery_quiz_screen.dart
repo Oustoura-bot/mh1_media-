@@ -53,7 +53,7 @@ class _LessonMasteryQuizScreenState extends ConsumerState<LessonMasteryQuizScree
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'السؤال ${_currentQuestionIndex + 1} من ${_questions.length}',
+                    'السؤال ${_currentQuestionIndex + 1} من ${questions.length}',
                     style: const TextStyle(
                       color: AppColors.primaryTurquoise,
                       fontWeight: FontWeight.bold,

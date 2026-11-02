@@ -13,6 +13,7 @@ class AppColors {
   static const Color primaryTurquoise = Color(0xFF00E5B0);
   static const Color primaryTurquoiseHover = Color(0xFF00C799);
   static const Color primaryTurquoiseGlow = Color(0x3300E5B0);
+  static const Color accentTeal = Color(0xFF00E5B0);
 
   // الألوان الثانوية
   static const Color accentAmber = Color(0xFFFFB703);

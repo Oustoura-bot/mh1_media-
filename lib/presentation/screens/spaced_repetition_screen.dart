@@ -185,7 +185,6 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
           width: 220,
           height: 180,
           child: IsometricPitchWidget(
-            ballAnimValue: 0.8,
             showText: false,
           ),
         ),
