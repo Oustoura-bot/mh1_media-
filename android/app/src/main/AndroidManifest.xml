@@ -1,5 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     package="com.englishjourney.english_journey_60">
+
+    <uses-sdk
+        android:minSdkVersion="24"
+        android:targetSdkVersion="35"
+        tools:overrideLibrary="com.eyedeadevelopment.fluttertts" />
 
     <!-- Permissions for Offline Audio, Speech & Storage -->
     <uses-permission android:name="android.permission.INTERNET"/>
