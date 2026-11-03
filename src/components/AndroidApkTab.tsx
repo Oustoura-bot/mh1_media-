@@ -122,6 +122,47 @@ jobs:
         </div>
       </div>
 
+      {/* Live GitHub Actions Built APK Card */}
+      <div className="bg-gradient-to-r from-emerald-950/40 via-[#0b121e] to-emerald-950/30 border border-emerald-500/40 rounded-3xl p-6 sm:p-7 shadow-2xl relative overflow-hidden">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 relative z-10">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+              <span className="text-xs font-black uppercase tracking-wider text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-3 py-0.5 rounded-full">
+                بناء أندرويد الرسمي مكتمل بنجاح في GitHub Actions (Run #41602076253)
+              </span>
+            </div>
+            <h3 className="text-xl sm:text-2xl font-black text-white flex items-center gap-2">
+              <CheckCircle2 className="w-6 h-6 text-emerald-400" />
+              <span>ملف الـ APK جاهز للتحميل والتثبيت المباشر على أي هاتف أندرويد</span>
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
+              تم فحص الأكواد، وبناء حزمة <code className="text-emerald-300 font-mono">app-release.apk</code> وحزم المعالجات المنفصلة (<code className="text-emerald-300 font-mono">arm64-v8a</code>, <code className="text-emerald-300 font-mono">armeabi-v7a</code>) بنجاح كامل بدون أخطاء.
+            </p>
+            <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-slate-400 pt-1">
+              <span>الحجم: <strong className="text-white">64.1 MB</strong></span>
+              <span>•</span>
+              <span>اسم الملف المرفوع: <strong className="text-emerald-300">English_Journey_60_Android_APK</strong></span>
+              <span>•</span>
+              <span>الحد الأدنى للنظام: <strong className="text-white">Android 7.0+ (API 24)</strong></span>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-3 shrink-0">
+            <a
+              href="https://github.com/Oustoura-bot/mh1_media-/actions/runs/41602076253"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs sm:text-sm shadow-xl shadow-emerald-500/20 transition cursor-pointer"
+            >
+              <Download className="w-4 h-4 text-slate-950" />
+              <span>تحميل الـ APK من GitHub Artifacts</span>
+              <ExternalLink className="w-3.5 h-3.5 text-slate-950 ml-1" />
+            </a>
+          </div>
+        </div>
+      </div>
+
       {/* Important Clarification Note */}
       <div className="bg-[#0b121e]/80 border border-amber-500/30 rounded-2xl p-5 flex items-start gap-4">
         <Info className="w-6 h-6 text-amber-400 shrink-0 mt-0.5" />

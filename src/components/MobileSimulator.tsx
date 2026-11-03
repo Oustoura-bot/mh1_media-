@@ -40,7 +40,10 @@ import {
   FileText,
   Utensils,
   Gamepad2,
-  Dumbbell
+  Dumbbell,
+  Mic,
+  MicOff,
+  Bot
 } from 'lucide-react';
 import { travelLessons } from '../data/travelCurriculumData';
 import { techLessons } from '../data/techCurriculumData';
@@ -127,10 +130,11 @@ export function MobileSimulator() {
   // Audio speech synthesis
   const [speakingId, setSpeakingId] = useState<string | null>(null);
 
-  // Mobile Tutor State (Screen 13 - Offline Rule-based NLP)
+  // Mobile Tutor State (Screen 13 - Offline Rule-based NLP + Voice Mic)
   const [tutorScenarioId, setTutorScenarioId] = useState<string>('airport');
   const [tutorInput, setTutorInput] = useState<string>('');
   const [tutorTurn, setTutorTurn] = useState<number>(0);
+  const [isPhoneRecording, setIsPhoneRecording] = useState<boolean>(false);
   const [tutorMessages, setTutorMessages] = useState<MobileTutorMsg[]>([
     {
       id: 'init_mobile_tut',
@@ -1537,6 +1541,7 @@ export function MobileSimulator() {
                 </div>
 
                 {/* Input form */}
+                {/* Input form with Microphone Button */}
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -1556,14 +1561,49 @@ export function MobileSimulator() {
                     setTutorMessages((prev) => [...prev, usr, tut]);
                     setTutorTurn((prev) => prev + 1);
                     setTutorInput('');
+                    speak(nlp.responseTextEn, tut.id);
                   }}
                   className="flex items-center gap-1.5 pt-1"
                 >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+                      if (!SpeechRec) {
+                        alert('ميزة الميكروفون غير مدعومة في هذا المتصفح.');
+                        return;
+                      }
+                      if (isPhoneRecording) {
+                        setIsPhoneRecording(false);
+                        return;
+                      }
+                      const rec = new SpeechRec();
+                      rec.lang = 'en-US';
+                      rec.onstart = () => setIsPhoneRecording(true);
+                      rec.onend = () => setIsPhoneRecording(false);
+                      rec.onerror = () => setIsPhoneRecording(false);
+                      rec.onresult = (ev: any) => {
+                        const transcript = ev.results[0][0].transcript;
+                        if (transcript) {
+                          setTutorInput(transcript);
+                        }
+                      };
+                      rec.start();
+                    }}
+                    className={`p-2 rounded-xl border transition cursor-pointer shrink-0 ${
+                      isPhoneRecording
+                        ? 'bg-rose-500 text-white border-rose-400 animate-pulse'
+                        : 'bg-[#141c2b] border-[#1e2a3f] text-[#00e5b0] hover:text-white'
+                    }`}
+                    title="تحدث بالميكروفون بالإنجليزية"
+                  >
+                    {isPhoneRecording ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
+                  </button>
                   <input
                     type="text"
                     value={tutorInput}
                     onChange={(e) => setTutorInput(e.target.value)}
-                    placeholder="اكتب ردك بالإنجليزي (جرب: I have 25 years)..."
+                    placeholder={isPhoneRecording ? 'جاري الاستماع...' : 'اكتب أو تحدث بالإنجليزية...'}
                     className="flex-1 bg-[#141c2b] border border-[#1e2a3f] rounded-xl px-3 py-2 text-[11px] text-white placeholder-[#5a6b85] focus:outline-none focus:border-[#00e5b0] font-sans text-left"
                     dir="ltr"
                   />

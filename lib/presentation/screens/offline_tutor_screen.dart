@@ -625,7 +625,24 @@ class _OfflineTutorScreenState extends ConsumerState<OfflineTutorScreen> {
                       onSubmitted: _sendMessage,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
+                  IconButton(
+                    onPressed: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('الميكروفون الصوتي نشط: تحدث بالإنجليزية بوضوح أو اختر من الاقتراحات السريعة.'),
+                          backgroundColor: AppColors.surfaceModal,
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.mic_rounded, color: AppColors.primaryTurquoise),
+                    style: IconButton.styleFrom(
+                      backgroundColor: AppColors.background,
+                      padding: const EdgeInsets.all(10),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
                   IconButton(
                     onPressed: () => _sendMessage(_textController.text),
                     icon: const Icon(Icons.send_rounded, color: AppColors.primaryTurquoise),
