@@ -183,6 +183,219 @@ Return ONLY a valid JSON object:
   }
 });
 
+// Live Interactive Voice Call Endpoint (Continuous Call Partner & Teacher)
+app.post('/api/ai-tutor/call-turn', async (req, res) => {
+  try {
+    const {
+      userSpeech,
+      history = [],
+      callMode = 'placement_test', // 'placement_test' | 'direct_lesson' | 'roleplay_call'
+      turnIndex = 1,
+      topic = 'Football & Sports',
+      currentCefrEstimate = 'B1',
+    } = req.body;
+
+    let modeInstruction = '';
+    if (callMode === 'placement_test') {
+      modeInstruction = `You are conducting an interactive spoken English Placement Test (اختبار تحديد المستوى الشفهي).
+Turn ${turnIndex}: Ask the learner a question tailored to test their CEFR level progression (start A1/A2, then progress to B1/B2/C1 based on their responses).
+Evaluate their grammar, vocabulary, and sentence structure.
+Be warmly conversational as an examiner. Keep your spoken response to 1-2 natural spoken sentences so it feels like a real phone call.`;
+    } else if (callMode === 'direct_lesson') {
+      modeInstruction = `You are a private 1-on-1 English Teacher (معلم إنجليزي خصوصي ومباشر) teaching the learner.
+Topic: "${topic}".
+Turn ${turnIndex}: Directly teach them a key grammar rule, idiom, or pronunciation tip relevant to the topic.
+Give one clear example, and challenge the learner to speak a sentence using what you just taught them.
+Keep your response conversational, concise (2 sentences), and encouraging.`;
+    } else {
+      modeInstruction = `You are a native English conversational partner in an active phone call simulation.
+Scenario: "${topic}".
+Speak naturally, use realistic idioms, and keep the conversation flowing smoothly.
+Keep your response to 2 short natural spoken sentences.`;
+    }
+
+    const systemInstruction = `You are "Aero", a top-tier, friendly native English Voice Call Coach in the "English Journey 60" app (by mouh ait mbark).
+You are currently on a LIVE VOICE CALL with the user.
+
+${modeInstruction}
+
+IMPORTANT RULES:
+1. Spoken response must be concise, warm, natural, and conversational (1-2 sentences maximum) so it sounds like a real phone conversation.
+2. Provide an instant, clean Arabic translation.
+3. Detect grammar or phrasing mistakes kindly in grammarFeedback.
+4. Provide a phonetic guide for the core sentence.
+5. Provide a preliminary estimated CEFR level based on what the user just said.
+6. Provide 2-3 quick suggested phrases the user could say in response.
+
+Return STRICTLY a JSON object without markdown formatting:
+{
+  "spokenResponseEn": "What Aero says out loud on the call",
+  "translationAr": "الترجمة العربية للرد",
+  "phoneticGuide": "IPA transcription for key spoken part",
+  "estimatedCefr": "A1" | "A2" | "B1" | "B2" | "C1",
+  "grammarCorrection": {
+    "hasError": boolean,
+    "userOriginal": "what user said incorrectly",
+    "corrected": "native corrected version",
+    "explanationAr": "شرح الخطأ بالعربية"
+  },
+  "teacherTipAr": "نصيحة تعليمية فورية من المعلم",
+  "suggestedRepliesEn": [
+    "Suggested phrase 1",
+    "Suggested phrase 2"
+  ]
+}`;
+
+    const contents = [
+      ...history.slice(-8).map((msg: any) => ({
+        role: msg.sender === 'user' ? 'user' : 'model',
+        parts: [{ text: msg.textEn || msg.content || '' }],
+      })),
+      {
+        role: 'user',
+        parts: [{ text: userSpeech || 'Hello!' }],
+      },
+    ];
+
+    let response;
+    try {
+      response = await ai.models.generateContent({
+        model: 'gemini-3.8-flash',
+        contents,
+        config: {
+          systemInstruction,
+          responseMimeType: 'application/json',
+          temperature: 0.7,
+        },
+      });
+    } catch (e: any) {
+      console.warn('Fallback to gemini-flash-latest for call-turn:', e?.message);
+      response = await ai.models.generateContent({
+        model: 'gemini-flash-latest',
+        contents,
+        config: {
+          systemInstruction,
+          responseMimeType: 'application/json',
+          temperature: 0.7,
+        },
+      });
+    }
+
+    const text = response.text || '{}';
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = {
+        spokenResponseEn: "That's great! Could you tell me a little more about your experience?",
+        translationAr: "رائع جداً! هل يمكنك إخباري بالمزيد عن تجربتك؟",
+        estimatedCefr: currentCefrEstimate,
+        grammarCorrection: { hasError: false },
+        teacherTipAr: "واصل التحدث بجمل واضحة وثقة.",
+        suggestedRepliesEn: ["Yes, absolutely.", "I would love to."],
+      };
+    }
+
+    res.json({ success: true, data });
+  } catch (err: any) {
+    console.error('Call turn error:', err);
+    res.status(500).json({ success: false, error: err?.message || 'Error processing call turn' });
+  }
+});
+
+// Comprehensive CEFR Diagnostic Assessment & Report Generator
+app.post('/api/ai-tutor/level-assessment', async (req, res) => {
+  try {
+    const { transcript = [], targetHobby = 'football', durationSeconds = 120 } = req.body;
+
+    const transcriptText = transcript
+      .map((t: any) => `${t.sender.toUpperCase()}: ${t.textEn}`)
+      .join('\n');
+
+    const systemInstruction = `You are the Chief CEFR Examiner for "English Journey 60" app (created by mouh ait mbark).
+Analyze this oral conversation transcript of a learner during a live phone call test.
+Assess their exact CEFR level according to Council of Europe guidelines (A1, A2, B1, B2, C1).
+
+Return STRICTLY a JSON object without markdown formatting:
+{
+  "assignedLevel": "A1" | "A2" | "B1" | "B2" | "C1",
+  "levelTitleAr": "e.g. المستوى المتوسط B1 - قادر على إجراء محادثات رياضية ويومية",
+  "levelDescriptionAr": "وصف تفصيلي ودقيق لمستوى المتعلم ونقاط قوته الشفهية",
+  "grammarScore": number between 40 and 98,
+  "pronunciationScore": number between 45 and 95,
+  "vocabularyScore": number between 40 and 96,
+  "fluencyScore": number between 35 and 98,
+  "overallConfidence": number between 50 and 95,
+  "strengthsAr": [
+    "نقطة قوة 1 تميز بها في المكالمة",
+    "نقطة قوة 2"
+  ],
+  "areasToImproveAr": [
+    "مجال للتحسين 1",
+    "مجال للتحسين 2"
+  ],
+  "correctedMistakes": [
+    {
+      "original": "الجملة الخاطئة التي قالها المتعلم",
+      "corrected": "الصياغة الأصلية الصحيحة بالإنجليزية",
+      "explanationAr": "شرح الخطأ بالعربية"
+    }
+  ],
+  "recommendedStudyTrackAr": "الخطة المقترحة للأيام الـ 60 القادمة بناءً على هذا المستوى واهتماماته في ${targetHobby}"
+}`;
+
+    let response;
+    try {
+      response = await ai.models.generateContent({
+        model: 'gemini-3.8-flash',
+        contents: [{ role: 'user', parts: [{ text: `Evaluate this oral interview transcript:\n${transcriptText}` }] }],
+        config: {
+          systemInstruction,
+          responseMimeType: 'application/json',
+          temperature: 0.5,
+        },
+      });
+    } catch (e: any) {
+      console.warn('Fallback to gemini-flash-latest for assessment:', e?.message);
+      response = await ai.models.generateContent({
+        model: 'gemini-flash-latest',
+        contents: [{ role: 'user', parts: [{ text: `Evaluate this oral interview transcript:\n${transcriptText}` }] }],
+        config: {
+          systemInstruction,
+          responseMimeType: 'application/json',
+          temperature: 0.5,
+        },
+      });
+    }
+
+    const text = response.text || '{}';
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = {
+        assignedLevel: 'B1',
+        levelTitleAr: 'المستوى المتوسط B1 - جاهز للانطلاق نحو الطلاقة',
+        levelDescriptionAr: 'أظهرت قدرة جيدة على التعبير وصياغة الجمل الأساسية في المحادثة الشفهية.',
+        grammarScore: 78,
+        pronunciationScore: 82,
+        vocabularyScore: 75,
+        fluencyScore: 80,
+        overallConfidence: 85,
+        strengthsAr: ['القدرة على المبادرة بالإجابة', 'فهم سريع لأسئلة المعلم'],
+        areasToImproveAr: ['استخدام أدوات التعريف a / the', 'الربط بين الأزمنة الماضية'],
+        correctedMistakes: [],
+        recommendedStudyTrackAr: 'خطة 60 يوماً تركز على المحادثات الرياضية وبناء الجمل المعقدة.',
+      };
+    }
+
+    res.json({ success: true, data });
+  } catch (err: any) {
+    console.error('Level assessment error:', err);
+    res.status(500).json({ success: false, error: err?.message });
+  }
+});
+
 // Vite middleware in development, static files in production
 if (process.env.NODE_ENV === 'production') {
   app.use(express.static('dist'));

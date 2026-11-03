@@ -14,6 +14,7 @@ import { ContentPreviewTab } from './components/ContentPreviewTab';
 import { Phase4NavigationTab } from './components/Phase4NavigationTab';
 import { Phase2FlutterCodeTab } from './components/Phase2FlutterCodeTab';
 import { AiSpeakingAgentTab } from './components/AiSpeakingAgentTab';
+import { AiLiveCallTab } from './components/AiLiveCallTab';
 import {
   CheckCircle2,
   ShieldCheck,
@@ -28,11 +29,12 @@ import {
   Bot,
   Flame,
   Zap,
-  Download
+  Download,
+  PhoneCall
 } from 'lucide-react';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<string>('ai_speaking_agent');
+  const [activeTab, setActiveTab] = useState<string>('ai_live_call');
 
   return (
     <div className="min-h-screen bg-[#070a12] text-[#f1f5f9] flex flex-col font-['Cairo',sans-serif]">
@@ -113,6 +115,17 @@ export default function App() {
           <div className="flex flex-wrap items-center gap-2 mt-6 pt-5 border-t border-[#1f2b42]/80">
             <span className="text-xs text-[#8b9bb4] font-bold">انتقال سريع:</span>
             <button
+              onClick={() => setActiveTab('ai_live_call')}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                activeTab === 'ai_live_call'
+                  ? 'bg-gradient-to-r from-[#00e5b0] to-emerald-400 text-slate-950 font-black shadow-lg shadow-[#00e5b0]/30'
+                  : 'bg-[#141f33] text-[#8b9bb4] hover:text-white border border-[#1f2b42]'
+              }`}
+            >
+              <PhoneCall className="w-3.5 h-3.5" />
+              <span>📞 مكالمة مباشرة مع AI (اختبار وتدريس)</span>
+            </button>
+            <button
               onClick={() => setActiveTab('ai_speaking_agent')}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
                 activeTab === 'ai_speaking_agent'
@@ -121,7 +134,7 @@ export default function App() {
               }`}
             >
               <Bot className="w-3.5 h-3.5" />
-              <span>🎙️ المساعد الصوتي الذكي (Aero)</span>
+              <span>🎙️ المساعد الصوتي (Aero)</span>
             </button>
             <button
               onClick={() => setActiveTab('simulator')}
@@ -161,6 +174,7 @@ export default function App() {
 
         {/* Dynamic Tab Content */}
         <div>
+          {activeTab === 'ai_live_call' && <AiLiveCallTab />}
           {activeTab === 'ai_speaking_agent' && <AiSpeakingAgentTab />}
           {activeTab === 'simulator' && <MobileSimulator />}
           {activeTab === 'phase2_flutter' && <Phase2FlutterCodeTab />}

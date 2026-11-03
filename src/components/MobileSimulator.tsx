@@ -43,7 +43,9 @@ import {
   Dumbbell,
   Mic,
   MicOff,
-  Bot
+  Bot,
+  PhoneCall,
+  Phone
 } from 'lucide-react';
 import { travelLessons } from '../data/travelCurriculumData';
 import { techLessons } from '../data/techCurriculumData';
@@ -428,17 +430,28 @@ export function MobileSimulator() {
               </span>
             </div>
 
-            {/* Circular refresh button in white matching Image 1 */}
-            <button
-              onClick={() => {
-                setIsRefreshing(true);
-                setTimeout(() => setIsRefreshing(false), 600);
-              }}
-              className="p-1.5 -ml-1 text-white hover:text-[#00e5b0] hover:bg-[#141c2b] rounded-xl transition cursor-pointer"
-              title="تحديث البيانات المحلية"
-            >
-              <RotateCw className={`w-5 h-5 ${isRefreshing ? 'animate-spin text-[#00e5b0]' : ''}`} />
-            </button>
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => navigateTo('tutor')}
+                className="px-2.5 py-1 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500 hover:text-slate-950 transition cursor-pointer flex items-center gap-1 text-[10px] font-bold shadow-sm"
+                title="مكالمة صوتية مباشرة مع المعلم الذكي"
+              >
+                <PhoneCall className="w-3.5 h-3.5 animate-pulse" />
+                <span>اتصال AI</span>
+              </button>
+
+              {/* Circular refresh button in white matching Image 1 */}
+              <button
+                onClick={() => {
+                  setIsRefreshing(true);
+                  setTimeout(() => setIsRefreshing(false), 600);
+                }}
+                className="p-1.5 text-white hover:text-[#00e5b0] hover:bg-[#141c2b] rounded-xl transition cursor-pointer"
+                title="تحديث البيانات المحلية"
+              >
+                <RotateCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-[#00e5b0]' : ''}`} />
+              </button>
+            </div>
           </div>
 
           {/* 3. Mobile Dynamic Body Content - Supports ALL 16 Screens */}
