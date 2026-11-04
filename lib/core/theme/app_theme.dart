@@ -345,8 +345,8 @@ class AppTheme {
           statusBarColor: AppColors.background,
           statusBarIconBrightness: Brightness.light,
           statusBarBrightness: Brightness.dark,
-          navigationBarColor: AppColors.background,
-          navigationBarIconBrightness: Brightness.light,
+          systemNavigationBarColor: AppColors.background,
+          systemNavigationBarIconBrightness: Brightness.light,
         ),
       ),
 
