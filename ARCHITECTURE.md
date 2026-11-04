@@ -70,14 +70,14 @@ english_journey_60/
 ├── metadata.json                            # بيانات التطبيق وصلاحيات البيئة
 ├── android/                                 # إعدادات منصة Android الأصلية
 │   ├── app/
-│   │   ├── build.gradle                     # compileSdk 34, minSdk 21, multiDex
-│   │   └── src/main/AndroidManifest.xml     # أذونات الصوت دون طلب الإنترنت افتراضياً
+│   │   ├── build.gradle                     # compileSdk 35, minSdk 24, targetSdk 35 (متوافق مع flutter_tts)
+│   │   └── src/main/AndroidManifest.xml     # دعم كامل لـ RTL ووضع عدم الاتصال الافتراضي
 │   └── build.gradle
 ├── assets/
 │   ├── audio/                               # ملفات الصوت الأصلية خفيفة الحجم (ogg/m4a)
 │   └── data/
-│       ├── placement_quiz_30.json           # بنك أسئلة تحديد المستوى الأصلي (30 سؤالاً سياقياً)
-│       └── hobbies_seed.json                # مناهج الهوايات الثلاث (السفر، كرة القدم، التقنية)
+│       ├── placement_quiz_30.json           # بنك أسئلة تحديد المستوى الأصلي متوازن الفهارس والمشتتات (30 سؤالاً)
+│       └── hobbies_seed.json                # مناهج الهوايات المعتمدة (السفر، كرة القدم، التقنية، الطبخ، إلخ)
 ├── lib/
 │   ├── main.dart                            # نقطة الانطلاق مع ProviderScope وضبط RTL
 │   ├── core/

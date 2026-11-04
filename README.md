@@ -1,20 +1,64 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# English Journey 60 - رحلة الإنجليزية 60
 
-# Run and deploy your AI Studio app
+تطبيق جوال تعليمي تفاعلي لتعلم اللغة الإنجليزية مبني على إطار عمل **Flutter** وموجه لنظام **Android** كمنتج أساسي، ومرفق بلوحة محاكاة وتطوير ويب **React/Vite** منفصلة.
 
-This contains everything you need to run your app locally.
+---
 
-View your app in AI Studio: https://ai.studio/apps/dd86ada5-8e50-44af-bab8-7896ec037c3e
+## بنية المشروع والمنتجات الفعلية
 
-## Run Locally
+1. **تطبيق الجوال الأساسي (Flutter / Android):**
+   - المسار: `lib/` و `android/`
+   - إطار العمل: Flutter 3.27.1+ / Dart 3.6+
+   - بيئة التشغيل المستهدفة: Android (minSdk: 24, targetSdk: 35)
+   - ميزات التشغيل بدون اتصال (Offline-First):
+     - بنك أسئلة تحديد المستوى المتوازن (30 سؤالاً سياقياً).
+     - محرك لايتنر للتكرار المتباعد (5 صناديق).
+     - معلّم ذكي محلي يعمل بقواعد تحليل النية (Rule-based NLP) دون إنترنت.
+     - تخزين محلي للبيانات والتقدم عبر SQLite.
+   - ميزات تتطلب اتصالاً بالإنترنت (اختيارية ومعلنة):
+     - محادثات صوتية مع وكيل Gemini AI (تتطلب مفتاح خادم اختياري).
 
-**Prerequisites:**  Node.js
+2. **لوحة المحاكاة والاستعراض (React / Vite Companion):**
+   - المسار: `src/` و `server.ts`
+   - الغرض: محاكي تفاعلي للمطورين لعرض شاشات الهاتف الـ 16 والرسوم البيانية التراكمية في المتصفح.
 
+---
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## متطلبات وأوامر التشغيل
+
+### تشغيل وتجميع تطبيق Flutter / Android:
+```bash
+# تثبيت التبعيات
+flutter pub get
+
+# فحص صحة الأكواد والأنماط
+flutter analyze
+
+# تشغيل الاختبارات الآلية
+flutter test
+
+# توليد الأكواد الخاصة بقاعدة البيانات (Drift)
+dart run build_runner build --delete-conflicting-outputs
+
+# بناء حزمة الأندرويد النهائية
+flutter build apk --release
+```
+
+### تشغيل لوحة محاكاة الويب (React / Vite):
+```bash
+# تثبيت الحزم
+npm install
+
+# فحص الأخطاء البرمجية
+npm run lint
+
+# تشغيل الخادم المحلي
+npm run dev
+```
+
+---
+
+## سياسة الخصوصية واستخدام الذكاء الاصطناعي
+- جميع بيانات المتعلم واختياراته وسجل دراسته ونتائجه تُحفظ محلياً على جهاز المستخدم.
+- لا يتم إرسال أي صوت أو محادثات إلى خوادم خارجية إلا عند قيام المستخدم صراحة باختيار وضع «المكالمة الحية عبر الإنترنت»، مع إشعار مسبق.
+- لا توجد أي مفاتيح API مدمجة داخل كود التطبيق أو الحزمة المبنية.

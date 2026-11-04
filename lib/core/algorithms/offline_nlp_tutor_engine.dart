@@ -70,6 +70,38 @@ class OfflineNlpTutorEngine {
       );
     }
 
+    // خطأ 5: I am agree بدلاً من I agree
+    if (RegExp(r'\bi am agree\b').hasMatch(input)) {
+      return GrammarCorrection(
+        correctedSentenceEn: input.replaceAll(RegExp(r'\bi am agree\b'), 'I agree'),
+        explanationAr: 'كلمة agree فعل تام في حد ذاتها، لذا نقول "I agree" مباشرة دون فعل الكينونة am.',
+      );
+    }
+
+    // خطأ 6: people is بدلاً من people are
+    if (RegExp(r'\bpeople is\b').hasMatch(input)) {
+      return GrammarCorrection(
+        correctedSentenceEn: input.replaceAll(RegExp(r'\bpeople is\b'), 'people are'),
+        explanationAr: 'كلمة people اسم جمع شاذ، لذلك تأخذ فعل الجمع (are) بدلاً من (is).',
+      );
+    }
+
+    // خطأ 7: informations / advices (جمع أسماء غير معدودة)
+    if (RegExp(r'\b(informations|advices)\b').hasMatch(input)) {
+      return GrammarCorrection(
+        correctedSentenceEn: input.replaceAll('informations', 'information').replaceAll('advices', 'advice'),
+        explanationAr: 'الكلمتان information و advice اسمان غير معدودين (Uncountable)، ولا يجمعان بإضافة s.',
+      );
+    }
+
+    // خطأ 8: he/she go بدلاً من goes
+    if (RegExp(r'\b(he|she) go to\b').hasMatch(input)) {
+      return GrammarCorrection(
+        correctedSentenceEn: input.replaceAll(RegExp(r'\bgo to\b'), 'goes to'),
+        explanationAr: 'مع الضمائر المفردة الغائبة (He/She) في المضارع البسيط، يضاف es للفعل go.',
+      );
+    }
+
     return null;
   }
 

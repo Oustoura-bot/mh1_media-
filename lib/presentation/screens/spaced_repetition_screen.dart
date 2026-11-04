@@ -357,7 +357,14 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
                 ),
                 onPressed: () {
                   setState(() {
-                    _currentCardIdx = (_currentCardIdx + 1) % _dueCards.length;
+                    if (dueCards.isNotEmpty) {
+                      if (_currentCardIdx + 1 >= dueCards.length) {
+                        _showEmptyStatePitch = true;
+                        _currentCardIdx = 0;
+                      } else {
+                        _currentCardIdx++;
+                      }
+                    }
                     _isFlipped = false;
                   });
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -378,7 +385,14 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
                 ),
                 onPressed: () {
                   setState(() {
-                    _currentCardIdx = (_currentCardIdx + 1) % _dueCards.length;
+                    if (dueCards.isNotEmpty) {
+                      if (_currentCardIdx + 1 >= dueCards.length) {
+                        _showEmptyStatePitch = true;
+                        _currentCardIdx = 0;
+                      } else {
+                        _currentCardIdx++;
+                      }
+                    }
                     _isFlipped = false;
                   });
                   ScaffoldMessenger.of(context).showSnackBar(

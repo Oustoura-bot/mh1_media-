@@ -80,7 +80,7 @@ class AdaptiveQuizNotifier extends StateNotifier<AdaptiveQuizSessionState> {
 
       final questions = rawList.map((item) {
         final map = item as Map<String, dynamic>;
-        return QuizQuestion(
+        final q = QuizQuestion(
           id: map['id'] as String,
           skillType: SkillType.fromString(map['skill'] as String),
           cefrLevel: CefrLevel.fromString(map['level'] as String),
@@ -91,6 +91,7 @@ class AdaptiveQuizNotifier extends StateNotifier<AdaptiveQuizSessionState> {
           explanationAr: map['explanation_ar'] as String,
           isAdaptiveAnchor: (map['level'] as String) == 'A1',
         );
+        return q.withShuffledOptions();
       }).toList();
 
       if (questions.isNotEmpty) {

@@ -53,14 +53,8 @@ class AdaptiveQuizEngine {
     if (remainingPool.isEmpty) return null;
 
     // تحديد المستوى المستهدف للسؤال التالي:
-    // إذا أجاب بشكل صحيح -> ترقية المستوى بمقدار خطوة
-    // إذا أخطأ -> خفض المستوى أو الحفاظ عليه لتثبيت القياس
-    CefrLevel targetNextLevel;
-    if (wasCorrect) {
-      targetNextLevel = _stepUpLevel(currentLevelEstimate);
-    } else {
-      targetNextLevel = _stepDownLevel(currentLevelEstimate);
-    }
+    // نعتمد مباشرة على التقدير الحالي المحسوب في جلسة الاختبار دون مضاعفة الخطوات
+    final targetNextLevel = currentLevelEstimate;
 
     // تنويع المهارات: محاولة اختيار مهارة مختلفة عن السؤال السابق
     final nextSkillCandidates = remainingPool.where((q) => q.skillType != lastQuestion.skillType).toList();
@@ -110,9 +104,9 @@ class AdaptiveQuizEngine {
           attemptId: attemptId,
           skillType: skill,
           scorePercentage: 0.0,
-          cefrEstimate: CefrLevel.preA1,
-          isMeasured: true,
-          notesAr: 'لم يتم الإجابة على أسئلة كافية لهذه المهارة',
+          cefrEstimate: null,
+          isMeasured: false,
+          notesAr: 'غير مقاس في هذه الجلسة التكيفية',
         ));
         continue;
       }

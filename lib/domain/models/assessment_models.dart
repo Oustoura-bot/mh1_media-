@@ -1,3 +1,4 @@
+import 'dart:math';
 import '../../core/enums/cefr_level.dart';
 import '../../core/enums/mastery_status.dart';
 import '../../core/enums/skill_type.dart';
@@ -60,6 +61,30 @@ class QuizQuestion {
       explanationAr: map['explanation_ar'] as String? ?? '',
       audioAssetId: map['audio_asset_id'] as String?,
       isAdaptiveAnchor: (map['is_adaptive_anchor'] as int? ?? 0) == 1,
+    );
+  }
+
+  /// خلط الخيارات عشوائياً مع الحفاظ الدقيق على مؤشر الإجابة الصحيحة
+  /// يتيح تمرير seed لضمان نتائج قابلة للتكرار في اختبارات الوحدة
+  QuizQuestion withShuffledOptions({int? seed}) {
+    if (optionsEn.length <= 1) return this;
+    final correctText = optionsEn[correctOptionIndex];
+    final shuffled = List<String>.from(optionsEn);
+    final rng = seed != null ? Random(seed) : Random();
+    shuffled.shuffle(rng);
+    final newCorrectIndex = shuffled.indexOf(correctText);
+
+    return QuizQuestion(
+      id: id,
+      skillType: skillType,
+      cefrLevel: cefrLevel,
+      questionTextEn: questionTextEn,
+      contextParagraphEn: contextParagraphEn,
+      optionsEn: shuffled,
+      correctOptionIndex: newCorrectIndex,
+      explanationAr: explanationAr,
+      audioAssetId: audioAssetId,
+      isAdaptiveAnchor: isAdaptiveAnchor,
     );
   }
 }

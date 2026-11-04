@@ -22,7 +22,7 @@ class CustomModalDialog extends StatelessWidget {
     required this.onPrimaryPressed,
     this.secondaryButtonText,
     this.onSecondaryPressed,
-    this.showPasswordPinBox = true,
+    this.showPasswordPinBox = false,
   });
 
   @override

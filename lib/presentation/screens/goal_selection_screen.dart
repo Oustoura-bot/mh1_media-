@@ -186,6 +186,16 @@ class _GoalSelectionScreenState extends ConsumerState<GoalSelectionScreen> {
                     ),
                   ),
                   onPressed: () {
+                    if (onboarding.selectedGoal == LearningGoalType.custom &&
+                        onboarding.customGoalText.trim().isEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('يرجى كتابة هدفك المخصص في الحقل المخصص أولاً.'),
+                          backgroundColor: Color(0xFF1B1E2E),
+                        ),
+                      );
+                      return;
+                    }
                     ref.read(onboardingStepProvider.notifier).state = OnboardingStep.hobbies;
                     try {
                       context.push('/hobbies');
