@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- أنماط النصوص الثابتة (Typography) وفق المواصفات الصارمة -->
+    <!-- أنماط النصوص الأساسية والثابتة (Typography) -->
+    <style name="TextAppearance.App" parent="android:TextAppearance" />
+
     <!-- العنوان Title: غامق 20sp باللون الأبيض -->
-    <style name="TextAppearance.App.Title" parent="android:TextAppearance">
+    <style name="TextAppearance.App.Title" parent="TextAppearance.App">
         <item name="android:textSize">@dimen/text_size_title</item>
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:textStyle">bold</item>
@@ -10,7 +12,7 @@
     </style>
 
     <!-- العنوان الفرعي Subtitle: غامق 16sp باللون الأبيض -->
-    <style name="TextAppearance.App.Subtitle" parent="android:TextAppearance">
+    <style name="TextAppearance.App.Subtitle" parent="TextAppearance.App">
         <item name="android:textSize">@dimen/text_size_subtitle</item>
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:textStyle">bold</item>
@@ -18,7 +20,7 @@
     </style>
 
     <!-- النص Body: متوسط 14sp باللون الأبيض -->
-    <style name="TextAppearance.App.Body" parent="android:TextAppearance">
+    <style name="TextAppearance.App.Body" parent="TextAppearance.App">
         <item name="android:textSize">@dimen/text_size_body</item>
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:textStyle">bold</item>
@@ -26,7 +28,7 @@
     </style>
 
     <!-- التسمية التوضيحية Caption: متوسط 12sp بلون النص الثانوي #9AA0B4 -->
-    <style name="TextAppearance.App.Caption" parent="android:TextAppearance">
+    <style name="TextAppearance.App.Caption" parent="TextAppearance.App">
         <item name="android:textSize">@dimen/text_size_caption</item>
         <item name="android:textColor">@color/text_secondary</item>
         <item name="android:textStyle">bold</item>
@@ -34,7 +36,7 @@
     </style>
 
     <!-- زر الإجراء Button: غامق 16sp -->
-    <style name="TextAppearance.App.Button" parent="android:TextAppearance">
+    <style name="TextAppearance.App.Button" parent="TextAppearance.App">
         <item name="android:textSize">@dimen/text_size_button</item>
         <item name="android:textColor">@color/bg_screen</item>
         <item name="android:textStyle">bold</item>
@@ -42,33 +44,44 @@
     </style>
 
     <!-- تسمية شريط التنقل NavLabel: غامق 12sp -->
-    <style name="TextAppearance.App.NavLabel" parent="android:TextAppearance">
+    <style name="TextAppearance.App.NavLabel" parent="TextAppearance.App">
         <item name="android:textSize">@dimen/text_size_nav_label</item>
         <item name="android:textStyle">bold</item>
         <item name="android:fontFamily">sans-serif-medium</item>
     </style>
 
+    <!-- أنماط العناصر والويدجت (Widget Styles) -->
+    <style name="Widget.App" parent="android:Widget" />
+
     <!-- نمط شريط التنقل السفلي Bottom Navigation (ارتفاع 72dp، مؤشر شفاف، أيقونات 28dp، بدون ظلال) -->
-    <style name="Widget.App.BottomNavigationView">
+    <style name="Widget.App.BottomNavigationView" parent="Widget.App">
         <item name="android:background">@color/bg_screen</item>
         <item name="android:elevation">@dimen/elevation_none</item>
         <item name="android:minHeight">@dimen/bottom_nav_height</item>
     </style>
 
     <!-- نمط الشريط العلوي Top Bar (بدون ظل، خلفية #12141F) -->
-    <style name="Widget.App.TopBar">
+    <style name="Widget.App.TopBar" parent="Widget.App">
         <item name="android:background">@color/bg_screen</item>
         <item name="android:elevation">@dimen/elevation_none</item>
     </style>
 
     <!-- نمط البطاقات Cards (نصف قطر 20dp، بدون ظل، خلفية #1B1E2E) -->
-    <style name="Widget.App.Card">
+    <style name="Widget.App.Card" parent="Widget.App">
         <item name="android:background">@drawable/bg_card_surface</item>
         <item name="android:elevation">@dimen/elevation_none</item>
     </style>
 
+    <!-- نمط الأزرار الأساسي -->
+    <style name="Widget.App.Button" parent="android:Widget.Button">
+        <item name="android:background">@drawable/bg_button_primary</item>
+        <item name="android:textAppearance">@style/TextAppearance.App.Button</item>
+        <item name="android:minHeight">@dimen/min_touch_target</item>
+        <item name="android:elevation">@dimen/elevation_none</item>
+    </style>
+
     <!-- نمط الأزرار الرئيسية Buttons (نصف قطر 20dp، ارتفاع 48dp على الأقل) -->
-    <style name="Widget.App.Button.Primary">
+    <style name="Widget.App.Button.Primary" parent="Widget.App.Button">
         <item name="android:background">@drawable/bg_button_primary</item>
         <item name="android:textAppearance">@style/TextAppearance.App.Button</item>
         <item name="android:minHeight">@dimen/min_touch_target</item>
@@ -76,7 +89,7 @@
     </style>
 
     <!-- نمط حقول الإدخال Input Fields (نصف قطر 16dp، خلفية #1B1E2E، نص أبيض) -->
-    <style name="Widget.App.InputField">
+    <style name="Widget.App.InputField" parent="Widget.App">
         <item name="android:background">@drawable/bg_input_field</item>
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:textColorHint">@color/text_secondary</item>
@@ -114,8 +127,13 @@
         <item name="android:windowLightStatusBar">false</item>
     </style>
 
-    <!-- ثيم التطبيق الشامل للتطابق مع Material Design بنمط BeOut -->
-    <style name="AppTheme.Dark" parent="NormalTheme">
+    <!-- ثيم التطبيق الأساسي لتفادي خطأ التوريث في AAPT -->
+    <style name="AppTheme" parent="NormalTheme">
+        <item name="android:colorBackground">@color/bg_screen</item>
+    </style>
+
+    <!-- ثيم التطبيق الداكن الشامل -->
+    <style name="AppTheme.Dark" parent="AppTheme">
         <item name="android:colorBackground">@color/bg_screen</item>
     </style>
 </resources>
