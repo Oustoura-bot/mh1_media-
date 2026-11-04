@@ -1,7 +1,7 @@
 import { 
   Sparkles, Database, Code2, BookOpen, CheckCircle2, 
   Smartphone, BrainCircuit, Clock,
-  RotateCcw, Download, ShieldCheck, Bot, PhoneCall
+  RotateCcw, Download, ShieldCheck, Bot, PhoneCall, TrendingUp
 } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 
@@ -14,13 +14,13 @@ export function Header({ activeTab, setActiveTab }: HeaderProps) {
   const { isInstallable, install } = usePWAInstall();
 
   const primaryTabs = [
+    { id: 'progress_dashboard', label: '📊 لوحة الإنجاز ومحطات الـ 60 يوماً', icon: TrendingUp, highlight: true },
     { id: 'ai_live_call', label: '📞 مكالمة مباشرة مع AI (اختبار وتدريس)', icon: PhoneCall, highlight: true },
     { id: 'ai_speaking_agent', label: '🎙️ AI Speaking Coach', icon: Bot, highlight: true },
     { id: 'simulator', label: '📱 تطبيق أندرويد (BeOut UI)', icon: Smartphone, highlight: true },
     { id: 'phase2_flutter', label: '⚡ كود Flutter (المرحلة 2)', icon: Code2, highlight: true },
     { id: 'android_apk', label: '📦 بناء وتصدير APK', icon: Download },
     { id: 'architecture', label: '🏛️ المعمارية وشجرة الملفات', icon: ShieldCheck },
-    { id: 'database_schema', label: '🗄️ مخطط قاعدة البيانات', icon: Database },
   ];
 
   const secondaryTabs = [

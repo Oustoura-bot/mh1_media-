@@ -15,6 +15,7 @@ import { Phase4NavigationTab } from './components/Phase4NavigationTab';
 import { Phase2FlutterCodeTab } from './components/Phase2FlutterCodeTab';
 import { AiSpeakingAgentTab } from './components/AiSpeakingAgentTab';
 import { AiLiveCallTab } from './components/AiLiveCallTab';
+import { ProgressDashboardTab } from './components/ProgressDashboardTab';
 import {
   CheckCircle2,
   ShieldCheck,
@@ -30,7 +31,8 @@ import {
   Flame,
   Zap,
   Download,
-  PhoneCall
+  PhoneCall,
+  TrendingUp
 } from 'lucide-react';
 
 export default function App() {
@@ -115,6 +117,17 @@ export default function App() {
           <div className="flex flex-wrap items-center gap-2 mt-6 pt-5 border-t border-[#1f2b42]/80">
             <span className="text-xs text-[#8b9bb4] font-bold">انتقال سريع:</span>
             <button
+              onClick={() => setActiveTab('progress_dashboard')}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                activeTab === 'progress_dashboard'
+                  ? 'bg-gradient-to-r from-[#00e5b0] to-emerald-400 text-slate-950 font-black shadow-lg shadow-[#00e5b0]/30'
+                  : 'bg-[#141f33] text-[#8b9bb4] hover:text-white border border-[#1f2b42]'
+              }`}
+            >
+              <TrendingUp className="w-3.5 h-3.5" />
+              <span>📊 لوحة الإنجاز ومحطات الـ 60 يوماً</span>
+            </button>
+            <button
               onClick={() => setActiveTab('ai_live_call')}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
                 activeTab === 'ai_live_call'
@@ -123,7 +136,7 @@ export default function App() {
               }`}
             >
               <PhoneCall className="w-3.5 h-3.5" />
-              <span>📞 مكالمة مباشرة مع AI (اختبار وتدريس)</span>
+              <span>📞 مكالمة مباشرة مع AI</span>
             </button>
             <button
               onClick={() => setActiveTab('ai_speaking_agent')}
@@ -174,6 +187,7 @@ export default function App() {
 
         {/* Dynamic Tab Content */}
         <div>
+          {activeTab === 'progress_dashboard' && <ProgressDashboardTab />}
           {activeTab === 'ai_live_call' && <AiLiveCallTab />}
           {activeTab === 'ai_speaking_agent' && <AiSpeakingAgentTab />}
           {activeTab === 'simulator' && <MobileSimulator />}
