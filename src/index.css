@@ -1,1 +1,46 @@
 @import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-screen: #12141F;
+    --surface-card: #1B1E2E;
+    --color-primary: #00E0B0;
+    --text-primary: #FFFFFF;
+    --text-secondary: #9AA0B4;
+    --color-alert: #FF3B3B;
+  }
+
+  body {
+    background-color: #12141F;
+    color: #FFFFFF;
+    font-family: 'Tajawal', 'Cairo', sans-serif;
+  }
+}
+
+/* نمط الخطوط الإلزامي */
+.font-tajawal {
+  font-family: 'Tajawal', 'Cairo', sans-serif;
+}
+
+.font-poppins {
+  font-family: 'Poppins', sans-serif;
+}
+
+/* شريط التمرير الصامت المتناسق مع الخلفية الداكنة */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #12141F;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1B1E2E;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #00E0B0;
+}

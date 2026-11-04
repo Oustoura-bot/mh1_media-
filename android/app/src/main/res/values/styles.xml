@@ -1,21 +1,121 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="LaunchTheme" parent="android:style/Theme.Material.Light.NoActionBar">
-        <item name="android:fontFamily">sans</item>
+    <!-- أنماط النصوص الثابتة (Typography) وفق المواصفات الصارمة -->
+    <!-- العنوان Title: غامق 20sp باللون الأبيض -->
+    <style name="TextAppearance.App.Title" parent="android:TextAppearance">
+        <item name="android:textSize">@dimen/text_size_title</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <!-- العنوان الفرعي Subtitle: غامق 16sp باللون الأبيض -->
+    <style name="TextAppearance.App.Subtitle" parent="android:TextAppearance">
+        <item name="android:textSize">@dimen/text_size_subtitle</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <!-- النص Body: متوسط 14sp باللون الأبيض -->
+    <style name="TextAppearance.App.Body" parent="android:TextAppearance">
+        <item name="android:textSize">@dimen/text_size_body</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <!-- التسمية التوضيحية Caption: متوسط 12sp بلون النص الثانوي #9AA0B4 -->
+    <style name="TextAppearance.App.Caption" parent="android:TextAppearance">
+        <item name="android:textSize">@dimen/text_size_caption</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <!-- زر الإجراء Button: غامق 16sp -->
+    <style name="TextAppearance.App.Button" parent="android:TextAppearance">
+        <item name="android:textSize">@dimen/text_size_button</item>
+        <item name="android:textColor">@color/bg_screen</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <!-- تسمية شريط التنقل NavLabel: غامق 12sp -->
+    <style name="TextAppearance.App.NavLabel" parent="android:TextAppearance">
+        <item name="android:textSize">@dimen/text_size_nav_label</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <!-- نمط شريط التنقل السفلي Bottom Navigation (ارتفاع 72dp، مؤشر شفاف، أيقونات 28dp، بدون ظلال) -->
+    <style name="Widget.App.BottomNavigationView">
+        <item name="android:background">@color/bg_screen</item>
+        <item name="android:elevation">@dimen/elevation_none</item>
+        <item name="android:minHeight">@dimen/bottom_nav_height</item>
+    </style>
+
+    <!-- نمط الشريط العلوي Top Bar (بدون ظل، خلفية #12141F) -->
+    <style name="Widget.App.TopBar">
+        <item name="android:background">@color/bg_screen</item>
+        <item name="android:elevation">@dimen/elevation_none</item>
+    </style>
+
+    <!-- نمط البطاقات Cards (نصف قطر 20dp، بدون ظل، خلفية #1B1E2E) -->
+    <style name="Widget.App.Card">
+        <item name="android:background">@drawable/bg_card_surface</item>
+        <item name="android:elevation">@dimen/elevation_none</item>
+    </style>
+
+    <!-- نمط الأزرار الرئيسية Buttons (نصف قطر 20dp، ارتفاع 48dp على الأقل) -->
+    <style name="Widget.App.Button.Primary">
+        <item name="android:background">@drawable/bg_button_primary</item>
+        <item name="android:textAppearance">@style/TextAppearance.App.Button</item>
+        <item name="android:minHeight">@dimen/min_touch_target</item>
+        <item name="android:elevation">@dimen/elevation_none</item>
+    </style>
+
+    <!-- نمط حقول الإدخال Input Fields (نصف قطر 16dp، خلفية #1B1E2E، نص أبيض) -->
+    <style name="Widget.App.InputField">
+        <item name="android:background">@drawable/bg_input_field</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColorHint">@color/text_secondary</item>
+        <item name="android:minHeight">@dimen/min_touch_target</item>
+        <item name="android:paddingStart">@dimen/spacing_16</item>
+        <item name="android:paddingEnd">@dimen/spacing_16</item>
+    </style>
+
+    <!-- نمط النوافذ المنبثقة Dialogs (نصف قطر 20dp، خلفية #1B1E2E، بدون ظل) -->
+    <style name="Widget.App.Dialog" parent="android:Theme.Material.Dialog.NoActionBar">
+        <item name="android:windowBackground">@drawable/bg_card_surface</item>
+        <item name="android:windowElevation">@dimen/elevation_none</item>
+    </style>
+
+    <!-- ثيم الإطلاق LaunchTheme مطابق للألوان الصارمة -->
+    <style name="LaunchTheme" parent="android:style/Theme.Material.NoActionBar">
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowBackground">@drawable/launch_background</item>
-        <item name="android:colorAccent">#00E5B0</item>
-        <item name="android:statusBarColor">#0B0F19</item>
-        <item name="android:navigationBarColor">#0B0F19</item>
+        <item name="android:colorPrimary">@color/color_primary</item>
+        <item name="android:colorAccent">@color/color_accent</item>
+        <item name="android:statusBarColor">@color/bg_screen</item>
+        <item name="android:navigationBarColor">@color/bg_screen</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 
-    <style name="NormalTheme" parent="android:style/Theme.Material.Light.NoActionBar">
-        <item name="android:fontFamily">sans</item>
+    <!-- الثيم العادي للتطبيق NormalTheme (الوضع الداكن فقط إجبارياً) -->
+    <style name="NormalTheme" parent="android:style/Theme.Material.NoActionBar">
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowBackground">@drawable/launch_background</item>
-        <item name="android:colorAccent">#00E5B0</item>
-        <item name="android:statusBarColor">#0B0F19</item>
-        <item name="android:navigationBarColor">#0B0F19</item>
+        <item name="android:colorPrimary">@color/color_primary</item>
+        <item name="android:colorAccent">@color/color_accent</item>
+        <item name="android:statusBarColor">@color/bg_screen</item>
+        <item name="android:navigationBarColor">@color/bg_screen</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <!-- ثيم التطبيق الشامل للتطابق مع Material Design بنمط BeOut -->
+    <style name="AppTheme.Dark" parent="NormalTheme">
+        <item name="android:colorBackground">@color/bg_screen</item>
     </style>
 </resources>

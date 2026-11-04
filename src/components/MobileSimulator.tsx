@@ -383,73 +383,74 @@ export function MobileSimulator() {
         </div>
 
         {/* Screen Display Container */}
-        <div className="relative w-full h-full bg-[#0b0f19] rounded-[42px] flex flex-col overflow-hidden text-right select-none">
-          {/* 1. Android System Status Bar */}
-          <div className="h-7 w-full px-7 flex items-center justify-between text-[11px] text-[#8b9bb4] pt-1 z-40 bg-[#0b0f19]/90 backdrop-blur">
-            <span className="font-semibold text-white font-mono tracking-tight">08:13</span>
+        <div className="relative w-full h-full bg-[#12141F] rounded-[42px] flex flex-col overflow-hidden text-right select-none">
+          {/* 1. Android System Status Bar (#12141F) */}
+          <div className="h-7 w-full px-7 flex items-center justify-between text-[11px] text-[#9AA0B4] pt-1 z-40 bg-[#12141F]">
+            <span className="font-bold text-[#FFFFFF] font-poppins tracking-tight">08:13</span>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-mono text-[#00e5b0]">5G</span>
-              <div className="w-5 h-2.5 rounded-sm border border-slate-400 flex items-center p-0.5">
-                <div className="w-full h-full bg-[#00e5b0] rounded-[1px]"></div>
+              <span className="text-[10px] font-bold text-[#00E0B0] font-poppins">5G</span>
+              <div className="w-5 h-2.5 rounded-sm border border-[#9AA0B4] flex items-center p-0.5">
+                <div className="w-full h-full bg-[#00E0B0] rounded-[1px]"></div>
               </div>
             </div>
           </div>
 
-          {/* 2. Mobile App Top Bar - Match Image 1 */}
-          <div className="h-14 px-4 flex items-center justify-between border-b border-[#141c2b] bg-[#0b0f19] shrink-0">
-            {/* Custom 3-bar turquoise hamburger menu matching Image 1 */}
+          {/* 2. Mobile App Top Bar - Exact Strict Design System Match */}
+          <div className="h-[56px] px-3 flex items-center justify-between bg-[#12141F] shrink-0 z-40 select-none">
+            {/* Custom 3-bar green rounded hamburger menu (Start) with >=48dp touch target */}
             <button
               onClick={() => {
                 setShowDrawer(true);
                 setModalVariant('beout');
               }}
-              className="p-1 -mr-1 hover:bg-[#141c2b] rounded-xl transition cursor-pointer flex flex-col gap-1 items-start justify-center w-8 h-8"
-              title="القائمة والنافذة المنبثقة (الصورة 2)"
+              className="min-w-[48px] min-h-[48px] p-2 hover:bg-[#1B1E2E] rounded-[16px] transition cursor-pointer flex flex-col gap-1 items-start justify-center"
+              title="القائمة والنافذة المنبثقة"
             >
-              <span className="w-5 h-[3px] bg-[#00e5b0] rounded-full"></span>
-              <span className="w-4 h-[3px] bg-[#00e5b0] rounded-full"></span>
-              <span className="w-5 h-[3px] bg-[#00e5b0] rounded-full"></span>
+              <span className="w-5 h-[3px] bg-[#00E0B0] rounded-full"></span>
+              <span className="w-3.5 h-[3px] bg-[#00E0B0] rounded-full"></span>
+              <span className="w-5 h-[3px] bg-[#00E0B0] rounded-full"></span>
             </button>
 
-            {/* Central Mobile Title with BeOut-style typography */}
+            {/* Central Mobile Title with Logo (Center) */}
             <div className="flex flex-col items-center">
-              <div className="flex items-center gap-1">
-                <span className="text-lg font-black text-[#00e5b0] tracking-tight">English</span>
-                <span className="text-lg font-black text-white tracking-tight flex items-center">
+              <div className="flex items-center gap-1 font-poppins">
+                <span className="text-[18px] font-bold text-[#00E0B0] tracking-tight">English</span>
+                <span className="text-[18px] font-bold text-[#FFFFFF] tracking-tight flex items-center">
                   <span>J</span>
                   <span className="relative flex items-center justify-center">
                     <span>o</span>
-                    <span className="w-1 h-1 bg-[#00e5b0] rounded-full absolute -top-0.5"></span>
+                    <span className="w-1.5 h-1.5 bg-[#00E0B0] rounded-full absolute -top-0.5"></span>
                   </span>
                   <span>urney 60</span>
                 </span>
-                <span className="w-1.5 h-1.5 rounded-full bg-[#00e5b0] animate-pulse"></span>
+                <span className="w-1.5 h-1.5 rounded-full bg-[#00E0B0]"></span>
               </div>
-              <span className="text-[9px] font-bold text-[#00e5b0] tracking-wider -mt-0.5 font-mono">
+              <span className="text-[11px] font-bold text-[#00E0B0] tracking-wider -mt-0.5 font-tajawal">
                 by mouh ait mbark
               </span>
             </div>
 
+            {/* End Icons: Live Voice AI Call + White Refresh Icon (End) with >=48dp touch target */}
             <div className="flex items-center gap-1">
               <button
                 onClick={() => navigateTo('tutor')}
-                className="px-2.5 py-1 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500 hover:text-slate-950 transition cursor-pointer flex items-center gap-1 text-[10px] font-bold shadow-sm"
+                className="min-h-[48px] px-2.5 py-1 rounded-[20px] bg-[#00E0B0]/20 text-[#00E0B0] hover:bg-[#00E0B0] hover:text-[#12141F] transition cursor-pointer flex items-center gap-1 text-[12px] font-bold"
                 title="مكالمة صوتية مباشرة مع المعلم الذكي"
               >
-                <PhoneCall className="w-3.5 h-3.5 animate-pulse" />
-                <span>اتصال AI</span>
+                <PhoneCall className="w-4 h-4" />
+                <span className="font-tajawal">اتصال AI</span>
               </button>
 
-              {/* Circular refresh button in white matching Image 1 */}
+              {/* Circular refresh button in pure white #FFFFFF matching specification */}
               <button
                 onClick={() => {
                   setIsRefreshing(true);
                   setTimeout(() => setIsRefreshing(false), 600);
                 }}
-                className="p-1.5 text-white hover:text-[#00e5b0] hover:bg-[#141c2b] rounded-xl transition cursor-pointer"
+                className="min-w-[48px] min-h-[48px] p-2 text-[#FFFFFF] hover:text-[#00E0B0] hover:bg-[#1B1E2E] rounded-[16px] transition cursor-pointer flex items-center justify-center"
                 title="تحديث البيانات المحلية"
               >
-                <RotateCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-[#00e5b0]' : ''}`} />
+                <RotateCw className={`w-[24px] h-[24px] text-[#FFFFFF] ${isRefreshing ? 'animate-spin text-[#00E0B0]' : ''}`} />
               </button>
             </div>
           </div>
@@ -1297,17 +1298,17 @@ export function MobileSimulator() {
                       </svg>
                     </div>
 
-                    {/* Dual Typography matching Image 1 with precision */}
-                    <div className="text-center space-y-1.5 px-4">
-                      <h3 className="text-base sm:text-lg font-black text-white font-['Cairo'] tracking-tight">
+                    {/* Dual Typography matching exact rule: سطر عربي ثم سطر إنجليزي تحته بنفس الوزن والحجم */}
+                    <div className="text-center space-y-2 px-4">
+                      <h3 className="text-base font-bold text-[#FFFFFF] font-tajawal tracking-tight">
                         {emptyStateTextVariant === 'matches' 
                           ? 'ليس هناك أي مباريات متوفرة الأن' 
                           : 'ليس هناك أي مراجعات متراكمة الآن'}
                       </h3>
-                      <p className="text-xs text-[#8E9AA8] font-['Roboto'] font-medium" dir="ltr">
+                      <p className="text-base font-bold text-[#9AA0B4] font-poppins tracking-tight" dir="ltr">
                         {emptyStateTextVariant === 'matches' 
                           ? 'No matches are available right now' 
-                          : 'No pending reviews right now • 100% Offline'}
+                          : 'No pending reviews right now'}
                       </p>
                     </div>
 
@@ -1754,8 +1755,8 @@ export function MobileSimulator() {
             )}
           </div>
 
-          {/* 4. Android Bottom Navigation Bar (5 Primary Educational Learning Tabs) */}
-          <div className="h-16 px-2 bg-[#0b0f19] border-t border-[#141c2b] flex items-center justify-around shrink-0 z-40">
+          {/* 4. Android Bottom Navigation Bar (72dp height, transparent indicator, 28dp icons, #00E0B0 active, #FFFFFF inactive) */}
+          <div className="h-[72px] px-2 bg-[#12141F] border-t border-[#1B1E2E] flex items-center justify-around shrink-0 z-40 select-none">
             {[
               { id: 'plan', label: 'الخطة', icon: Calendar },
               { id: 'lessons', label: 'الدروس', icon: BookOpen },
@@ -1769,104 +1770,105 @@ export function MobileSimulator() {
                 <button
                   key={tab.id}
                   onClick={() => navigateTo(tab.id as ScreenId)}
-                  className={`flex flex-col items-center justify-center gap-0.5 w-14 py-1 rounded-xl transition cursor-pointer ${
+                  className={`flex flex-col items-center justify-center gap-1 min-w-[56px] min-h-[48px] py-1 transition cursor-pointer bg-transparent border-none ${
                     isActive
-                      ? 'text-[#00e5b0]'
-                      : 'text-[#5a6b85] hover:text-[#8b9bb4]'
+                      ? 'text-[#00E0B0]'
+                      : 'text-[#FFFFFF] hover:text-[#00E0B0]'
                   }`}
+                  style={{ background: 'transparent' }}
                 >
-                  <Icon className={`w-5 h-5 ${isActive ? 'text-[#00e5b0]' : 'text-[#5a6b85]'}`} />
-                  <span className={`text-[10px] ${isActive ? 'font-black text-[#00e5b0]' : 'font-medium'}`}>
+                  {/* Icons are exactly 28dp with transparent activeIndicator pill */}
+                  <Icon className={`w-[28px] h-[28px] shrink-0 transition-colors ${isActive ? 'text-[#00E0B0]' : 'text-[#FFFFFF]'}`} />
+                  <span className={`text-[12px] font-bold leading-none font-tajawal ${isActive ? 'text-[#00E0B0]' : 'text-[#FFFFFF]'}`}>
                     {tab.label}
                   </span>
-                  {isActive && <div className="w-1 h-1 rounded-full bg-[#00e5b0] mt-0.5"></div>}
                 </button>
               );
             })}
           </div>
 
-          {/* 5. Android Gesture Navigation Pill */}
-          <div className="h-4 w-full flex items-center justify-center bg-[#0b0f19] pb-1">
-            <div className="w-32 h-1 bg-slate-600 rounded-full"></div>
+          {/* 5. Android Gesture Navigation Bar (#12141F) */}
+          <div className="h-4 w-full flex items-center justify-center bg-[#12141F] pb-1">
+            <div className="w-32 h-1 bg-[#1B1E2E] rounded-full"></div>
           </div>
         </div>
 
-        {/* Custom Modal Dialog - Exact 100% Match to Image 2 */}
+        {/* Custom Modal Dialog - Exact Match to Design Specifications */}
         {showDrawer && (
           <div className="absolute inset-0 bg-black/85 z-50 rounded-[42px] p-4 sm:p-5 flex items-center justify-center animate-in fade-in backdrop-blur-sm select-none">
-            <div className="w-full bg-[#161B26] border border-[#263248] rounded-[28px] p-6 shadow-2xl relative text-center space-y-3.5">
-              {/* Close Button */}
+            <div className="w-full bg-[#1B1E2E] border border-[#1B1E2E] rounded-[20px] p-6 shadow-none relative text-center space-y-3.5">
+              {/* Close Button with >=48dp touch target */}
               <button
                 onClick={() => setShowDrawer(false)}
-                className="absolute top-4 left-4 p-1.5 text-[#8E9AA8] hover:text-white rounded-full bg-[#0E121B] transition cursor-pointer"
+                className="absolute top-3 left-3 min-w-[48px] min-h-[48px] flex items-center justify-center text-[#9AA0B4] hover:text-[#FFFFFF] rounded-[16px] bg-[#12141F] transition cursor-pointer"
                 title="إغلاق النافذة"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
 
-              {/* Title */}
-              <h3 className="text-base sm:text-lg font-black text-white font-['Cairo'] tracking-tight pt-1">
+              {/* Title: Bold 20sp/18sp */}
+              <h3 className="text-lg font-bold text-[#FFFFFF] font-tajawal tracking-tight pt-1">
                 {modalVariant === 'beout'
                   ? 'أكتب كلمة السر الجديدة للدخول !!'
                   : 'التحقق من وضع عدم الاتصال والخصوصية !!'}
               </h3>
 
-              {/* Description Body */}
-              <p className="text-xs text-[#E2E8F0] leading-relaxed font-['Cairo'] px-1">
+              {/* Description Body: Medium 14sp in #9AA0B4 */}
+              <p className="text-sm font-medium text-[#9AA0B4] leading-relaxed font-tajawal px-1">
                 {modalVariant === 'beout'
                   ? 'لقد قمنا بتغيير كلمة السر الخاصة بـ التطبيق المرجوا إدخال كلمة السر الجديدة أو الضغط على "الحصول على كلمة السر" للإنتقال الى المكان الذي يوجد فيه كلمة السر'
                   : 'جميع الدروس والمفردات والتمارين الصوتية مخزنة محلياً في قاعدة بيانات SQLite داخل جهازك. لا تحتاج لإنترنت للتعلم، وبياناتك لا تغادر هاتفك مطلقاً.'}
               </p>
 
-              {/* Code Box × × × × matching Image 2 */}
-              <div className="w-full py-3 bg-[#0E121B] rounded-2xl border border-[#1E2536] flex items-center justify-center tracking-[12px] text-white font-black text-lg shadow-inner select-none">
+              {/* Code Box × × × × (16dp radius for input field) */}
+              <div className="w-full min-h-[48px] py-3 bg-[#12141F] rounded-[16px] border border-[#1B1E2E] flex items-center justify-center tracking-[12px] text-[#FFFFFF] font-bold text-lg select-none">
                 ×  ×  ×  ×
               </div>
 
-              {/* Action Buttons matching Image 2 */}
+              {/* Action Buttons: 20dp radius, min-h 48dp */}
               <div className="flex items-center gap-2 pt-1">
-                {/* Secondary Button (دخول) */}
+                {/* Secondary Button */}
                 <button
                   onClick={() => setShowDrawer(false)}
-                  className="flex-1 py-3 rounded-2xl bg-[#1E3A3A] border border-[#00E5B0]/50 text-[#00E5B0] font-bold text-xs hover:bg-[#00E5B0]/20 transition cursor-pointer"
+                  className="flex-1 min-h-[48px] py-3 rounded-[20px] bg-[#1B1E2E] border border-[#00E0B0] text-[#00E0B0] font-bold text-sm transition cursor-pointer font-tajawal"
                 >
                   دخول
                 </button>
 
-                {/* Primary Button (الحصول على كلمة السر) */}
+                {/* Primary Button */}
                 <button
                   onClick={() => {
                     setModalVariant(modalVariant === 'beout' ? 'educational' : 'beout');
                   }}
-                  className="flex-[1.4] py-3 rounded-2xl bg-[#15E5B4] text-[#090D16] font-black text-xs hover:bg-[#00C799] transition shadow-lg shadow-[#15E5B4]/30 cursor-pointer"
+                  className="flex-[1.4] min-h-[48px] py-3 rounded-[20px] bg-[#00E0B0] text-[#12141F] font-bold text-sm transition cursor-pointer font-tajawal"
                 >
                   {modalVariant === 'beout' ? 'الحصول على كلمة السر' : 'تبديل لنص BeOut الأصلي'}
                 </button>
               </div>
 
-              {/* Stacked Credits + Equalizer Bars - Exact Match to Image 2 */}
-              <div className="pt-3 border-t border-[#1E2536] flex flex-col items-center">
-                <div className="text-[11px] leading-tight font-extrabold font-['Cairo'] text-center">
-                  <span className="text-[#00E5B0]">Medx </span>
-                  <span className="text-[#8E9AA8]">Dev</span>
+              {/* Stacked Credits + Equalizer Bars */}
+              <div className="pt-3 border-t border-[#12141F] flex flex-col items-center">
+                <div className="text-[12px] leading-tight font-bold font-tajawal text-center">
+                  <span className="text-[#00E0B0]">Medx </span>
+                  <span className="text-[#9AA0B4]">Dev</span>
                   <br />
-                  <span className="text-[#00E5B0]">Mouh </span>
-                  <span className="text-[#8E9AA8]">Tecno</span>
+                  <span className="text-[#00E0B0]">Mouh </span>
+                  <span className="text-[#9AA0B4]">Tecno</span>
                   <br />
-                  <span className="text-[#00E5B0]">Med </span>
-                  <span className="text-[#8E9AA8]">Amine</span>
+                  <span className="text-[#00E0B0]">Med </span>
+                  <span className="text-[#9AA0B4]">Amine</span>
                   <br />
-                  <span className="text-[#00E5B0]">Abdennacer </span>
-                  <span className="text-[#8E9AA8]">Chakir</span>
+                  <span className="text-[#00E0B0]">Abdennacer </span>
+                  <span className="text-[#9AA0B4]">Chakir</span>
                 </div>
 
-                {/* 5 Vertical Equalizer Bars matching Image 2 */}
+                {/* 5 Vertical Equalizer Bars matching BeOut green */}
                 <div className="flex items-end justify-center gap-1 mt-2.5">
-                  <span className="w-1 h-2.5 bg-[#00E5B0] rounded-full"></span>
-                  <span className="w-1 h-4 bg-[#00E5B0] rounded-full"></span>
-                  <span className="w-1 h-5.5 bg-[#00E5B0] rounded-full"></span>
-                  <span className="w-1 h-3.5 bg-[#00E5B0] rounded-full"></span>
-                  <span className="w-1 h-2 bg-[#00E5B0] rounded-full"></span>
+                  <span className="w-1 h-2.5 bg-[#00E0B0] rounded-full"></span>
+                  <span className="w-1 h-4 bg-[#00E0B0] rounded-full"></span>
+                  <span className="w-1 h-5.5 bg-[#00E0B0] rounded-full"></span>
+                  <span className="w-1 h-3.5 bg-[#00E0B0] rounded-full"></span>
+                  <span className="w-1 h-2 bg-[#00E0B0] rounded-full"></span>
                 </div>
               </div>
             </div>
