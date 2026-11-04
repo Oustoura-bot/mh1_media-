@@ -10,23 +10,38 @@ import 'package:flutter/services.dart';
 /// - التنبيهات والأخطاء وشارة المباشر (Live): #FF3B3B فقط.
 /// - يمنع إضافة أي لون آخر.
 class AppColors {
-  // الخلفية لجميع الشاشات وشريط الحالة وشريط التنقل
+  // الخلفيات لجميع الشاشات وشريط الحالة وشريط التنقل (#12141F)
   static const Color background = Color(0xFF12141F);
+  static const Color bottomNavBackground = Color(0xFF12141F);
 
-  // الأسطح والبطاقات والنوافذ المنبثقة
+  // الأسطح والبطاقات والنوافذ المنبثقة (#1B1E2E)
   static const Color surface = Color(0xFF1B1E2E);
+  static const Color surfaceLight = Color(0xFF1B1E2E);
+  static const Color surfaceModal = Color(0xFF1B1E2E);
+  static const Color border = Color(0xFF1B1E2E);
 
-  // اللون الرئيسي واللكنة (الفيروزي الساطع)
+  // اللون الرئيسي واللكنة (الفيروزي الساطع #00E0B0)
   static const Color primary = Color(0xFF00E0B0);
   static const Color accent = Color(0xFF00E0B0);
+  static const Color primaryTurquoise = Color(0xFF00E0B0);
+  static const Color primaryTurquoiseHover = Color(0xFF00E0B0);
+  static const Color primaryTurquoiseGlow = Color(0x3300E0B0);
+  static const Color borderTurquoise = Color(0x6600E0B0);
+  static const Color accentTeal = Color(0xFF00E0B0);
+  static const Color accentAmber = Color(0xFF00E0B0);
+  static const Color accentBlue = Color(0xFF00E0B0);
 
-  // النصوص والأيقونات
+  // النصوص والأيقونات (#FFFFFF و #9AA0B4)
   static const Color textPrimary = Color(0xFFFFFFFF);
+  static const Color textWhite = Color(0xFFFFFFFF);
   static const Color iconInactive = Color(0xFFFFFFFF);
   static const Color textSecondary = Color(0xFF9AA0B4);
+  static const Color textMuted = Color(0xFF9AA0B4);
+  static const Color textSubtle = Color(0xFF9AA0B4);
 
-  // التنبيهات والأخطاء وشارة المباشر (Live) فقط
+  // التنبيهات والأخطاء وشارة المباشر (Live) فقط (#FF3B3B)
   static const Color alert = Color(0xFFFF3B3B);
+  static const Color accentRed = Color(0xFFFF3B3B);
   static const Color liveBadge = Color(0xFFFF3B3B);
 
   // لون شفاف للمؤشرات النشطة بدون خلفية بيضاوية

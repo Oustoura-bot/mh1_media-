@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../providers/navigation_provider.dart';
 
-/// شريط التنقل السفلي التعليمي الاحترافي
-/// يعتمد نفس جماليات التصميم الداكن والفيروزي، ومخصص 100% لتعلم اللغة الإنجليزية
+/// شريط التنقل السفلي التعليمي المعتمد بنمط BeOut الداكن:
+/// - الارتفاع: 72dp
+/// - الأيقونات: 28dp
+/// - اللون: أخضر #00E0B0 عند النشاط، وأبيض #FFFFFF عند عدم النشاط
+/// - الخلفية: #12141F بدون ظل
 class CustomBottomNav extends StatelessWidget {
   final MainTab currentTab;
   final ValueChanged<MainTab> onTabSelected;
@@ -17,22 +20,22 @@ class CustomBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      height: AppDimens.bottomNavHeight,
       decoration: const BoxDecoration(
         color: AppColors.bottomNavBackground,
         border: Border(
           top: BorderSide(
-            color: Color(0xFF192337),
+            color: AppColors.border,
             width: 1.0,
           ),
         ),
       ),
-      padding: const EdgeInsets.only(top: 8, bottom: 12),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
           _buildNavItem(
             icon: Icons.calendar_today_rounded,
-            label: 'الخطة اليومية',
+            label: 'الخطة',
             tab: MainTab.plan,
           ),
           _buildNavItem(
@@ -42,12 +45,12 @@ class CustomBottomNav extends StatelessWidget {
           ),
           _buildNavItem(
             icon: Icons.style_rounded,
-            label: 'المراجعة (Leitner)',
+            label: 'المراجعة',
             tab: MainTab.review,
           ),
           _buildNavItem(
             icon: Icons.headset_mic_rounded,
-            label: 'المعلم الذكي',
+            label: 'المساعد',
             tab: MainTab.tutor,
           ),
           _buildNavItem(
@@ -66,29 +69,36 @@ class CustomBottomNav extends StatelessWidget {
     required MainTab tab,
   }) {
     final isSelected = currentTab == tab;
-    final color = isSelected ? AppColors.primaryTurquoise : AppColors.textMuted;
+    final color = isSelected ? AppColors.primary : AppColors.textWhite;
 
-    return GestureDetector(
-      onTap: () => onTabSelected(tab),
-      behavior: HitTestBehavior.opaque,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            icon,
-            color: color,
-            size: 24,
+    return Expanded(
+      child: InkWell(
+        onTap: () => onTabSelected(tab),
+        splashColor: AppColors.transparent,
+        highlightColor: AppColors.transparent,
+        child: SizedBox(
+          height: AppDimens.bottomNavHeight,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                color: color,
+                size: AppDimens.bottomNavIconSize,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                label,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  fontFamily: AppTypography.fontArabicFallback,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: TextStyle(
-              color: color,
-              fontSize: 10,
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
