@@ -21,19 +21,14 @@ class CustomTopBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     return Container(
       color: AppColors.background,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       child: SafeArea(
         bottom: false,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            // أيقونة القائمة الجانبية (3 شرطات بلون فيروزي)
-            IconButton(
-              icon: const Icon(
-                Icons.menu_rounded,
-                color: AppColors.primaryTurquoise,
-                size: 28,
-              ),
+            _TopBarButton(
+              icon: Icons.menu_rounded,
               onPressed: onMenuPressed,
             ),
 
@@ -45,7 +40,7 @@ class CustomTopBar extends StatelessWidget implements PreferredSizeWidget {
                   text: const TextSpan(
                     style: TextStyle(
                       fontFamily: 'Cairo',
-                      fontSize: 20,
+                fontSize: 18,
                       fontWeight: FontWeight.w900,
                       letterSpacing: -0.5,
                     ),
@@ -75,16 +70,35 @@ class CustomTopBar extends StatelessWidget implements PreferredSizeWidget {
               ],
             ),
 
-            // أيقونة التحديث / الإعادة
-            IconButton(
-              icon: const Icon(
-                Icons.refresh_rounded,
-                color: AppColors.textWhite,
-                size: 26,
-              ),
+            _TopBarButton(
+              icon: Icons.refresh_rounded,
               onPressed: onRefreshPressed,
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TopBarButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback? onPressed;
+
+  const _TopBarButton({required this.icon, this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onPressed,
+        child: SizedBox(
+          width: 42,
+          height: 42,
+          child: Icon(icon, color: AppColors.primaryTurquoise, size: 23),
         ),
       ),
     );
