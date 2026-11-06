@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../providers/navigation_provider.dart';
-import '../widgets/custom_top_bar.dart';
 import '../widgets/custom_bottom_nav.dart';
 import '../widgets/custom_modal_dialog.dart';
 import 'plan_dashboard_screen.dart';
@@ -18,11 +17,11 @@ class MainShellScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: CustomTopBar(
-        onMenuPressed: () {
+      appBar: BeOutTopAppBar(
+        onMenuTap: () {
           _showOfflineInfoDialog(context);
         },
-        onRefreshPressed: () {
+        onRefreshTap: () {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('تم تحديث إحصائيات المراجعة والتقدم المحلي'),
