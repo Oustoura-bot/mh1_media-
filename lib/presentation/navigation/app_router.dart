@@ -17,6 +17,8 @@ import '../screens/post_session_report_screen.dart';
 import '../screens/stats_progress_screen.dart';
 import '../screens/settings_privacy_screen.dart';
 import '../screens/main_shell_screen.dart';
+import '../screens/login_screen.dart';
+import '../screens/register_screen.dart';
 
 /// مسارات GoRouter لجميع الشاشات الـ 16 المطلوبة لتطبيق English Journey 60
 class AppRouter {
@@ -31,6 +33,18 @@ class AppRouter {
         path: '/',
         name: 'welcome',
         builder: (context, state) => const WelcomeScreen(),
+      ),
+
+      GoRoute(
+        path: '/login',
+        name: 'login',
+        builder: (context, state) => const LoginScreen(),
+      ),
+
+      GoRoute(
+        path: '/register',
+        name: 'register',
+        builder: (context, state) => const RegisterScreen(),
       ),
 
       // 2. مدة الخطة (14، 30، 60، 90 يوماً)
