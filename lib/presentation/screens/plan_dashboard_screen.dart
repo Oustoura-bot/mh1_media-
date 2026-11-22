@@ -75,7 +75,41 @@ class PlanDashboardScreen extends ConsumerWidget {
     return InkWell(onTap: () => context.push('/lesson'), borderRadius: BorderRadius.circular(20), child: Container(padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(20)), child: Row(children: [Container(width: 62, height: 62, decoration: BoxDecoration(color: AppColors.primary.withOpacity(.13), borderRadius: BorderRadius.circular(17)), child: Icon(hobby.hobbyIcon, color: AppColors.primary, size: 30)), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(hobby.unitTitleAr, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.subtitle), const SizedBox(height: 4), Text(hobby.unitTitleEn, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, fontFamily: AppTypography.fontLatin)), const SizedBox(height: 7), Text('${plan.selectedDailyMinutes} دقيقة  •  مفردات وعبارات وحوار', style: const TextStyle(color: AppColors.textSecondary, fontSize: 10))])), const Icon(Icons.arrow_back_ios_rounded, color: AppColors.primary, size: 17)])));
   }
 
-  Widget _quickAction(BuildContext context, IconData icon, String label, String route) => Expanded(child: InkWell(onTap: () => context.push(route), borderRadius: BorderRadius.circular(16), child: Container(margin: const EdgeInsets.symmetric(horizontal: 3), padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 3), decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(16)), child: Column(children: [Icon(icon, color: AppColors.primary, size: 22), const SizedBox(height: 7), Text(label, style: const TextStyle(color: AppColors.textPrimary, fontSize: 10, fontWeight: FontWeight.bold))])));
+  Widget _quickAction(
+    BuildContext context,
+    IconData icon,
+    String label,
+    String route,
+  ) {
+    return Expanded(
+      child: InkWell(
+        onTap: () => context.push(route),
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 3),
+          padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 3),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Column(
+            children: [
+              Icon(icon, color: AppColors.primary, size: 22),
+              const SizedBox(height: 7),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _levelCard(dynamic prediction) => Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(19)), child: Row(children: [_level('المستوى الحالي', prediction.conservativeLevel.code), const Icon(Icons.trending_up_rounded, color: AppColors.primary), _level('الهدف', prediction.targetLevel.code, active: true)]));
 
