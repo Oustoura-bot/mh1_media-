@@ -11,25 +11,25 @@ import 'package:flutter/services.dart';
 /// - يمنع إضافة أي لون آخر.
 class AppColors {
   // الخلفيات لجميع الشاشات وشريط الحالة وشريط التنقل (#12141F)
-  static const Color background = Color(0xFF12141F);
-  static const Color bottomNavBackground = Color(0xFF12141F);
+  static const Color background = Color(0xFF131521);
+  static const Color bottomNavBackground = Color(0xFF131521);
 
   // الأسطح والبطاقات والنوافذ المنبثقة (#1B1E2E)
-  static const Color surface = Color(0xFF1B1E2E);
-  static const Color surfaceLight = Color(0xFF1B1E2E);
-  static const Color surfaceModal = Color(0xFF1B1E2E);
-  static const Color border = Color(0xFF1B1E2E);
+  static const Color surface = Color(0xFF222530);
+  static const Color surfaceLight = Color(0xFF222530);
+  static const Color surfaceModal = Color(0xFF222530);
+  static const Color border = Color(0xFF222530);
 
   // اللون الرئيسي واللكنة (الفيروزي الساطع #00E0B0)
-  static const Color primary = Color(0xFF00E0B0);
-  static const Color accent = Color(0xFF00E0B0);
-  static const Color primaryTurquoise = Color(0xFF00E0B0);
-  static const Color primaryTurquoiseHover = Color(0xFF00E0B0);
-  static const Color primaryTurquoiseGlow = Color(0x3300E0B0);
-  static const Color borderTurquoise = Color(0x6600E0B0);
-  static const Color accentTeal = Color(0xFF00E0B0);
-  static const Color accentAmber = Color(0xFF00E0B0);
-  static const Color accentBlue = Color(0xFF00E0B0);
+  static const Color primary = Color(0xFF46D9BD);
+  static const Color accent = Color(0xFF46D9BD);
+  static const Color primaryTurquoise = Color(0xFF46D9BD);
+  static const Color primaryTurquoiseHover = Color(0xFF46D9BD);
+  static const Color primaryTurquoiseGlow = Color(0x3346D9BD);
+  static const Color borderTurquoise = Color(0x6646D9BD);
+  static const Color accentTeal = Color(0xFF46D9BD);
+  static const Color accentAmber = Color(0xFF46D9BD);
+  static const Color accentBlue = Color(0xFF46D9BD);
 
   // النصوص والأيقونات (#FFFFFF و #9AA0B4)
   static const Color textPrimary = Color(0xFFFFFFFF);
@@ -69,8 +69,8 @@ class AppDimens {
   static const double minTouchTarget = 48.0;
 
   // شريط التنقل السفلي
-  static const double bottomNavHeight = 72.0;
-  static const double bottomNavIconSize = 28.0;
+  static const double bottomNavHeight = 70.0;
+  static const double bottomNavIconSize = 30.0;
 
   // أحجام الأيقونات
   static const double iconSize = 24.0;
@@ -83,8 +83,8 @@ class AppDimens {
 /// - لا تستخدم أوزاناً رفيعة (Thin/Light/Regular) إطلاقاً.
 class AppTypography {
   static const String fontArabic = 'Tajawal';
-  static const String fontArabicFallback = 'Cairo';
-  static const String fontLatin = 'Poppins';
+  static const String fontArabicFallback = 'Tajawal';
+  static const String fontLatin = 'Gilroy';
 
   // Title: Bold 20sp
   static const TextStyle title = TextStyle(
@@ -260,7 +260,7 @@ class BeOutTopAppBar extends StatelessWidget implements PreferredSizeWidget {
   });
 
   @override
-  Size get preferredSize => const Size.fromHeight(56.0);
+  Size get preferredSize => const Size.fromHeight(45.0);
 
   @override
   Widget build(BuildContext context) {
@@ -333,6 +333,7 @@ class AppTheme {
       // إعداد شريط الحالة والنظام
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.background,
+        toolbarHeight: 45.0,
         elevation: AppDimens.elevationNone,
         scrolledUnderElevation: AppDimens.elevationNone,
         centerTitle: true,
@@ -340,7 +341,12 @@ class AppTheme {
           color: AppColors.textPrimary,
           size: AppDimens.iconSize,
         ),
-        titleTextStyle: AppTypography.title,
+        titleTextStyle: TextStyle(
+          fontFamily: AppTypography.fontLatin,
+          fontSize: 16.0,
+          fontWeight: FontWeight.w700,
+          color: AppColors.textPrimary,
+        ),
         systemOverlayStyle: SystemUiOverlayStyle(
           statusBarColor: AppColors.background,
           statusBarIconBrightness: Brightness.light,
