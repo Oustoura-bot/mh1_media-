@@ -210,19 +210,23 @@ class SkillScore {
   final CefrLevel? cefrEstimate;
   final bool isMeasured; // إذا لم يُقاس (مثل الكلام والكتابة دون إنترنت) يعرض "غير مقاس"
   final String notesAr;
+  final double maxScore;
 
-  SkillScore({
-    required this.id,
-    required this.attemptId,
-    SkillType? skillType,
+  const SkillScore({
+    String? id,
+    String? attemptId,
+    this.skillType = SkillType.vocabulary,
     double? scorePercentage,
-    SkillType? skill,
+    Object? skill,
     double? score,
     this.cefrEstimate,
-    required this.isMeasured,
+    this.isMeasured = true,
     this.notesAr = '',
-  })  : skillType = skillType ?? skill ?? SkillType.vocabulary,
-        scorePercentage = scorePercentage ?? score ?? 0.0;
+    double? maxScore,
+  })  : id = id ?? 'skill_score',
+        attemptId = attemptId ?? 'attempt',
+        scorePercentage = scorePercentage ?? score ?? 0.0,
+        maxScore = maxScore ?? 100.0;
 
   SkillType get skill => skillType;
   double get score => scorePercentage;

@@ -245,6 +245,9 @@ class AppMenuIcon extends StatelessWidget {
 
 /// إعداد الثيم الشامل Material 3 للتطبيق الداكن
 class AppTheme {
+  static const String fontFamilyAr = AppTypography.fontArabic;
+  static const String fontFamilyEn = AppTypography.fontLatin;
+
   static ThemeData get darkTheme {
     return ThemeData(
       useMaterial3: true,
