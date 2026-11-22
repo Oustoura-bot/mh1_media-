@@ -211,15 +211,21 @@ class SkillScore {
   final bool isMeasured; // إذا لم يُقاس (مثل الكلام والكتابة دون إنترنت) يعرض "غير مقاس"
   final String notesAr;
 
-  const SkillScore({
+  SkillScore({
     required this.id,
     required this.attemptId,
-    required this.skillType,
-    required this.scorePercentage,
+    SkillType? skillType,
+    double? scorePercentage,
+    SkillType? skill,
+    double? score,
     this.cefrEstimate,
     required this.isMeasured,
     this.notesAr = '',
-  });
+  })  : skillType = skillType ?? skill ?? SkillType.vocabulary,
+        scorePercentage = scorePercentage ?? score ?? 0.0;
+
+  SkillType get skill => skillType;
+  double get score => scorePercentage;
 
   Map<String, dynamic> toMap() {
     return {

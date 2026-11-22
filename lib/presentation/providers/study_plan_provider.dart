@@ -173,15 +173,14 @@ class StudyPlanNotifier extends StateNotifier<StudyPlanState> {
     final mockPlan = StudyPlan(
       id: 'current_active_plan',
       userId: 'offline_user',
-      titleAr: 'خطة ${state.totalDays} يوماً',
+      startDate: DateTime.now().subtract(const Duration(days: 7)),
+      endDate: DateTime.now().add(Duration(days: state.daysRemaining)),
       totalDays: state.totalDays,
       dailyMinutes: state.dailyMinutes,
-      startLevel: state.currentLevel,
       targetCefr: state.targetLevel,
-      conservativeCefr: state.initialPrediction.conservativeLevel,
-      optimisticCefr: state.initialPrediction.optimisticLevel,
-      createdAt: DateTime.now().subtract(const Duration(days: 7)),
-      updatedAt: DateTime.now(),
+      conservativeExpectedCefr: state.initialPrediction.conservativeLevel,
+      optimisticExpectedCefr: state.initialPrediction.optimisticLevel,
+      lastRecalculatedAt: DateTime.now(),
     );
 
     final result = StudyPlanningEngine.recalculateWeeklyProjection(

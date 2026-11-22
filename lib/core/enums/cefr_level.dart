@@ -22,6 +22,10 @@ enum CefrLevel {
     this.cumulativeHoursEstimate,
   );
 
+  /// أسماء توافقية تستخدمها بعض واجهات العرض والإصدارات السابقة.
+  String get label => code;
+  String get descriptionAr => titleAr;
+
   static CefrLevel fromString(String value) {
     return CefrLevel.values.firstWhere(
       (e) => e.code.toLowerCase() == value.toLowerCase() || e.name.toLowerCase() == value.toLowerCase(),

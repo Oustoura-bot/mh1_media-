@@ -21,27 +21,3 @@ enum LearningGoalType {
     );
   }
 }
-
-/// أنواع التمارين داخل الدروس
-enum ExerciseType {
-  mcq('mcq', 'اختيار من متعدد'),
-  wordOrder('word_order', 'ترتيب الكلمات'),
-  dictation('dictation', 'إملاء صوتي'),
-  fillBlank('fill_blank', 'إكمال الفراغ'),
-  shadowing('shadowing', 'ترديد صوتي Shadowing'),
-  minimalPair('minimal_pair', 'تمييز الأصوات المتشابهة'),
-  writtenPrompt('written_prompt', 'إنشاء وكتابة جملة'),
-  spokenPrompt('spoken_prompt', 'نطق ولفظ شفهي');
-
-  final String code;
-  final String titleAr;
-
-  const ExerciseType(this.code, this.titleAr);
-
-  static ExerciseType fromString(String value) {
-    return ExerciseType.values.firstWhere(
-      (e) => e.code.toLowerCase() == value.toLowerCase(),
-      orElse: () => ExerciseType.mcq,
-    );
-  }
-}

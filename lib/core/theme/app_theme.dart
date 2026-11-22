@@ -84,6 +84,8 @@ class AppTypography {
   static const String fontArabic = 'Tajawal';
   static const String fontArabicFallback = 'Tajawal';
   static const String fontLatin = 'Gilroy';
+  static const String fontFamilyAr = fontArabic;
+  static const String fontFamilyEn = fontLatin;
 
   // Title: Bold 20sp
   static const TextStyle title = TextStyle(
