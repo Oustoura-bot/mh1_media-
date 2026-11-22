@@ -1,15 +1,20 @@
+import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/algorithms/leitner_spaced_repetition.dart';
+import '../../core/enums/mastery_status.dart';
+import '../../data/repositories/user_session_repository.dart';
 import '../../domain/models/progress_models.dart';
-import '../providers/adaptive_quiz_provider.dart';
 
-/// حالة محرك التكرار المتباعد لايتنر (5 صناديق)
+/// حالة محرك التكرار المتباعد لايتنر (5 صناديق تكرار مع سقف يومي وحفظ محلي)
 class LeitnerState {
   final Map<String, ReviewCard> cards; // معرف البطاقة -> بيانات البطاقة
   final int activeReviewIndex;
-  final int filterBox; // 0 تعني الكل، 1 إلى 5 تعني صندوق محدد
-  final String selectedHobbyFilter; // 'all', 'travel', 'tech', 'football'
+  final int filterBox; // 0 تعني الكل المستحق اليوم، 1 إلى 5 تعني صندوقاً محدداً
+  final String selectedHobbyFilter; // 'all', 'travel', 'tech', 'football' ...
   final bool isSessionCompleted;
+  final int dailyReviewCap;
+  final bool isLoaded;
 
   const LeitnerState({
     required this.cards,
@@ -17,33 +22,62 @@ class LeitnerState {
     this.filterBox = 0,
     this.selectedHobbyFilter = 'all',
     this.isSessionCompleted = false,
+    this.dailyReviewCap = 20,
+    this.isLoaded = false,
   });
 
   /// إحصائيات توزيع الصناديق الخمسة
   Map<int, int> get boxCounts {
     final counts = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0};
     for (final card in cards.values) {
-      final b = card.currentBox.clamp(1, 5);
+      final b = card.boxNumber.clamp(1, 5);
       counts[b] = (counts[b] ?? 0) + 1;
     }
     return counts;
   }
 
-  /// البطاقات المستحقة للمراجعة اليوم
+  /// عدد الكلمات المتقنة (في الصندوقين 4 و 5)
+  int get masteredCount => cards.values.where((c) => c.boxNumber >= 4).length;
+
+  /// البطاقات المستحقة للمراجعة اليوم (أو داخل الصندوق المحدد عند اختيار صندوق)
   List<ReviewCard> get dueCards {
     final now = DateTime.now();
-    return cards.values.where((c) {
-      if (selectedHobbyFilter != 'all' && c.cardType != selectedHobbyFilter) {
+    final endOfToday = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+    final filtered = cards.values.where((c) {
+      if (selectedHobbyFilter != 'all' && c.hobbyId != selectedHobbyFilter) {
         return false;
       }
-      return c.nextReviewDate.isBefore(now) || c.nextReviewDate.day == now.day;
-    }).toList();
+      if (filterBox > 0 && c.boxNumber != filterBox) {
+        return false;
+      }
+      return !c.nextReviewAt.isAfter(endOfToday);
+    }).toList()
+      ..sort((a, b) => a.nextReviewAt.compareTo(b.nextReviewAt));
+
+    return LeitnerSpacedRepetition.applyDailyCap(dueCards: filtered, cap: dailyReviewCap);
+  }
+
+  /// جلب جميع البطاقات داخل صندوق معين بغض النظر عن موعد استحقاقها
+  List<ReviewCard> cardsInBox(int boxNumber) {
+    return cards.values.where((c) => c.boxNumber == boxNumber).toList();
+  }
+
+  /// أقرب موعد مجدول للمراجعة القادمة عند انتهاء بطاقات اليوم
+  DateTime? getNextScheduledReviewDate() {
+    if (cards.isEmpty) return null;
+    DateTime? earliest;
+    for (final card in cards.values) {
+      if (earliest == null || card.nextReviewAt.isBefore(earliest)) {
+        earliest = card.nextReviewAt;
+      }
+    }
+    return earliest;
   }
 
   /// نسبة الحفظ في الذاكرة طويلة المدى (الصندوقين 4 و 5)
   double get longTermMasteryPercentage {
     if (cards.isEmpty) return 0.0;
-    final masteredCount = cards.values.where((c) => c.currentBox >= 4).length;
     return (masteredCount / cards.length) * 100.0;
   }
 
@@ -53,6 +87,8 @@ class LeitnerState {
     int? filterBox,
     String? selectedHobbyFilter,
     bool? isSessionCompleted,
+    int? dailyReviewCap,
+    bool? isLoaded,
   }) {
     return LeitnerState(
       cards: cards ?? this.cards,
@@ -60,111 +96,313 @@ class LeitnerState {
       filterBox: filterBox ?? this.filterBox,
       selectedHobbyFilter: selectedHobbyFilter ?? this.selectedHobbyFilter,
       isSessionCompleted: isSessionCompleted ?? this.isSessionCompleted,
+      dailyReviewCap: dailyReviewCap ?? this.dailyReviewCap,
+      isLoaded: isLoaded ?? this.isLoaded,
     );
   }
 }
 
 class LeitnerNotifier extends StateNotifier<LeitnerState> {
-  LeitnerNotifier() : super(LeitnerState(cards: _seedInitialCards()));
+  static const String _storagePrefix = 'ej60_leitner_cards_';
 
-  /// إنشاء بطاقات أولية موزعة استناداً لمنطق التكرار المتباعد
+  LeitnerNotifier() : super(LeitnerState(cards: _seedInitialCards())) {
+    loadCardsForActiveUser();
+  }
+
+  /// تحميل البطاقات المحفوظة من SharedPreferences للمستخدم النشط
+  Future<void> loadCardsForActiveUser() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final userId = await UserSessionRepository().getActiveUserId();
+      final raw = prefs.getString('$_storagePrefix$userId');
+      if (raw != null && raw.isNotEmpty) {
+        final decoded = jsonDecode(raw) as List<dynamic>;
+        final loadedMap = <String, ReviewCard>{};
+        for (final item in decoded) {
+          final card = ReviewCard.fromMap(item as Map<String, dynamic>);
+          loadedMap[card.id] = card;
+        }
+        if (loadedMap.isNotEmpty) {
+          state = state.copyWith(cards: loadedMap, isLoaded: true);
+          return;
+        }
+      }
+      state = state.copyWith(isLoaded: true);
+    } catch (_) {
+      state = state.copyWith(isLoaded: true);
+    }
+  }
+
+  Future<void> _persistCards(Map<String, ReviewCard> cards) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final userId = await UserSessionRepository().getActiveUserId();
+      final serialized = jsonEncode(cards.values.map((c) => c.toMap()).toList());
+      await prefs.setString('$_storagePrefix$userId', serialized);
+
+      // تحديث عدد الكلمات المتقنة والمراجعة في UserLearningState أيضاً
+      final repo = UserSessionRepository();
+      final learningState = await repo.getUserLearningState();
+      final mastered = cards.values.where((c) => c.boxNumber >= 4).length;
+      final inReview = cards.values.where((c) => c.boxNumber < 4).length;
+      await repo.saveUserLearningState(
+        learningState.copyWith(
+          wordsMasteredCount: mastered,
+          wordsInReviewCount: inReview,
+        ),
+      );
+    } catch (_) {}
+  }
+
+  /// إنشاء بطاقات أولية واقعية موزعة على الصناديق الخمسة وترتبط بمفردات المنهج الفعلية
   static Map<String, ReviewCard> _seedInitialCards() {
     final now = DateTime.now();
     final initialList = [
-      // السفر
-      ReviewCard(id: 'c_tr_1', userId: 'user_1', lessonId: 'travel_1', cardType: 'travel', currentBox: 1, easeFactor: 2.5, consecutiveSuccess: 0, failureCount: 0, lastReviewDate: now, nextReviewDate: now),
-      ReviewCard(id: 'c_tr_2', userId: 'user_1', lessonId: 'travel_1', cardType: 'travel', currentBox: 2, easeFactor: 2.5, consecutiveSuccess: 1, failureCount: 0, lastReviewDate: now, nextReviewDate: now.add(const Duration(days: 3))),
-      ReviewCard(id: 'c_tr_3', userId: 'user_1', lessonId: 'travel_2', cardType: 'travel', currentBox: 3, easeFactor: 2.6, consecutiveSuccess: 2, failureCount: 0, lastReviewDate: now, nextReviewDate: now.add(const Duration(days: 7))),
-      ReviewCard(id: 'c_tr_4', userId: 'user_1', lessonId: 'travel_3', cardType: 'travel', currentBox: 4, easeFactor: 2.7, consecutiveSuccess: 3, failureCount: 0, lastReviewDate: now, nextReviewDate: now.add(const Duration(days: 14))),
-      ReviewCard(id: 'c_tr_5', userId: 'user_1', lessonId: 'travel_4', cardType: 'travel', currentBox: 5, easeFactor: 2.8, consecutiveSuccess: 4, failureCount: 0, lastReviewDate: now, nextReviewDate: now.add(const Duration(days: 30))),
+      // مستحقة اليوم في الصندوق 1 و 2 و 3
+      ReviewCard(
+        id: 'c_tr_1',
+        userId: 'user_1',
+        vocabularyItemId: 'w_tr_01',
+        hobbyId: 'travel',
+        boxNumber: 1,
+        intervalDays: 1,
+        easeFactor: 2.5,
+        repetitionCount: 0,
+        failureCount: 0,
+        lastReviewedAt: now.subtract(const Duration(days: 1)),
+        nextReviewAt: now,
+        currentContextEn: 'definition',
+        masteryStateCode: 'recognizes',
+      ),
+      ReviewCard(
+        id: 'c_tr_2',
+        userId: 'user_1',
+        vocabularyItemId: 'w_tr_02',
+        hobbyId: 'travel',
+        boxNumber: 2,
+        intervalDays: 3,
+        easeFactor: 2.5,
+        repetitionCount: 1,
+        failureCount: 0,
+        lastReviewedAt: now.subtract(const Duration(days: 3)),
+        nextReviewAt: now,
+        currentContextEn: 'cloze',
+        masteryStateCode: 'uses_with_help',
+      ),
+      ReviewCard(
+        id: 'c_tr_3',
+        userId: 'user_1',
+        vocabularyItemId: 'w_tr_03',
+        hobbyId: 'travel',
+        boxNumber: 3,
+        intervalDays: 7,
+        easeFactor: 2.6,
+        repetitionCount: 2,
+        failureCount: 0,
+        lastReviewedAt: now,
+        nextReviewAt: now.add(const Duration(days: 7)),
+        currentContextEn: 'dialogue',
+        masteryStateCode: 'uses_with_help',
+      ),
+      ReviewCard(
+        id: 'c_tr_4',
+        userId: 'user_1',
+        vocabularyItemId: 'w_tr_04',
+        hobbyId: 'travel',
+        boxNumber: 4,
+        intervalDays: 14,
+        easeFactor: 2.7,
+        repetitionCount: 3,
+        failureCount: 0,
+        lastReviewedAt: now,
+        nextReviewAt: now.add(const Duration(days: 14)),
+        currentContextEn: 'pronunciation',
+        masteryStateCode: 'written_mastery',
+      ),
+      ReviewCard(
+        id: 'c_tr_5',
+        userId: 'user_1',
+        vocabularyItemId: 'w_tr_05',
+        hobbyId: 'travel',
+        boxNumber: 5,
+        intervalDays: 30,
+        easeFactor: 2.8,
+        repetitionCount: 4,
+        failureCount: 0,
+        lastReviewedAt: now,
+        nextReviewAt: now.add(const Duration(days: 30)),
+        currentContextEn: 'transfer_mastery',
+        masteryStateCode: 'transfer_mastery',
+      ),
       // التقنية
-      ReviewCard(id: 'c_tc_1', userId: 'user_1', lessonId: 'tech_1', cardType: 'tech', currentBox: 1, easeFactor: 2.5, consecutiveSuccess: 0, failureCount: 0, lastReviewDate: now, nextReviewDate: now),
-      ReviewCard(id: 'c_tc_2', userId: 'user_1', lessonId: 'tech_2', cardType: 'tech', currentBox: 3, easeFactor: 2.6, consecutiveSuccess: 2, failureCount: 0, lastReviewDate: now, nextReviewDate: now.add(const Duration(days: 7))),
-      ReviewCard(id: 'c_tc_3', userId: 'user_1', lessonId: 'tech_3', cardType: 'tech', currentBox: 5, easeFactor: 2.9, consecutiveSuccess: 5, failureCount: 0, lastReviewDate: now, nextReviewDate: now.add(const Duration(days: 30))),
+      ReviewCard(
+        id: 'c_tc_1',
+        userId: 'user_1',
+        vocabularyItemId: 'w_tc_01',
+        hobbyId: 'tech',
+        boxNumber: 1,
+        intervalDays: 1,
+        easeFactor: 2.5,
+        repetitionCount: 0,
+        failureCount: 0,
+        lastReviewedAt: now.subtract(const Duration(days: 1)),
+        nextReviewAt: now,
+        currentContextEn: 'definition',
+        masteryStateCode: 'recognizes',
+      ),
+      ReviewCard(
+        id: 'c_tc_2',
+        userId: 'user_1',
+        vocabularyItemId: 'w_tc_02',
+        hobbyId: 'tech',
+        boxNumber: 3,
+        intervalDays: 7,
+        easeFactor: 2.6,
+        repetitionCount: 2,
+        failureCount: 0,
+        lastReviewedAt: now,
+        nextReviewAt: now.add(const Duration(days: 7)),
+        currentContextEn: 'cloze',
+        masteryStateCode: 'uses_with_help',
+      ),
+      ReviewCard(
+        id: 'c_tc_3',
+        userId: 'user_1',
+        vocabularyItemId: 'w_tc_03',
+        hobbyId: 'tech',
+        boxNumber: 5,
+        intervalDays: 30,
+        easeFactor: 2.9,
+        repetitionCount: 5,
+        failureCount: 0,
+        lastReviewedAt: now,
+        nextReviewAt: now.add(const Duration(days: 30)),
+        currentContextEn: 'dialogue',
+        masteryStateCode: 'transfer_mastery',
+      ),
       // كرة القدم
-      ReviewCard(id: 'c_fb_1', userId: 'user_1', lessonId: 'fb_1', cardType: 'football', currentBox: 2, easeFactor: 2.5, consecutiveSuccess: 1, failureCount: 0, lastReviewDate: now, nextReviewDate: now.add(const Duration(days: 3))),
-      ReviewCard(id: 'c_fb_2', userId: 'user_1', lessonId: 'fb_2', cardType: 'football', currentBox: 4, easeFactor: 2.7, consecutiveSuccess: 3, failureCount: 0, lastReviewDate: now, nextReviewDate: now.add(const Duration(days: 14))),
+      ReviewCard(
+        id: 'c_fb_1',
+        userId: 'user_1',
+        vocabularyItemId: 'w_fb_01',
+        hobbyId: 'football',
+        boxNumber: 1,
+        intervalDays: 1,
+        easeFactor: 2.5,
+        repetitionCount: 0,
+        failureCount: 0,
+        lastReviewedAt: now.subtract(const Duration(days: 1)),
+        nextReviewAt: now,
+        currentContextEn: 'definition',
+        masteryStateCode: 'recognizes',
+      ),
+      ReviewCard(
+        id: 'c_fb_2',
+        userId: 'user_1',
+        vocabularyItemId: 'w_fb_02',
+        hobbyId: 'football',
+        boxNumber: 4,
+        intervalDays: 14,
+        easeFactor: 2.7,
+        repetitionCount: 3,
+        failureCount: 0,
+        lastReviewedAt: now,
+        nextReviewAt: now.add(const Duration(days: 14)),
+        currentContextEn: 'cloze',
+        masteryStateCode: 'written_mastery',
+      ),
     ];
 
-    return {for (var card in initialList) card.id: card};
+    return {for (final card in initialList) card.id: card};
   }
 
   /// مزامنة الصناديق وتصنيف البطاقات وفق نتائج الاختبار التكيفي
-  /// نسبة إتقان المهارة ترفع البطاقة إلى الصندوق المناسب
-  void syncWithAdaptiveQuizResults(Map<String, double> skillScores) {
+  Future<void> syncWithAdaptiveQuizResults(Map<String, double> skillScores) async {
     final updated = Map<String, ReviewCard>.from(state.cards);
     final now = DateTime.now();
 
     updated.forEach((key, card) {
-      double score = skillScores[card.cardType] ?? 60.0;
+      final score = skillScores[card.hobbyId] ?? 60.0;
       int targetBox;
       int interval;
 
       if (score >= 90.0) {
-        targetBox = 5; // إتقان كامل
+        targetBox = 5;
         interval = 30;
       } else if (score >= 75.0) {
-        targetBox = 4; // مستوى عالي
+        targetBox = 4;
         interval = 14;
       } else if (score >= 60.0) {
-        targetBox = 3; // مستوى متوسط
+        targetBox = 3;
         interval = 7;
       } else if (score >= 40.0) {
-        targetBox = 2; // مستوى أولي
+        targetBox = 2;
         interval = 3;
       } else {
-        targetBox = 1; // بحاجة لمراجعة يومية
+        targetBox = 1;
         interval = 1;
       }
 
       updated[key] = ReviewCard(
         id: card.id,
         userId: card.userId,
-        lessonId: card.lessonId,
-        cardType: card.cardType,
-        currentBox: targetBox,
+        vocabularyItemId: card.vocabularyItemId,
+        hobbyId: card.hobbyId,
+        boxNumber: targetBox,
+        intervalDays: interval,
         easeFactor: card.easeFactor,
-        consecutiveSuccess: card.consecutiveSuccess,
+        repetitionCount: card.repetitionCount,
         failureCount: card.failureCount,
-        lastReviewDate: now,
-        nextReviewDate: now.add(Duration(days: interval)),
+        lastReviewedAt: now,
+        nextReviewAt: targetBox == 1 ? now : now.add(Duration(days: interval)),
+        currentContextEn: card.currentContextEn,
+        masteryStateCode: targetBox >= 4 ? 'written_mastery' : 'uses_with_help',
       );
     });
 
     state = state.copyWith(cards: updated);
+    await _persistCards(updated);
   }
 
-  /// تسجيل مراجعة بطاقة (نجاح أو إخفاق) وتحديث الصندوق
-  void recordReview(String cardId, bool isSuccess) {
+  /// تسجيل مراجعة بطاقة (ترقية أو خفض الصندوق مع حفظ فوري)
+  Future<void> recordReview(String cardId, bool isSuccess) async {
     final card = state.cards[cardId];
     if (card == null) return;
 
+    final currentMastery = MasteryStatus.fromString(card.masteryStateCode);
+
     final result = LeitnerSpacedRepetition.calculateNextReview(
       isSuccess: isSuccess,
-      currentBox: card.currentBox,
+      currentBox: card.boxNumber,
       currentEaseFactor: card.easeFactor,
-      consecutiveSuccess: card.consecutiveSuccess,
+      consecutiveSuccess: card.repetitionCount,
       failureCount: card.failureCount,
       lastReviewDate: DateTime.now(),
+      currentContext: card.currentContextEn,
+      currentMasteryStatus: currentMastery,
     );
 
     final updatedCard = ReviewCard(
       id: card.id,
       userId: card.userId,
-      lessonId: card.lessonId,
-      cardType: card.cardType,
-      currentBox: result.nextBox.clamp(1, 5),
+      vocabularyItemId: card.vocabularyItemId,
+      hobbyId: card.hobbyId,
+      boxNumber: result.nextBox,
+      intervalDays: result.intervalDays,
       easeFactor: result.easeFactor,
-      consecutiveSuccess: result.consecutiveSuccess,
+      repetitionCount: result.consecutiveSuccess,
       failureCount: result.failureCount,
-      lastReviewDate: DateTime.now(),
-      nextReviewDate: result.nextReviewDate,
+      lastReviewedAt: DateTime.now(),
+      nextReviewAt: result.nextReviewDate,
+      currentContextEn: result.nextContext,
+      masteryStateCode: result.masteryStatus.code,
     );
 
     final updatedMap = Map<String, ReviewCard>.from(state.cards);
     updatedMap[cardId] = updatedCard;
 
     state = state.copyWith(cards: updatedMap);
+    await _persistCards(updatedMap);
   }
 
   void setHobbyFilter(String hobby) {
@@ -173,6 +411,10 @@ class LeitnerNotifier extends StateNotifier<LeitnerState> {
 
   void setBoxFilter(int box) {
     state = state.copyWith(filterBox: box);
+  }
+
+  void setDailyReviewCap(int cap) {
+    state = state.copyWith(dailyReviewCap: cap);
   }
 }
 

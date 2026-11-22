@@ -1,0 +1,1502 @@
+/// مكتبة المنهج التعليمي الشاملة لـ English Journey 60
+/// تضم 10 مواضيع رئيسية، 30 درساً تعليمياً، أكثر من 300 كلمة مفردة،
+/// أكثر من 100 عبارة عملية، و 30 حواراً واقعياً كاملاً، تغطي مستويات CEFR من Pre-A1 إلى B2.
+/// تعمل 100% بدون اتصال بالإنترنت (Offline First) ومصممة للتخزين المباشر في Drift SQLite.
+
+class CurriculumLessonData {
+  final String id;
+  final String topicKey;
+  final String topicNameAr;
+  final String topicNameEn;
+  final int lessonNumber;
+  final String cefrLevel;
+  final String titleAr;
+  final String titleEn;
+  final String summaryAr;
+  final List<Map<String, String>> vocabulary; // 10+ words
+  final List<Map<String, String>> phrases;    // 4+ phrases
+  final List<Map<String, String>> dialogue;   // 6 lines
+  final List<Map<String, dynamic>> exercises; // Mastery quiz questions
+
+  const CurriculumLessonData({
+    required this.id,
+    required this.topicKey,
+    required this.topicNameAr,
+    required this.topicNameEn,
+    required this.lessonNumber,
+    required this.cefrLevel,
+    required this.titleAr,
+    required this.titleEn,
+    required this.summaryAr,
+    required this.vocabulary,
+    required this.phrases,
+    required this.dialogue,
+    required this.exercises,
+  });
+}
+
+class ComprehensiveCurriculumData {
+  static const List<Map<String, String>> topics = [
+    {'key': 'travel', 'nameAr': 'السفر والسياحة', 'nameEn': 'Travel & Tourism'},
+    {'key': 'football', 'nameAr': 'كرة القدم والرياضة', 'nameEn': 'Football & Sports'},
+    {'key': 'tech', 'nameAr': 'التقنية والبرمجة', 'nameEn': 'Technology & Coding'},
+    {'key': 'work', 'nameAr': 'العمل والوظيفة', 'nameEn': 'Work & Business'},
+    {'key': 'study', 'nameAr': 'الدراسة والتعليم', 'nameEn': 'Education & Study'},
+    {'key': 'restaurant', 'nameAr': 'المطاعم وتناول الطعام', 'nameEn': 'Restaurant & Dining'},
+    {'key': 'hotel', 'nameAr': 'الفنادق والإقامة', 'nameEn': 'Hotel & Accommodation'},
+    {'key': 'shopping', 'nameAr': 'التسوق والمتاجر', 'nameEn': 'Shopping & Stores'},
+    {'key': 'health', 'nameAr': 'الصحة والعيادة', 'nameEn': 'Health & Fitness'},
+    {'key': 'daily_life', 'nameAr': 'الحياة اليومية', 'nameEn': 'Daily Life & Routines'},
+  ];
+
+  static final List<CurriculumLessonData> allLessons = [
+    // ==========================================
+    // 1. TRAVEL & TOURISM (3 الدروس)
+    // ==========================================
+    const CurriculumLessonData(
+      id: 'lsn_tr_01',
+      topicKey: 'travel',
+      topicNameAr: 'السفر والسياحة',
+      topicNameEn: 'Travel & Tourism',
+      lessonNumber: 1,
+      cefrLevel: 'A1',
+      titleAr: 'في المطار: إنهاء إجراءات الصعود والأمتعة',
+      titleEn: 'At the Airport: Check-in & Boarding Pass',
+      summaryAr: 'المفردات الأساسية للتعامل مع موظف الطيران، استلام بطاقة الصعود وتحديد وزن الحقائب.',
+      vocabulary: [
+        {'id': 'w_tr_01', 'en': 'passport', 'ar': 'جواز سفر', 'phonetic': '/ˈpɑːs.pɔːt/', 'example': 'Please keep your passport in your hand.'},
+        {'id': 'w_tr_02', 'en': 'boarding pass', 'ar': 'بطاقة صعود الطائرة', 'phonetic': '/ˈbɔː.dɪŋ ˌpɑːs/', 'example': 'Scan your boarding pass at the gate.'},
+        {'id': 'w_tr_03', 'en': 'luggage', 'ar': 'أمتعة / حقائب', 'phonetic': '/ˈlʌɡ.ɪdʒ/', 'example': 'Drop your luggage at counter number four.'},
+        {'id': 'w_tr_04', 'en': 'departure gate', 'ar': 'بوابة المغادرة', 'phonetic': '/dɪˈpɑː.tʃər ɡeɪt/', 'example': 'The flight departs from gate twelve.'},
+        {'id': 'w_tr_05', 'en': 'flight', 'ar': 'رحلة طيران', 'phonetic': '/flaɪt/', 'example': 'Our flight is on time today.'},
+        {'id': 'w_tr_06', 'en': 'customs', 'ar': 'الجمارك', 'phonetic': '/ˈkʌs.təmz/', 'example': 'You must declare valuables at customs.'},
+        {'id': 'w_tr_07', 'en': 'terminal', 'ar': 'صالة المطار', 'phonetic': '/ˈtɜː.mɪ.nəl/', 'example': 'International flights depart from Terminal 2.'},
+        {'id': 'w_tr_08', 'en': 'carry-on', 'ar': 'حقيبة يد للمقصورة', 'phonetic': '/ˈkæri ɒn/', 'example': 'Only one carry-on bag is permitted.'},
+        {'id': 'w_tr_09', 'en': 'delay', 'ar': 'تأخير', 'phonetic': '/dɪˈleɪ/', 'example': 'There is a short delay due to fog.'},
+        {'id': 'w_tr_10', 'en': 'destination', 'ar': 'الوجهة المقصودة', 'phonetic': '/ˌdes.tɪˈneɪ.ʃən/', 'example': 'Our final destination is London.'},
+      ],
+      phrases: [
+        {'en': 'Could you please check my bags?', 'ar': 'هل يمكنك فحص حقائبي من فضلك؟'},
+        {'en': 'Where is the security checkpoint?', 'ar': 'أين نقطة التفتيش الأمني؟'},
+        {'en': 'Is this seat next to the window?', 'ar': 'هل هذا المقعد بجانب النافذة؟'},
+        {'en': 'How long is the layover?', 'ar': 'كم مدة التوقف بين الرحلتين؟'},
+      ],
+      dialogue: [
+        {'speaker': 'Agent', 'en': 'Good morning. May I see your passport and ticket?', 'ar': 'صباح الخير. هل يمكنني رؤية جواز سفرك وتذكرتك؟'},
+        {'speaker': 'Traveler', 'en': 'Here they are. I have one suitcase to check in.', 'ar': 'تفضل. لدي حقيبة واحدة للشحن.'},
+        {'speaker': 'Agent', 'en': 'Please place it on the scale. Perfect, twenty kilograms.', 'ar': 'يرجى وضعها على الميزان. ممتاز، عشرون كيلوغراماً.'},
+        {'speaker': 'Traveler', 'en': 'Do you have an aisle seat available?', 'ar': 'هل يتوفر لديكم مقعد على الممر؟'},
+        {'speaker': 'Agent', 'en': 'Yes, seat 14C. Here is your boarding pass.', 'ar': 'نعم، مقعد 14C. ها هي بطاقة صعودك.'},
+        {'speaker': 'Traveler', 'en': 'Thank you so much. Have a great day!', 'ar': 'شكراً جزيلاً لك. يوماً سعيداً!'},
+      ],
+      exercises: [
+        {
+          'question': 'Which item is required to enter the airplane?',
+          'options': ['Boarding pass', 'Receipt', 'Menu', 'Gym card'],
+          'correctIndex': 0,
+          'explanation': 'Boarding pass هي بطاقة صعود الطائرة المطلوبة للدخول.'
+        },
+      ],
+    ),
+
+    const CurriculumLessonData(
+      id: 'lsn_tr_02',
+      topicKey: 'travel',
+      topicNameAr: 'السفر والسياحة',
+      topicNameEn: 'Travel & Tourism',
+      lessonNumber: 2,
+      cefrLevel: 'A2',
+      titleAr: 'المواصلات في المدينة: القطارات وسيارات الأجرة',
+      titleEn: 'City Transit: Subways, Trains & Taxis',
+      summaryAr: 'كيفية شراء تذاكر المترو، الاستفسار عن المحطات، وتوجيه سائق التاكسي.',
+      vocabulary: [
+        {'id': 'w_tr_11', 'en': 'subway', 'ar': 'قطار الأنفاق / المترو', 'phonetic': '/ˈsʌb.weɪ/', 'example': 'Take the blue line on the subway.'},
+        {'id': 'w_tr_12', 'en': 'ticket machine', 'ar': 'آلة شراء التذاكر', 'phonetic': '/ˈtɪk.ɪt məˌʃiːn/', 'example': 'You can pay by card at the ticket machine.'},
+        {'id': 'w_tr_13', 'en': 'fare', 'ar': 'أجرة الركوب', 'phonetic': '/feər/', 'example': 'The standard bus fare is two dollars.'},
+        {'id': 'w_tr_14', 'en': 'platform', 'ar': 'رصيف القطار', 'phonetic': '/ˈplæt.fɔːm/', 'example': 'The train arrives on platform three.'},
+        {'id': 'w_tr_15', 'en': 'transfer', 'ar': 'تبديل الخط / تحويل', 'phonetic': '/trænsˈfɜːr/', 'example': 'Transfer to the red line at Central Station.'},
+        {'id': 'w_tr_16', 'en': 'cab / taxi', 'ar': 'سيارة أجرة', 'phonetic': '/kæb/', 'example': 'We can hail a cab outside the hotel.'},
+        {'id': 'w_tr_17', 'en': 'meter', 'ar': 'عداد التاكسي', 'phonetic': '/ˈmiː.tər/', 'example': 'Please turn on the meter.'},
+        {'id': 'w_tr_18', 'en': 'commute', 'ar': 'التنقل اليومي للعمل', 'phonetic': '/kəˈmjuːt/', 'example': 'The morning commute takes thirty minutes.'},
+        {'id': 'w_tr_19', 'en': 'schedule', 'ar': 'جدول المواعيد', 'phonetic': '/ˈʃedʒ.uːl/', 'example': 'Check the weekend train schedule.'},
+        {'id': 'w_tr_20', 'en': 'route', 'ar': 'مسار الرحلة', 'phonetic': '/ruːt/', 'example': 'This is the fastest bus route.'},
+      ],
+      phrases: [
+        {'en': 'Which train goes to the city center?', 'ar': 'أي قطار يتجه إلى وسط المدينة؟'},
+        {'en': 'Please drop me off at this address.', 'ar': 'يرجى إنزالي عند هذا العنوان.'},
+        {'en': 'How many stops until the museum?', 'ar': 'كم محطة متبقية حتى المتحف؟'},
+        {'en': 'Keep the change, please.', 'ar': 'احتفظ بالباقي من فضلك.'},
+      ],
+      dialogue: [
+        {'speaker': 'Passenger', 'en': 'Excuse me, does this train stop at Victoria Station?', 'ar': 'عفواً، هل يتوقف هذا القطار في محطة فيكتوريا؟'},
+        {'speaker': 'Attendant', 'en': 'No, this is an express train. You need line 4.', 'ar': 'لا، هذا قطار سريع. أنت بحاجة للخط الرابع.'},
+        {'speaker': 'Passenger', 'en': 'Where can I buy a day transit pass?', 'ar': 'أين يمكنني شراء تذكرة مرور يومية؟'},
+        {'speaker': 'Attendant', 'en': 'At the green automated kiosk over there.', 'ar': 'عند الكشك الأخضر الآلي هناك.'},
+        {'speaker': 'Passenger', 'en': 'Does it accept contactless bank cards?', 'ar': 'هل تقبل البطاقات البنكية اللاسلكية؟'},
+        {'speaker': 'Attendant', 'en': 'Yes, or you can just tap your phone at the turnstile.', 'ar': 'نعم، أو يمكنك تمرير هاتفك عند البوابة الدوارة.'},
+      ],
+      exercises: [
+        {
+          'question': 'When taking a taxi, what measures the cost?',
+          'options': ['The meter', 'The compass', 'The engine', 'The mirror'],
+          'correctIndex': 0,
+          'explanation': 'The meter هو عداد سيارة الأجرة لحساب التكلفة.'
+        },
+      ],
+    ),
+
+    const CurriculumLessonData(
+      id: 'lsn_tr_03',
+      topicKey: 'travel',
+      topicNameAr: 'السفر والسياحة',
+      topicNameEn: 'Travel & Tourism',
+      lessonNumber: 3,
+      cefrLevel: 'B1',
+      titleAr: 'استكشاف المعالم السياحية والجولات الإرشادية',
+      titleEn: 'Sightseeing, Historical Landmarks & Guided Tours',
+      summaryAr: 'وصف المعالم الأثرية، حجز جولة مع مرشد، والتعرف على التراث الثقافي.',
+      vocabulary: [
+        {'id': 'w_tr_21', 'en': 'landmark', 'ar': 'معلم بارز / أثر شهير', 'phonetic': '/ˈlænd.mɑːk/', 'example': 'The Eiffel Tower is a global landmark.'},
+        {'id': 'w_tr_22', 'en': 'guided tour', 'ar': 'جولة إرشادية سياحية', 'phonetic': '/ˌɡaɪ.dɪd ˈtʊər/', 'example': 'We booked a historical guided tour.'},
+        {'id': 'w_tr_23', 'en': 'heritage', 'ar': 'تراث حضاري', 'phonetic': '/ˈher.ɪ.tɪdʒ/', 'example': 'This castle is a world heritage site.'},
+        {'id': 'w_tr_24', 'en': 'monument', 'ar': 'نصب تذكاري', 'phonetic': '/ˈmɒn.jə.mənt/', 'example': 'Thousands visit the peace monument.'},
+        {'id': 'w_tr_25', 'en': 'souvenir', 'ar': 'هدية تذكارية', 'phonetic': '/ˌsuː.vənˈɪər/', 'example': 'I bought handmade souvenirs for my family.'},
+        {'id': 'w_tr_26', 'en': 'breathtaking', 'ar': 'مذهل يسلب الأنفاس', 'phonetic': '/ˈbreθˌteɪ.kɪŋ/', 'example': 'The mountain view is breathtaking.'},
+        {'id': 'w_tr_27', 'en': 'admission fee', 'ar': 'رسوم الدخول', 'phonetic': '/ədˈmɪʃ.ən fiː/', 'example': 'Museum admission is free on Sundays.'},
+        {'id': 'w_tr_28', 'en': 'itinerary', 'ar': 'خطة مسار الرحلة', 'phonetic': '/aɪˈtɪn.ər.ər.i/', 'example': 'Our itinerary covers four cities in one week.'},
+        {'id': 'w_tr_29', 'en': 'exhibition', 'ar': 'معرض فني أو تاريخي', 'phonetic': '/ˌek.sɪˈbɪʃ.ən/', 'example': 'The ancient sculpture exhibition opens today.'},
+        {'id': 'w_tr_30', 'en': 'scenery', 'ar': 'مناظر طبيعية', 'phonetic': '/ˈsiː.nər.i/', 'example': 'Enjoy the picturesque coastal scenery.'},
+      ],
+      phrases: [
+        {'en': 'Could you recommend must-see attractions?', 'ar': 'هل يمكنك اقتراح معالم لا بد من زيارتها؟'},
+        {'en': 'Are photos allowed inside the cathedral?', 'ar': 'هل التصوير مسموح داخل الكاتدرائية؟'},
+        {'en': 'Does the ticket include an audio guide?', 'ar': 'هل تشمل التذكرة دليلاً صوتياً؟'},
+        {'en': 'What time does the historic site close?', 'ar': 'في أي ساعة يُغلق الموقع التاريخي؟'},
+      ],
+      dialogue: [
+        {'speaker': 'Visitor', 'en': 'Hello, we would like to join the two o’clock walking tour.', 'ar': 'مرحباً، نود الانضمام إلى جولة المشي في الثانية تماماً.'},
+        {'speaker': 'Guide', 'en': 'Welcome! The tour lasts ninety minutes and covers Old Town.', 'ar': 'أهلاً بكم! تستغرق الجولة 90 دقيقة وتغطي البلدة القديمة.'},
+        {'speaker': 'Visitor', 'en': 'Does it include admission into the ancient fortress?', 'ar': 'هل تتضمن رسوم الدخول للقلعة الأثرية؟'},
+        {'speaker': 'Guide', 'en': 'Yes, everything is included in your booking voucher.', 'ar': 'نعم، كل شيء مشمول في قسيمة حجزكم.'},
+        {'speaker': 'Visitor', 'en': 'Are headsets provided so we can hear clearly?', 'ar': 'هل تُقدم سماعات رأس لكي نسمع بوضوح؟'},
+        {'speaker': 'Guide', 'en': 'Of course, here are two sanitized wireless receivers.', 'ar': 'بالتأكيد، تفضلا جهازي استقبال لاسلكيين معقمين.'},
+      ],
+      exercises: [
+        {
+          'question': 'What word describes a famous, recognizable historical building?',
+          'options': ['Landmark', 'Invoice', 'Blueprint', 'Factory'],
+          'correctIndex': 0,
+          'explanation': 'Landmark هو المعلم البارز أو الأثر التاريخي الشهير.'
+        },
+      ],
+    ),
+
+    // ==========================================
+    // 2. FOOTBALL & SPORTS (3 الدروس)
+    // ==========================================
+    const CurriculumLessonData(
+      id: 'lsn_fb_01',
+      topicKey: 'football',
+      topicNameAr: 'كرة القدم والرياضة',
+      topicNameEn: 'Football & Sports',
+      lessonNumber: 1,
+      cefrLevel: 'A1',
+      titleAr: 'الملعب ومراكز اللاعبين الأساسية',
+      titleEn: 'The Pitch, Player Positions & Match Gear',
+      summaryAr: 'أسماء أجزاء ملعب كرة القدم، أدوار الحارس والمدافع والمهاجم، ومعدات المباراة.',
+      vocabulary: [
+        {'id': 'w_fb_01', 'en': 'pitch', 'ar': 'أرضية الملعب', 'phonetic': '/pɪtʃ/', 'example': 'The grass pitch looks immaculate.'},
+        {'id': 'w_fb_02', 'en': 'goalkeeper', 'ar': 'حارس المرمى', 'phonetic': '/ˈɡəʊlˌkiː.pər/', 'example': 'The goalkeeper made a fingertip save.'},
+        {'id': 'w_fb_03', 'en': 'striker', 'ar': 'المهاجم الصريح', 'phonetic': '/ˈstraɪ.kər/', 'example': 'The striker scored twenty goals this season.'},
+        {'id': 'w_fb_04', 'en': 'defender', 'ar': 'المدافع', 'phonetic': '/dɪˈfen.dər/', 'example': 'Our central defender blocked the shot.'},
+        {'id': 'w_fb_05', 'en': 'midfielder', 'ar': 'لاعب خط الوسط', 'phonetic': '/ˈmɪdˌfiːl.dər/', 'example': 'Midfielders control the tempo of play.'},
+        {'id': 'w_fb_06', 'en': 'referee', 'ar': 'حكم المباراة', 'phonetic': '/ˌref.əˈriː/', 'example': 'The referee blew his whistle for kick-off.'},
+        {'id': 'w_fb_07', 'en': 'whistle', 'ar': 'صافرة الحكم', 'phonetic': '/ˈwɪs.əl/', 'example': 'The final whistle ended the contest.'},
+        {'id': 'w_fb_08', 'en': 'jersey', 'ar': 'قميص الفريق', 'phonetic': '/ˈdʒɜː.zi/', 'example': 'He swapped jerseys with the opponent.'},
+        {'id': 'w_fb_09', 'en': 'shin guards', 'ar': 'واقيات الساق', 'phonetic': '/ʃɪn ɡɑːdz/', 'example': 'Shin guards protect players from injury.'},
+        {'id': 'w_fb_10', 'en': 'cleats / boots', 'ar': 'حذاء كرة القدم ذو المسامير', 'phonetic': '/kliːts/', 'example': 'He laced up his firm-ground boots.'},
+      ],
+      phrases: [
+        {'en': 'Who is playing as striker today?', 'ar': 'من يلعب كمهاجم اليوم؟'},
+        {'en': 'Pass the ball quickly to the wing!', 'ar': 'مرر الكرة بسرعة إلى الجناح!'},
+        {'en': 'That was an incredible save!', 'ar': 'كان ذلك تصدياً خارقاً!'},
+        {'en': 'What time is kick-off tonight?', 'ar': 'في أي وقت تنطلق صافرة البداية الليلة؟'},
+      ],
+      dialogue: [
+        {'speaker': 'Coach', 'en': 'Listen up team, today we play with high pressing.', 'ar': 'استمعوا جيداً يا فريق، اليوم سنلعب بضغط عالٍ.'},
+        {'speaker': 'Captain', 'en': 'Understood coach. Who takes the set pieces?', 'ar': 'مفهوم يا كابتن. من سينفذ الكرات الثابتة؟'},
+        {'speaker': 'Coach', 'en': 'Karim takes corners, and Omar shoots direct free kicks.', 'ar': 'كريم ينفذ الركنيات، وعمر يسدد الركلات الحرة المباشرة.'},
+        {'speaker': 'Captain', 'en': 'What about our defensive shape on counters?', 'ar': 'ماذا عن شكلنا الدفاعي في المرتدات؟'},
+        {'speaker': 'Coach', 'en': 'Midfielders must track back immediately when we lose possession.', 'ar': 'على لاعبي الوسط التراجع فوراً عند فقدان الكرة.'},
+        {'speaker': 'Captain', 'en': 'Let’s give everything on the pitch and win!', 'ar': 'لنقدم كل ما نملك في الملعب ونفز!'},
+      ],
+      exercises: [
+        {
+          'question': 'Which player is allowed to handle the ball with hands inside the penalty box?',
+          'options': ['Goalkeeper', 'Striker', 'Midfielder', 'Referee'],
+          'correctIndex': 0,
+          'explanation': 'Goalkeeper (حارس المرمى) هو اللاعب الوحيد المسموح له بلمس الكرة بيده داخل منطقته.'
+        },
+      ],
+    ),
+
+    const CurriculumLessonData(
+      id: 'lsn_fb_02',
+      topicKey: 'football',
+      topicNameAr: 'كرة القدم والرياضة',
+      topicNameEn: 'Football & Sports',
+      lessonNumber: 2,
+      cefrLevel: 'A2',
+      titleAr: 'أحداث المباراة: التمرير، الأهداف، والبطاقات',
+      titleEn: 'Match Events: Passing, Fouls & Yellow Cards',
+      summaryAr: 'مصطلحات مجريات المباراة، الركلات الركنية وركلات الجزاء، والأخطاء التحكيمية.',
+      vocabulary: [
+        {'id': 'w_fb_11', 'en': 'penalty kick', 'ar': 'ركلة جزاء', 'phonetic': '/ˈpen.əl.ti kɪk/', 'example': 'He converted the penalty with ice in his veins.'},
+        {'id': 'w_fb_12', 'en': 'corner kick', 'ar': 'ركلة ركنية', 'phonetic': '/ˈkɔː.nər kɪk/', 'example': 'He swung a dangerous corner into the six-yard box.'},
+        {'id': 'w_fb_13', 'en': 'foul', 'ar': 'مخالفة / خطأ', 'phonetic': '/faʊl/', 'example': 'The referee awarded a free kick for a late foul.'},
+        {'id': 'w_fb_14', 'en': 'offside', 'ar': 'تسلل', 'phonetic': '/ˌɒfˈsaɪd/', 'example': 'The goal was disallowed because of an offside trap.'},
+        {'id': 'w_fb_15', 'en': 'yellow card', 'ar': 'بطاقة صفراء (إنذار)', 'phonetic': '/ˌjel.əʊ ˈkɑːd/', 'example': 'He received a yellow card for persistent tackling.'},
+        {'id': 'w_fb_16', 'en': 'equalizer', 'ar': 'هدف التعادل', 'phonetic': '/ˈiː.kwə.laɪ.zər/', 'example': 'They scored a dramatic stoppage-time equalizer.'},
+        {'id': 'w_fb_17', 'en': 'substitute', 'ar': 'لاعب بديل', 'phonetic': '/ˈsʌb.stɪ.tʃuːt/', 'example': 'The manager prepared a double substitution.'},
+        {'id': 'w_fb_18', 'en': 'stoppage time', 'ar': 'الوقت بدل الضائع', 'phonetic': '/ˈstɒp.ɪdʒ taɪm/', 'example': 'Five minutes of stoppage time were added.'},
+        {'id': 'w_fb_19', 'en': 'header', 'ar': 'ضربة رأسية', 'phonetic': '/ˈhed.ər/', 'example': 'A powerful header into the top corner.'},
+        {'id': 'w_fb_20', 'en': 'dribble', 'ar': 'مراوغة بالكرة', 'phonetic': '/ˈdrɪb.əl/', 'example': 'He dribbled past two defenders with ease.'},
+      ],
+      phrases: [
+        {'en': 'Was that contact inside the penalty box?', 'ar': 'هل كان الاحتكاك داخل منطقة الجزاء؟'},
+        {'en': 'The referee is checking the video monitor.', 'ar': 'الحكم يفحص شاشة الفار الميدانية.'},
+        {'en': 'What a curling strike from outside the box!', 'ar': 'يا لها من تسديدة لولبية من خارج المنطقة!'},
+        {'en': 'They share the points after a thrilling draw.', 'ar': 'اقتسم الفريقان النقاط بعد تعادل مثير.'},
+      ],
+      dialogue: [
+        {'speaker': 'Commentator 1', 'en': 'And here comes the counter-attack down the right flank!', 'ar': 'وها هي الهجمة المرتدة تنطلق عبر الجناح الأيمن!'},
+        {'speaker': 'Commentator 2', 'en': 'He crosses the ball into the crowded penalty area!', 'ar': 'يرسل كرة عرضية داخل منطقة الجزاء المكتظة!'},
+        {'speaker': 'Commentator 1', 'en': 'GOAL! A sensational diving header into the net!', 'ar': 'هدف! رأسية طائرة خيالية تستقر في الشباك!'},
+        {'speaker': 'Commentator 2', 'en': 'Wait, the linesman has raised his yellow flag.', 'ar': 'لحظة، حكم الراية رفع رايته الصفراء.'},
+        {'speaker': 'Commentator 1', 'en': 'Is he offside? Let’s look at the slow-motion replay.', 'ar': 'هل كان متسللاً؟ دعونا نشاهد الإعادة بالحركة البطيئة.'},
+        {'speaker': 'Commentator 2', 'en': 'No, he timed his run perfectly. The goal stands!', 'ar': 'لا، لقد وقت انطلاقته ببراعة. الهدف محتسب شرعياً!'},
+      ],
+      exercises: [
+        {
+          'question': 'What is awarded when a defending team kicks the ball over their own goal line?',
+          'options': ['Corner kick', 'Throw-in', 'Penalty kick', 'Offside'],
+          'correctIndex': 0,
+          'explanation': 'Corner kick (ركلة ركنية) تُحتسب عندما تخرج الكرة خلف خط المرمى من المدافع.'
+        },
+      ],
+    ),
+
+    const CurriculumLessonData(
+      id: 'lsn_fb_03',
+      topicKey: 'football',
+      topicNameAr: 'كرة القدم والرياضة',
+      topicNameEn: 'Football & Sports',
+      lessonNumber: 3,
+      cefrLevel: 'B1',
+      titleAr: 'التحليل التكتيكي وإدارة المباريات الكبرى',
+      titleEn: 'Tactical Analysis, Formations & Post-Match Debrief',
+      summaryAr: 'شرح الخطط التكتيكية (4-3-3، 3-5-2)، الاستحواذ، والتحليل الفني في استوديوهات التحليل.',
+      vocabulary: [
+        {'id': 'w_fb_21', 'en': 'formation', 'ar': 'التشكيل / الخطة التكتيكية', 'phonetic': '/fɔːˈmeɪ.ʃən/', 'example': 'They switched to a 4-3-3 attacking formation.'},
+        {'id': 'w_fb_22', 'en': 'possession', 'ar': 'نسبة الاستحواذ على الكرة', 'phonetic': '/pəˈzeʃ.ən/', 'example': 'Our team enjoyed sixty percent ball possession.'},
+        {'id': 'w_fb_23', 'en': 'counter-press', 'ar': 'الضغط العكسي الفوري (Gegenpressing)', 'phonetic': '/ˈkaʊn.tər pres/', 'example': 'Their aggressive counter-press forced turnovers.'},
+        {'id': 'w_fb_24', 'en': 'clean sheet', 'ar': 'شباك نظيفة (بدون أهداف)', 'phonetic': '/ˌkliːn ˈʃiːt/', 'example': 'The keeper kept his twelfth clean sheet.'},
+        {'id': 'w_fb_25', 'en': 'derby match', 'ar': 'مباراة ديربي محلية', 'phonetic': '/ˈdɑː.bi mætʃ/', 'example': 'The city derby is always intense and heated.'},
+        {'id': 'w_fb_26', 'en': 'silverware / trophy', 'ar': 'الألقاب والبطولات الكبرى', 'phonetic': '/ˈsɪl.və.weər/', 'example': 'The manager lifted three major trophies this term.'},
+        {'id': 'w_fb_27', 'en': 'relegation', 'ar': 'الهبوط لدوري الدرجة الأدنى', 'phonetic': '/ˌrel.ɪˈɡeɪ.ʃən/', 'example': 'They fought hard to avoid relegation.'},
+        {'id': 'w_fb_28', 'en': 'transfer window', 'ar': 'سوق الانتقالات الصيفي أو الشتوي', 'phonetic': '/ˈtræns.fɜː ˌwɪn.dəʊ/', 'example': 'They broke the transfer record on deadline day.'},
+        {'id': 'w_fb_29', 'en': 'scout', 'ar': 'كشاف المواهب الرياضية', 'phonetic': '/skaʊt/', 'example': 'European scouts monitored the young prodigy.'},
+        {'id': 'w_fb_30', 'en': 'work rate', 'ar': 'المعدل البدني والجهد المبذول', 'phonetic': '/ˈwɜːk reɪt/', 'example': 'His extraordinary work rate inspired the squad.'},
+      ],
+      phrases: [
+        {'en': 'How did the tactical shift change the game?', 'ar': 'كيف غيّر التحول التكتيكي مجرى اللقاء؟'},
+        {'en': 'They exploited the space behind full-backs.', 'ar': 'استغلوا المساحات الشاغرة خلف الأظهرة.'},
+        {'en': 'The goalkeeper earned the man of the match award.', 'ar': 'استحق الحارس جائزة رجل المباراة.'},
+        {'en': 'They showed tremendous mental resilience today.', 'ar': 'أظهروا مرونة ذهنية استثنائية اليوم.'},
+      ],
+      dialogue: [
+        {'speaker': 'Analyst', 'en': 'Good evening. What was the tactical key to tonight’s victory?', 'ar': 'مساء الخير. ما هو المفتاح التكتيكي لفوز الليلة؟'},
+        {'speaker': 'Manager', 'en': 'We noticed their center-backs struggled against pace.', 'ar': 'لاحظنا أن قلبي دفاعهم يعانيان أمام السرعة.'},
+        {'speaker': 'Analyst', 'en': 'So you instructed your wingers to cut inside?', 'ar': 'لذا وجهت أجنحتك للتوغل نحو العمق؟'},
+        {'speaker': 'Manager', 'en': 'Exactly. That created two-on-one overloads in the half-spaces.', 'ar': 'تماماً. مما خلق زيادة عددية في المساحات النصفية.'},
+        {'speaker': 'Analyst', 'en': 'Are you confident ahead of next week’s championship final?', 'ar': 'هل أنت واثق قبل نهائي البطولة الأسبوع المقبل؟'},
+        {'speaker': 'Manager', 'en': 'We respect our opponents, but our preparation is complete.', 'ar': 'نحترم خصمنا، لكن تحضيراتنا مكتملة تماماً.'},
+      ],
+      exercises: [
+        {
+          'question': 'What does keeping a "clean sheet" mean in football?',
+          'options': ['Conceding zero goals', 'Washing uniforms', 'Getting no cards', 'Scoring five goals'],
+          'correctIndex': 0,
+          'explanation': 'Clean sheet يعني خروج الفريق دون استقبال أي هدف في شباكه.'
+        },
+      ],
+    ),
+
+    // ==========================================
+    // 3. TECHNOLOGY & CODING (3 الدروس)
+    // ==========================================
+    const CurriculumLessonData(
+      id: 'lsn_tc_01',
+      topicKey: 'tech',
+      topicNameAr: 'التقنية والبرمجة',
+      topicNameEn: 'Technology & Coding',
+      lessonNumber: 1,
+      cefrLevel: 'A1',
+      titleAr: 'أساسيات الكمبيوتر والإنترنت والبرمجيات',
+      titleEn: 'Computer Basics, Internet & Software',
+      summaryAr: 'المصطلحات التقنية اليومية: الشاشة، الملفات، الروابط، وتثبيت البرامج.',
+      vocabulary: [
+        {'id': 'w_tc_01', 'en': 'browser', 'ar': 'متصفح الإنترنت', 'phonetic': '/ˈbraʊ.zər/', 'example': 'Open your web browser and search.'},
+        {'id': 'w_tc_02', 'en': 'password', 'ar': 'كلمة المرور', 'phonetic': '/ˈpɑːs.wɜːd/', 'example': 'Use a strong, complex password.'},
+        {'id': 'w_tc_03', 'en': 'download', 'ar': 'تنزيل ملف أو برنامج', 'phonetic': '/ˌdaʊnˈləʊd/', 'example': 'Download the software installer.'},
+        {'id': 'w_tc_04', 'en': 'upload', 'ar': 'رفع ملف إلى الخادم', 'phonetic': '/ʌpˈləʊd/', 'example': 'Upload your profile photo.'},
+        {'id': 'w_tc_05', 'en': 'folder', 'ar': 'مجلد ملفات', 'phonetic': '/ˈfəʊl.dər/', 'example': 'Organize your documents in a new folder.'},
+        {'id': 'w_tc_06', 'en': 'keyboard', 'ar': 'لوحة المفاتيح', 'phonetic': '/ˈkiː.bɔːd/', 'example': 'The wireless keyboard has great battery life.'},
+        {'id': 'w_tc_07', 'en': 'screen / monitor', 'ar': 'شاشة العرض', 'phonetic': '/skriːn/', 'example': 'Adjust the screen brightness.'},
+        {'id': 'w_tc_08', 'en': 'storage', 'ar': 'سعة التخزين', 'phonetic': '/ˈstɔː.rɪdʒ/', 'example': 'My phone has 256 gigabytes of storage.'},
+        {'id': 'w_tc_09', 'en': 'network', 'ar': 'شبكة الاتصال', 'phonetic': '/ˈnet.wɜːk/', 'example': 'Connect to the local Wi-Fi network.'},
+        {'id': 'w_tc_10', 'en': 'account', 'ar': 'حساب المستخدم', 'phonetic': '/əˈkaʊnt/', 'example': 'Sign in with your verified account.'},
+      ],
+      phrases: [
+        {'en': 'Could you share the Wi-Fi password?', 'ar': 'هل يمكنك مشاركة كلمة سر الواي فاي؟'},
+        {'en': 'The application crashed unexpectedly.', 'ar': 'تعطل التطبيق بشكل غير متوقع.'},
+        {'en': 'Make sure to backup your files.', 'ar': 'تأكد من عمل نسخة احتياطية لملفاتك.'},
+        {'en': 'How do I reset my account password?', 'ar': 'كيف أعيد تعيين كلمة مرور حسابي؟'},
+      ],
+      dialogue: [
+        {'speaker': 'User', 'en': 'Hi, I cannot access the office intranet.', 'ar': 'مرحباً، لا أستطيع الدخول إلى شبكة المكتب الداخلية.'},
+        {'speaker': 'IT Support', 'en': 'Are you connected to the secure office Wi-Fi?', 'ar': 'هل أنت متصل بشبكة الواي فاي الآمنة للمكتب؟'},
+        {'speaker': 'User', 'en': 'Yes, the signal icon is full, but pages won’t load.', 'ar': 'نعم، إشارة الاتصال كاملة لكن الصفحات لا تفتح.'},
+        {'speaker': 'IT Support', 'en': 'Try clearing your browser cache and refresh.', 'ar': 'جرب مسح الذاكرة المؤقتة لمتصفحك وأعد التحديث.'},
+        {'speaker': 'User', 'en': 'That worked! The login portal loaded instantly.', 'ar': 'نجح ذلك! بوابة تسجيل الدخول ظهرت فوراً.'},
+        {'speaker': 'IT Support', 'en': 'Great. Remember to log out at the end of the day.', 'ar': 'رائع. تذكر تسجيل الخروج بنهاية اليوم.'},
+      ],
+      exercises: [
+        {
+          'question': 'Which program allows you to view websites on the internet?',
+          'options': ['Web browser', 'Text printer', 'Calculator', 'Sound driver'],
+          'correctIndex': 0,
+          'explanation': 'Web browser (متصفح الويب) هو البرنامج المخصص لعرض مواقع الإنترنت.'
+        },
+      ],
+    ),
+
+    const CurriculumLessonData(
+      id: 'lsn_tc_02',
+      topicKey: 'tech',
+      topicNameAr: 'التقنية والبرمجة',
+      topicNameEn: 'Technology & Coding',
+      lessonNumber: 2,
+      cefrLevel: 'A2',
+      titleAr: 'تطوير البرمجيات وإصلاح الأخطاء البرمجية',
+      titleEn: 'Software Development, Bugs & Git Version Control',
+      summaryAr: 'شرح الدوال، المتغيرات، أدوات تتبع التغييرات (Git)، وإصلاح الأخطاء البرمجية.',
+      vocabulary: [
+        {'id': 'w_tc_11', 'en': 'source code', 'ar': 'الكود المصدري', 'phonetic': '/ˈsɔːs ˌkəʊd/', 'example': 'Read the source code comments.'},
+        {'id': 'w_tc_12', 'en': 'variable', 'ar': 'متغير برمجي', 'phonetic': '/ˈveə.ri.ə.bəl/', 'example': 'Declare an integer variable.'},
+        {'id': 'w_tc_13', 'en': 'function / method', 'ar': 'دالة برمجية', 'phonetic': '/ˈfʌŋk.ʃən/', 'example': 'This function returns a boolean value.'},
+        {'id': 'w_tc_14', 'en': 'bug', 'ar': 'خطأ برمجي / علة', 'phonetic': '/bʌɡ/', 'example': 'We fixed a critical memory leak bug.'},
+        {'id': 'w_tc_15', 'en': 'debugging', 'ar': 'تصحيح الأخطاء البرمجية', 'phonetic': '/diːˈbʌɡ.ɪŋ/', 'example': 'Use breakpoints during code debugging.'},
+        {'id': 'w_tc_16', 'en': 'repository', 'ar': 'مستودع الكود (Repo)', 'phonetic': '/rɪˈpɒz.ɪ.tər.i/', 'example': 'Clone the git repository to your local machine.'},
+        {'id': 'w_tc_17', 'en': 'commit', 'ar': 'حفظ التعديلات في جيت', 'phonetic': '/kəˈmɪt/', 'example': 'Write clear, concise commit messages.'},
+        {'id': 'w_tc_18', 'en': 'pull request', 'ar': 'طلب دمج الكود (PR)', 'phonetic': '/pʊl rɪˈkwest/', 'example': 'Review my pull request before merging.'},
+        {'id': 'w_tc_19', 'en': 'compiler', 'ar': 'المترجم البرمجي', 'phonetic': '/kəmˈpaɪ.lər/', 'example': 'The compiler flagged three syntax warnings.'},
+        {'id': 'w_tc_20', 'en': 'framework', 'ar': 'إطار عمل برمجي', 'phonetic': '/ˈfreɪm.wɜːk/', 'example': 'Flutter is a versatile cross-platform framework.'},
+      ],
+      phrases: [
+        {'en': 'Could you please review my pull request?', 'ar': 'هل يمكنك مراجعة طلب دمج الكود الخاص بي؟'},
+        {'en': 'The build succeeded without any errors.', 'ar': 'تم بناء المشروع بنجاح دون أي أخطاء.'},
+        {'en': 'We need to write unit tests for this feature.', 'ar': 'علينا كتابة اختبارات وحدة لهذه الميزة.'},
+        {'en': 'How do we reproduce this bug locally?', 'ar': 'كيف نعيد إظهار هذا الخطأ البرمجي محلياً؟'},
+      ],
+      dialogue: [
+        {'speaker': 'Dev 1', 'en': 'Hey Sarah, did the automated integration tests pass?', 'ar': 'مرحباً سارة، هل اجتازت اختبارات التكامل الآلية بنجاح؟'},
+        {'speaker': 'Dev 2', 'en': 'Almost. One unit test failed in the authentication module.', 'ar': 'تقريباً. رسب اختبار وحدة واحد في وحدة التحقق.'},
+        {'speaker': 'Dev 1', 'en': 'What was the root cause of the failure?', 'ar': 'ما هو السبب الجذري لهذا الإخفاق؟'},
+        {'speaker': 'Dev 2', 'en': 'A null reference exception when the user token expired.', 'ar': 'خطأ مرجعي فارغ (Null reference) عند انتهاء صلاحية الرمز.'},
+        {'speaker': 'Dev 1', 'en': 'I’ll push a patch to handle nullable responses safely.', 'ar': 'سأرفع تصحيحاً لمعالجة الردود القابلة للقيمة الفارغة بأمان.'},
+        {'speaker': 'Dev 2', 'en': 'Perfect. Once it passes CI, I will approve the merge.', 'ar': 'ممتاز. بمجرد اجتيازه للفحص الآلي سأعتمد الدمج.'},
+      ],
+      exercises: [
+        {
+          'question': 'What is the process of locating and resolving errors in computer code called?',
+          'options': ['Debugging', 'Rendering', 'Streaming', 'Clicking'],
+          'correctIndex': 0,
+          'explanation': 'Debugging هو تصحيح واكتشاف الأخطاء والعلل البرمجية.'
+        },
+      ],
+    ),
+
+    const CurriculumLessonData(
+      id: 'lsn_tc_03',
+      topicKey: 'tech',
+      topicNameAr: 'التقنية والبرمجة',
+      topicNameEn: 'Technology & Coding',
+      lessonNumber: 3,
+      cefrLevel: 'B1',
+      titleAr: 'الذكاء الاصطناعي، قواعد البيانات وهندسة السحاب',
+      titleEn: 'Artificial Intelligence, Databases & Cloud Architecture',
+      summaryAr: 'شرح الذكاء الاصطناعي التوليدي، واجهات البرمجة APIs، وهياكل قواعد البيانات وقابلية التوسع.',
+      vocabulary: [
+        {'id': 'w_tc_21', 'en': 'artificial intelligence', 'ar': 'الذكاء الاصطناعي', 'phonetic': '/ˌɑː.tɪˈfɪʃ.əl ɪnˈtel.ɪ.dʒəns/', 'example': 'AI models accelerate research and code generation.'},
+        {'id': 'w_tc_22', 'en': 'database schema', 'ar': 'مخطط قاعدة البيانات', 'phonetic': '/ˈdeɪ.tə.beɪs ˈskiː.mə/', 'example': 'We designed a normalized relational database schema.'},
+        {'id': 'w_tc_23', 'en': 'endpoint', 'ar': 'نقطة نهاية الـ API', 'phonetic': '/ˈend.pɔɪnt/', 'example': 'The REST endpoint returns JSON responses.'},
+        {'id': 'w_tc_24', 'en': 'latency', 'ar': 'زمن الاستجابة / التأخير', 'phonetic': '/ˈleɪ.tən.si/', 'example': 'Edge computing minimizes network latency.'},
+        {'id': 'w_tc_25', 'en': 'scalability', 'ar': 'قابلية التوسع والنمو', 'phonetic': '/ˌskeɪ.ləˈbɪl.ə.ti/', 'example': 'The microservice architecture ensures high scalability.'},
+        {'id': 'w_tc_26', 'en': 'encryption', 'ar': 'التشفير وحماية البيانات', 'phonetic': '/ɪnˈkrɪp.ʃən/', 'example': 'Data is protected with AES-256 encryption at rest.'},
+        {'id': 'w_tc_27', 'en': 'machine learning', 'ar': 'تعلم الآلة', 'phonetic': '/məˈʃiːn ˌlɜː.nɪŋ/', 'example': 'Machine learning models classify user intent.'},
+        {'id': 'w_tc_28', 'en': 'deployment', 'ar': 'نشر النظام للإنتاج', 'phonetic': '/dɪˈplɔɪ.mənt/', 'example': 'The automated deployment pipeline finished in two minutes.'},
+        {'id': 'w_tc_29', 'en': 'query', 'ar': 'استعلام قاعدة البيانات', 'phonetic': '/ˈkwɪə.ri/', 'example': 'Optimize the SQL query with index lookups.'},
+        {'id': 'w_tc_30', 'en': 'authentication', 'ar': 'التحقق والمصادقة', 'phonetic': '/ɔːˌθen.tɪˈkeɪ.ʃən/', 'example': 'Biometric authentication protects sensitive data.'},
+      ],
+      phrases: [
+        {'en': 'How does the model handle edge cases?', 'ar': 'كيف يتعامل النموذج مع الحالات النادرة والشاذة؟'},
+        {'en': 'We need to optimize the database query latency.', 'ar': 'علينا تحسين زمن استجابة استعلام قاعدة البيانات.'},
+        {'en': 'Is the data encrypted end-to-end?', 'ar': 'هل البيانات مشفرة من البداية حتى النهاية؟'},
+        {'en': 'The server automatically scales under heavy load.', 'ar': 'يتوسع الخادم تلقائياً عند زيادة الحمل.'},
+      ],
+      dialogue: [
+        {'speaker': 'Lead Architect', 'en': 'Our mobile app traffic doubled over the weekend.', 'ar': 'تضاعفت حركة المرور على تطبيق الهاتف في عطلة الأسبوع.'},
+        {'speaker': 'Engineer', 'en': 'Did the offline SQLite caching help reduce server load?', 'ar': 'هل ساعد التخزين المؤقت المحلي بـ SQLite في تخفيف الضغط؟'},
+        {'speaker': 'Lead Architect', 'en': 'Tremendously. Eighty percent of read requests stayed local.', 'ar': 'بشكل مذهل. 80% من طلبات القراءة بقيت محلية دون خادم.'},
+        {'speaker': 'Engineer', 'en': 'What about the sync conflict resolution logic?', 'ar': 'وماذا عن منطق حل تضارب المزامنة عند عودة الاتصال؟'},
+        {'speaker': 'Lead Architect', 'en': 'The timestamp-based reconciliation worked without data loss.', 'ar': 'عملت المطابقة المعتمدة على الطوابع الزمنية دون أي فقدان بيانات.'},
+        {'speaker': 'Engineer', 'en': 'That proves our offline-first architecture is truly robust.', 'ar': 'هذا يثبت أن بنيتنا العاملة دون اتصال قوية وموثوقة حقاً.'},
+      ],
+      exercises: [
+        {
+          'question': 'What does "latency" describe in computer networks?',
+          'options': ['Response delay time', 'Monitor size', 'Disk brand', 'Keyboard layout'],
+          'correctIndex': 0,
+          'explanation': 'Latency تعني زمن التأخير في استجابة الشبكة ونقل البيانات.'
+        },
+      ],
+    ),
+
+    // ==========================================
+    // 4. WORK & BUSINESS (3 الدروس)
+    // ==========================================
+    const CurriculumLessonData(
+      id: 'lsn_wk_01',
+      topicKey: 'work',
+      topicNameAr: 'العمل والوظيفة',
+      topicNameEn: 'Work & Business',
+      lessonNumber: 1,
+      cefrLevel: 'A1',
+      titleAr: 'في المكتب: الزملاء والمهام اليومية',
+      titleEn: 'At the Office: Colleagues & Daily Tasks',
+      summaryAr: 'المفردات الأساسية لبيئة العمل: المكاتب، مواعيد العمل، البريد الإلكتروني، والمهام.',
+      vocabulary: [
+        {'id': 'w_wk_01', 'en': 'colleague', 'ar': 'زميل العمل', 'phonetic': '/ˈkɒl.iːɡ/', 'example': 'She collaborated with her colleagues.'},
+        {'id': 'w_wk_02', 'en': 'meeting', 'ar': 'اجتماع عمل', 'phonetic': '/ˈmiː.tɪŋ/', 'example': 'The team meeting starts at ten.'},
+        {'id': 'w_wk_03', 'en': 'deadline', 'ar': 'الموعد النهائي لتسليم العمل', 'phonetic': '/ˈded.laɪn/', 'example': 'We must meet Friday’s project deadline.'},
+        {'id': 'w_wk_04', 'en': 'salary / wage', 'ar': 'الراتب الشهري', 'phonetic': '/ˈsæl.ər.i/', 'example': 'Salaries are deposited on the 25th.'},
+        {'id': 'w_wk_05', 'en': 'manager', 'ar': 'المدير المباشر', 'phonetic': '/ˈmæn.ɪ.dʒər/', 'example': 'The hiring manager scheduled an interview.'},
+        {'id': 'w_wk_06', 'en': 'schedule', 'ar': 'جدول المواعيد', 'phonetic': '/ˈʃedʒ.uːl/', 'example': 'Check your weekly work schedule.'},
+        {'id': 'w_wk_07', 'en': 'contract', 'ar': 'عقد العمل', 'phonetic': '/ˈkɒn.trækt/', 'example': 'Read the employment contract carefully.'},
+        {'id': 'w_wk_08', 'en': 'overtime', 'ar': 'ساعات العمل الإضافية', 'phonetic': '/ˈəʊ.və.taɪm/', 'example': 'He was compensated for working overtime.'},
+        {'id': 'w_wk_09', 'en': 'promotion', 'ar': 'ترقية وظيفية', 'phonetic': '/prəˈməʊ.ʃən/', 'example': 'She earned a well-deserved promotion.'},
+        {'id': 'w_wk_10', 'en': 'resignation', 'ar': 'استقالة', 'phonetic': '/ˌrez.ɪɡˈneɪ.ʃən/', 'example': 'He submitted two weeks notice of resignation.'},
+      ],
+      phrases: [
+        {'en': 'Could you send me the meeting minutes?', 'ar': 'هل يمكنك إرسال محضر الاجتماع لي؟'},
+        {'en': 'I am currently working on the monthly report.', 'ar': 'أنا أعمل حالياً على التقرير الشهري.'},
+        {'en': 'Let us schedule a quick sync call.', 'ar': 'دعنا نحدد مكالمة تنسيق سريعة.'},
+        {'en': 'Can you cover for me this afternoon?', 'ar': 'هل يمكنك تغطية مكاني بعد ظهر اليوم؟'},
+      ],
+      dialogue: [
+        {'speaker': 'Supervisor', 'en': 'Good morning Ahmad. Do you have a moment to talk?', 'ar': 'صباح الخير أحمد. هل لديك دقيقة للحديث؟'},
+        {'speaker': 'Employee', 'en': 'Sure. Is it regarding the client presentation?', 'ar': 'بالتأكيد. هل الأمر بخصوص عرض العميل؟'},
+        {'speaker': 'Supervisor', 'en': 'Yes, the client moved the presentation to Thursday.', 'ar': 'نعم، لقد نقل العميل موعد العرض إلى يوم الخميس.'},
+        {'speaker': 'Employee', 'en': 'No problem, the slides are ninety percent finished.', 'ar': 'لا مشكلة، الشرائح مكتملة بنسبة 90%.'},
+        {'speaker': 'Supervisor', 'en': 'Excellent. Send me the draft before five today.', 'ar': 'ممتاز. أرسل لي المسودة قبل الخامسة اليوم.'},
+        {'speaker': 'Employee', 'en': 'Will do. I will include the updated budget figures.', 'ar': 'سأفعل. سأرفق أرقام الميزانية المحدثة.'},
+      ],
+      exercises: [
+        {
+          'question': 'What word refers to the latest time or date by which something should be completed?',
+          'options': ['Deadline', 'Curtain', 'Passport', 'Snack'],
+          'correctIndex': 0,
+          'explanation': 'Deadline هو الموعد النهائي المحدد لإنجاز العمل.'
+        },
+      ],
+    ),
+
+    const CurriculumLessonData(
+      id: 'lsn_wk_02',
+      topicKey: 'work',
+      topicNameAr: 'العمل والوظيفة',
+      topicNameEn: 'Work & Business',
+      lessonNumber: 2,
+      cefrLevel: 'A2',
+      titleAr: 'المقابلات الوظيفية والسيرة الذاتية',
+      titleEn: 'Job Interviews, Resume & Career Growth',
+      summaryAr: 'كيفية كتابة السيرة الذاتية، الإجابة عن أسئلة المقابلات، ومناقشة المهارات والخبرات.',
+      vocabulary: [
+        {'id': 'w_wk_11', 'en': 'resume / CV', 'ar': 'السيرة الذاتية', 'phonetic': '/ˈrez.juː.meɪ/', 'example': 'Highlight your relevant skills on your CV.'},
+        {'id': 'w_wk_12', 'en': 'interview', 'ar': 'مقابلة وظيفية', 'phonetic': '/ˈɪn.tə.vjuː/', 'example': 'Dress professionally for the job interview.'},
+        {'id': 'w_wk_13', 'en': 'qualification', 'ar': 'مؤهل علمي أو مهني', 'phonetic': '/ˌkwɒl.ɪ.fɪˈkeɪ.ʃən/', 'example': 'He holds prestigious engineering qualifications.'},
+        {'id': 'w_wk_14', 'en': 'experience', 'ar': 'خبرة سابقة', 'phonetic': '/ɪkˈspɪə.ri.əns/', 'example': 'Five years of practical project management experience.'},
+        {'id': 'w_wk_15', 'en': 'applicant', 'ar': 'المتقدم للوظيفة', 'phonetic': '/ˈæp.lɪ.kənt/', 'example': 'Over one hundred applicants applied.'},
+        {'id': 'w_wk_16', 'en': 'skillset', 'ar': 'مجموعة المهارات', 'phonetic': '/ˈskɪl.set/', 'example': 'Problem-solving is a core part of her skillset.'},
+        {'id': 'w_wk_17', 'en': 'references', 'ar': 'المراجع والموصون', 'phonetic': '/ˈref.ər.ənsɪz/', 'example': 'Available upon request to provide references.'},
+        {'id': 'w_wk_18', 'en': 'probation period', 'ar': 'فترة التجربة والاختبار', 'phonetic': '/prəˈbeɪ.ʃən ˌpɪə.ri.əd/', 'example': 'A three-month probation period is standard.'},
+        {'id': 'w_wk_19', 'en': 'benefits', 'ar': 'المزايا الوظيفية والتأمين', 'phonetic': '/ˈben.ɪ.fɪts/', 'example': 'The offer includes health insurance benefits.'},
+        {'id': 'w_wk_20', 'en': 'hire', 'ar': 'توظيف / تعيين', 'phonetic': '/haɪər/', 'example': 'The company plans to hire ten new engineers.'},
+      ],
+      phrases: [
+        {'en': 'Tell me about a challenging situation you handled.', 'ar': 'حدثني عن موقف مليء بالتحديات تعاملت معه.'},
+        {'en': 'What are your key professional strengths?', 'ar': 'ما هي نقاط قوتك المهنية الأساسية؟'},
+        {'en': 'Why are you interested in joining our company?', 'ar': 'لماذا أنت مهتم بالانضمام إلى شركتنا؟'},
+        {'en': 'When would you be available to start?', 'ar': 'متى يمكنك البدء في العمل؟'},
+      ],
+      dialogue: [
+        {'speaker': 'Interviewer', 'en': 'Welcome Maya. What attracts you to this position?', 'ar': 'أهلاً مايا. ما الذي يجذبك لهذا المنصب؟'},
+        {'speaker': 'Candidate', 'en': 'Your focus on sustainable tech aligns with my values.', 'ar': 'تركيزكم على التقنية المستدامة يتوافق مع قيمي المهنية.'},
+        {'speaker': 'Interviewer', 'en': 'Can you share an example of leading a team under pressure?', 'ar': 'هل يمكنك مشاركة مثال على قيادة فريق تحت الضغط؟'},
+        {'speaker': 'Candidate', 'en': 'Last year, we delivered an enterprise app ahead of schedule.', 'ar': 'العام الماضي، سلمنا تطبيقاً مؤسسياً قبل الموعد المحدد.'},
+        {'speaker': 'Interviewer', 'en': 'Impressive. Do you have any questions for us?', 'ar': 'مبهر. هل لديك أي أسئلة تودين طرحها علينا؟'},
+        {'speaker': 'Candidate', 'en': 'Yes, what opportunities exist for continuous professional learning?', 'ar': 'نعم، ما هي فرص التطوير والتعلم المهني المستمر المتوفرة؟'},
+      ],
+      exercises: [
+        {
+          'question': 'What document summarizes a person’s education, work history, and skills?',
+          'options': ['Resume / CV', 'Utility bill', 'Grocery list', 'Movie ticket'],
+          'correctIndex': 0,
+          'explanation': 'Resume أو CV هي السيرة الذاتية التي تلخص الخبرات والمؤهلات.'
+        },
+      ],
+    ),
+
+    const CurriculumLessonData(
+      id: 'lsn_wk_03',
+      topicKey: 'work',
+      topicNameAr: 'العمل والوظيفة',
+      topicNameEn: 'Work & Business',
+      lessonNumber: 3,
+      cefrLevel: 'B1',
+      titleAr: 'المفاوضات التجارية وإبرام الصفقات',
+      titleEn: 'Business Negotiations, Contracts & Partnerships',
+      summaryAr: 'المصطلحات المتقدمة في المفاوضات: الشروط، العقود، والوصول لاتفاقيات رابحة للطرفين.',
+      vocabulary: [
+        {'id': 'w_wk_21', 'en': 'negotiation', 'ar': 'المفاوضات التجارية', 'phonetic': '/nəˌɡəʊ.ʃiˈeɪ.ʃən/', 'example': 'Both parties entered intense negotiations.'},
+        {'id': 'w_wk_22', 'en': 'compromise', 'ar': 'حل وسط / تسوية', 'phonetic': '/ˈkɒm.prə.maɪz/', 'example': 'We reached a mutually beneficial compromise.'},
+        {'id': 'w_wk_23', 'en': 'terms and conditions', 'ar': 'الشروط والأحكام', 'phonetic': '/tɜːmz ənd kənˈdɪʃ.ənz/', 'example': 'Review the payment terms and conditions.'},
+        {'id': 'w_wk_24', 'en': 'partnership', 'ar': 'شراكة استراتيجية', 'phonetic': '/ˈpɑːt.nə.ʃɪp/', 'example': 'The joint venture formed a long-term partnership.'},
+        {'id': 'w_wk_25', 'en': 'revenue', 'ar': 'الإيرادات المالية الإجمالية', 'phonetic': '/ˈrev.ən.juː/', 'example': 'Quarterly revenue grew by fifteen percent.'},
+        {'id': 'w_wk_26', 'en': 'stakeholder', 'ar': 'صاحب مصلحة / شريك معني', 'phonetic': '/ˈsteɪkˌhəʊl.dər/', 'example': 'Keep key stakeholders informed throughout.'},
+        {'id': 'w_wk_27', 'en': 'clause', 'ar': 'بند في العقد', 'phonetic': '/klɔːz/', 'example': 'The exclusivity clause protects our rights.'},
+        {'id': 'w_wk_28', 'en': 'proposal', 'ar': 'عرض تجاري / مقترح عمل', 'phonetic': '/prəˈpəʊ.zəl/', 'example': 'Submit a competitive price proposal.'},
+        {'id': 'w_wk_29', 'en': 'margin', 'ar': 'هامش الربح', 'phonetic': '/ˈmɑː.dʒɪn/', 'example': 'They maintained a healthy profit margin.'},
+        {'id': 'w_wk_30', 'en': 'agreement', 'ar': 'اتفاقية ملزمة', 'phonetic': '/əˈɡriː.mənt/', 'example': 'They signed the binding service agreement.'},
+      ],
+      phrases: [
+        {'en': 'We are willing to meet you halfway on price.', 'ar': 'نحن مستعدون للوصول إلى حل وسط بشأن السعر.'},
+        {'en': 'Could we revisit the delivery timeline clause?', 'ar': 'هل يمكننا إعادة النظر في بند جدول التسليم؟'},
+        {'en': 'This agreement represents a win-win scenario.', 'ar': 'تمثل هذه الاتفاقية مكسباً لكلا الطرفين.'},
+        {'en': 'When can we expect the final draft for review?', 'ar': 'متى نتوقع استلام المسودة النهائية للمراجعة؟'},
+      ],
+      dialogue: [
+        {'speaker': 'Buyer', 'en': 'We like your proposal, but the licensing fee is too high.', 'ar': 'يعجبنا عرضكم، لكن رسوم الترخيص مرتفعة جداً.'},
+        {'speaker': 'Vendor', 'en': 'We can offer a ten percent discount if you commit to two years.', 'ar': 'يمكننا تقديم خصم 10% إذا التزمتم بعقد لمدة سنتين.'},
+        {'speaker': 'Buyer', 'en': 'What about maintenance support during that period?', 'ar': 'وماذا عن الدعم والصيانة الفنية خلال تلك الفترة؟'},
+        {'speaker': 'Vendor', 'en': 'Tier-1 round-the-clock technical support is included.', 'ar': 'الدعم الفني المتقدم على مدار الساعة مشمول مجاناً.'},
+        {'speaker': 'Buyer', 'en': 'That sounds fair. Send over the revised agreement.', 'ar': 'يبدو ذلك عادلاً. أرسلوا لنا الاتفاقية المعدلة.'},
+        {'speaker': 'Vendor', 'en': 'We will have the contracts ready for signature tomorrow.', 'ar': 'ستكون العقود جاهزة للتوقيع غداً.'},
+      ],
+      exercises: [
+        {
+          'question': 'What does finding a "compromise" mean in business negotiations?',
+          'options': ['Reaching an agreement where each party concedes something', 'Canceling the meeting', 'Suing the opponent', 'Ignoring phone calls'],
+          'correctIndex': 0,
+          'explanation': 'Compromise يعني التسوية وتقديم تنازلات متبادلة للوصول إلى اتفاق.'
+        },
+      ],
+    ),
+
+    // ==========================================
+    // 5. EDUCATION & STUDY (3 الدروس)
+    // ==========================================
+    const CurriculumLessonData(
+      id: 'lsn_st_01',
+      topicKey: 'study',
+      topicNameAr: 'الدراسة والتعليم',
+      topicNameEn: 'Education & Study',
+      lessonNumber: 1,
+      cefrLevel: 'A1',
+      titleAr: 'في الجامعة والمدرسة: الفصول والمواد الدراسية',
+      titleEn: 'Campus Life: Classrooms & Subjects',
+      summaryAr: 'المفردات المدرسية والجامعية: القاعات، الواجبات، الاختبارات، والمواد الأساسية.',
+      vocabulary: [
+        {'id': 'w_st_01', 'en': 'lecture', 'ar': 'محاضرة جامعية', 'phonetic': '/ˈlek.tʃər/', 'example': 'The chemistry lecture starts at nine.'},
+        {'id': 'w_st_02', 'en': 'assignment', 'ar': 'واجب أو تكليف دراسي', 'phonetic': '/əˈsaɪn.mənt/', 'example': 'Submit your math assignment online.'},
+        {'id': 'w_st_03', 'en': 'professor', 'ar': 'أستاذ جامعي', 'phonetic': '/prəˈfes.ər/', 'example': 'The professor explained the theory clearly.'},
+        {'id': 'w_st_04', 'en': 'library', 'ar': 'مكتبة القراءة والبحث', 'phonetic': '/ˈlaɪ.brər.i/', 'example': 'Study quietly in the university library.'},
+        {'id': 'w_st_05', 'en': 'exam', 'ar': 'امتحان / اختبار', 'phonetic': '/ɪɡˈzæm/', 'example': 'Prepare well for the midterm exam.'},
+        {'id': 'w_st_06', 'en': 'grade / mark', 'ar': 'الدرجة / العلامة', 'phonetic': '/ɡreɪd/', 'example': 'She received an excellent grade.'},
+        {'id': 'w_st_07', 'en': 'semester', 'ar': 'فصل دراسي', 'phonetic': '/sɪˈmes.tər/', 'example': 'The spring semester begins in February.'},
+        {'id': 'w_st_08', 'en': 'textbook', 'ar': 'كتاب مدرسي مقرر', 'phonetic': '/ˈtekst.bʊk/', 'example': 'Buy the second-hand textbook.'},
+        {'id': 'w_st_09', 'en': 'scholarship', 'ar': 'منحة دراسية', 'phonetic': '/ˈskɒl.ə.ʃɪp/', 'example': 'He won a full academic scholarship.'},
+        {'id': 'w_st_10', 'en': 'attendance', 'ar': 'الحضور والغياب', 'phonetic': '/əˈten.dəns/', 'example': 'Regular attendance is mandatory.'},
+      ],
+      phrases: [
+        {'en': 'Could you explain this concept once more?', 'ar': 'هل يمكنك شرح هذا المفهوم مرة أخرى؟'},
+        {'en': 'Where can I borrow this reference book?', 'ar': 'من أين يمكنني استعارة هذا المرجع؟'},
+        {'en': 'When is the term paper due?', 'ar': 'متى يحين موعد تسليم بحث الفصل؟'},
+        {'en': 'Let us form a study group together.', 'ar': 'دعنا نشكل مجموعة دراسة ومراجعة معاً.'},
+      ],
+      dialogue: [
+        {'speaker': 'Student A', 'en': 'Are you ready for tomorrow’s biology quiz?', 'ar': 'هل أنت مستعد لاختبار الأحياء غداً؟'},
+        {'speaker': 'Student B', 'en': 'Not yet, chapter four on genetics is quite dense.', 'ar': 'ليس بعد، الفصل الرابع عن علم الوراثة مكثف جداً.'},
+        {'speaker': 'Student A', 'en': 'Do you want to review flashcards together at the library?', 'ar': 'هل تود مراجعة البطاقات التعليمية معاً في المكتبة؟'},
+        {'speaker': 'Student B', 'en': 'That would be great! Let’s meet after lunch.', 'ar': 'سيكون ذلك رائعاً! دعنا نلتقي بعد الغداء.'},
+        {'speaker': 'Student A', 'en': 'Don’t forget to bring the practice question sheets.', 'ar': 'لا تنس إحضار أوراق الأسئلة التدريبية.'},
+        {'speaker': 'Student B', 'en': 'Already in my backpack. See you at two!', 'ar': 'موجودة بالفعل في حقيبتي. أراك في الثانية!'},
+      ],
+      exercises: [
+        {
+          'question': 'What is a financial grant given to support a student’s education based on achievement?',
+          'options': ['Scholarship', 'Parking ticket', 'Receipt', 'Stamp'],
+          'correctIndex': 0,
+          'explanation': 'Scholarship هي المنحة الدراسية المقدمة لدعم الطالب المتفوق.'
+        },
+      ],
+    ),
+
+    const CurriculumLessonData(
+      id: 'lsn_st_02',
+      topicKey: 'study',
+      topicNameAr: 'الدراسة والتعليم',
+      topicNameEn: 'Education & Study',
+      lessonNumber: 2,
+      cefrLevel: 'A2',
+      titleAr: 'كتابة المقالات والبحوث الأكاديمية',
+      titleEn: 'Academic Writing, Research & Citations',
+      summaryAr: 'مهارات كتابة المقالات، اقتباس المصادر، تنظيم الفقرات، وتجنب الانتحال العلمي.',
+      vocabulary: [
+        {'id': 'w_st_11', 'en': 'essay', 'ar': 'مقال أكاديمي', 'phonetic': '/ˈes.eɪ/', 'example': 'Write a five-paragraph analytical essay.'},
+        {'id': 'w_st_12', 'en': 'research', 'ar': 'بحث علمي', 'phonetic': '/rɪˈsɜːtʃ/', 'example': 'Conduct thorough empirical research.'},
+        {'id': 'w_st_13', 'en': 'thesis statement', 'ar': 'أطروحة أو فكرة البحث المحورية', 'phonetic': '/ˈθiː.sɪs ˌsteɪt.mənt/', 'example': 'The thesis statement appears in paragraph one.'},
+        {'id': 'w_st_14', 'en': 'citation', 'ar': 'استشهاد بمصدر أو مرجع', 'phonetic': '/saɪˈteɪ.ʃən/', 'example': 'Include proper APA format citations.'},
+        {'id': 'w_st_15', 'en': 'bibliography', 'ar': 'قائمة المراجع والمصادر', 'phonetic': '/ˌbɪb.liˈɒɡ.rə.fi/', 'example': 'The bibliography lists twenty peer-reviewed journals.'},
+        {'id': 'w_st_16', 'en': 'paraphrase', 'ar': 'إعادة صياغة النص بأسلوبك', 'phonetic': '/ˈpær.ə.freɪz/', 'example': 'Paraphrase the idea in your own original words.'},
+        {'id': 'w_st_17', 'en': 'plagiarism', 'ar': 'الانتحال / السرقة الأدبية', 'phonetic': '/ˈpleɪ.dʒər.ɪ.zəm/', 'example': 'Plagiarism violates university honor codes.'},
+        {'id': 'w_st_18', 'en': 'abstract', 'ar': 'ملخص البحث التنفيذي', 'phonetic': '/ˈæb.strækt/', 'example': 'The abstract summarizes goals and findings.'},
+        {'id': 'w_st_19', 'en': 'methodology', 'ar': 'منهجية البحث العلمي', 'phonetic': '/ˌmeθ.əˈdɒl.ə.dʒi/', 'example': 'The methodology section explains data collection.'},
+        {'id': 'w_st_20', 'en': 'peer review', 'ar': 'التحكيم العلمي للأقران', 'phonetic': '/ˈpɪə rɪˌvjuː/', 'example': 'Submit your manuscript for peer review.'},
+      ],
+      phrases: [
+        {'en': 'How should I cite online research papers?', 'ar': 'كيف ينبغي لي توثيق أوراق البحث الإلكترونية؟'},
+        {'en': 'The argument requires more supporting evidence.', 'ar': 'تحتاج هذه الحجة إلى أدلة داعمة إضافية.'},
+        {'en': 'Please proofread for grammar and clarity.', 'ar': 'يرجى مراجعة وتدقيق النص لغوياً لضمان الوضوح.'},
+        {'en': 'In conclusion, the findings confirm our hypothesis.', 'ar': 'وختاماً، تؤكد هذه النتائج صحة فرضيتنا.'},
+      ],
+      dialogue: [
+        {'speaker': 'Professor', 'en': 'Your essay draft is well structured, Kareem.', 'ar': 'مسودة مقالك منظمة بشكل جيد يا كريم.'},
+        {'speaker': 'Student', 'en': 'Thank you Professor. Was my thesis statement clear?', 'ar': 'شكراً يا دكتور. هل كانت أطروحتي المركزية واضحة؟'},
+        {'speaker': 'Professor', 'en': 'Very clear, but remember to cite all empirical data.', 'ar': 'واضحة جداً، لكن تذكر توثيق جميع البيانات التجريبية.'},
+        {'speaker': 'Student', 'en': 'Should I use MLA or Harvard citation style?', 'ar': 'هل يجب استخدام أسلوب MLA أم أسلوب هارفارد؟'},
+        {'speaker': 'Professor', 'en': 'Our department uses Harvard citation conventions.', 'ar': 'قسمنا يتبع قواعد توثيق أسلوب هارفارد.'},
+        {'speaker': 'Student', 'en': 'Understood. I will update the bibliography today.', 'ar': 'مفهوم. سأقوم بتحديث قائمة المراجع اليوم.'},
+      ],
+      exercises: [
+        {
+          'question': 'What is copying someone else’s work without attribution called?',
+          'options': ['Plagiarism', 'Typing', 'Skimming', 'Lecturing'],
+          'correctIndex': 0,
+          'explanation': 'Plagiarism هو الانتحال والسرقة العلمية بنسخ جهد الآخرين دون عزو.'
+        },
+      ],
+    ),
+
+    const CurriculumLessonData(
+      id: 'lsn_st_03',
+      topicKey: 'study',
+      topicNameAr: 'الدراسة والتعليم',
+      topicNameEn: 'Education & Study',
+      lessonNumber: 3,
+      cefrLevel: 'B1',
+      titleAr: 'اختبارات اللغة الدولية والدراسات العليا',
+      titleEn: 'Standardized Exams (IELTS/TOEFL) & Grad School',
+      summaryAr: 'التحضير لاختبارات الآيلتس والتوفل، أقسام الاستماع والقراءة والمحادثة، ومقابلات الماجستير.',
+      vocabulary: [
+        {'id': 'w_st_21', 'en': 'fluency', 'ar': 'الطلاقة اللغوية', 'phonetic': '/ˈfluː.ən.si/', 'example': 'Daily speaking practice builds natural fluency.'},
+        {'id': 'w_st_22', 'en': 'coherence', 'ar': 'الترابط والتماسك المنطقي', 'phonetic': '/kəʊˈhɪə.rəns/', 'example': 'Use linking words to enhance essay coherence.'},
+        {'id': 'w_st_23', 'en': 'pronunciation', 'ar': 'مخارج الحروف والنطق الصحيح', 'phonetic': '/prəˌnʌn.siˈeɪ.ʃən/', 'example': 'Clear pronunciation improves speaking scores.'},
+        {'id': 'w_st_24', 'en': 'vocabulary band', 'ar': 'نطاق وتنوع المفردات', 'phonetic': '/vəˈkæb.jə.lər.i bænd/', 'example': 'Using precise synonyms boosts your lexical band.'},
+        {'id': 'w_st_25', 'en': 'dissertation', 'ar': 'أطروحة الماجستير أو الدكتوراه', 'phonetic': '/ˌdɪs.əˈteɪ.ʃən/', 'example': 'She defended her doctoral dissertation brilliantly.'},
+        {'id': 'w_st_26', 'en': 'supervisor', 'ar': 'المشرف الأكاديمي على البحث', 'phonetic': '/ˈsuː.pə.vaɪ.zər/', 'example': 'Discuss your topic with your faculty supervisor.'},
+        {'id': 'w_st_27', 'en': 'mock test', 'ar': 'اختبار تجريبي مطابق', 'phonetic': '/mɒk test/', 'example': 'Take a timed mock test under exam conditions.'},
+        {'id': 'w_st_28', 'en': 'time management', 'ar': 'إدارة الوقت أثناء الامتحان', 'phonetic': '/ˈtaɪm ˌmæn.ɪdʒ.mənt/', 'example': 'Strict time management is essential in reading sections.'},
+        {'id': 'w_st_29', 'en': 'skimming', 'ar': 'القراءة السريعة لالتقاط الفكرة العامة', 'phonetic': '/ˈskɪm.ɪŋ/', 'example': 'Skimming helps you preview long paragraphs quickly.'},
+        {'id': 'w_st_30', 'en': 'scanning', 'ar': 'المسح البصري للبحث عن معلومة محددة', 'phonetic': '/ˈskæn.ɪŋ/', 'example': 'Scanning helps you spot dates and proper nouns.'},
+      ],
+      phrases: [
+        {'en': 'Could you evaluate my speaking sample?', 'ar': 'هل يمكنك تقييم عينة حديثي الشفهي؟'},
+        {'en': 'I need to improve my listening comprehension speed.', 'ar': 'أحتاج إلى تحسين سرعة فهمي للاستماع.'},
+        {'en': 'What score band is required for admission?', 'ar': 'ما هي الدرجة المطلوبة للقبول الجامعي؟'},
+        {'en': 'Remember to manage your twenty minutes in Task 1.', 'ar': 'تذكر إدارة الـ 20 دقيقة المخصصة للمهمة الأولى.'},
+      ],
+      dialogue: [
+        {'speaker': 'Instructor', 'en': 'Welcome to today’s IELTS Speaking simulation.', 'ar': 'أهلاً بكم في محاكاة اختبار الآيلتس الشفهي اليوم.'},
+        {'speaker': 'Candidate', 'en': 'Thank you. I am ready for Part 2 and the cue card.', 'ar': 'شكراً لك. أنا مستعد للمرحلة الثانية وبطاقة الموضوع.'},
+        {'speaker': 'Instructor', 'en': 'Describe a memorable journey you took. You have one minute to prepare.', 'ar': 'صف رحلة لا تُنسى قمت بها. لديك دقيقة واحدة للتحضير.'},
+        {'speaker': 'Candidate', 'en': 'I will discuss traveling through the Atlas Mountains last summer.', 'ar': 'سأتحدث عن رحلتي عبر جبال الأطلس الصيف الماضي.'},
+        {'speaker': 'Instructor', 'en': 'Excellent topic. Focus on varied descriptive adjectives and natural rhythm.', 'ar': 'موضوع ممتاز. ركز على الصفات الوصفية المتنوعة والإيقاع الطبيعي.'},
+        {'speaker': 'Candidate', 'en': 'Understood. Time to begin speaking.', 'ar': 'مفهوم. حان وقت البدء في الحديث.'},
+      ],
+      exercises: [
+        {
+          'question': 'What technique involves reading quickly to find a specific keyword or date?',
+          'options': ['Scanning', 'Sleeping', 'Shouting', 'Drawing'],
+          'correctIndex': 0,
+          'explanation': 'Scanning هو المسح البصري السريع للعثور على معلومة أو رقم محدد.'
+        },
+      ],
+    ),
+
+    // ==========================================
+    // 6. RESTAURANT & DINING (3 الدروس)
+    // ==========================================
+    const CurriculumLessonData(
+      id: 'lsn_res_01',
+      topicKey: 'restaurant',
+      topicNameAr: 'المطاعم وتناول الطعام',
+      topicNameEn: 'Restaurant & Dining',
+      lessonNumber: 1,
+      cefrLevel: 'A1',
+      titleAr: 'في المطعم: حجز طاولة وطلب الطعام',
+      titleEn: 'At the Restaurant: Table Booking & Ordering',
+      summaryAr: 'كيفية قراءة قائمة الطعام، طلب الوجبات، وتحديد التفضيلات الغذائية.',
+      vocabulary: [
+        {'id': 'w_res_01', 'en': 'menu', 'ar': 'قائمة الطعام', 'phonetic': '/ˈmen.juː/', 'example': 'May we see the dessert menu?'},
+        {'id': 'w_res_02', 'en': 'waiter / server', 'ar': 'النوادل / مقدم الطعام', 'phonetic': '/ˈweɪ.tər/', 'example': 'The waiter took our order promptly.'},
+        {'id': 'w_res_03', 'en': 'reservation', 'ar': 'حجز مسبق للطاولة', 'phonetic': '/ˌrez.əˈveɪ.ʃən/', 'example': 'We have a dinner reservation for two.'},
+        {'id': 'w_res_04', 'en': 'appetizer / starter', 'ar': 'المقبلات الخفيفة', 'phonetic': '/ˈæp.ə.taɪ.zər/', 'example': 'We ordered garlic bread as an appetizer.'},
+        {'id': 'w_res_05', 'en': 'main course', 'ar': 'الطبق الرئيسي', 'phonetic': '/ˌmeɪn ˈkɔːs/', 'example': 'For the main course, I will have grilled salmon.'},
+        {'id': 'w_res_06', 'en': 'dessert', 'ar': 'الحلوى بعد الأكل', 'phonetic': '/dɪˈzɜːt/', 'example': 'Save room for chocolate cake dessert.'},
+        {'id': 'w_res_07', 'en': 'beverage / drink', 'ar': 'المشروب', 'phonetic': '/ˈbev.ər.ɪdʒ/', 'example': 'What beverages would you like to drink?'},
+        {'id': 'w_res_08', 'en': 'napkin', 'ar': 'منديل المائدة', 'phonetic': '/ˈnæp.kɪn/', 'example': 'Place the cloth napkin on your lap.'},
+        {'id': 'w_res_09', 'en': 'fork and knife', 'ar': 'الشوكة والسكين', 'phonetic': '/fɔːk ənd naɪf/', 'example': 'The server brought fresh cutlery.'},
+        {'id': 'w_res_10', 'en': 'delicious', 'ar': 'شهي ولذيذ جداً', 'phonetic': '/dɪˈlɪʃ.əs/', 'example': 'The homemade pasta was delicious.'},
+      ],
+      phrases: [
+        {'en': 'Could we get a table for two by the window?', 'ar': 'هل يمكننا الحصول على طاولة لشخصين بجوار النافذة؟'},
+        {'en': 'What do you recommend from today’s specials?', 'ar': 'بماذا توصي من أطباق اليوم الخاصة؟'},
+        {'en': 'Could I have the dressing on the side?', 'ar': 'هل يمكن وضع الصلصة جانباً؟'},
+        {'en': 'May we have the bill / check, please?', 'ar': 'هل يمكننا الحصول على الحساب من فضلك؟'},
+      ],
+      dialogue: [
+        {'speaker': 'Waiter', 'en': 'Good evening. Welcome to The Olive Grove. A table for two?', 'ar': 'مساء الخير. أهلاً بكم في مطعم بستان الزيتون. طاولة لشخصين؟'},
+        {'speaker': 'Customer', 'en': 'Yes please. Do you have outdoor seating available?', 'ar': 'نعم من فضلك. هل يتوفر مكان للجلوس في الهواء الطلق؟'},
+        {'speaker': 'Waiter', 'en': 'Right this way to the patio. Here are your menus.', 'ar': 'من هذا الاتجاه إلى الشرفة الخارجية. تفضلا قائمتي الطعام.'},
+        {'speaker': 'Customer', 'en': 'What soup do you have this evening?', 'ar': 'ما هو حساء هذا المساء؟'},
+        {'speaker': 'Waiter', 'en': 'We have creamy mushroom soup made with fresh herbs.', 'ar': 'لدينا حساء فطر بالكريمة ومعد بالأعشاب الطازجة.'},
+        {'speaker': 'Customer', 'en': 'Sounds lovely. We will start with two bowls.', 'ar': 'يبدو ذلك رائعاً. سنبدأ بوعائين من الحساء.'},
+      ],
+      exercises: [
+        {
+          'question': 'What is the primary, largest dish of a meal called?',
+          'options': ['Main course', 'Appetizer', 'Receipt', 'Napkin'],
+          'correctIndex': 0,
+          'explanation': 'Main course هو الطبق الرئيسي للوجبة.'
+        },
+      ],
+    ),
+
+    const CurriculumLessonData(
+      id: 'lsn_res_02',
+      topicKey: 'restaurant',
+      topicNameAr: 'المطاعم وتناول الطعام',
+      topicNameEn: 'Restaurant & Dining',
+      lessonNumber: 2,
+      cefrLevel: 'A2',
+      titleAr: 'الحساسية الغذائية والطلبات الخاصة',
+      titleEn: 'Dietary Preferences, Allergies & Special Orders',
+      summaryAr: 'كيفية التعبير عن الحساسية (الجلوتين، المكسرات)، والوجبات النباتية أو الحلال.',
+      vocabulary: [
+        {'id': 'w_res_11', 'en': 'allergy', 'ar': 'حساسية طعام', 'phonetic': '/ˈæl.ə.dʒi/', 'example': 'I have a severe peanut allergy.'},
+        {'id': 'w_res_12', 'en': 'vegetarian', 'ar': 'نباتي (لا يأكل اللحوم)', 'phonetic': '/ˌvedʒ.ɪˈteə.ri.ən/', 'example': 'She ordered a vegetarian pasta.'},
+        {'id': 'w_res_13', 'en': 'vegan', 'ar': 'نباتي صرف (بدون أي مشتقات حيوانية)', 'phonetic': '/ˈviː.ɡən/', 'example': 'Do you offer vegan dessert options?'},
+        {'id': 'w_res_14', 'en': 'gluten-free', 'ar': 'خالٍ من الجلوتين', 'phonetic': '/ˈɡluː.tən friː/', 'example': 'Ask for gluten-free bread.'},
+        {'id': 'w_res_15', 'en': 'dairy-free', 'ar': 'خالٍ من مشتقات الحليب واللاكتوز', 'phonetic': '/ˈdeə.ri friː/', 'example': 'I take dairy-free almond milk.'},
+        {'id': 'w_res_16', 'en': 'halal', 'ar': 'حلال وفق الشريعة', 'phonetic': '/həˈlɑːl/', 'example': 'All chicken served here is certified halal.'},
+        {'id': 'w_res_17', 'en': 'spicy', 'ar': 'حار ومتبل بالفلفل', 'phonetic': '/ˈspaɪ.si/', 'example': 'Please make it mild, not too spicy.'},
+        {'id': 'w_res_18', 'en': 'ingredient', 'ar': 'مكون من مكونات الطبق', 'phonetic': '/ɪnˈɡriː.di.ənt/', 'example': 'Check the ingredients for shellfish.'},
+        {'id': 'w_res_19', 'en': 'side dish', 'ar': 'طبق جانبي مكمل', 'phonetic': '/ˈsaɪd dɪʃ/', 'example': 'A side dish of steamed vegetables.'},
+        {'id': 'w_res_20', 'en': 'well-done / rare', 'ar': 'درجة استواء اللحم', 'phonetic': '/ˌwel ˈdʌn/', 'example': 'How would you like your steak cooked?'},
+      ],
+      phrases: [
+        {'en': 'Does this dish contain any nuts or dairy?', 'ar': 'هل يحتوي هذا الطبق على أي مكسرات أو مشتقات حليب؟'},
+        {'en': 'I am allergic to seafood, please be careful.', 'ar': 'لدي حساسية من المأكولات البحرية، يرجى الحذر.'},
+        {'en': 'Can this meal be prepared without onions?', 'ar': 'هل يمكن تحضير هذه الوجبة بدون بصل؟'},
+        {'en': 'Is the meat cooked with separate utensils?', 'ar': 'هل يتم طهي اللحم بأدوات منفصلة لمنع التلوث؟'},
+      ],
+      dialogue: [
+        {'speaker': 'Server', 'en': 'Are you ready to order your entrees?', 'ar': 'هل أنتم جاهزون لطلب أطباقكم الرئيسية؟'},
+        {'speaker': 'Guest', 'en': 'Yes, but I must mention that I am strictly gluten-free.', 'ar': 'نعم، ولكن يجب أن أذكر أنني ممنوع تماماً من الجلوتين.'},
+        {'speaker': 'Server', 'en': 'Thank you for letting us know. Our chef uses dedicated cookware.', 'ar': 'شكراً لإبلاغنا. طاهينا يستخدم أواني طهي مخصصة لذلك.'},
+        {'speaker': 'Guest', 'en': 'Is the grilled seabass safe for me to have?', 'ar': 'هل سمك القاروص المشوي آمن بالنسبة لي؟'},
+        {'speaker': 'Server', 'en': 'Yes, with olive oil and roasted potatoes, completely gluten-free.', 'ar': 'نعم، مع زيت الزيتون والبطاطس المحمصة، وخالٍ تماماً من الجلوتين.'},
+        {'speaker': 'Guest', 'en': 'Wonderful, I will have that please.', 'ar': 'رائع، سآخذ ذلك من فضلك.'},
+      ],
+      exercises: [
+        {
+          'question': 'What does "gluten-free" mean?',
+          'options': ['Contains no wheat or gluten proteins', 'Made only with sugar', 'Extra salty', 'Deep fried'],
+          'correctIndex': 0,
+          'explanation': 'Gluten-free يعني خلو الطعام تماماً من بروتينات القمح والجلوتين.'
+        },
+      ],
+    ),
+
+    const CurriculumLessonData(
+      id: 'lsn_res_03',
+      topicKey: 'restaurant',
+      topicNameAr: 'المطاعم وتناول الطعام',
+      topicNameEn: 'Restaurant & Dining',
+      lessonNumber: 3,
+      cefrLevel: 'B1',
+      titleAr: 'دفع الفاتورة، البقشيش، وتسوية الملاحظات',
+      titleEn: 'Paying the Bill, Tipping Etiquette & Feedback',
+      summaryAr: 'طرق الدفع، ثقافة البقشيش (Tip)، تقسيم الفاتورة مع الأصدقاء، وتقديم ملاحظات مهذبة.',
+      vocabulary: [
+        {'id': 'w_res_21', 'en': 'bill / check', 'ar': 'فاتورة الحساب', 'phonetic': '/bɪl/', 'example': 'Could we settle the check, please?'},
+        {'id': 'w_res_22', 'en': 'tip / gratuity', 'ar': 'إكرامية / بقشيش', 'phonetic': '/tɪp/', 'example': 'A fifteen percent tip is customary.'},
+        {'id': 'w_res_23', 'en': 'split the bill', 'ar': 'تقسيم الفاتورة بالتساوي', 'phonetic': '/splɪt ðə bɪl/', 'example': 'Can we split the bill four ways?'},
+        {'id': 'w_res_24', 'en': 'receipt', 'ar': 'إيصال الدفع المالي', 'phonetic': '/rɪˈsiːt/', 'example': 'Keep the receipt for expense reporting.'},
+        {'id': 'w_res_25', 'en': 'complimentary', 'ar': 'مجاني / ضيافة من المطعم', 'phonetic': '/ˌkɒm.plɪˈmen.tər.i/', 'example': 'Enjoy a complimentary mint tea.'},
+        {'id': 'w_res_26', 'en': 'service charge', 'ar': 'رسوم الخدمة المضافة', 'phonetic': '/ˈsɜː.vɪs ˌtʃɑːdʒ/', 'example': 'The service charge is included in total.'},
+        {'id': 'w_res_27', 'en': 'overcooked', 'ar': 'مطبوخ أكثر من اللازم وجاف', 'phonetic': '/ˌəʊ.vəˈkʊkt/', 'example': 'The steak was unfortunately overcooked.'},
+        {'id': 'w_res_28', 'en': 'refund', 'ar': 'استرداد المبلغ المدفوع', 'phonetic': '/ˈriː.fʌnd/', 'example': 'The manager offered a full refund.'},
+        {'id': 'w_res_29', 'en': 'doggy bag / takeaway', 'ar': 'علبة لتناول باقي الطعام بالمنزل', 'phonetic': '/ˈdɒɡ.i bæɡ/', 'example': 'Could you pack the leftover pizza?'},
+        {'id': 'w_res_30', 'en': 'contactless', 'ar': 'الدفع اللاسلكي السريع', 'phonetic': '/ˈkɒn.tæk.ləs/', 'example': 'I will pay with contactless phone card.'},
+      ],
+      phrases: [
+        {'en': 'Could we split the bill evenly between us?', 'ar': 'هل يمكننا تقسيم الفاتورة بالتساوي بيننا؟'},
+        {'en': 'Is service included in the final total?', 'ar': 'هل رسوم الخدمة مشمولة في المبلغ الإجمالي؟'},
+        {'en': 'Everything was exceptional, compliments to the chef!', 'ar': 'كل شيء كان استثنائياً، أبلغوا تحياتنا للطاهي!'},
+        {'en': 'Could you wrap this up for takeaway?', 'ar': 'هل يمكنك تغليف هذا المتبقي لأخذه معي؟'},
+      ],
+      dialogue: [
+        {'speaker': 'Guest', 'en': 'Excuse me, could we have the bill whenever you are ready?', 'ar': 'عفواً، هل يمكننا أخذ الفاتورة عندما تكون جاهزاً؟'},
+        {'speaker': 'Server', 'en': 'Right away. Did you enjoy your meals tonight?', 'ar': 'حالاً. هل استمتعتم بوجباتكم الليلة؟'},
+        {'speaker': 'Guest', 'en': 'The seafood risotto was phenomenal. Thank you.', 'ar': 'طبق ريزوتو المأكولات البحرية كان خيالياً. شكراً لك.'},
+        {'speaker': 'Server', 'en': 'Here is the bill. Would you like to pay together or separate?', 'ar': 'تفضل الفاتورة. هل تودان الدفع معاً أم منفصلين؟'},
+        {'speaker': 'Guest', 'en': 'We will split it equally on two cards, please.', 'ar': 'سنقسمها بالتساوي على بطاقتين من فضلك.'},
+        {'speaker': 'Server', 'en': 'Of course. I will bring the card terminal over to your table.', 'ar': 'بالتأكيد. سأحضر جهاز الدفع الإلكتروني إلى طاولتكم.'},
+      ],
+      exercises: [
+        {
+          'question': 'What is an extra sum of money given to servers for good service called?',
+          'options': ['Tip / Gratuity', 'Baggage fee', 'Fine', 'Tax return'],
+          'correctIndex': 0,
+          'explanation': 'Tip أو Gratuity هي الإكرامية المقدمة مقابل الخدمة الممتازة.'
+        },
+      ],
+    ),
+
+    // ==========================================
+    // 7. HOTEL & ACCOMMODATION (3 الدروس)
+    // ==========================================
+    const CurriculumLessonData(
+      id: 'lsn_ht_01',
+      topicKey: 'hotel',
+      topicNameAr: 'الفنادق والإقامة',
+      topicNameEn: 'Hotel & Accommodation',
+      lessonNumber: 1,
+      cefrLevel: 'A1',
+      titleAr: 'تسجيل الوصول ومفاتيح الغرفة الفندقية',
+      titleEn: 'Hotel Check-in, Room Keys & Amenities',
+      summaryAr: 'المفردات الأساسية لمكتب الاستقبال: تسجيل الوصول، كرت الغرفة، وخدمات الفندق.',
+      vocabulary: [
+        {'id': 'w_ht_01', 'en': 'reception / front desk', 'ar': 'مكتب الاستقبال', 'phonetic': '/rɪˈsep.ʃən/', 'example': 'Check in at the front desk.'},
+        {'id': 'w_ht_02', 'en': 'keycard', 'ar': 'بطاقة المفتاح الإلكترونية', 'phonetic': '/ˈkiːˌkɑːd/', 'example': 'Tap your keycard to unlock the door.'},
+        {'id': 'w_ht_03', 'en': 'check-in', 'ar': 'تسجيل الوصول للفندق', 'phonetic': '/ˈtʃek.ɪn/', 'example': 'Standard check-in begins at 3:00 PM.'},
+        {'id': 'w_ht_04', 'en': 'check-out', 'ar': 'تسجيل المغادرة وإنهاء الإقامة', 'phonetic': '/ˈtʃek.aʊt/', 'example': 'Check-out is by eleven in the morning.'},
+        {'id': 'w_ht_05', 'en': 'elevator / lift', 'ar': 'المصعد الكهربائي', 'phonetic': '/ˈel.ɪ.veɪ.tər/', 'example': 'Take the elevator to the fifth floor.'},
+        {'id': 'w_ht_06', 'en': 'bellhop / porter', 'ar': 'حمال الحقائب بالفندق', 'phonetic': '/ˈbel.hɒp/', 'example': 'The porter carried our bags to our room.'},
+        {'id': 'w_ht_07', 'en': 'lobby', 'ar': 'ردهة الفندق الرئيسية', 'phonetic': '/ˈlɒb.i/', 'example': 'Let’s meet in the hotel lobby.'},
+        {'id': 'w_ht_08', 'en': 'amenities', 'ar': 'مرافق وخدمات الفندق', 'phonetic': '/əˈmiː.nə.tiz/', 'example': 'Complimentary pool and gym amenities.'},
+        {'id': 'w_ht_09', 'en': 'suite', 'ar': 'جناح فندقي فاخر', 'phonetic': '/swiːt/', 'example': 'They upgraded us to an executive suite.'},
+        {'id': 'w_ht_10', 'en': 'minibar', 'ar': 'ثلاجة المشروبات الصغيرة بالغرفة', 'phonetic': '/ˈmɪn.i.bɑːr/', 'example': 'Items in the minibar carry an extra charge.'},
+      ],
+      phrases: [
+        {'en': 'I have a reservation under the name of Tariq.', 'ar': 'لدي حجز مسبق باسم طارق.'},
+        {'en': 'Is breakfast included with our room rate?', 'ar': 'هل وجبة الإفطار مشمولة مع سعر الغرفة؟'},
+        {'en': 'What time does the swimming pool close?', 'ar': 'في أي ساعة يُغلق المسبح؟'},
+        {'en': 'Could we get an extra keycard for the room?', 'ar': 'هل يمكننا الحصول على بطاقة مفتاح إضافية للغرفة؟'},
+      ],
+      dialogue: [
+        {'speaker': 'Receptionist', 'en': 'Good afternoon sir, welcome to the Grand Palace.', 'ar': 'مساء الخير سيدي، أهلاً بك في قصر جراند بالاس.'},
+        {'speaker': 'Guest', 'en': 'Hello, I have a reservation for three nights under Tariq.', 'ar': 'مرحباً، لدي حجز لمدة ثلاث ليالٍ باسم طارق.'},
+        {'speaker': 'Receptionist', 'en': 'Yes, a deluxe king room on the sixth floor with city view.', 'ar': 'نعم، غرفة ديلوكس بسرير كبير في الطابق السادس تطل على المدينة.'},
+        {'speaker': 'Guest', 'en': 'What time is breakfast served in the morning?', 'ar': 'في أي وقت يُقدم الإفطار صباحاً؟'},
+        {'speaker': 'Receptionist', 'en': 'From six thirty until ten thirty on the mezzanine level.', 'ar': 'من السادسة والنصف حتى العاشرة والنصف في طابق الميزانين.'},
+        {'speaker': 'Guest', 'en': 'Wonderful. Thank you for your warm assistance.', 'ar': 'رائع. أشكرك على مساعدتك اللطيفة.'},
+      ],
+      exercises: [
+        {
+          'question': 'What electronic item is commonly used to unlock modern hotel rooms?',
+          'options': ['Keycard', 'Flashlight', 'Stamp', 'Mirror'],
+          'correctIndex': 0,
+          'explanation': 'Keycard هي البطاقة الذكية المستخدمة لفتح أبواب الفنادق.'
+        },
+      ],
+    ),
+
+    const CurriculumLessonData(
+      id: 'lsn_ht_02',
+      topicKey: 'hotel',
+      topicNameAr: 'الفنادق والإقامة',
+      topicNameEn: 'Hotel & Accommodation',
+      lessonNumber: 2,
+      cefrLevel: 'A2',
+      titleAr: 'خدمة الغرف والنظافة والصيانة',
+      titleEn: 'Room Service, Housekeeping & Guest Inquiries',
+      summaryAr: 'طلب تنظيف الغرفة، المناشف الإضافية، خدمة الإفطار في الغرفة، وطلب صيانة التكييف.',
+      vocabulary: [
+        {'id': 'w_ht_11', 'en': 'housekeeping', 'ar': 'خدمة تدبير ونظافة الغرف', 'phonetic': '/ˈhaʊsˌkiː.pɪŋ/', 'example': 'Housekeeping cleans the rooms daily.'},
+        {'id': 'w_ht_12', 'en': 'room service', 'ar': 'خدمة توصيل الطعام للغرفة', 'phonetic': '/ˈruːm ˌsɜː.vɪs/', 'example': 'Order late night room service.'},
+        {'id': 'w_ht_13', 'en': 'towel', 'ar': 'منشفة استحمام', 'phonetic': '/taʊəl/', 'example': 'Could we please request fresh towels?'},
+        {'id': 'w_ht_14', 'en': 'air conditioning', 'ar': 'مكيف الهواء', 'phonetic': '/ˈeə kənˌdɪʃ.ən.ɪŋ/', 'example': 'The air conditioning is set to 22 degrees.'},
+        {'id': 'w_ht_15', 'en': 'do not disturb', 'ar': 'علامة الرجاء عدم الإزعاج', 'phonetic': '/duː nɒt dɪˈstɜːb/', 'example': 'Hang the do not disturb sign on the handle.'},
+        {'id': 'w_ht_16', 'en': 'wake-up call', 'ar': 'مكالمة الإيقاظ الصباحية', 'phonetic': '/ˈweɪk.ʌp ˌkɔːl/', 'example': 'Set a wake-up call for six in the morning.'},
+        {'id': 'w_ht_17', 'en': 'laundry service', 'ar': 'خدمة غسيل وكي الملابس', 'phonetic': '/ˈlɔːn.dri ˌsɜː.vɪs/', 'example': 'The hotel provides same-day laundry service.'},
+        {'id': 'w_ht_18', 'en': 'safe deposit box', 'ar': 'خزنة الأمانات بالغرفة', 'phonetic': '/ˌseɪf dɪˈpɒz.ɪt ˌbɒks/', 'example': 'Store your passports in the electronic safe.'},
+        {'id': 'w_ht_19', 'en': 'complaint', 'ar': 'شكوى أو بلاغ عن خلل', 'phonetic': '/kəmˈpleɪnt/', 'example': 'We lodged a complaint regarding noisy plumbing.'},
+        {'id': 'w_ht_20', 'en': 'maintenance', 'ar': 'فريق الصيانة الفنية', 'phonetic': '/ˈmeɪn.tən.əns/', 'example': 'Maintenance repaired the shower immediately.'},
+      ],
+      phrases: [
+        {'en': 'Could we please get two extra pillows and blankets?', 'ar': 'هل يمكننا الحصول على وسادتين وبطانيتين إضافيتين؟'},
+        {'en': 'The air conditioner in room 504 is making noise.', 'ar': 'مكيف الهواء في الغرفة 504 يصدر صوتاً.'},
+        {'en': 'Can we schedule a wake-up call for 7:00 AM?', 'ar': 'هل يمكن تحديد مكالمة إيقاظ في السابعة صباحاً؟'},
+        {'en': 'Could housekeeping make up our room now?', 'ar': 'هل يمكن لخدمة النظافة ترتيب غرفتنا الآن؟'},
+      ],
+      dialogue: [
+        {'speaker': 'Guest', 'en': 'Hello front desk, this is room 412.', 'ar': 'مرحباً مكتب الاستقبال، هذه الغرفة 412.'},
+        {'speaker': 'Operator', 'en': 'Good evening, how may I assist you tonight?', 'ar': 'مساء الخير، كيف يمكنني مساعدتك الليلة؟'},
+        {'speaker': 'Guest', 'en': 'The hot water in our shower seems to have stopped running.', 'ar': 'يبدو أن الماء الساخن في الدش قد توقف.'},
+        {'speaker': 'Operator', 'en': 'I apologize for the inconvenience. I will dispatch maintenance right now.', 'ar': 'أعتذر عن هذا الإزعاج. سأرسل فني الصيانة فوراً.'},
+        {'speaker': 'Guest', 'en': 'Could they also bring two extra bath towels?', 'ar': 'هل يمكنهم أيضاً إحضار منشفتي استحمام إضافيتين؟'},
+        {'speaker': 'Operator', 'en': 'Certainly, our staff will be at your door within five minutes.', 'ar': 'بالتأكيد، سيكون موظفنا عند باب غرفتك خلال خمس دقائق.'},
+      ],
+      exercises: [
+        {
+          'question': 'What service delivers food directly to a hotel room?',
+          'options': ['Room service', 'Valet parking', 'Luggage claim', 'Dry cleaning'],
+          'correctIndex': 0,
+          'explanation': 'Room service هي خدمة توصيل الوجبات مباشرة إلى غرفة النزيل.'
+        },
+      ],
+    ),
+
+    const CurriculumLessonData(
+      id: 'lsn_ht_03',
+      topicKey: 'hotel',
+      topicNameAr: 'الفنادق والإقامة',
+      topicNameEn: 'Hotel & Accommodation',
+      lessonNumber: 3,
+      cefrLevel: 'B1',
+      titleAr: 'المغادرة وتخزين الحقائب والترقية',
+      titleEn: 'Check-out, Luggage Storage & Late Departure',
+      summaryAr: 'إجراءات تمديد الإقامة، طلب المغادرة المتأخرة، وتخزين الأمتعة مؤقتاً.',
+      vocabulary: [
+        {'id': 'w_ht_21', 'en': 'late check-out', 'ar': 'المغادرة المتأخرة', 'phonetic': '/ˌleɪt ˈtʃek.aʊt/', 'example': 'We requested late check-out until 2:00 PM.'},
+        {'id': 'w_ht_22', 'en': 'luggage storage', 'ar': 'حفظ وتخزين الأمتعة المؤقت', 'phonetic': '/ˈlʌɡ.ɪdʒ ˌstɔː.rɪdʒ/', 'example': 'Leave your bags in luggage storage after check-out.'},
+        {'id': 'w_ht_23', 'en': 'valet parking', 'ar': 'خدمة صف السيارات الفندقية', 'phonetic': '/ˈvæl.eɪ ˌpɑː.kɪŋ/', 'example': 'Valet parking is available at the entrance.'},
+        {'id': 'w_ht_24', 'en': 'incidental charges', 'ar': 'المصاريف والنفقات الإضافية', 'phonetic': '/ˌɪn.sɪˈden.təl ˈtʃɑːdʒɪz/', 'example': 'The deposit covers phone and minibar incidentals.'},
+        {'id': 'w_ht_25', 'en': 'shuttle service', 'ar': 'حافلة النقل الترددي للمطار', 'phonetic': '/ˈʃʌt.əl ˌsɜː.vɪs/', 'example': 'The complimentary airport shuttle departs hourly.'},
+        {'id': 'w_ht_26', 'en': 'upgrade', 'ar': 'ترقية مستوى الغرفة', 'phonetic': '/ˈʌp.ɡreɪd/', 'example': 'They offered a complimentary suite upgrade.'},
+        {'id': 'w_ht_27', 'en': 'concierge', 'ar': 'مسؤول خدمة النزلاء والإرشاد', 'phonetic': '/kɒn.siˈeəʒ/', 'example': 'The concierge booked theatre tickets for us.'},
+        {'id': 'w_ht_28', 'en': 'invoice', 'ar': 'الفاتورة الضريبية النهائية', 'phonetic': '/ˈɪn.vɔɪs/', 'example': 'Please email the company tax invoice.'},
+        {'id': 'w_ht_29', 'en': 'refund policy', 'ar': 'سياسة استرداد وإلغاء الحجز', 'phonetic': '/ˈriː.fʌnd ˌpɒl.ə.si/', 'example': 'Free cancellation according to their refund policy.'},
+        {'id': 'w_ht_30', 'en': 'hospitality', 'ar': 'كرم الضيافة وحسن الاستقبال', 'phonetic': '/ˌhɒs.pɪˈtæl.ə.ti/', 'example': 'We thoroughly enjoyed their warm Moroccan hospitality.'},
+      ],
+      phrases: [
+        {'en': 'Could we store our luggage until our evening flight?', 'ar': 'هل يمكننا حفظ حقائبنا هنا حتى موعد رحلتنا المسائية؟'},
+        {'en': 'Is it possible to arrange a late check-out today?', 'ar': 'هل من الممكن ترتيب مغادرة متأخرة اليوم؟'},
+        {'en': 'Could you please call a taxi for the international airport?', 'ar': 'هل يمكنك استدعاء تاكسي للتوجه إلى المطار الدولي؟'},
+        {'en': 'We had a pleasant stay, thank you for the hospitality.', 'ar': 'قضينا إقامة ممتعة للغاية، شكراً لحسن ضيافتكم.'},
+      ],
+      dialogue: [
+        {'speaker': 'Guest', 'en': 'Good morning, we are checking out of room 305.', 'ar': 'صباح الخير، نود إنهاء الإقامة والمغادرة من الغرفة 305.'},
+        {'speaker': 'Clerk', 'en': 'Certainly. How was everything during your stay with us?', 'ar': 'بكل سرور. كيف كانت إقامتكم معنا؟'},
+        {'speaker': 'Guest', 'en': 'Wonderful! The breakfast spread and spa were top-notch.', 'ar': 'رائعة! بوفيه الإفطار والمنتجع الصحي كانا من الدرجة الأولى.'},
+        {'speaker': 'Clerk', 'en': 'Here is your final zero-balance statement. Any luggage to hold?', 'ar': 'ها هو كشف حسابك النهائي بخلو طرف. هل لديكم حقائب لتخزينها؟'},
+        {'speaker': 'Guest', 'en': 'Yes, two bags. Our flight is not until eight o’clock tonight.', 'ar': 'نعم، حقيبتان. رحلتنا لن تنطلق إلا في الثامنة مساءً.'},
+        {'speaker': 'Clerk', 'en': 'Here are your baggage claim tags. Have a pleasant journey home!', 'ar': 'تفضل بطاقتي استلام الأمتعة. رحلة عودة ميمونة وسعيدة!'},
+      ],
+      exercises: [
+        {
+          'question': 'What hotel service safely holds your bags after check-out before your flight?',
+          'options': ['Luggage storage', 'Minibar', 'Fire alarm', 'Wake-up call'],
+          'correctIndex': 0,
+          'explanation': 'Luggage storage هي خدمة حفظ الأمتعة المؤقتة للنزلاء بعد تسجيل الخروج.'
+        },
+      ],
+    ),
+
+    // ==========================================
+    // 8. SHOPPING & STORES (3 الدروس)
+    // ==========================================
+    const CurriculumLessonData(
+      id: 'lsn_sh_01',
+      topicKey: 'shopping',
+      topicNameAr: 'التسوق والمتاجر',
+      topicNameEn: 'Shopping & Stores',
+      lessonNumber: 1,
+      cefrLevel: 'A1',
+      titleAr: 'في المتجر: الأسعار والمقاسات والألوان',
+      titleEn: 'In the Store: Prices, Sizes & Colors',
+      summaryAr: 'المفردات الأساسية للشراء: السؤال عن السعر، المقاس، وتجربة الملابس.',
+      vocabulary: [
+        {'id': 'w_sh_01', 'en': 'price', 'ar': 'السعر / الثمن', 'phonetic': '/praɪs/', 'example': 'What is the retail price of this jacket?'},
+        {'id': 'w_sh_02', 'en': 'size', 'ar': 'المقاس (صغير، متوسط، كبير)', 'phonetic': '/saɪz/', 'example': 'Do you have this shirt in medium size?'},
+        {'id': 'w_sh_03', 'en': 'fitting room', 'ar': 'غرفة قياس الملابس', 'phonetic': '/ˈfɪt.ɪŋ ˌruːm/', 'example': 'Can I try this on in the fitting room?'},
+        {'id': 'w_sh_04', 'en': 'cashier', 'ar': 'أمين الصندوق والمحاسب', 'phonetic': '/kæʃˈɪər/', 'example': 'Pay at the front cashier desk.'},
+        {'id': 'w_sh_05', 'en': 'cash', 'ar': 'النقود الورقية كاش', 'phonetic': '/kæʃ/', 'example': 'Do you accept cash or only cards?'},
+        {'id': 'w_sh_06', 'en': 'credit card', 'ar': 'بطاقة الائتمان البنكية', 'phonetic': '/ˈkred.ɪt ˌkɑːd/', 'example': 'Insert your credit card into the reader.'},
+        {'id': 'w_sh_07', 'en': 'discount', 'ar': 'تخفيض / خصم', 'phonetic': '/ˈdɪs.kaʊnt/', 'example': 'Students get a ten percent discount.'},
+        {'id': 'w_sh_08', 'en': 'sale', 'ar': 'تنزيلات وتخفيضات موسمية', 'phonetic': '/seɪl/', 'example': 'The summer clearance sale is ongoing.'},
+        {'id': 'w_sh_09', 'en': 'bag', 'ar': 'كيس أو حقيبة تسوق', 'phonetic': '/bæɡ/', 'example': 'Would you like a paper shopping bag?'},
+        {'id': 'w_sh_10', 'en': 'receipt', 'ar': 'إيصال الشراء', 'phonetic': '/rɪˈsiːt/', 'example': 'Keep your purchase receipt for warranty.'},
+      ],
+      phrases: [
+        {'en': 'How much does this item cost?', 'ar': 'كم ثمن هذه القطعة؟'},
+        {'en': 'Could I try this sweater on in a larger size?', 'ar': 'هل يمكنني تجربة هذه الكنزة بمقاس أكبر؟'},
+        {'en': 'Where is the customer checkout line?', 'ar': 'أين يقع صف المحاسبة؟'},
+        {'en': 'Is this jacket on sale right now?', 'ar': 'هل هذه السترة مشمولة في التخفيضات حالياً؟'},
+      ],
+      dialogue: [
+        {'speaker': 'Shop Assistant', 'en': 'Hello! Can I help you find anything in particular?', 'ar': 'مرحباً! هل يمكنني مساعدتك في العثور على شيء محدد؟'},
+        {'speaker': 'Shopper', 'en': 'Yes please, do you have these blue jeans in size 32?', 'ar': 'نعم من فضلك، هل يتوفر هذا البنطال الجينز بمقاس 32؟'},
+        {'speaker': 'Shop Assistant', 'en': 'Let me check our stockroom. Yes, here is a pair.', 'ar': 'دعني أتحقق من المخزن. نعم، ها هي قطعة بمقاسك.'},
+        {'speaker': 'Shopper', 'en': 'Where are the fitting rooms located?', 'ar': 'أين تقع غرف قياس وتجربة الملابس؟'},
+        {'speaker': 'Shop Assistant', 'en': 'Right past the shoe display on your left.', 'ar': 'تجاوز عرض الأحذية مباشرة على يسارك.'},
+        {'speaker': 'Shopper', 'en': 'Thank you so much, I will try them on.', 'ar': 'شكراً جزيلاً لك، سأقوم بقياسها.'},
+      ],
+      exercises: [
+        {
+          'question': 'Where do customers try on clothes in a clothing store?',
+          'options': ['Fitting room', 'Parking lot', 'Kitchen', 'Elevator'],
+          'correctIndex': 0,
+          'explanation': 'Fitting room هي غرفة القياس وتجربة الملابس داخل المتجر.'
+        },
+      ],
+    ),
+
+    const CurriculumLessonData(
+      id: 'lsn_sh_02',
+      topicKey: 'shopping',
+      topicNameAr: 'التسوق والمتاجر',
+      topicNameEn: 'Shopping & Stores',
+      lessonNumber: 2,
+      cefrLevel: 'A2',
+      titleAr: 'في السوبرماركت: المواد الغذائية والعروض',
+      titleEn: 'Supermarket Groceries & Aisle Navigation',
+      summaryAr: 'شراء البقالة، الخضار والفواكه، الأوزان، وعربة التسوق.',
+      vocabulary: [
+        {'id': 'w_sh_11', 'en': 'aisle', 'ar': 'ممر السوبرماركت بين الرفوف', 'phonetic': '/aɪl/', 'example': 'Canned goods are in aisle seven.'},
+        {'id': 'w_sh_12', 'en': 'shopping cart / trolley', 'ar': 'عربة التسوق', 'phonetic': '/ˈʃɒp.ɪŋ kɑːt/', 'example': 'Grab a shopping cart at the entrance.'},
+        {'id': 'w_sh_13', 'en': 'basket', 'ar': 'سلة التسوق اليدوية', 'phonetic': '/ˈbɑː.skɪt/', 'example': 'I only need a few items, so I’ll use a basket.'},
+        {'id': 'w_sh_14', 'en': 'dairy aisle', 'ar': 'قسم الألبان والأجبان', 'phonetic': '/ˈdeə.ri aɪl/', 'example': 'Milk, yogurt, and butter in the dairy aisle.'},
+        {'id': 'w_sh_15', 'en': 'produce section', 'ar': 'قسم الخضار والفواكه الطازجة', 'phonetic': '/ˈprɒd.juːs ˈsek.ʃən/', 'example': 'Organic apples in the produce section.'},
+        {'id': 'w_sh_16', 'en': 'bakery', 'ar': 'قسم المخبوزات والخبز الطازج', 'phonetic': '/ˈbeɪ.kər.i/', 'example': 'The bakery smells of freshly baked baguettes.'},
+        {'id': 'w_sh_17', 'en': 'expiration date', 'ar': 'تاريخ انتهاء الصلاحية', 'phonetic': '/ˌek.spəˈreɪ.ʃən deɪt/', 'example': 'Always check the expiration date on dairy.'},
+        {'id': 'w_sh_18', 'en': 'organic', 'ar': 'عضوي وطبيعي بدون مبيدات', 'phonetic': '/ɔːˈɡæn.ɪk/', 'example': 'Certified organic olive oil.'},
+        {'id': 'w_sh_19', 'en': 'frozen foods', 'ar': 'قسم الأطعمة المجمدة', 'phonetic': '/ˈfrəʊ.zən fuːdz/', 'example': 'Frozen vegetables preserve vitamins well.'},
+        {'id': 'w_sh_20', 'en': 'coupon', 'ar': 'قسيمة خصم ترويجية', 'phonetic': '/ˈkuː.pɒn/', 'example': 'Scan your loyalty app coupon for savings.'},
+      ],
+      phrases: [
+        {'en': 'Excuse me, which aisle can I find olive oil in?', 'ar': 'عفواً، في أي ممر يمكنني أن أجد زيت الزيتون؟'},
+        {'en': 'Could you please weigh these bananas for me?', 'ar': 'هل يمكنك وزن هذه الموز من فضلي؟'},
+        {'en': 'Do you have any dairy-free yogurt in stock?', 'ar': 'هل يتوفر لديكم زبادي خالٍ من الألبان في المخزن؟'},
+        {'en': 'Is there a self-checkout station available?', 'ar': 'هل يتوفر جهاز محاسبة ذاتية للدفع؟'},
+      ],
+      dialogue: [
+        {'speaker': 'Customer', 'en': 'Pardon me, where can I locate the gluten-free oats?', 'ar': 'عفواً، أين يمكنني العثور على الشوفان الخالي من الجلوتين؟'},
+        {'speaker': 'Staff', 'en': 'They are in aisle 3, on the middle shelf next to cereal.', 'ar': 'موجود في الممر رقم 3، على الرف الأوسط بجانب حبوب الإفطار.'},
+        {'speaker': 'Customer', 'en': 'Great. And is the bakery bread baked fresh every morning?', 'ar': 'رائع. وهل خبز المخبز طازج ومخبوز صباح اليوم؟'},
+        {'speaker': 'Staff', 'en': 'Yes, warm sourdough batches arrive at seven and eleven AM.', 'ar': 'نعم، تصل دفعات الخبز الساخن في السابعة والحادية عشرة صباحاً.'},
+        {'speaker': 'Customer', 'en': 'Wonderful, I will grab a warm loaf now.', 'ar': 'ممتاز، سآخذ رغيفاً ساخناً الآن.'},
+        {'speaker': 'Staff', 'en': 'Enjoy your shopping!', 'ar': 'تسوقاً ممتعاً لك!'},
+      ],
+      exercises: [
+        {
+          'question': 'What indicates the last day a food product is guaranteed safe to consume?',
+          'options': ['Expiration date', 'Color code', 'Serial number', 'Font size'],
+          'correctIndex': 0,
+          'explanation': 'Expiration date هو تاريخ انتهاء الصلاحية المحدد لجودة وسلامة الطعام.'
+        },
+      ],
+    ),
+
+    const CurriculumLessonData(
+      id: 'lsn_sh_03',
+      topicKey: 'shopping',
+      topicNameAr: 'التسوق والمتاجر',
+      topicNameEn: 'Shopping & Stores',
+      lessonNumber: 3,
+      cefrLevel: 'B1',
+      titleAr: 'سياسات الاسترجاع والضمان والتسوق الإلكتروني',
+      titleEn: 'Returns, Warranties, Defective Items & E-Commerce',
+      summaryAr: 'استبدال المنتجات التالفة، سياسة استرداد الأموال، الضمان التجاري، ومتابعة شحنات الأونلاين.',
+      vocabulary: [
+        {'id': 'w_sh_21', 'en': 'return policy', 'ar': 'سياسة استرجاع البضائع', 'phonetic': '/rɪˈtɜːn ˌpɒl.ə.si/', 'example': 'Our 30-day return policy guarantees satisfaction.'},
+        {'id': 'w_sh_22', 'en': 'exchange', 'ar': 'استبدال سلعة بأخرى', 'phonetic': '/ɪksˈtʃeɪndʒ/', 'example': 'Can I exchange this for a different color?'},
+        {'id': 'w_sh_23', 'en': 'warranty', 'ar': 'شهادة الضمان للسلعة', 'phonetic': '/ˈwɒr.ən.ti/', 'example': 'The laptop comes with a two-year manufacturer warranty.'},
+        {'id': 'w_sh_24', 'en': 'defective / faulty', 'ar': 'معيب أو يحتوي خللاً مصنعياً', 'phonetic': '/dɪˈfek.tɪv/', 'example': 'The headphones were defective out of the box.'},
+        {'id': 'w_sh_25', 'en': 'store credit', 'ar': 'رصيد مشتريات داخل المتجر', 'phonetic': '/ˈstɔː ˌkred.ɪt/', 'example': 'If you lose the receipt, we issue store credit.'},
+        {'id': 'w_sh_26', 'en': 'tracking number', 'ar': 'رقم تتبع الشحنة البريدية', 'phonetic': '/ˈtræk.ɪŋ ˌnʌm.bər/', 'example': 'Track your parcel online using this tracking number.'},
+        {'id': 'w_sh_27', 'en': 'delivery / shipping', 'ar': 'الشحن والتوصيل للمنازل', 'phonetic': '/dɪˈlɪv.ər.i/', 'example': 'Express delivery arrives within 24 hours.'},
+        {'id': 'w_sh_28', 'en': 'customer service', 'ar': 'خدمة العملاء والدعم', 'phonetic': '/ˈkʌs.tə.mə ˌsɜː.vɪs/', 'example': 'Contact customer service for delivery status.'},
+        {'id': 'w_sh_29', 'en': 'in stock', 'ar': 'متوفر في المخزن للبيع', 'phonetic': '/ɪn stɒk/', 'example': 'This flagship model is back in stock.'},
+        {'id': 'w_sh_30', 'en': 'out of stock', 'ar': 'نفدت الكمية من المخزن', 'phonetic': '/ˌaʊt əv ˈstɒk/', 'example': 'The item is currently out of stock.'},
+      ],
+      phrases: [
+        {'en': 'I would like to return this defective item, please.', 'ar': 'أود إرجاع هذه القطعة المعيبة من فضلك.'},
+        {'en': 'Do you offer a cash refund or only store credit?', 'ar': 'هل تقدمون استرداداً نقدياً أم رصيد متجر فقط؟'},
+        {'en': 'Here is the original purchase receipt and box.', 'ar': 'ها هو إيصال الشراء الأصلي والعلبة.'},
+        {'en': 'How long does standard delivery usually take?', 'ar': 'كم يستغرق التوصيل العادي في العادة؟'},
+      ],
+      dialogue: [
+        {'speaker': 'Customer', 'en': 'Hello, I bought this wireless mouse yesterday but the scroll wheel is stuck.', 'ar': 'مرحباً، اشتريت هذه الفأرة اللاسلكية أمس ولكن عجلة التمرير عالقة.'},
+        {'speaker': 'Service Agent', 'en': 'I am sorry to hear that. Do you have the receipt with you?', 'ar': 'يؤسفني سماع ذلك. هل إيصال الشراء بحوزتك؟'},
+        {'speaker': 'Customer', 'en': 'Yes, right here, and the mouse is in its original packaging.', 'ar': 'نعم، تفضل هنا، والفأرة موجودة في غلافها الأصلي.'},
+        {'speaker': 'Service Agent', 'en': 'Would you prefer a brand new replacement or a full refund?', 'ar': 'هل تفضل استبدالها بقطعة جديدة تماماً أم استرداد المبلغ كاملاً؟'},
+        {'speaker': 'Customer', 'en': 'A replacement unit would be great if you have one in stock.', 'ar': 'استبدالها بقطعة جديدة سيكون رائعاً إذا توفرت في المخزن.'},
+        {'speaker': 'Service Agent', 'en': 'We have plenty. Here is your new tested unit. Enjoy!', 'ar': 'لدينا الكثير منها. تفضل قطعتك الجديدة التي تم فحصها. استمتع بها!'},
+      ],
+      exercises: [
+        {
+          'question': 'What document guarantees to repair or replace a faulty product within a set period?',
+          'options': ['Warranty', 'Bookmark', 'Postage stamp', 'Poster'],
+          'correctIndex': 0,
+          'explanation': 'Warranty هي شهادة الضمان المصنعي لإصلاح أو استبدال المنتج المعيب.'
+        },
+      ],
+    ),
+
+    // ==========================================
+    // 9. HEALTH & FITNESS (3 الدروس)
+    // ==========================================
+    const CurriculumLessonData(
+      id: 'lsn_hl_01',
+      topicKey: 'health',
+      topicNameAr: 'الصحة والعيادة',
+      topicNameEn: 'Health & Fitness',
+      lessonNumber: 1,
+      cefrLevel: 'A1',
+      titleAr: 'في العيادة: الأعراض الشائعة والوصفات الطبية',
+      titleEn: 'At the Clinic: Common Symptoms & Prescriptions',
+      summaryAr: 'شرح أجزاء الجسم، التعبير عن الألم، الصداع، الحرارة، وزيارة الطبيب.',
+      vocabulary: [
+        {'id': 'w_hl_01', 'en': 'headache', 'ar': 'صداع في الرأس', 'phonetic': '/ˈhed.eɪk/', 'example': 'I took paracetamol for my severe headache.'},
+        {'id': 'w_hl_02', 'en': 'fever / temperature', 'ar': 'حمى وارتفاع درجة الحرارة', 'phonetic': '/ˈfiː.vər/', 'example': 'Use a thermometer to check for fever.'},
+        {'id': 'w_hl_03', 'en': 'cough', 'ar': 'سعال / كحة', 'phonetic': '/kɒf/', 'example': 'He has a persistent dry cough.'},
+        {'id': 'w_hl_04', 'en': 'doctor / physician', 'ar': 'الطبيب المعالج', 'phonetic': '/ˈdɒk.tər/', 'example': 'The doctor listened to my heartbeat.'},
+        {'id': 'w_hl_05', 'en': 'prescription', 'ar': 'وصفة طبية معتمدة', 'phonetic': '/prɪˈskrɪp.ʃən/', 'example': 'The doctor wrote a prescription for antibiotics.'},
+        {'id': 'w_hl_06', 'en': 'pharmacy / chemist', 'ar': 'الصيدلية', 'phonetic': '/ˈfɑː.mə.si/', 'example': 'Pick up your medication at the pharmacy.'},
+        {'id': 'w_hl_07', 'en': 'pain / ache', 'ar': 'ألم أو وجع جسدي', 'phonetic': '/peɪn/', 'example': 'Where exactly do you feel the pain?'},
+        {'id': 'w_hl_08', 'en': 'stomach ache', 'ar': 'ألم ومغص في البطن', 'phonetic': '/ˈstʌm.ək eɪk/', 'example': 'Drinking warm herbal tea soothes stomach aches.'},
+        {'id': 'w_hl_09', 'en': 'sore throat', 'ar': 'التهاب واحتقان الحلق', 'phonetic': '/ˌsɔː ˈθrəʊt/', 'example': 'Honey and lemon relieve a sore throat.'},
+        {'id': 'w_hl_10', 'en': 'pill / tablet', 'ar': 'قرص دواء أو حبة', 'phonetic': '/pɪl/', 'example': 'Take one tablet twice a day after meals.'},
+      ],
+      phrases: [
+        {'en': 'I feel dizzy and have a high temperature.', 'ar': 'أشعر بدوار ولدي ارتفاع في درجة الحرارة.'},
+        {'en': 'How many times per day should I take this medication?', 'ar': 'كم مرة في اليوم يجب أن أتناول هذا الدواء؟'},
+        {'en': 'Are there any potential side effects?', 'ar': 'هل هناك أي آثار جانبية محتملة؟'},
+        {'en': 'Where is the nearest 24-hour emergency pharmacy?', 'ar': 'أين تقع أقرب صيدلية طوارئ تعمل 24 ساعة؟'},
+      ],
+      dialogue: [
+        {'speaker': 'Doctor', 'en': 'Hello Layla, what brings you to the clinic today?', 'ar': 'أهلاً ليلى، ما الذي أتى بك إلى العيادة اليوم؟'},
+        {'speaker': 'Patient', 'en': 'I’ve had a painful sore throat and fever since yesterday.', 'ar': 'أعاني من احتقان مؤلم في الحلق وحمى منذ الأمس.'},
+        {'speaker': 'Doctor', 'en': 'Let me inspect your throat. Open wide and say "Ah".', 'ar': 'دعيني أفحص حلقك. افتحي فمك جيداً وقولي "آه".'},
+        {'speaker': 'Patient', 'en': 'Ah... It hurts when I swallow.', 'ar': 'آه... يؤلمني كثيراً عند البلع.'},
+        {'speaker': 'Doctor', 'en': 'Your tonsils are inflamed. I will prescribe throat lozenges and rest.', 'ar': 'لوزتاك ملتهبتان. سأصف لك أقراص استحلاب للحلق مع الراحة.'},
+        {'speaker': 'Patient', 'en': 'Thank you doctor. Do I need to take antibiotics?', 'ar': 'شكراً دكتورة. هل أحتاج لتناول مضاد حيوي؟'},
+      ],
+      exercises: [
+        {
+          'question': 'What official written order from a doctor allows you to get medicine at a pharmacy?',
+          'options': ['Prescription', 'Receipt', 'Menu', 'Diploma'],
+          'correctIndex': 0,
+          'explanation': 'Prescription هي الوصفة الطبية الرسمية من الطبيب لشراء الدواء.'
+        },
+      ],
+    ),
+
+    const CurriculumLessonData(
+      id: 'lsn_hl_02',
+      topicKey: 'health',
+      topicNameAr: 'الصحة والعيادة',
+      topicNameEn: 'Health & Fitness',
+      lessonNumber: 2,
+      cefrLevel: 'A2',
+      titleAr: 'في الجيم: التمارين البدنية واللياقة والعضلات',
+      titleEn: 'At the Gym: Workouts, Cardio & Strength Training',
+      summaryAr: 'مصطلحات اللياقة البدنية: تمارين القوة، الكارديو، الأوزان، والإحماء.',
+      vocabulary: [
+        {'id': 'w_hl_11', 'en': 'workout', 'ar': 'حصة تدريب وتمرين بدني', 'phonetic': '/ˈwɜːk.aʊt/', 'example': 'Complete a thirty-minute daily workout.'},
+        {'id': 'w_hl_12', 'en': 'treadmill', 'ar': 'جهاز المشي والركض الكهربائي', 'phonetic': '/ˈtred.mɪl/', 'example': 'Run for twenty minutes on the treadmill.'},
+        {'id': 'w_hl_13', 'en': 'dumbbell', 'ar': 'الأثقال اليدوية المدمجة', 'phonetic': '/ˈdʌm.bel/', 'example': 'Lift moderate weight dumbbells for shoulder press.'},
+        {'id': 'w_hl_14', 'en': 'cardio', 'ar': 'تمارين تنشيط القلب وحرق الدهون', 'phonetic': '/ˈkɑː.di.əʊ/', 'example': 'Cycling and skipping are intense cardio exercises.'},
+        {'id': 'w_hl_15', 'en': 'warm-up', 'ar': 'الإحماء قبل ممارسة الرياضة', 'phonetic': '/ˈwɔːm.ʌp/', 'example': 'Never skip your dynamic warm-up routine.'},
+        {'id': 'w_hl_16', 'en': 'stretching', 'ar': 'تمارين الإطالة والمرونة', 'phonetic': '/ˈstretʃ.ɪŋ/', 'example': 'Post-workout stretching prevents muscle tightness.'},
+        {'id': 'w_hl_17', 'en': 'muscle', 'ar': 'العضلة الجسدية', 'phonetic': '/ˈmʌs.əl/', 'example': 'Protein supports muscle tissue recovery.'},
+        {'id': 'w_hl_18', 'en': 'repetition / rep', 'ar': 'تكرار الحركة الرياضية', 'phonetic': '/ˌrep.əˈtɪʃ.ən/', 'example': 'Perform three sets of twelve repetitions.'},
+        {'id': 'w_hl_19', 'en': 'set', 'ar': 'مجموعة تكرارات رياضية', 'phonetic': '/set/', 'example': 'Rest for sixty seconds between sets.'},
+        {'id': 'w_hl_20', 'en': 'hydration', 'ar': 'شرب الماء والترطيب البدني', 'phonetic': '/haɪˈdreɪ.ʃən/', 'example': 'Maintain proper hydration throughout intense training.'},
+      ],
+      phrases: [
+        {'en': 'Could you please check my exercise form?', 'ar': 'هل يمكنك مراجعة وضعية توازني في التمرين؟'},
+        {'en': 'How many sets and reps should I do for squats?', 'ar': 'كم عدد المجموعات والتكرارات لتمرين القرفصاء؟'},
+        {'en': 'Are you using this bench right now?', 'ar': 'هل تستخدم مقعد التدريب هذا حالياً؟'},
+        {'en': 'Remember to breathe out during the exertion phase.', 'ar': 'تذكر الزفير أثناء مرحلة دفع الوزن.'},
+      ],
+      dialogue: [
+        {'speaker': 'Trainer', 'en': 'Welcome to the gym, Youssef! What are your fitness goals?', 'ar': 'أهلاً بك في النادي الرياضي يا يوسف! ما هي أهداف لياقتك؟'},
+        {'speaker': 'Member', 'en': 'I want to build stamina and improve core posture.', 'ar': 'أريد بناء قوة التحمل وتحسين استقامة القوام.'},
+        {'speaker': 'Trainer', 'en': 'Great. We will start with a five-minute treadmill warm-up.', 'ar': 'رائع. سنبدأ بخمس دقائق إحماء على جهاز المشي.'},
+        {'speaker': 'Member', 'en': 'Should I do cardio before or after resistance training?', 'ar': 'هل أمارس الكارديو قبل أم بعد تدريبات المقاومة؟'},
+        {'speaker': 'Trainer', 'en': 'A light warm-up before, and your main cardio at the end.', 'ar': 'إحماء خفيف قبل، والكارديو الرئيسي في نهاية الحصة.'},
+        {'speaker': 'Member', 'en': 'Makes total sense. Let’s get started!', 'ar': 'هذا منطقي تماماً. لنبدأ!'},
+      ],
+      exercises: [
+        {
+          'question': 'What exercise routine prepares muscles before lifting heavy weights?',
+          'options': ['Warm-up', 'Sleeping', 'Eating ice cream', 'Checking email'],
+          'correctIndex': 0,
+          'explanation': 'Warm-up هو الإحماء الضروري لتهيئة العضلات وتجنب الإصابات.'
+        },
+      ],
+    ),
+
+    const CurriculumLessonData(
+      id: 'lsn_hl_03',
+      topicKey: 'health',
+      topicNameAr: 'الصحة والعيادة',
+      topicNameEn: 'Health & Fitness',
+      lessonNumber: 3,
+      cefrLevel: 'B1',
+      titleAr: 'التغذية الصحية، النوم والرفاه النفسي',
+      titleEn: 'Nutrition, Sleep Hygiene & Mental Well-being',
+      summaryAr: 'السعرات الحرارية، الأطعمة المتوازنة، عادات النوم العميق، وإدارة التوتر وضغوط الحياة.',
+      vocabulary: [
+        {'id': 'w_hl_21', 'en': 'nutrition', 'ar': 'التغذية الصحية السليمة', 'phonetic': '/njuːˈtrɪʃ.ən/', 'example': 'Good nutrition fuels body and mind.'},
+        {'id': 'w_hl_22', 'en': 'calories', 'ar': 'السعرات الحرارية', 'phonetic': '/ˈkæl.ər.iz/', 'example': 'Maintain a balanced daily calorie intake.'},
+        {'id': 'w_hl_23', 'en': 'balanced diet', 'ar': 'نظام غذائي متوازن', 'phonetic': '/ˌbæl.ənst ˈdaɪ.ət/', 'example': 'A balanced diet includes greens, fiber, and lean protein.'},
+        {'id': 'w_hl_24', 'en': 'sleep hygiene', 'ar': 'عادات النوم الصحي المنتظم', 'phonetic': '/ˈsliːp ˌhaɪ.dʒiːn/', 'example': 'Avoid screens before bed for optimal sleep hygiene.'},
+        {'id': 'w_hl_25', 'en': 'stress management', 'ar': 'إدارة والتحكم في التوتر النفسي', 'phonetic': '/ˈstres ˌmæn.ɪdʒ.mənt/', 'example': 'Meditation and deep breathing aid stress management.'},
+        {'id': 'w_hl_26', 'en': 'immune system', 'ar': 'جهاز المناعة الطبيعي', 'phonetic': '/ɪˈmjuːn ˌsɪs.təm/', 'example': 'Vitamin C strengthens the immune system.'},
+        {'id': 'w_hl_27', 'en': 'blood pressure', 'ar': 'ضغط الدم', 'phonetic': '/ˈblʌd ˌpreʃ.ər/', 'example': 'Regular exercise maintains healthy blood pressure.'},
+        {'id': 'w_hl_28', 'en': 'well-being', 'ar': 'الرفاه والصحة النفسية والجسدية', 'phonetic': '/ˌwelˈbiː.ɪŋ/', 'example': 'Physical activity promotes overall emotional well-being.'},
+        {'id': 'w_hl_29', 'en': 'mindfulness', 'ar': 'اليقظة الذهنية والتأمل', 'phonetic': '/ˈmaɪnd.fəl.nəs/', 'example': 'Mindfulness practice calms an overactive thoughts cycle.'},
+        {'id': 'w_hl_30', 'en': 'recovery', 'ar': 'الاستشفاء والتعافي العضلي', 'phonetic': '/rɪˈkʌv.ər.i/', 'example': 'Deep sleep is the primary driver of physical recovery.'},
+      ],
+      phrases: [
+        {'en': 'How many hours of sleep do you average per night?', 'ar': 'كم ساعة نوم تحقق في المتوسط كل ليلة؟'},
+        {'en': 'Cutting down processed sugar noticeably boosts energy.', 'ar': 'تقليل السكر المصنع يعزز مستويات الطاقة بشكل ملحوظ.'},
+        {'en': 'Taking short walking breaks clears mental fog.', 'ar': 'المشي لفترات قصيرة ينقي الذهن من التشتت.'},
+        {'en': 'Consistency in small habits creates lasting health.', 'ar': 'الاستمرار على العادات الصغيرة يصنع صحة دائمة.'},
+      ],
+      dialogue: [
+        {'speaker': 'Dietitian', 'en': 'Good morning Omar. How has your energy been feeling lately?', 'ar': 'صباح الخير عمر. كيف تشعر بمستويات طاقتك مؤخراً؟'},
+        {'speaker': 'Client', 'en': 'I often experience an afternoon slump around two PM.', 'ar': 'أشعر بخمول وهبوط حاد في الطاقة بحدود الثانية ظهراً.'},
+        {'speaker': 'Dietitian', 'en': 'That often relates to heavy refined carb lunches. What do you eat?', 'ar': 'غالباً ما يرتبط ذلك بالنشويات المكررة في الغداء. ماذا تأكل؟'},
+        {'speaker': 'Client', 'en': 'Usually white rice and soda from the cafeteria.', 'ar': 'عادة أتناول أرزاً أبيض ومشروباً غازياً من الكافتيريا.'},
+        {'speaker': 'Dietitian', 'en': 'Try swapping that for grilled poultry, quinoa, and infused water.', 'ar': 'جرب استبدال ذلك بدجاج مشوي وكينوا وماء بنكهة الليمون.'},
+        {'speaker': 'Client', 'en': 'I will prepare that meal box tonight. Thank you for the advice!', 'ar': 'سأجهز وجبة الغداء الصحية الليلة. شكراً على النصيحة!'},
+      ],
+      exercises: [
+        {
+          'question': 'What bodily system protects you from infections and disease?',
+          'options': ['Immune system', 'Skeletal frame', 'Digestive tract only', 'Hair follicles'],
+          'correctIndex': 0,
+          'explanation': 'Immune system هو جهاز المناعة المسؤول عن حماية الجسم من الأمراض.'
+        },
+      ],
+    ),
+
+    // ==========================================
+    // 10. DAILY LIFE & ROUTINES (3 الدروس)
+    // ==========================================
+    const CurriculumLessonData(
+      id: 'lsn_dl_01',
+      topicKey: 'daily_life',
+      topicNameAr: 'الحياة اليومية',
+      topicNameEn: 'Daily Life & Routines',
+      lessonNumber: 1,
+      cefrLevel: 'A1',
+      titleAr: 'الروتين الصباحي والمنزل والأعمال اليومية',
+      titleEn: 'Morning Routine, Home & Daily Habits',
+      summaryAr: 'الاستيقاظ، إعداد الإفطار، تنظيف المنزل، والأعمال اليومية المتكررة.',
+      vocabulary: [
+        {'id': 'w_dl_01', 'en': 'wake up', 'ar': 'يستيقظ من النوم', 'phonetic': '/weɪk ʌp/', 'example': 'I wake up at six thirty every morning.'},
+        {'id': 'w_dl_02', 'en': 'alarm clock', 'ar': 'منبه الاستيقاظ', 'phonetic': '/əˈlɑːm ˌklɒk/', 'example': 'My phone alarm rings loudly.'},
+        {'id': 'w_dl_03', 'en': 'shower', 'ar': 'الاستحمام بالدش', 'phonetic': '/ʃaʊər/', 'example': 'A warm shower helps me start the day.'},
+        {'id': 'w_dl_04', 'en': 'brush teeth', 'ar': 'تنظيف الأسنان بالفرشاة', 'phonetic': '/brʌʃ tiːθ/', 'example': 'Brush your teeth twice daily.'},
+        {'id': 'w_dl_05', 'en': 'breakfast', 'ar': 'وجبة الإفطار', 'phonetic': '/ˈbrek.fəst/', 'example': 'Oatmeal and coffee for breakfast.'},
+        {'id': 'w_dl_06', 'en': 'chores', 'ar': 'الأعمال والمهام المنزلية', 'phonetic': '/tʃɔːz/', 'example': 'We share weekend household chores.'},
+        {'id': 'w_dl_07', 'en': 'laundry', 'ar': 'غسيل الملابس', 'phonetic': '/ˈlɔːn.dri/', 'example': 'Do the laundry and hang the clothes.'},
+        {'id': 'w_dl_08', 'en': 'tidy up', 'ar': 'يرتب وينظم الغرفة', 'phonetic': '/ˌtaɪ.di ˈʌp/', 'example': 'Tidy up the living room before guests arrive.'},
+        {'id': 'w_dl_09', 'en': 'groceries', 'ar': 'المشتريات الغذائية والمنزلية', 'phonetic': '/ˈɡrəʊ.sər.iz/', 'example': 'Buy fresh groceries for the week.'},
+        {'id': 'w_dl_10', 'en': 'go to sleep', 'ar': 'يخلد إلى النوم', 'phonetic': '/ɡəʊ tuː sliːp/', 'example': 'I go to sleep at eleven o’clock.'},
+      ],
+      phrases: [
+        {'en': 'What time do you usually wake up on weekdays?', 'ar': 'في أي وقت تستيقظ عادة في أيام العمل؟'},
+        {'en': 'I like to start my day with a warm cup of coffee.', 'ar': 'أحب بدء يومي بفنجان قهوة ساخن.'},
+        {'en': 'Let us tidy up the kitchen after dinner.', 'ar': 'دعنا نرتب المطبخ بعد تناول العشاء.'},
+        {'en': 'Have a productive and wonderful day ahead!', 'ar': 'أتمنى لك يوماً مثمراً ورائعاً!'},
+      ],
+      dialogue: [
+        {'speaker': 'Brother', 'en': 'Morning Sami. Did the alarm wake you up on time?', 'ar': 'صباح الخير سامي. هل أيقظك المنبه في موعدك؟'},
+        {'speaker': 'Sami', 'en': 'Yes, I woke up early to review for my test.', 'ar': 'نعم، استيقظت مبكراً للمراجعة لامتحاني.'},
+        {'speaker': 'Brother', 'en': 'Would you like scrambled eggs or toast for breakfast?', 'ar': 'هل تود بيضاً مخفوقاً أم خبز توست للإفطار؟'},
+        {'speaker': 'Sami', 'en': 'Toast with honey and some fresh orange juice, please.', 'ar': 'توست بالعسل وقليلاً من عصير البرتقال الطازج من فضلك.'},
+        {'speaker': 'Brother', 'en': 'Here you go. Don’t forget your umbrella, it looks cloudy.', 'ar': 'تفضل. ولا تنس مظلتك، الجو يبدو غائماً.'},
+        {'speaker': 'Sami', 'en': 'Good catch! Thank you for making breakfast.', 'ar': 'ملاحظة ذكية! شكراً لك على إعداد الإفطار.'},
+      ],
+      exercises: [
+        {
+          'question': 'What is the morning meal called?',
+          'options': ['Breakfast', 'Supper', 'Midnight snack', 'Dessert'],
+          'correctIndex': 0,
+          'explanation': 'Breakfast هي وجبة الإفطار الصباحية الأولى في اليوم.'
+        },
+      ],
+    ),
+
+    const CurriculumLessonData(
+      id: 'lsn_dl_02',
+      topicKey: 'daily_life',
+      topicNameAr: 'الحياة اليومية',
+      topicNameEn: 'Daily Life & Routines',
+      lessonNumber: 2,
+      cefrLevel: 'A2',
+      titleAr: 'الطقس والمواسم والتحدث مع الجيران',
+      titleEn: 'Weather Forecast, Seasons & Neighborhood Life',
+      summaryAr: 'المحادثات الجانبية (Small Talk)، التحدث عن حالة الجو، ووصف الفصول الأربعة.',
+      vocabulary: [
+        {'id': 'w_dl_11', 'en': 'forecast', 'ar': 'النشرة وتوقعات الطقس', 'phonetic': '/ˈfɔː.kɑːst/', 'example': 'The weekend weather forecast predicts sunshine.'},
+        {'id': 'w_dl_12', 'en': 'rainy', 'ar': 'ممطر', 'phonetic': '/ˈreɪ.ni/', 'example': 'Take a raincoat on a rainy afternoon.'},
+        {'id': 'w_dl_13', 'en': 'cloudy', 'ar': 'غائم ومغطى بالسحب', 'phonetic': '/ˈklaʊ.di/', 'example': 'A cloudy sky with occasional sun breaks.'},
+        {'id': 'w_dl_14', 'en': 'breeze', 'ar': 'نسيم عليل خفيف', 'phonetic': '/briːz/', 'example': 'A refreshing sea breeze cooled the air.'},
+        {'id': 'w_dl_15', 'en': 'neighbor', 'ar': 'الجار في السكن أو الحي', 'phonetic': '/ˈneɪ.bər/', 'example': 'Our kind neighbors watered our plants.'},
+        {'id': 'w_dl_16', 'en': 'neighborhood', 'ar': 'الحي السكني / المنطقة', 'phonetic': '/ˈneɪ.bə.hʊd/', 'example': 'A quiet, pedestrian-friendly neighborhood.'},
+        {'id': 'w_dl_17', 'en': 'autumn / fall', 'ar': 'فصل الخريف', 'phonetic': '/ˈɔː.təm/', 'example': 'Tree leaves turn golden in autumn.'},
+        {'id': 'w_dl_18', 'en': 'spring', 'ar': 'فصل الربيع وتفتح الأزهار', 'phonetic': '/sprɪŋ/', 'example': 'Flowers bloom vibrantly in spring.'},
+        {'id': 'w_dl_19', 'en': 'humid', 'ar': 'رطب بنسبة رطوبة عالية', 'phonetic': '/ˈhjuː.mɪd/', 'example': 'Coastal cities can get quite humid in July.'},
+        {'id': 'w_dl_20', 'en': 'small talk', 'ar': 'الدردشة الاجتماعية الودية العابرة', 'phonetic': '/ˈsmɔːl ˌtɔːk/', 'example': 'Weather is the most common topic for small talk.'},
+      ],
+      phrases: [
+        {'en': 'Lovely weather we are having today, isn’t it?', 'ar': 'طقس جميل ورائع نعيشه اليوم، أليس كذلك؟'},
+        {'en': 'Do you think it will rain later this afternoon?', 'ar': 'هل تعتقد أنها ستمطر في وقت لاحق بعد الظهر؟'},
+        {'en': 'Say hello to your family for me!', 'ar': 'أبلغ سلامي وتحياتي لأسرتك!'},
+        {'en': 'It is unusually cold for this time of the year.', 'ar': 'الجو بارد بشكل غير معتاد في هذا الوقت من السنة.'},
+      ],
+      dialogue: [
+        {'speaker': 'Neighbor 1', 'en': 'Good afternoon Hassan! Beautiful sunny day outside.', 'ar': 'مساء الخير يا حسن! يوم مشمس وجميل في الخارج.'},
+        {'speaker': 'Neighbor 2', 'en': 'It really is! A pleasant break from last week’s heavy rain.', 'ar': 'بالفعل! استراحة لطيفة بعد أمطار الأسبوع الماضي الغزيرة.'},
+        {'speaker': 'Neighbor 1', 'en': 'Are you heading to the community farmers market?', 'ar': 'هل أنت متوجه إلى سوق المزارعين بالحي؟'},
+        {'speaker': 'Neighbor 2', 'en': 'Yes, they have fresh strawberries and raw honey today.', 'ar': 'نعم، لديهم فراولة طازجة وعسل طبيعي اليوم.'},
+        {'speaker': 'Neighbor 1', 'en': 'Enjoy your walk! Give my regards to your brother.', 'ar': 'استمتع بنزهتك! وأبلغ تحياتي لأخيك.'},
+        {'speaker': 'Neighbor 2', 'en': 'Will do. Have a relaxing weekend!', 'ar': 'سأفعل. عطلة نهاية أسبوع مريحة لك!'},
+      ],
+      exercises: [
+        {
+          'question': 'What is casual, polite conversation about everyday minor topics called?',
+          'options': ['Small talk', 'Legal dispute', 'Lecture', 'Calculus'],
+          'correctIndex': 0,
+          'explanation': 'Small talk هي الدردشة الاجتماعية الودية العابرة عن الطقس واليوميات.'
+        },
+      ],
+    ),
+
+    const CurriculumLessonData(
+      id: 'lsn_dl_03',
+      topicKey: 'daily_life',
+      topicNameAr: 'الحياة اليومية',
+      topicNameEn: 'Daily Life & Routines',
+      lessonNumber: 3,
+      cefrLevel: 'B1',
+      titleAr: 'إدارة الوقت، العادات اليومية وتنظيم المواعيد',
+      titleEn: 'Time Management, Habits & Personal Productivity',
+      summaryAr: 'بناء العادات اليومية الإيجابية، جدول الأولويات، موازنة الحياة والعمل، والإنتاجية الشخصية.',
+      vocabulary: [
+        {'id': 'w_dl_21', 'en': 'priority', 'ar': 'الأولوية القصوى', 'phonetic': '/praɪˈɒr.ə.ti/', 'example': 'Health and family are my top priorities.'},
+        {'id': 'w_dl_22', 'en': 'procrastination', 'ar': 'التسويف والتأجيل المستمر', 'phonetic': '/prəˌkræs.tɪˈneɪ.ʃən/', 'example': 'Overcome procrastination with the five-minute rule.'},
+        {'id': 'w_dl_23', 'en': 'productivity', 'ar': 'الإنتاجية وإنجاز المهام', 'phonetic': '/ˌprɒd.ʌkˈtɪv.ə.ti/', 'example': 'Eliminating phone notifications boosts productivity.'},
+        {'id': 'w_dl_24', 'en': 'routine', 'ar': 'الروتين اليومي المنظم', 'phonetic': '/ruːˈtiːn/', 'example': 'An evening winding-down routine promotes rest.'},
+        {'id': 'w_dl_25', 'en': 'to-do list', 'ar': 'قائمة المهام اليومية المطلوب إنجازها', 'phonetic': '/tə ˈduː ˌlɪst/', 'example': 'Write your top three tasks on your daily to-do list.'},
+        {'id': 'w_dl_26', 'en': 'work-life balance', 'ar': 'التوازن بين الحياة الشخصية والعمل', 'phonetic': '/ˌwɜːk.laɪf ˈbæl.əns/', 'example': 'Maintaining a healthy work-life balance prevents burnout.'},
+        {'id': 'w_dl_27', 'en': 'consistency', 'ar': 'المواظبة والاستمرارية', 'phonetic': '/kənˈsɪs.tən.si/', 'example': 'Consistency over intensity yields long-term success.'},
+        {'id': 'w_dl_28', 'en': 'distraction', 'ar': 'المشتتات ومضيعات الوقت', 'phonetic': '/dɪˈstræk.ʃən/', 'example': 'Keep study spaces free of digital distraction.'},
+        {'id': 'w_dl_29', 'en': 'planner / calendar', 'ar': 'المفكرة أو التقويم لتنظيم المواعيد', 'phonetic': '/ˈplæn.ər/', 'example': 'Block out study slots in your weekly planner.'},
+        {'id': 'w_dl_30', 'en': 'milestone', 'ar': 'محطة إنجاز بارزة في الخطة', 'phonetic': '/ˈmaɪl.stəʊn/', 'example': 'Reaching Day 60 is an inspiring learning milestone.'},
+      ],
+      phrases: [
+        {'en': 'How do you keep yourself accountable to daily goals?', 'ar': 'كيف تحافظ على التزامك ومحاسبة نفسك أمام أهدافك اليومية؟'},
+        {'en': 'Break large goals down into small, actionable steps.', 'ar': 'قسم الأهداف الكبيرة إلى خطوات صغيرة قابلة للتنفيذ.'},
+        {'en': 'Focus on one single high-value task at a time.', 'ar': 'ركز على مهمة واحدة ذات قيمة عالية في كل مرة.'},
+        {'en': 'Celebrate small wins along your learning journey.', 'ar': 'احتفل بالإنجازات الصغيرة في مسار رحلتك التعليمية.'},
+      ],
+      dialogue: [
+        {'speaker': 'Mentor', 'en': 'Congratulations on completing Day 30 of your English journey!', 'ar': 'مبارك وصولك إلى إكمال اليوم الـ 30 من رحلتك في الإنجليزية!'},
+        {'speaker': 'Learner', 'en': 'Thank you! Practicing fifteen minutes every morning made all the difference.', 'ar': 'شكراً لك! التدرب 15 دقيقة كل صباح صنع كل الفارق.'},
+        {'speaker': 'Mentor', 'en': 'Consistency always beats cramming for hours once a week.', 'ar': 'المواظبة اليومية تتفوق دائماً على الحشو لساعات مرة في الأسبوع.'},
+        {'speaker': 'Learner', 'en': 'Reviewing previous flashcards in Leitner boxes really locked the words in.', 'ar': 'مراجعة البطاقات السابقة في صناديق لايتنر ثبتت الكلمات في ذهني حقاً.'},
+        {'speaker': 'Mentor', 'en': 'Now you are ready for the remaining thirty days towards full confidence.', 'ar': 'أنت الآن مستعد للثلاثين يوماً المتبقية نحو الثقة الكاملة.'},
+        {'speaker': 'Learner', 'en': 'I am excited and ready to reach the sixty-day milestone!', 'ar': 'أنا متحمس ومستعد للوصول إلى محطة الستين يوماً!'},
+      ],
+      exercises: [
+        {
+          'question': 'What principle emphasizes steady daily action over occasional intense cramming?',
+          'options': ['Consistency', 'Procrastination', 'Overeating', 'Sleeping in'],
+          'correctIndex': 0,
+          'explanation': 'Consistency هي المواظبة والاستمرارية اليومية المنتظمة لتحقيق النجاح.'
+        },
+      ],
+    ),
+  ];
+
+  /// جلب جميع الكلمات المفردة (أكثر من 300 كلمة)
+  static List<Map<String, String>> getAllVocabularyItems() {
+    final List<Map<String, String>> result = [];
+    for (final lesson in allLessons) {
+      result.addAll(lesson.vocabulary);
+    }
+    return result;
+  }
+
+  /// جلب جميع العبارات العملية (أكثر من 100 عبارة)
+  static List<Map<String, String>> getAllPhrases() {
+    final List<Map<String, String>> result = [];
+    for (final lesson in allLessons) {
+      result.addAll(lesson.phrases);
+    }
+    return result;
+  }
+
+  /// جلب جميع الحوارات (30 حواراً كاملاً)
+  static List<List<Map<String, String>>> getAllDialogues() {
+    return allLessons.map((l) => l.dialogue).toList();
+  }
+
+  /// جلب درس بناءً على المعرف
+  static CurriculumLessonData? getLessonById(String id) {
+    try {
+      return allLessons.firstWhere((l) => l.id == id);
+    } catch (_) {
+      return allLessons.isNotEmpty ? allLessons.first : null;
+    }
+  }
+
+  /// جلب الدروس بحسب الموضوع
+  static List<CurriculumLessonData> getLessonsByTopic(String topicKey) {
+    final matches = allLessons.where((l) => l.topicKey == topicKey).toList();
+    if (matches.isNotEmpty) return matches;
+    return allLessons.take(3).toList();
+  }
+}

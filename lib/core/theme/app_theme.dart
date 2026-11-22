@@ -1,34 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// نظام الألوان الصارم المعتمد للتطبيق بنمط BeOut الداكن:
-/// - الخلفية: #12141F لجميع الشاشات.
-/// - الأسطح والبطاقات (Surface): #1B1E2E.
-/// - اللون الرئيسي (Primary/Accent): #00E0B0 للأيقونة والنص النشط، الأزرار، العناصر المحددة، المؤشرات، والشعار.
+/// نظام الألوان المعتمد للتطبيق بالوضع الداكن الاحترافي:
+/// - الخلفية: #131521 لجميع الشاشات وشريط التنقل.
+/// - الأسطح والبطاقات (Surface): #222530.
+/// - اللون الرئيسي (Primary/Accent): #46D9BD للأيقونة والنص النشط، الأزرار، العناصر المحددة، والمؤشرات.
 /// - النص الأساسي والأيقونات غير النشطة: #FFFFFF.
 /// - النص الثانوي: #9AA0B4.
-/// - التنبيهات والأخطاء وشارة المباشر (Live): #FF3B3B فقط.
-/// - يمنع إضافة أي لون آخر.
+/// - التنبيهات والأخطاء: #FF3B3B فقط.
 class AppColors {
-  // الخلفيات لجميع الشاشات وشريط الحالة وشريط التنقل (#12141F)
+  // الخلفيات لجميع الشاشات وشريط الحالة وشريط التنقل (#131521)
   static const Color background = Color(0xFF131521);
   static const Color bottomNavBackground = Color(0xFF131521);
 
-  // الأسطح والبطاقات والنوافذ المنبثقة (#1B1E2E)
+  // الأسطح والبطاقات والنوافذ المنبثقة (#222530)
   static const Color surface = Color(0xFF222530);
-  static const Color surfaceLight = Color(0xFF222530);
+  static const Color surfaceLight = Color(0xFF2A2E3B);
   static const Color surfaceModal = Color(0xFF222530);
-  static const Color border = Color(0xFF222530);
+  static const Color border = Color(0xFF2E3342);
 
-  // اللون الرئيسي واللكنة (الفيروزي الساطع #00E0B0)
+  // اللون الرئيسي واللكنة (#46D9BD)
   static const Color primary = Color(0xFF46D9BD);
   static const Color accent = Color(0xFF46D9BD);
   static const Color primaryTurquoise = Color(0xFF46D9BD);
-  static const Color primaryTurquoiseHover = Color(0xFF46D9BD);
-  static const Color primaryTurquoiseGlow = Color(0x3346D9BD);
+  static const Color primaryTurquoiseHover = Color(0xFF39C4AA);
+  static const Color primaryTurquoiseGlow = Color(0x2846D9BD);
   static const Color borderTurquoise = Color(0x6646D9BD);
   static const Color accentTeal = Color(0xFF46D9BD);
-  static const Color accentAmber = Color(0xFF46D9BD);
+  static const Color accentAmber = Color(0xFFFFB020);
   static const Color accentBlue = Color(0xFF46D9BD);
 
   // النصوص والأيقونات (#FFFFFF و #9AA0B4)
@@ -39,8 +38,9 @@ class AppColors {
   static const Color textMuted = Color(0xFF9AA0B4);
   static const Color textSubtle = Color(0xFF9AA0B4);
 
-  // التنبيهات والأخطاء وشارة المباشر (Live) فقط (#FF3B3B)
+  // التنبيهات والأخطاء (#FF3B3B)
   static const Color alert = Color(0xFFFF3B3B);
+  static const Color error = Color(0xFFFF3B3B);
   static const Color accentRed = Color(0xFFFF3B3B);
   static const Color liveBadge = Color(0xFFFF3B3B);
 
@@ -50,16 +50,15 @@ class AppColors {
 
 /// أبعاد وشبكة التباعد المعتمدة (8dp Grid & Geometry)
 class AppDimens {
-  // شبكة التباعد الأساسية
   static const double spacing8 = 8.0;
   static const double spacing16 = 16.0;
   static const double spacing24 = 24.0;
   static const double spacing32 = 32.0;
 
-  // نصف القطر (Corner Radii)
+  // نصف القطر (Corner Radii: 16-20dp)
   static const double radiusInput = 16.0;
-  static const double radiusCard = 20.0;
-  static const double radiusButton = 20.0;
+  static const double radiusCard = 18.0;
+  static const double radiusButton = 18.0;
   static const double radiusDialog = 20.0;
 
   // الظلال والارتفاعات (Elevation = 0 دائماً)
@@ -68,9 +67,10 @@ class AppDimens {
   // مساحة اللمس الأدنى
   static const double minTouchTarget = 48.0;
 
-  // شريط التنقل السفلي
+  // شريط التنقل العلوي والسفلي
+  static const double topBarHeight = 52.0;
   static const double bottomNavHeight = 70.0;
-  static const double bottomNavIconSize = 30.0;
+  static const double bottomNavIconSize = 24.0;
 
   // أحجام الأيقونات
   static const double iconSize = 24.0;
@@ -78,9 +78,8 @@ class AppDimens {
 }
 
 /// أنماط النصوص الثابتة (Typography)
-/// - العربية: Tajawal (أو Cairo كبديل) - Bold للعناوين و Medium للنصوص.
-/// - اللاتينية: Poppins - Bold للعناوين و Medium للنصوص.
-/// - لا تستخدم أوزاناً رفيعة (Thin/Light/Regular) إطلاقاً.
+/// - العربية: Tajawal
+/// - الإنجليزية: Gilroy
 class AppTypography {
   static const String fontArabic = 'Tajawal';
   static const String fontArabicFallback = 'Tajawal';
@@ -88,7 +87,7 @@ class AppTypography {
 
   // Title: Bold 20sp
   static const TextStyle title = TextStyle(
-    fontFamily: fontArabicFallback,
+    fontFamily: fontArabic,
     fontSize: 20.0,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
@@ -98,7 +97,7 @@ class AppTypography {
 
   // Subtitle: Bold 16sp
   static const TextStyle subtitle = TextStyle(
-    fontFamily: fontArabicFallback,
+    fontFamily: fontArabic,
     fontSize: 16.0,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
@@ -108,26 +107,26 @@ class AppTypography {
 
   // Body: Medium 14sp
   static const TextStyle body = TextStyle(
-    fontFamily: fontArabicFallback,
+    fontFamily: fontArabic,
     fontSize: 14.0,
     fontWeight: FontWeight.w500,
     color: AppColors.textPrimary,
-    height: 1.4,
+    height: 1.45,
   );
 
-  // Caption: Medium 12sp بلون النص الثانوي #9AA0B4
+  // Caption: Medium 12sp
   static const TextStyle caption = TextStyle(
-    fontFamily: fontArabicFallback,
+    fontFamily: fontArabic,
     fontSize: 12.0,
     fontWeight: FontWeight.w500,
     color: AppColors.textSecondary,
-    height: 1.3,
+    height: 1.35,
   );
 
   // Button: Bold 16sp
   static const TextStyle button = TextStyle(
-    fontFamily: fontArabicFallback,
-    fontSize: 16.0,
+    fontFamily: fontArabic,
+    fontSize: 15.0,
     fontWeight: FontWeight.w700,
     color: AppColors.background,
     height: 1.2,
@@ -135,14 +134,14 @@ class AppTypography {
 
   // NavLabel: Bold 12sp
   static const TextStyle navLabel = TextStyle(
-    fontFamily: fontArabicFallback,
-    fontSize: 12.0,
+    fontFamily: fontArabic,
+    fontSize: 11.5,
     fontWeight: FontWeight.w700,
     height: 1.2,
   );
 }
 
-/// ويدجت الحالة الفارغة المعتمدة: سطر عربي ثم سطر إنجليزي تحته بنفس الوزن والحجم
+/// ويدجت الحالة الفارغة المعتمدة: سطر عربي ثم سطر إنجليزي تحته
 class AppEmptyState extends StatelessWidget {
   final String textArabic;
   final String textEnglish;
@@ -177,7 +176,7 @@ class AppEmptyState extends StatelessWidget {
             const SizedBox(height: AppDimens.spacing8),
             Text(
               textEnglish,
-              style: AppTypography.subtitle.copyWith(
+              style: AppTypography.caption.copyWith(
                 fontFamily: AppTypography.fontLatin,
                 color: AppColors.textSecondary,
               ),
@@ -190,11 +189,11 @@ class AppEmptyState extends StatelessWidget {
   }
 }
 
-/// أيقونة القائمة العلوية المميزة: ثلاث خطوط خضراء أفقية مستديرة #00E0B0
-class BeOutMenuIcon extends StatelessWidget {
+/// أيقونة القائمة العلوية المميزة: ثلاث خطوط أفقية مستديرة #46D9BD
+class AppMenuIcon extends StatelessWidget {
   final VoidCallback? onTap;
 
-  const BeOutMenuIcon({super.key, this.onTap});
+  const AppMenuIcon({super.key, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -242,115 +241,18 @@ class BeOutMenuIcon extends StatelessWidget {
   }
 }
 
-/// الشريط العلوي Top Bar المعتمد:
-/// - زر القائمة (ثلاث خطوط خضراء أفقية مستديرة) على البداية (Start)
-/// - الشعار الأبيض في الوسط (Center)
-/// - زر التحديث الأبيض على النهاية (End)
-/// - بدون ظل (Elevation = 0) وبنفس لون الخلفية #12141F
-class BeOutTopAppBar extends StatelessWidget implements PreferredSizeWidget {
-  final VoidCallback? onMenuTap;
-  final VoidCallback? onRefreshTap;
-  final Widget? centerWidget;
-
-  const BeOutTopAppBar({
-    super.key,
-    this.onMenuTap,
-    this.onRefreshTap,
-    this.centerWidget,
-  });
-
-  @override
-  Size get preferredSize => const Size.fromHeight(45.0);
-
-  @override
-  Widget build(BuildContext context) {
-    return AppBar(
-      backgroundColor: AppColors.background,
-      elevation: AppDimens.elevationNone,
-      scrolledUnderElevation: AppDimens.elevationNone,
-      centerTitle: true,
-      leading: BeOutMenuIcon(onTap: onMenuTap),
-      title: centerWidget ??
-          RichText(
-            textAlign: TextAlign.center,
-            text: const TextSpan(
-              style: TextStyle(
-                fontFamily: AppTypography.fontLatin,
-                fontSize: 18.0,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-              ),
-              children: [
-                TextSpan(
-                  text: 'English ',
-                  style: TextStyle(color: AppColors.primary),
-                ),
-                TextSpan(
-                  text: 'Journey 60',
-                  style: TextStyle(color: AppColors.textPrimary),
-                ),
-              ],
-            ),
-          ),
-      actions: [
-        IconButton(
-          icon: const Icon(
-            Icons.refresh_rounded,
-            color: AppColors.textPrimary,
-            size: AppDimens.iconSize,
-          ),
-          onPressed: onRefreshTap,
-          tooltip: 'تحديث',
-        ),
-      ],
-    );
-  }
-}
-
-/// شريط الصفحات الداخلية: نفس هوية BeOut مع زر رجوع اختياري.
-/// يُستخدم في الدروس والاختبارات والإعدادات والمصادقة حتى لا تختلف الواجهات.
-class BeOutSubPageAppBar extends StatelessWidget implements PreferredSizeWidget {
-  final Widget? leading;
-  final Widget? title;
-  final List<Widget>? actions;
-
-  const BeOutSubPageAppBar({
-    super.key,
-    this.leading,
-    this.title,
-    this.actions,
-  });
-
-  @override
-  Size get preferredSize => const Size.fromHeight(45.0);
-
-  @override
-  Widget build(BuildContext context) {
-    return AppBar(
-      toolbarHeight: 45.0,
-      backgroundColor: AppColors.background,
-      elevation: AppDimens.elevationNone,
-      scrolledUnderElevation: AppDimens.elevationNone,
-      centerTitle: true,
-      leading: leading,
-      title: title,
-      actions: actions,
-    );
-  }
-}
-
-/// إعداد الثيم الشامل Material3 والتطبيق الصارم للتصميم المعتمد
+/// إعداد الثيم الشامل Material 3 للتطبيق الداكن
 class AppTheme {
   static ThemeData get darkTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
+      fontFamily: AppTypography.fontArabic,
       scaffoldBackgroundColor: AppColors.background,
       canvasColor: AppColors.background,
       cardColor: AppColors.surface,
       dialogBackgroundColor: AppColors.surface,
 
-      // ألوان النظام
       colorScheme: const ColorScheme.dark(
         primary: AppColors.primary,
         onPrimary: AppColors.background,
@@ -362,23 +264,17 @@ class AppTheme {
         onError: AppColors.textPrimary,
       ),
 
-      // إعداد شريط الحالة والنظام
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.background,
-        toolbarHeight: 45.0,
         elevation: AppDimens.elevationNone,
         scrolledUnderElevation: AppDimens.elevationNone,
         centerTitle: true,
+        toolbarHeight: AppDimens.topBarHeight,
         iconTheme: IconThemeData(
           color: AppColors.textPrimary,
           size: AppDimens.iconSize,
         ),
-        titleTextStyle: TextStyle(
-          fontFamily: AppTypography.fontLatin,
-          fontSize: 16.0,
-          fontWeight: FontWeight.w700,
-          color: AppColors.textPrimary,
-        ),
+        titleTextStyle: AppTypography.title,
         systemOverlayStyle: SystemUiOverlayStyle(
           statusBarColor: AppColors.background,
           statusBarIconBrightness: Brightness.light,
@@ -388,7 +284,6 @@ class AppTheme {
         ),
       ),
 
-      // شريط التنقل السفلي المعتمد (ارتفاع 72dp، مؤشر شفاف، أيقونات 28dp، ألوان محددة)
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
         backgroundColor: AppColors.background,
         elevation: AppDimens.elevationNone,
@@ -403,13 +298,13 @@ class AppTheme {
           size: AppDimens.bottomNavIconSize,
         ),
         selectedLabelStyle: TextStyle(
-          fontFamily: AppTypography.fontArabicFallback,
+          fontFamily: AppTypography.fontArabic,
           fontWeight: FontWeight.w700,
           fontSize: 12.0,
           color: AppColors.primary,
         ),
         unselectedLabelStyle: TextStyle(
-          fontFamily: AppTypography.fontArabicFallback,
+          fontFamily: AppTypography.fontArabic,
           fontWeight: FontWeight.w500,
           fontSize: 12.0,
           color: AppColors.iconInactive,
@@ -417,12 +312,11 @@ class AppTheme {
         type: BottomNavigationBarType.fixed,
       ),
 
-      // إعدادات شريط التنقل الحديث NavigationBar (Navigation Bar Material 3)
       navigationBarTheme: NavigationBarThemeData(
         height: AppDimens.bottomNavHeight,
         backgroundColor: AppColors.background,
         elevation: AppDimens.elevationNone,
-        indicatorColor: AppColors.transparent, // شفاف تماماً لإلغاء pill background
+        indicatorColor: AppColors.transparent,
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
             return const IconThemeData(
@@ -438,14 +332,14 @@ class AppTheme {
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
             return const TextStyle(
-              fontFamily: AppTypography.fontArabicFallback,
+              fontFamily: AppTypography.fontArabic,
               fontWeight: FontWeight.w700,
               fontSize: 12.0,
               color: AppColors.primary,
             );
           }
           return const TextStyle(
-            fontFamily: AppTypography.fontArabicFallback,
+            fontFamily: AppTypography.fontArabic,
             fontWeight: FontWeight.w500,
             fontSize: 12.0,
             color: AppColors.iconInactive,
@@ -453,7 +347,6 @@ class AppTheme {
         }),
       ),
 
-      // البطاقات: نصف قطر 20dp، بدون ظل، خلفية #1B1E2E
       cardTheme: CardTheme(
         color: AppColors.surface,
         elevation: AppDimens.elevationNone,
@@ -463,7 +356,6 @@ class AppTheme {
         ),
       ),
 
-      // الأزرار الرئيسية: نصف قطر 20dp، ارتفاع 48dp على الأقل، بدون ظل
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
@@ -476,12 +368,11 @@ class AppTheme {
           textStyle: AppTypography.button,
           padding: const EdgeInsets.symmetric(
             horizontal: AppDimens.spacing24,
-            vertical: AppDimens.spacing16,
+            vertical: 12.0,
           ),
         ),
       ),
 
-      // حقول الإدخال: نصف قطر 16dp، خلفية #1B1E2E، نصوص بيضاء وثانوية
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.surface,
@@ -493,11 +384,11 @@ class AppTheme {
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppDimens.radiusInput),
-          borderSide: BorderSide.none,
+          borderSide: const BorderSide(color: AppColors.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppDimens.radiusInput),
-          borderSide: BorderSide.none,
+          borderSide: const BorderSide(color: AppColors.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppDimens.radiusInput),
@@ -509,7 +400,6 @@ class AppTheme {
         ),
       ),
 
-      // النوافذ المنبثقة: نصف قطر 20dp، خلفية #1B1E2E، بدون ظل
       dialogTheme: DialogTheme(
         backgroundColor: AppColors.surface,
         elevation: AppDimens.elevationNone,
@@ -520,7 +410,6 @@ class AppTheme {
         contentTextStyle: AppTypography.body,
       ),
 
-      // الأنماط النصية العامة
       textTheme: const TextTheme(
         headlineMedium: AppTypography.title,
         titleMedium: AppTypography.subtitle,

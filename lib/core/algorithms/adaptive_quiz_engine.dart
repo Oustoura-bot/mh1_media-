@@ -66,8 +66,15 @@ class AdaptiveQuizEngine {
       return matchedByLevel.first;
     }
 
-    // إذا لم يتوفر سؤال بالمستوى الدقيق، نأخذ أقرب مستوى متاح
-    return effectivePool.first;
+    // إذا لم يتوفر سؤال بالمستوى الدقيق، نختار السؤال الأقرب فعلياً في سلم CEFR
+    final sortedByDistance = List<QuizQuestion>.from(effectivePool);
+    sortedByDistance.sort((a, b) {
+      final distA = (a.cefrLevel.orderIndex - targetNextLevel.orderIndex).abs();
+      final distB = (b.cefrLevel.orderIndex - targetNextLevel.orderIndex).abs();
+      return distA.compareTo(distB);
+    });
+
+    return sortedByDistance.first;
   }
 
   /// حساب درجات المهارات الست المنفصلة
@@ -100,7 +107,7 @@ class AdaptiveQuizEngine {
 
       if (resultsList.isEmpty) {
         results.add(SkillScore(
-          id: 'sc_\${skill.code}_\$attemptId',
+          id: 'sc_${skill.code}_$attemptId',
           attemptId: attemptId,
           skillType: skill,
           scorePercentage: 0.0,
@@ -111,40 +118,48 @@ class AdaptiveQuizEngine {
         continue;
       }
 
+      final sampleCount = resultsList.length;
       final correctCount = resultsList.where((b) => b).length;
-      final percentage = (correctCount / resultsList.length) * 100.0;
+      final percentage = (correctCount / sampleCount) * 100.0;
       final cefr = _estimateCefrFromPercentage(percentage);
 
+      final String note;
+      if (sampleCount < 3) {
+        note = 'عينة أولية محدودة ($sampleCount أسئلة) - تقدير إرشادي مرن';
+      } else {
+        note = 'تم التقييم عبر أسئلة سياقية تكيفية ($sampleCount أسئلة)';
+      }
+
       results.add(SkillScore(
-        id: 'sc_\${skill.code}_\$attemptId',
+        id: 'sc_${skill.code}_$attemptId',
         attemptId: attemptId,
         skillType: skill,
         scorePercentage: percentage,
         cefrEstimate: cefr,
         isMeasured: true,
-        notesAr: 'تم التقييم عبر أسئلة سياقية تكيفية',
+        notesAr: note,
       ));
     }
 
     // إضافة الكتابة والتحدث بصفة «غير مقاس» صراحة كما طلبت التعليمات
     results.add(SkillScore(
-      id: 'sc_writing_\$attemptId',
+      id: 'sc_writing_$attemptId',
       attemptId: attemptId,
       skillType: SkillType.writing,
       scorePercentage: 0.0,
       cefrEstimate: null,
       isMeasured: false,
-      notesAr: 'غير مقاس في الاختبار المبدئي دون اتصال',
+      notesAr: 'غير مقاس في الاختبار الموضوعي دون اتصال',
     ));
 
     results.add(SkillScore(
-      id: 'sc_speaking_\$attemptId',
+      id: 'sc_speaking_$attemptId',
       attemptId: attemptId,
       skillType: SkillType.speaking,
       scorePercentage: 0.0,
       cefrEstimate: null,
       isMeasured: false,
-      notesAr: 'غير مقاس في الاختبار المبدئي دون اتصال',
+      notesAr: 'غير مقاس في الاختبار الموضوعي دون اتصال',
     ));
 
     return results;

@@ -10,15 +10,19 @@ const PORT = 3000;
 
 app.use(express.json());
 
-// Initialize Google Gemini SDK with system User-Agent header
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-  httpOptions: {
-    headers: {
-      'User-Agent': 'aistudio-build',
+// Initialize Google Gemini SDK safely
+const getAi = () => {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return null;
+  return new GoogleGenAI({
+    apiKey,
+    httpOptions: {
+      headers: {
+        'User-Agent': 'aistudio-build',
+      },
     },
-  },
-});
+  });
+};
 
 // Gemini AI Speaking & Conversation Partner Endpoint
 app.post('/api/ai-tutor/chat', async (req, res) => {
@@ -87,31 +91,34 @@ CRITICAL: Return ONLY a valid JSON object with NO markdown formatting, NO \`\`\`
       },
     ];
 
+    const ai = getAi();
     let response;
-    try {
-      response = await ai.models.generateContent({
-        model: 'gemini-3.8-flash',
-        contents,
-        config: {
-          systemInstruction,
-          responseMimeType: 'application/json',
-          temperature: 0.7,
-        },
-      });
-    } catch (e: any) {
-      console.warn('gemini-3.8-flash spike, trying gemini-flash-latest:', e?.message);
-      response = await ai.models.generateContent({
-        model: 'gemini-flash-latest',
-        contents,
-        config: {
-          systemInstruction,
-          responseMimeType: 'application/json',
-          temperature: 0.7,
-        },
-      });
+    if (ai) {
+      try {
+        response = await ai.models.generateContent({
+          model: 'gemini-3.8-flash',
+          contents,
+          config: {
+            systemInstruction,
+            responseMimeType: 'application/json',
+            temperature: 0.7,
+          },
+        });
+      } catch (e: any) {
+        console.warn('gemini-3.8-flash spike, trying gemini-flash-latest:', e?.message);
+        response = await ai.models.generateContent({
+          model: 'gemini-flash-latest',
+          contents,
+          config: {
+            systemInstruction,
+            responseMimeType: 'application/json',
+            temperature: 0.7,
+          },
+        });
+      }
     }
 
-    const text = response.text || '{}';
+    const text = response?.text || '{}';
     let data;
     try {
       data = JSON.parse(text);
@@ -154,17 +161,21 @@ Return ONLY a valid JSON object:
   ]
 }`;
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-3.8-flash',
-      contents: [{ role: 'user', parts: [{ text: `Generate starter for scenario: ${scenario}, hobby: ${hobby}` }] }],
-      config: {
-        systemInstruction,
-        responseMimeType: 'application/json',
-        temperature: 0.7,
-      },
-    });
+    const ai = getAi();
+    let response;
+    if (ai) {
+      response = await ai.models.generateContent({
+        model: 'gemini-3.8-flash',
+        contents: [{ role: 'user', parts: [{ text: `Generate starter for scenario: ${scenario}, hobby: ${hobby}` }] }],
+        config: {
+          systemInstruction,
+          responseMimeType: 'application/json',
+          temperature: 0.7,
+        },
+      });
+    }
 
-    const text = response.text || '{}';
+    const text = response?.text || '{}';
     let data;
     try {
       data = JSON.parse(text);
@@ -257,31 +268,34 @@ Return STRICTLY a JSON object without markdown formatting:
       },
     ];
 
+    const ai = getAi();
     let response;
-    try {
-      response = await ai.models.generateContent({
-        model: 'gemini-3.8-flash',
-        contents,
-        config: {
-          systemInstruction,
-          responseMimeType: 'application/json',
-          temperature: 0.7,
-        },
-      });
-    } catch (e: any) {
-      console.warn('Fallback to gemini-flash-latest for call-turn:', e?.message);
-      response = await ai.models.generateContent({
-        model: 'gemini-flash-latest',
-        contents,
-        config: {
-          systemInstruction,
-          responseMimeType: 'application/json',
-          temperature: 0.7,
-        },
-      });
+    if (ai) {
+      try {
+        response = await ai.models.generateContent({
+          model: 'gemini-3.8-flash',
+          contents,
+          config: {
+            systemInstruction,
+            responseMimeType: 'application/json',
+            temperature: 0.7,
+          },
+        });
+      } catch (e: any) {
+        console.warn('Fallback to gemini-flash-latest for call-turn:', e?.message);
+        response = await ai.models.generateContent({
+          model: 'gemini-flash-latest',
+          contents,
+          config: {
+            systemInstruction,
+            responseMimeType: 'application/json',
+            temperature: 0.7,
+          },
+        });
+      }
     }
 
-    const text = response.text || '{}';
+    const text = response?.text || '{}';
     let data;
     try {
       data = JSON.parse(text);
@@ -344,31 +358,34 @@ Return STRICTLY a JSON object without markdown formatting:
   "recommendedStudyTrackAr": "الخطة المقترحة للأيام الـ 60 القادمة بناءً على هذا المستوى واهتماماته في ${targetHobby}"
 }`;
 
+    const ai = getAi();
     let response;
-    try {
-      response = await ai.models.generateContent({
-        model: 'gemini-3.8-flash',
-        contents: [{ role: 'user', parts: [{ text: `Evaluate this oral interview transcript:\n${transcriptText}` }] }],
-        config: {
-          systemInstruction,
-          responseMimeType: 'application/json',
-          temperature: 0.5,
-        },
-      });
-    } catch (e: any) {
-      console.warn('Fallback to gemini-flash-latest for assessment:', e?.message);
-      response = await ai.models.generateContent({
-        model: 'gemini-flash-latest',
-        contents: [{ role: 'user', parts: [{ text: `Evaluate this oral interview transcript:\n${transcriptText}` }] }],
-        config: {
-          systemInstruction,
-          responseMimeType: 'application/json',
-          temperature: 0.5,
-        },
-      });
+    if (ai) {
+      try {
+        response = await ai.models.generateContent({
+          model: 'gemini-3.8-flash',
+          contents: [{ role: 'user', parts: [{ text: `Evaluate this oral interview transcript:\n${transcriptText}` }] }],
+          config: {
+            systemInstruction,
+            responseMimeType: 'application/json',
+            temperature: 0.5,
+          },
+        });
+      } catch (e: any) {
+        console.warn('Fallback to gemini-flash-latest for assessment:', e?.message);
+        response = await ai.models.generateContent({
+          model: 'gemini-flash-latest',
+          contents: [{ role: 'user', parts: [{ text: `Evaluate this oral interview transcript:\n${transcriptText}` }] }],
+          config: {
+            systemInstruction,
+            responseMimeType: 'application/json',
+            temperature: 0.5,
+          },
+        });
+      }
     }
 
-    const text = response.text || '{}';
+    const text = response?.text || '{}';
     let data;
     try {
       data = JSON.parse(text);
@@ -404,7 +421,7 @@ if (process.env.NODE_ENV === 'production') {
   });
 } else {
   const vite = await createViteServer({
-    server: { middlewareMode: true },
+    server: { middlewareMode: true, hmr: false },
     appType: 'spa',
   });
   app.use(vite.middlewares);

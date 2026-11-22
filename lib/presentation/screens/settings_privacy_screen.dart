@@ -1,25 +1,104 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import '../../core/services/speech_service.dart';
 import '../../core/theme/app_theme.dart';
-import '../widgets/custom_top_bar.dart';
+import '../../data/repositories/user_session_repository.dart';
+import '../providers/onboarding_provider.dart';
+import '../providers/session_provider.dart';
 import '../widgets/custom_modal_dialog.dart';
+import '../widgets/custom_top_bar.dart';
 
-/// الشاشة 16: شاشة الإعدادات والخصوصية وتغيير الخطة (Settings & Privacy Screen)
-/// تتيح تعديل الخطة، إعادة تعيين قاعدة البيانات المحلية Drift SQLite، وفحص نافذة BeOut المعتمدة
-class SettingsPrivacyScreen extends StatefulWidget {
+/// شاشة الإعدادات والخصوصية وتخصيص الخطة (Settings & Privacy Screen)
+/// تحفظ الخطة، مدة التعلم اليومي، الهواية، وتفضيلات الصوت وتتيح إعادة اختبار تحديد المستوى أو تسجيل الخروج أو حذف الحساب.
+class SettingsPrivacyScreen extends ConsumerStatefulWidget {
   const SettingsPrivacyScreen({super.key});
 
   @override
-  State<SettingsPrivacyScreen> createState() => _SettingsPrivacyScreenState();
+  ConsumerState<SettingsPrivacyScreen> createState() =>
+      _SettingsPrivacyScreenState();
 }
 
-class _SettingsPrivacyScreenState extends State<SettingsPrivacyScreen> {
+class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
+  final UserSessionRepository _sessionRepo = UserSessionRepository();
+
   int _selectedDuration = 60;
   int _dailyMinutes = 15;
-  String _selectedHobby = 'سفر وسياحة';
-  bool _offlineAudioCache = true;
+  String _selectedHobby = 'travel';
+  bool _autoPlayAudio = true;
+  double _speechRate = 1.0;
+  bool _darkMode = true;
+  Map<String, dynamic>? _retakeInfo;
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSettings();
+  }
+
+  Future<void> _loadSettings() async {
+    final settings = await _sessionRepo.getUserSettings();
+    final retake = await _sessionRepo.checkRetakeEligibility();
+    if (!mounted) return;
+    setState(() {
+      _selectedDuration = (settings['durationDays'] as int?) ?? 60;
+      _dailyMinutes = (settings['dailyMinutes'] as int?) ?? 15;
+      _selectedHobby = (settings['hobbyKey'] as String?) ?? 'travel';
+      _autoPlayAudio = (settings['autoPlayAudio'] as bool?) ?? true;
+      _speechRate = ((settings['speechRate'] as num?) ?? 1.0).toDouble();
+      _darkMode = (settings['darkMode'] as bool?) ?? true;
+      _retakeInfo = retake;
+      _isLoading = false;
+    });
+  }
+
+  Future<void> _persistSettings({
+    int? durationDays,
+    int? dailyMinutes,
+    String? hobbyKey,
+    bool? autoPlayAudio,
+    double? speechRate,
+    bool? darkMode,
+  }) async {
+    await _sessionRepo.saveUserSettings(
+      durationDays: durationDays,
+      dailyMinutes: dailyMinutes,
+      hobbyKey: hobbyKey,
+      autoPlayAudio: autoPlayAudio,
+      speechRate: speechRate,
+      darkMode: darkMode,
+    );
+
+    if (durationDays != null) {
+      ref.read(onboardingProvider.notifier).setDays(durationDays);
+    }
+    if (dailyMinutes != null) {
+      ref.read(onboardingProvider.notifier).setDailyMinutes(dailyMinutes);
+    }
+    if (speechRate != null) {
+      final rateEnum = SpeechPlaybackRate.values.firstWhere(
+        (r) => (r.rate - speechRate).abs() < 0.05,
+        orElse: () => SpeechPlaybackRate.normal,
+      );
+      await SpeechService().setPlaybackRate(rateEnum);
+    }
+
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('تم حفظ الإعدادات وتحديث خطتك بنجاح'),
+        backgroundColor: AppColors.surface,
+        duration: Duration(milliseconds: 1200),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final session = ref.watch(sessionProvider);
+    final profile = session.profile;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: CustomTopBar(
@@ -27,191 +106,381 @@ class _SettingsPrivacyScreenState extends State<SettingsPrivacyScreen> {
           if (Navigator.of(context).canPop()) {
             Navigator.of(context).pop();
           } else {
-            _showBeOutModal(context);
+            context.go('/home');
           }
         },
-        onRefreshPressed: () {},
+        onRefreshPressed: _loadSettings,
       ),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(20.0),
-          children: [
-            // العنوان
-            const Text(
-              'الإعدادات وتخصيص الخطة والخصوصية',
-              style: TextStyle(
-                color: AppColors.textWhite,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 4),
-            const Text(
-              'تحكم كامل في خطتك التعليمية وبياناتك المخزنة محلياً',
-              style: TextStyle(color: AppColors.textMuted, fontSize: 12),
-            ),
-            const SizedBox(height: 20),
-
-            // قسم تخصيص الخطة
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        child: _isLoading
+            ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+            : ListView(
+                padding: const EdgeInsets.all(20.0),
                 children: [
-                  const Text('تخصيص الخطة التعليمية:', style: TextStyle(color: AppColors.textWhite, fontSize: 13, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 14),
-
-                  // مدة الخطة
-                  _buildDropdownRow<int>(
-                    label: 'مدة رحلة التعلم',
-                    value: _selectedDuration,
-                    items: const [
-                      DropdownMenuItem(value: 14, child: Text('14 يوماً (مكثف سريع)')),
-                      DropdownMenuItem(value: 30, child: Text('30 يوماً (شهر كامل)')),
-                      DropdownMenuItem(value: 60, child: Text('60 يوماً (رحلة متوازنة)')),
-                      DropdownMenuItem(value: 90, child: Text('90 يوماً (تثبيت عميق)')),
-                    ],
-                    onChanged: (val) {
-                      if (val != null) setState(() => _selectedDuration = val);
-                    },
-                  ),
-                  const Divider(color: AppColors.border, height: 24),
-
-                  // وقت الدراسة اليومي
-                  _buildDropdownRow<int>(
-                    label: 'وقت الدراسة اليومي المتاح',
-                    value: _dailyMinutes,
-                    items: const [
-                      DropdownMenuItem(value: 5, child: Text('5 دقائق (خفيف جداً)')),
-                      DropdownMenuItem(value: 10, child: Text('10 دقائق')),
-                      DropdownMenuItem(value: 15, child: Text('15 دقيقة (موصى به)')),
-                      DropdownMenuItem(value: 20, child: Text('20 دقيقة')),
-                      DropdownMenuItem(value: 30, child: Text('30 دقيقة')),
-                      DropdownMenuItem(value: 45, child: Text('45 دقيقة')),
-                      DropdownMenuItem(value: 60, child: Text('60 دقيقة (ساعة كاملة)')),
-                    ],
-                    onChanged: (val) {
-                      if (val != null) setState(() => _dailyMinutes = val);
-                    },
-                  ),
-                  const Divider(color: AppColors.border, height: 24),
-
-                  // الهواية الرئيسية
-                  _buildDropdownRow<String>(
-                    label: 'سياق الدروس والهواية',
-                    value: _selectedHobby,
-                    items: const [
-                      DropdownMenuItem(value: 'سفر وسياحة', child: Text('سفر وسياحة (Travel & Tourism)')),
-                      DropdownMenuItem(value: 'تقنية وبرمجة', child: Text('تقنية وبرمجة (Tech & Coding)')),
-                      DropdownMenuItem(value: 'كرة قدم ورياضة', child: Text('كرة قدم ورياضة (Football & Sports)')),
-                    ],
-                    onChanged: (val) {
-                      if (val != null) setState(() => _selectedHobby = val);
-                    },
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // زر فتح نافذة BeOut المعتمدة (الصورة 2)
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: const Color(0xFF142436),
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: AppColors.primaryTurquoise.withOpacity(0.4)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'نافذة التحقق وكلمة السر (الصورة 2)',
-                        style: TextStyle(color: AppColors.primaryTurquoise, fontWeight: FontWeight.bold, fontSize: 13),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryTurquoiseGlow,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: const Text('BeOut Modal', style: TextStyle(color: AppColors.primaryTurquoise, fontSize: 10, fontFamily: 'Roboto')),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
                   const Text(
-                    'عرض وتجربة النافذة المنبثقة المطابقة بنسبة 100% للتصميم المرفق مع كود Pin وتوقيع المطورين.',
-                    style: TextStyle(color: AppColors.textMuted, fontSize: 11),
-                  ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 44,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF15E5B4),
-                        foregroundColor: const Color(0xFF090D16),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
-                      onPressed: () => _showBeOutModal(context),
-                      child: const Text('فتح النافذة المنبثقة المعتمدة', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12)),
+                    'الإعدادات وتخصيص الخطة',
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'إدارة الخطة التعليمية، تفضيلات النطق، وبياناتك المحلية',
+                    style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                  ),
+                  const SizedBox(height: 18),
 
-            // قسم الخصوصية وتخزين SQLite
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('الخصوصية والبيانات المحلية:', style: TextStyle(color: AppColors.textWhite, fontSize: 13, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 12),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('تشغيل المقاطع الصوتية أوفلاين', style: TextStyle(color: AppColors.textWhite, fontSize: 12)),
-                    subtitle: const Text('جميع ملفات الصوت مخففة ومخزنة محلياً للأجهزة الضعيفة', style: TextStyle(color: AppColors.textSubtle, fontSize: 10)),
-                    value: _offlineAudioCache,
-                    activeColor: AppColors.primaryTurquoise,
-                    onChanged: (val) => setState(() => _offlineAudioCache = val),
-                  ),
-                  const SizedBox(height: 10),
-                  OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFFFF4D4D),
-                      side: const BorderSide(color: Color(0xFFFF4D4D)),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  // بطاقة الملف الشخصي
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: AppColors.border),
                     ),
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('تم تفريغ وإعادة تعيين قاعدة بيانات Drift SQLite')),
-                      );
-                    },
-                    icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                    label: const Text('إعادة ضبط بيانات التقدم المحلي', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 46,
+                          height: 46,
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryTurquoiseGlow,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: AppColors.borderTurquoise),
+                          ),
+                          child: const Icon(Icons.person_outline_rounded, color: AppColors.primary, size: 24),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                profile?.displayName ?? 'المتعلم',
+                                style: const TextStyle(
+                                  color: AppColors.textPrimary,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                (profile?.email.isNotEmpty == true)
+                                    ? profile!.email
+                                    : (session.isGuest ? 'حساب ضيف محلي' : 'حساب محلي دون إنترنت'),
+                                style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                              ),
+                            ],
+                          ),
+                        ),
+                        OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.primary,
+                            side: const BorderSide(color: AppColors.borderTurquoise),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            minimumSize: Size.zero,
+                          ),
+                          onPressed: () => context.push('/profile'),
+                          child: const Text('الملف الشخصي', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // تخصيص الخطة التعليمية
+                  Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'تخصيص الخطة اليومية',
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        _buildDropdownRow<int>(
+                          label: 'مدة الرحلة التعليمية',
+                          value: _selectedDuration,
+                          items: const [
+                            DropdownMenuItem(value: 14, child: Text('14 يوماً (مكثف)')),
+                            DropdownMenuItem(value: 30, child: Text('30 يوماً (شهر)')),
+                            DropdownMenuItem(value: 60, child: Text('60 يوماً (متوازن)')),
+                            DropdownMenuItem(value: 90, child: Text('90 يوماً (شامل)')),
+                          ],
+                          onChanged: (val) {
+                            if (val != null) {
+                              setState(() => _selectedDuration = val);
+                              _persistSettings(durationDays: val);
+                            }
+                          },
+                        ),
+                        const Divider(color: AppColors.border, height: 24),
+                        _buildDropdownRow<int>(
+                          label: 'وقت الدراسة اليومي',
+                          value: _dailyMinutes,
+                          items: const [
+                            DropdownMenuItem(value: 5, child: Text('5 دقائق')),
+                            DropdownMenuItem(value: 10, child: Text('10 دقائق')),
+                            DropdownMenuItem(value: 15, child: Text('15 دقيقة (موصى به)')),
+                            DropdownMenuItem(value: 20, child: Text('20 دقيقة')),
+                            DropdownMenuItem(value: 30, child: Text('30 دقيقة')),
+                            DropdownMenuItem(value: 45, child: Text('45 دقيقة')),
+                            DropdownMenuItem(value: 60, child: Text('60 دقيقة')),
+                          ],
+                          onChanged: (val) {
+                            if (val != null) {
+                              setState(() => _dailyMinutes = val);
+                              _persistSettings(dailyMinutes: val);
+                            }
+                          },
+                        ),
+                        const Divider(color: AppColors.border, height: 24),
+                        _buildDropdownRow<String>(
+                          label: 'الهواية وسياق الدروس',
+                          value: _selectedHobby,
+                          items: const [
+                            DropdownMenuItem(value: 'travel', child: Text('السفر والسياحة')),
+                            DropdownMenuItem(value: 'football', child: Text('كرة القدم والرياضة')),
+                            DropdownMenuItem(value: 'technology', child: Text('التقنية والبرمجة')),
+                            DropdownMenuItem(value: 'cooking', child: Text('الطبخ والمطاعم')),
+                            DropdownMenuItem(value: 'business', child: Text('العمل والأعمال')),
+                            DropdownMenuItem(value: 'fitness', child: Text('اللياقة والصحة')),
+                          ],
+                          onChanged: (val) {
+                            if (val != null) {
+                              setState(() => _selectedHobby = val);
+                              _persistSettings(hobbyKey: val);
+                            }
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // تفضيلات الصوت والمظهر
+                  Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'تفضيلات الصوت والعرض',
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text(
+                            'تشغيل النطق التلقائي في البطاقات',
+                            style: TextStyle(color: AppColors.textPrimary, fontSize: 12),
+                          ),
+                          subtitle: const Text(
+                            'يعتمد على محرك النطق المحلي في الجهاز',
+                            style: TextStyle(color: AppColors.textSecondary, fontSize: 10),
+                          ),
+                          value: _autoPlayAudio,
+                          activeColor: AppColors.primary,
+                          onChanged: (val) {
+                            setState(() => _autoPlayAudio = val);
+                            _persistSettings(autoPlayAudio: val);
+                          },
+                        ),
+                        const Divider(color: AppColors.border, height: 18),
+                        _buildDropdownRow<double>(
+                          label: 'سرعة النطق الافتراضية',
+                          value: _speechRate,
+                          items: const [
+                            DropdownMenuItem(value: 0.75, child: Text('0.75x بطيء')),
+                            DropdownMenuItem(value: 1.0, child: Text('1.0x طبيعي')),
+                            DropdownMenuItem(value: 1.25, child: Text('1.25x سريع')),
+                          ],
+                          onChanged: (val) {
+                            if (val != null) {
+                              setState(() => _speechRate = val);
+                              _persistSettings(speechRate: val);
+                            }
+                          },
+                        ),
+                        const Divider(color: AppColors.border, height: 18),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text(
+                            'المظهر الداكن المريح للعين',
+                            style: TextStyle(color: AppColors.textPrimary, fontSize: 12),
+                          ),
+                          subtitle: const Text(
+                            'ألوان داكنة موحدة لتركيز أفضل أثناء الدراسة',
+                            style: TextStyle(color: AppColors.textSecondary, fontSize: 10),
+                          ),
+                          value: _darkMode,
+                          activeColor: AppColors.primary,
+                          onChanged: (val) {
+                            setState(() => _darkMode = val);
+                            _persistSettings(darkMode: val);
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // إعادة اختبار تحديد المستوى
+                  Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              'اختبار تحديد المستوى التكيفي',
+                              style: TextStyle(
+                                color: AppColors.textPrimary,
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: AppColors.primaryTurquoiseGlow,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: AppColors.borderTurquoise),
+                              ),
+                              child: Text(
+                                (_retakeInfo?['canRetake'] == true)
+                                    ? 'متاح الآن'
+                                    : 'متبقي ${_retakeInfo?['daysRemaining'] ?? 30} يوم',
+                                style: const TextStyle(
+                                  color: AppColors.primary,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'يُوصى بإعادة الاختبار كل 30 يوماً لقياس التقدم الفعلي وتحديث مسارك.',
+                          style: TextStyle(color: AppColors.textSecondary, fontSize: 11, height: 1.4),
+                        ),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.primary,
+                              side: const BorderSide(color: AppColors.borderTurquoise),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                            ),
+                            onPressed: () => _confirmRetakePlacement(context),
+                            icon: const Icon(Icons.refresh_rounded, size: 18),
+                            label: const Text(
+                              'إعادة اختبار تحديد المستوى',
+                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // معلومات التطبيق والحساب
+                  Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Text(
+                          'الحساب ومعلومات التطبيق',
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'English Journey 60 • الإصدار 1.0.0 • يعمل بالكامل دون اتصال بالإنترنت',
+                          style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                        ),
+                        const SizedBox(height: 14),
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.textPrimary,
+                            side: const BorderSide(color: AppColors.border),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                          ),
+                          onPressed: () async {
+                            await ref.read(sessionProvider.notifier).signOut();
+                            if (context.mounted) {
+                              context.go('/login');
+                            }
+                          },
+                          icon: const Icon(Icons.logout_rounded, size: 18),
+                          label: const Text(
+                            'تسجيل الخروج',
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.error,
+                            side: const BorderSide(color: AppColors.error),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                          ),
+                          onPressed: () => _confirmDataReset(context),
+                          icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                          label: const Text(
+                            'حذف الحساب والبيانات المحلية',
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -222,10 +491,13 @@ class _SettingsPrivacyScreenState extends State<SettingsPrivacyScreen> {
     required List<DropdownMenuItem<T>> items,
     required ValueChanged<T?> onChanged,
   }) {
+    final hasMatch = items.any((item) => item.value == value);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+        Expanded(
+          child: Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+        ),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
@@ -234,28 +506,66 @@ class _SettingsPrivacyScreenState extends State<SettingsPrivacyScreen> {
             border: Border.all(color: AppColors.border),
           ),
           child: DropdownButton<T>(
-            value: value,
+            value: hasMatch ? value : items.first.value,
             dropdownColor: AppColors.surface,
             underline: const SizedBox(),
             items: items,
             onChanged: onChanged,
-            style: const TextStyle(color: AppColors.primaryTurquoise, fontFamily: 'Cairo', fontSize: 11, fontWeight: FontWeight.bold),
+            style: const TextStyle(
+              color: AppColors.primary,
+              fontFamily: AppTheme.fontFamilyAr,
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
       ],
     );
   }
 
-  void _showBeOutModal(BuildContext context) {
+  void _confirmRetakePlacement(BuildContext context) {
+    final canRetake = _retakeInfo?['canRetake'] == true;
+    final daysRemaining = _retakeInfo?['daysRemaining'] ?? 30;
+
     showDialog(
       context: context,
       builder: (ctx) => CustomModalDialog(
-        title: 'أكتب كلمة السر الجديدة للدخول !!',
+        title: canRetake ? 'إعادة اختبار تحديد المستوى' : 'تأكيد إعادة التقييم',
+        description: canRetake
+            ? 'هل ترغب في بدء اختبار تحديد مستوى جديد؟ سيتم تحديث مستواك وحفظ النتيجة الجديدة.'
+            : 'لم يمر 30 يوماً على اختبارك السابق (متبقي $daysRemaining يوماً). هل ترغب في إعادته الآن رغم ذلك؟',
+        primaryButtonText: 'نعم، ابدأ الاختبار',
+        secondaryButtonText: 'إلغاء',
+        onPrimaryPressed: () async {
+          Navigator.of(ctx).pop();
+          await _sessionRepo.resetForRetake(bypassCooldown: true);
+          if (mounted) {
+            context.push('/placement-test?retake=true');
+          }
+        },
+        onSecondaryPressed: () => Navigator.of(ctx).pop(),
+      ),
+    );
+  }
+
+  void _confirmDataReset(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (ctx) => CustomModalDialog(
+        title: 'حذف الحساب المحلي',
         description:
-            'لقد قمنا بتغيير كلمة السر الخاصة بـ التطبيق المرجوا إدخال كلمة السر الجديدة أو الضغط على "الحصول على كلمة السر" للإنتقال الى المكان الذي يوجد فيه كلمة السر',
-        primaryButtonText: 'الحصول على كلمة السر',
-        secondaryButtonText: 'دخول',
-        onPrimaryPressed: () => Navigator.of(ctx).pop(),
+            'سيتم حذف بيانات التقدم والمحفوظات للحساب الحالي من هذا الجهاز ولا يمكن التراجع عن هذه الخطوة.',
+        primaryButtonText: 'تأكيد الحذف',
+        secondaryButtonText: 'إلغاء',
+        primaryButtonColor: AppColors.error,
+        onPrimaryPressed: () async {
+          Navigator.of(ctx).pop();
+          await ref.read(sessionProvider.notifier).deleteAccount();
+          await _sessionRepo.clearAllUserData();
+          if (mounted) {
+            context.go('/welcome');
+          }
+        },
         onSecondaryPressed: () => Navigator.of(ctx).pop(),
       ),
     );

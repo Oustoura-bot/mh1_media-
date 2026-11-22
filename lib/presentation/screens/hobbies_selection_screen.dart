@@ -33,7 +33,7 @@ class _HobbiesSelectionScreenState extends ConsumerState<HobbiesSelectionScreen>
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: BeOutSubPageAppBar(
+      appBar: AppBar(
         title: const Text('هواياتك المفضلة'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_forward_ios_rounded, color: AppColors.textWhite, size: 20),
@@ -208,7 +208,7 @@ class _HobbiesSelectionScreenState extends ConsumerState<HobbiesSelectionScreen>
                         }
                       },
                       child: const Text(
-                        'بدء اختبار تحديد المستوى (30 سؤال)',
+                        'بدء الاختبار التكيفي الذكي (12 سؤالاً من بنك 30)',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w900,

@@ -5,6 +5,8 @@ import '../../core/algorithms/adaptive_quiz_engine.dart';
 import '../../core/enums/cefr_level.dart';
 import '../../core/enums/skill_type.dart';
 import '../../domain/models/assessment_models.dart';
+import '../../data/repositories/user_session_repository.dart';
+import '../../core/services/local_session_service.dart';
 
 class AdaptiveQuizSessionState {
   final List<QuizQuestion> pool;
@@ -17,6 +19,7 @@ class AdaptiveQuizSessionState {
   final bool isCompleted;
   final List<SkillScore> finalSkillScores;
   final CefrLevel finalOverallLevel;
+  final bool hasSavedProgress;
 
   const AdaptiveQuizSessionState({
     required this.pool,
@@ -29,6 +32,7 @@ class AdaptiveQuizSessionState {
     this.isCompleted = false,
     this.finalSkillScores = const [],
     this.finalOverallLevel = CefrLevel.a1,
+    this.hasSavedProgress = false,
   });
 
   AdaptiveQuizSessionState copyWith({
@@ -43,6 +47,7 @@ class AdaptiveQuizSessionState {
     bool? isCompleted,
     List<SkillScore>? finalSkillScores,
     CefrLevel? finalOverallLevel,
+    bool? hasSavedProgress,
   }) {
     return AdaptiveQuizSessionState(
       pool: pool ?? this.pool,
@@ -57,13 +62,17 @@ class AdaptiveQuizSessionState {
       isCompleted: isCompleted ?? this.isCompleted,
       finalSkillScores: finalSkillScores ?? this.finalSkillScores,
       finalOverallLevel: finalOverallLevel ?? this.finalOverallLevel,
+      hasSavedProgress: hasSavedProgress ?? this.hasSavedProgress,
     );
   }
 }
 
 class AdaptiveQuizNotifier extends StateNotifier<AdaptiveQuizSessionState> {
-  AdaptiveQuizNotifier() : super(AdaptiveQuizSessionState(pool: _getFallbackQuestions())) {
-    final initialPool = _getFallbackQuestions();
+  final UserSessionRepository _sessionRepo = UserSessionRepository();
+
+  AdaptiveQuizNotifier()
+      : super(AdaptiveQuizSessionState(pool: QuizQuestion.balanceQuestionPool(_getFallbackQuestions()))) {
+    final initialPool = QuizQuestion.balanceQuestionPool(_getFallbackQuestions());
     state = state.copyWith(
       pool: initialPool,
       currentQuestion: AdaptiveQuizEngine.getInitialAnchorQuestion(initialPool),
@@ -78,9 +87,9 @@ class AdaptiveQuizNotifier extends StateNotifier<AdaptiveQuizSessionState> {
       final data = json.decode(jsonString) as Map<String, dynamic>;
       final rawList = data['questions'] as List<dynamic>;
 
-      final questions = rawList.map((item) {
+      final rawQuestions = rawList.map((item) {
         final map = item as Map<String, dynamic>;
-        final q = QuizQuestion(
+        return QuizQuestion(
           id: map['id'] as String,
           skillType: SkillType.fromString(map['skill'] as String),
           cefrLevel: CefrLevel.fromString(map['level'] as String),
@@ -91,19 +100,76 @@ class AdaptiveQuizNotifier extends StateNotifier<AdaptiveQuizSessionState> {
           explanationAr: map['explanation_ar'] as String,
           isAdaptiveAnchor: (map['level'] as String) == 'A1',
         );
-        return q.withShuffledOptions();
       }).toList();
 
-      if (questions.isNotEmpty) {
-        final firstQuestion = AdaptiveQuizEngine.getInitialAnchorQuestion(questions);
+      final balancedQuestions = QuizQuestion.balanceQuestionPool(rawQuestions);
+
+      if (balancedQuestions.isNotEmpty) {
+        final firstQuestion = AdaptiveQuizEngine.getInitialAnchorQuestion(balancedQuestions);
         state = state.copyWith(
-          pool: questions,
+          pool: balancedQuestions,
           currentQuestion: firstQuestion,
           currentLevelEstimate: CefrLevel.a1,
         );
+        await _checkSavedSession();
       }
     } catch (_) {
-      // In-memory fallback already populated
+      // In-memory fallback already populated and balanced
+      await _checkSavedSession();
+    }
+  }
+
+  Future<void> _checkSavedSession() async {
+    final saved = await _sessionRepo.getInProgressQuiz();
+    if (saved != null && (saved['answeredQuestionIds'] as List?)?.isNotEmpty == true) {
+      state = state.copyWith(hasSavedProgress: true);
+    }
+  }
+
+  /// استئناف الجلسة المحفوظة السابقة
+  Future<void> resumeSavedQuiz() async {
+    final saved = await _sessionRepo.getInProgressQuiz();
+    if (saved == null) return;
+
+    try {
+      final answeredIds = (saved['answeredQuestionIds'] as List<dynamic>).map((e) => e.toString()).toList();
+      final answersRaw = saved['answers'] as Map<String, dynamic>? ?? {};
+      final answers = answersRaw.map((k, v) => MapEntry(k, v as int));
+      final levelCode = saved['currentLevelCode'] as String? ?? 'A1';
+      final lastId = saved['lastQuestionId'] as String?;
+
+      final answeredQuestions = <QuizQuestion>[];
+      for (final id in answeredIds) {
+        final match = state.pool.firstWhere((q) => q.id == id, orElse: () => state.pool.first);
+        if (!answeredQuestions.contains(match)) {
+          answeredQuestions.add(match);
+        }
+      }
+
+      QuizQuestion? nextQ;
+      if (lastId != null) {
+        nextQ = state.pool.firstWhere((q) => q.id == lastId, orElse: () => state.pool.first);
+      } else {
+        nextQ = AdaptiveQuizEngine.selectNextAdaptiveQuestion(
+          pool: state.pool,
+          answeredQuestions: answeredQuestions,
+          lastQuestion: answeredQuestions.isNotEmpty ? answeredQuestions.last : null,
+          wasCorrect: true,
+          currentLevelEstimate: CefrLevel.fromString(levelCode),
+        );
+      }
+
+      state = state.copyWith(
+        answeredQuestions: answeredQuestions,
+        userAnswers: answers,
+        currentQuestion: nextQ ?? state.currentQuestion,
+        currentLevelEstimate: CefrLevel.fromString(levelCode),
+        hasSavedProgress: false,
+        showFeedback: false,
+        clearSelectedOption: true,
+      );
+    } catch (_) {
+      state = state.copyWith(hasSavedProgress: false);
     }
   }
 
@@ -137,7 +203,16 @@ class AdaptiveQuizNotifier extends StateNotifier<AdaptiveQuizSessionState> {
       answeredQuestions: newAnswered,
       showFeedback: true,
       currentLevelEstimate: nextLevel,
-      selectedOptionIndex: selectedIdx, // الحفاظ على الخيار المحدد لعرض النتيجة
+      selectedOptionIndex: selectedIdx,
+    );
+
+    // حفظ التقدم الجاري محلياً لضمان عدم ضياعه
+    _sessionRepo.saveInProgressQuiz(
+      questionIndex: newAnswered.length,
+      answers: newAnswers,
+      currentLevelCode: nextLevel.code,
+      lastQuestionId: current.id,
+      answeredQuestionIds: newAnswered.map((q) => q.id).toList(),
     );
   }
 
@@ -168,33 +243,65 @@ class AdaptiveQuizNotifier extends StateNotifier<AdaptiveQuizSessionState> {
 
     state = state.copyWith(
       currentQuestion: next,
-      clearSelectedOption: true, // تصفير الاختيار لتمكين الإجابة على السؤال التالي
+      clearSelectedOption: true,
       showFeedback: false,
+    );
+
+    // تحديث السؤال القادم في الحفظ المحلي
+    _sessionRepo.saveInProgressQuiz(
+      questionIndex: state.answeredQuestions.length + 1,
+      answers: state.userAnswers,
+      currentLevelCode: state.currentLevelEstimate.code,
+      lastQuestionId: next.id,
+      answeredQuestionIds: state.answeredQuestions.map((q) => q.id).toList(),
     );
   }
 
   void _finishQuiz() {
+    final attemptId = 'att_${DateTime.now().millisecondsSinceEpoch}';
     final scores = AdaptiveQuizEngine.calculateIndividualSkillScores(
-      attemptId: 'attempt_init',
+      attemptId: attemptId,
       answeredQuestions: state.answeredQuestions,
       userAnswers: state.userAnswers,
     );
+
+    int correctCount = 0;
+    for (final q in state.answeredQuestions) {
+      if (state.userAnswers[q.id] == q.correctOptionIndex) {
+        correctCount++;
+      }
+    }
+    final percentage = state.answeredQuestions.isNotEmpty
+        ? (correctCount / state.answeredQuestions.length) * 100.0
+        : 0.0;
+
+    // تسجيل الإكمال في المستودع المحلي الدائم + ملف الجلسة المحلي
+    _sessionRepo.recordPlacementCompletion(
+      finalLevel: state.currentLevelEstimate,
+      skillScores: scores,
+      scorePercentage: percentage,
+      customAttemptId: attemptId,
+    );
+    LocalSessionService().markPlacementCompleted(state.currentLevelEstimate);
 
     state = state.copyWith(
       isCompleted: true,
       finalSkillScores: scores,
       finalOverallLevel: state.currentLevelEstimate,
       showFeedback: false,
+      hasSavedProgress: false,
     );
   }
 
   void resetQuiz() {
+    _sessionRepo.clearInProgressQuiz();
     if (state.pool.isNotEmpty) {
       final first = AdaptiveQuizEngine.getInitialAnchorQuestion(state.pool);
       state = AdaptiveQuizSessionState(
         pool: state.pool,
         currentQuestion: first,
         currentLevelEstimate: CefrLevel.a1,
+        hasSavedProgress: false,
       );
     }
   }

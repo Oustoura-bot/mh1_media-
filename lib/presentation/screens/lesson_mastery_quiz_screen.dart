@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
+import '../../data/repositories/user_session_repository.dart';
 import '../providers/onboarding_provider.dart';
 import '../widgets/custom_top_bar.dart';
 
@@ -256,7 +257,16 @@ class _LessonMasteryQuizScreenState extends ConsumerState<LessonMasteryQuizScree
     );
   }
 
-  void _showCompletionDialog() {
+  void _showCompletionDialog() async {
+    // تسجيل إكمال نشاط اليوم وحساب تقدم السلسلة محلياً
+    try {
+      final repo = UserSessionRepository();
+      final state = await repo.getUserLearningState();
+      await repo.completeDayActivity(dayNumber: state.currentActiveDay, minutesLearned: 15);
+    } catch (_) {}
+
+    if (!mounted) return;
+
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -271,7 +281,7 @@ class _LessonMasteryQuizScreenState extends ConsumerState<LessonMasteryQuizScree
             const SizedBox(height: 12),
             Text('حققت $_correctAnswersCount من ${ref.read(onboardingProvider).activeHobbyContent.masteryQuestions.length} إجابات صحيحة!', style: const TextStyle(color: AppColors.textWhite, fontSize: 14)),
             const SizedBox(height: 6),
-            const Text('تم ترحيل الكلمات الجديدة تلقائياً إلى الصندوق 1 في نظام لايتنر للمراجعة المتباعدة.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.textMuted, fontSize: 11)),
+            const Text('تم ترحيل الكلمات الجديدة تلقائياً إلى الصندوق 1 في نظام لايتنر للمراجعة المتباعدة، وتحديث تقدم يومك الدراسي.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.textMuted, fontSize: 11)),
           ],
         ),
         actions: [

@@ -23,7 +23,7 @@ class DurationSelectionScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: BeOutSubPageAppBar(
+      appBar: AppBar(
         title: const Text('مدة الرحلة'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_forward_ios_rounded, color: AppColors.textWhite, size: 20),

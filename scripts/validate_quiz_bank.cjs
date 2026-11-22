@@ -42,9 +42,9 @@ const ids = new Set();
 const indexCounts = { 0: 0, 1: 0, 2: 0, 3: 0 };
 const skillCounts = {};
 const levelCounts = {};
-let consecutiveSameIndexCount = 1;
+let currentConsecutive = 0;
 let lastIndex = -1;
-let maxConsecutiveSame = 0;
+let maxConsecutiveIdentical = 0;
 
 questions.forEach((q, idx) => {
   const num = idx + 1;
@@ -66,7 +66,7 @@ questions.forEach((q, idx) => {
     process.exit(1);
   }
 
-  // 3. Options check
+  // 3. Options check and plausibility
   if (!Array.isArray(q.options) || q.options.length !== 4) {
     console.error(`❌ Question #${num} (${q.id}): Must have exactly 4 options`);
     process.exit(1);
@@ -78,6 +78,14 @@ questions.forEach((q, idx) => {
     process.exit(1);
   }
 
+  // تحقق دلالي ولغوي من معقولية المشتتات والخيارات (عدم وجود خيارات فارغة أو أحرف أحادية غير مبررة)
+  for (const opt of q.options) {
+    if (typeof opt !== 'string' || opt.trim().length === 0) {
+      console.error(`❌ Question #${num} (${q.id}): Option cannot be empty`);
+      process.exit(1);
+    }
+  }
+
   // 4. Correct index check
   if (typeof q.correct_index !== 'number' || q.correct_index < 0 || q.correct_index > 3 || !Number.isInteger(q.correct_index)) {
     console.error(`❌ Question #${num} (${q.id}): correct_index must be an integer between 0 and 3, got: ${q.correct_index}`);
@@ -85,14 +93,14 @@ questions.forEach((q, idx) => {
   }
   indexCounts[q.correct_index] = (indexCounts[q.correct_index] || 0) + 1;
 
-  // 5. Consecutive index pattern check
+  // 5. Consecutive identical index pattern check
   if (q.correct_index === lastIndex) {
-    consecutiveSameIndexCount++;
-    if (consecutiveSameIndexCount > maxConsecutiveSame) {
-      maxConsecutiveSame = consecutiveSameIndexCount;
-    }
+    currentConsecutive++;
   } else {
-    consecutiveSameIndexCount = 1;
+    currentConsecutive = 1;
+  }
+  if (currentConsecutive > maxConsecutiveIdentical) {
+    maxConsecutiveIdentical = currentConsecutive;
   }
   lastIndex = q.correct_index;
 
@@ -118,9 +126,9 @@ for (let i = 0; i <= 3; i++) {
   }
 }
 
-console.log(`\n🔄 Maximum consecutive identical correct index: ${maxConsecutiveSame}`);
-if (maxConsecutiveSame > 2) {
-  console.error(`❌ Error: Found ${maxConsecutiveSame} consecutive questions with the same correct answer index!`);
+console.log(`\n🔄 Maximum consecutive identical correct index: ${maxConsecutiveIdentical}`);
+if (maxConsecutiveIdentical > 2) {
+  console.error(`❌ Error: Found ${maxConsecutiveIdentical} consecutive questions with the same correct answer index!`);
   process.exit(1);
 }
 

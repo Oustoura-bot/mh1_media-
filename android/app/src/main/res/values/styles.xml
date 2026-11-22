@@ -60,13 +60,13 @@
         <item name="android:minHeight">@dimen/bottom_nav_height</item>
     </style>
 
-    <!-- نمط الشريط العلوي Top Bar (بدون ظل، خلفية #12141F) -->
+    <!-- نمط الشريط العلوي Top Bar (بدون ظل، خلفية #131521) -->
     <style name="Widget.App.TopBar" parent="Widget.App">
         <item name="android:background">@color/bg_screen</item>
         <item name="android:elevation">@dimen/elevation_none</item>
     </style>
 
-    <!-- نمط البطاقات Cards (نصف قطر 20dp، بدون ظل، خلفية #1B1E2E) -->
+    <!-- نمط البطاقات Cards (نصف قطر 18dp، بدون ظل، خلفية #222530) -->
     <style name="Widget.App.Card" parent="Widget.App">
         <item name="android:background">@drawable/bg_card_surface</item>
         <item name="android:elevation">@dimen/elevation_none</item>
@@ -80,7 +80,7 @@
         <item name="android:elevation">@dimen/elevation_none</item>
     </style>
 
-    <!-- نمط الأزرار الرئيسية Buttons (نصف قطر 20dp، ارتفاع 48dp على الأقل) -->
+    <!-- نمط الأزرار الرئيسية Buttons (نصف قطر 18dp، ارتفاع 48dp على الأقل) -->
     <style name="Widget.App.Button.Primary" parent="Widget.App.Button">
         <item name="android:background">@drawable/bg_button_primary</item>
         <item name="android:textAppearance">@style/TextAppearance.App.Button</item>
@@ -88,7 +88,7 @@
         <item name="android:elevation">@dimen/elevation_none</item>
     </style>
 
-    <!-- نمط حقول الإدخال Input Fields (نصف قطر 16dp، خلفية #1B1E2E، نص أبيض) -->
+    <!-- نمط حقول الإدخال Input Fields (نصف قطر 16dp، خلفية #222530، نص أبيض) -->
     <style name="Widget.App.InputField" parent="Widget.App">
         <item name="android:background">@drawable/bg_input_field</item>
         <item name="android:textColor">@color/text_primary</item>
@@ -98,7 +98,7 @@
         <item name="android:paddingEnd">@dimen/spacing_16</item>
     </style>
 
-    <!-- نمط النوافذ المنبثقة Dialogs (نصف قطر 20dp، خلفية #1B1E2E، بدون ظل) -->
+    <!-- نمط النوافذ المنبثقة Dialogs (نصف قطر 20dp، خلفية #222530، بدون ظل) -->
     <style name="Widget.App.Dialog" parent="android:Theme.Material.Dialog.NoActionBar">
         <item name="android:windowBackground">@drawable/bg_card_surface</item>
         <item name="android:windowElevation">@dimen/elevation_none</item>

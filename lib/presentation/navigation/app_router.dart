@@ -1,162 +1,184 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../screens/welcome_screen.dart';
-import '../screens/duration_selection_screen.dart';
+import '../../core/enums/placement_status.dart';
+import '../../core/services/local_session_service.dart';
+import '../../data/repositories/user_session_repository.dart';
+import '../../domain/models/session_models.dart';
+import '../screens/auth/guest_screen.dart';
+import '../screens/auth/login_screen.dart';
+import '../screens/auth/register_screen.dart';
 import '../screens/daily_time_selection_screen.dart';
+import '../screens/duration_selection_screen.dart';
 import '../screens/goal_selection_screen.dart';
 import '../screens/hobbies_selection_screen.dart';
-import '../screens/placement_test_screen.dart';
-import '../screens/quiz_result_screen.dart';
-import '../screens/plan_dashboard_screen.dart';
-import '../screens/lesson_screen.dart';
 import '../screens/lesson_mastery_quiz_screen.dart';
-import '../screens/spaced_repetition_screen.dart';
+import '../screens/lesson_screen.dart';
 import '../screens/listening_pronunciation_screen.dart';
-import '../screens/offline_tutor_screen.dart';
-import '../screens/post_session_report_screen.dart';
-import '../screens/stats_progress_screen.dart';
-import '../screens/settings_privacy_screen.dart';
 import '../screens/main_shell_screen.dart';
-import '../screens/login_screen.dart';
-import '../screens/register_screen.dart';
+import '../screens/offline_tutor_screen.dart';
+import '../screens/placement_test_screen.dart';
+import '../screens/plan_dashboard_screen.dart';
+import '../screens/post_session_report_screen.dart';
+import '../screens/profile_screen.dart';
+import '../screens/quiz_result_screen.dart';
+import '../screens/settings_privacy_screen.dart';
+import '../screens/spaced_repetition_screen.dart';
+import '../screens/stats_progress_screen.dart';
+import '../screens/vocabulary_screen.dart';
+import '../screens/welcome_screen.dart';
 
-/// مسارات GoRouter لجميع الشاشات الـ 16 المطلوبة لتطبيق English Journey 60
+/// مسارات GoRouter لجميع شاشات تطبيق English Journey 60
 class AppRouter {
   static final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
   static final GoRouter router = GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: '/',
+    redirect: (BuildContext context, GoRouterState state) async {
+      final loc = state.matchedLocation;
+      final sessionRepo = UserSessionRepository();
+      final placementStatus = await sessionRepo.getPlacementStatus();
+      final session = await LocalSessionService().restoreSession();
+
+      // 1. إذا كان المستخدم قد أنهى اختبار تحديد المستوى، نمنع عودته لشاشة الترحيب أو التمهيد ونوجهه للرئيسية
+      if ((loc == '/' || loc == '/welcome') &&
+          (placementStatus == PlacementStatus.completed ||
+              session.profile?.placementCompleted == true)) {
+        return '/home';
+      }
+
+      // 2. إذا سجّل الخروج وحاول فتح الجذر /، نوجهه لصفحة تسجيل الدخول
+      if (loc == '/' && session.status == LocalSessionStatus.signedOut) {
+        return '/login';
+      }
+
+      // 3. منع إعادة فتح اختبار تحديد المستوى بعد إنهائه إلا عبر إذن صريح من الإعدادات (?retake=true)
+      if (loc == '/placement-test' && placementStatus == PlacementStatus.completed) {
+        final isRetake = state.uri.queryParameters['retake'] == 'true';
+        if (!isRetake) {
+          return '/home';
+        }
+      }
+
+      return null;
+    },
     routes: [
-      // 1. شاشة الترحيب
       GoRoute(
         path: '/',
         name: 'welcome',
         builder: (context, state) => const WelcomeScreen(),
       ),
-
       GoRoute(
-        path: '/login',
-        name: 'login',
-        builder: (context, state) => const LoginScreen(),
+        path: '/welcome',
+        name: 'welcome-alias',
+        builder: (context, state) => const WelcomeScreen(),
       ),
-
-      GoRoute(
-        path: '/register',
-        name: 'register',
-        builder: (context, state) => const RegisterScreen(),
-      ),
-
-      // 2. مدة الخطة (14، 30، 60، 90 يوماً)
       GoRoute(
         path: '/duration',
         name: 'duration',
         builder: (context, state) => const DurationSelectionScreen(),
       ),
-
-      // 3. وقت الدراسة اليومي (5 إلى 60 دقيقة)
       GoRoute(
         path: '/daily-time',
         name: 'daily-time',
         builder: (context, state) => const DailyTimeSelectionScreen(),
       ),
-
-      // 4. هدف التعلم
       GoRoute(
         path: '/goal',
         name: 'goal',
         builder: (context, state) => const GoalSelectionScreen(),
       ),
-
-      // 5. الهوايات والاهتمامات
       GoRoute(
         path: '/hobbies',
         name: 'hobbies',
         builder: (context, state) => const HobbiesSelectionScreen(),
       ),
-
-      // 6. اختبار تحديد المستوى التكيفي (30 سؤال)
       GoRoute(
         path: '/placement-test',
         name: 'placement-test',
         builder: (context, state) => const PlacementTestScreen(),
       ),
-
-      // 7. نتيجة الاختبار وتوزيع مهارات CEFR
       GoRoute(
         path: '/quiz-result',
         name: 'quiz-result',
         builder: (context, state) => const QuizResultScreen(),
       ),
-
-      // 8. شاشة خطة الأيام
       GoRoute(
         path: '/plan-dashboard',
         name: 'plan-dashboard',
         builder: (context, state) => const PlanDashboardScreen(),
       ),
-
-      // 9. شاشة الدرس
       GoRoute(
         path: '/lesson',
         name: 'lesson',
         builder: (context, state) => const LessonScreen(),
       ),
-
-      // 10. شاشة اختبار إتقان الدرس
+      GoRoute(
+        path: '/vocabulary',
+        name: 'vocabulary',
+        builder: (context, state) => const VocabularyScreen(),
+      ),
       GoRoute(
         path: '/mastery-quiz',
         name: 'mastery-quiz',
         builder: (context, state) => const LessonMasteryQuizScreen(),
       ),
-
-      // 11. شاشة مراجعة الكلمات المتباعدة (نظام لايتنر)
       GoRoute(
         path: '/spaced-repetition',
         name: 'spaced-repetition',
         builder: (context, state) => const SpacedRepetitionScreen(),
       ),
-
-      // 12. شاشة الاستماع والنطق
       GoRoute(
         path: '/listening',
         name: 'listening',
         builder: (context, state) => const ListeningPronunciationScreen(),
       ),
-
-      // 13. شاشة AI English Tutor (المعلم الذكي أوفلاين)
       GoRoute(
         path: '/tutor',
         name: 'tutor',
-        builder: (context, state) => const OfflineTutorScreen(),
+        builder: (context, state) => OfflineTutorScreen(
+          initialScenario: state.uri.queryParameters['scenario'],
+        ),
       ),
-
-      // 14. شاشة التقرير بعد المحادثة أو الاختبار
       GoRoute(
         path: '/report',
         name: 'report',
         builder: (context, state) => const PostSessionReportScreen(),
       ),
-
-      // 15. شاشة الإحصائيات والتقدم
       GoRoute(
         path: '/stats',
         name: 'stats',
         builder: (context, state) => const StatsProgressScreen(),
       ),
-
-      // 16. شاشة الإعدادات والخصوصية
       GoRoute(
         path: '/settings',
         name: 'settings',
         builder: (context, state) => const SettingsPrivacyScreen(),
       ),
-
-      // الشاشة الرئيسية الجامعة للتبويبات
       GoRoute(
         path: '/home',
         name: 'home',
         builder: (context, state) => const MainShellScreen(),
+      ),
+      GoRoute(
+        path: '/profile',
+        name: 'profile',
+        builder: (context, state) => const ProfileScreen(),
+      ),
+      GoRoute(
+        path: '/login',
+        name: 'login',
+        builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: '/register',
+        name: 'register',
+        builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: '/guest',
+        name: 'guest',
+        builder: (context, state) => const GuestScreen(),
       ),
     ],
   );

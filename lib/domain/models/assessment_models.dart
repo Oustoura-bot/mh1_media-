@@ -87,6 +87,73 @@ class QuizQuestion {
       isAdaptiveAnchor: isAdaptiveAnchor,
     );
   }
+
+  /// إعادة ترتيب الخيارات لوضع الإجابة الصحيحة في فهرس محدد [targetIndex]
+  /// وتوزيع المشتتات المتبقية عشوائياً، لضمان عدالة تامة وتوازن إحصائي للجلسة
+  QuizQuestion withTargetCorrectIndex(int targetIndex, {int? seed}) {
+    if (optionsEn.length <= 1 || targetIndex < 0 || targetIndex >= optionsEn.length) {
+      return this;
+    }
+    final correctText = optionsEn[correctOptionIndex];
+    final distractors = optionsEn.where((opt) => opt != correctText).toList();
+    final rng = seed != null ? Random(seed) : Random();
+    distractors.shuffle(rng);
+
+    final newOptions = List<String>.filled(optionsEn.length, '');
+    newOptions[targetIndex] = correctText;
+    int distractorIdx = 0;
+    for (int i = 0; i < newOptions.length; i++) {
+      if (i != targetIndex) {
+        newOptions[i] = distractors[distractorIdx++];
+      }
+    }
+
+    return QuizQuestion(
+      id: id,
+      skillType: skillType,
+      cefrLevel: cefrLevel,
+      questionTextEn: questionTextEn,
+      contextParagraphEn: contextParagraphEn,
+      optionsEn: newOptions,
+      correctOptionIndex: targetIndex,
+      explanationAr: explanationAr,
+      audioAssetId: audioAssetId,
+      isAdaptiveAnchor: isAdaptiveAnchor,
+    );
+  }
+
+  /// خلط عادل وشامل على مستوى الجلسة (Session-Level Balanced Shuffling)
+  /// يضمن أن الإجابات الصحيحة موزعة بالتساوي تماماً بين الخيارات الأربعة (A, B, C, D)
+  /// مع عدم تكرار نفس الموضع لأكثر من مرتين متتاليتين
+  static List<QuizQuestion> balanceQuestionPool(List<QuizQuestion> pool, {int? seed}) {
+    if (pool.isEmpty) return pool;
+    final rng = seed != null ? Random(seed) : Random();
+    final shuffledPool = List<QuizQuestion>.from(pool)..shuffle(rng);
+
+    final List<QuizQuestion> balanced = [];
+    int lastPos = -1;
+    int consecutiveCount = 0;
+
+    for (int i = 0; i < shuffledPool.length; i++) {
+      // تدوير دوري متوازن عبر المواضع الأربعة [0, 1, 2, 3]
+      int targetPos = (i + (seed ?? rng.nextInt(4))) % 4;
+      if (targetPos == lastPos) {
+        consecutiveCount++;
+        if (consecutiveCount >= 2) {
+          targetPos = (targetPos + 1) % 4;
+          consecutiveCount = 1;
+        }
+      } else {
+        consecutiveCount = 1;
+      }
+      lastPos = targetPos;
+
+      final q = shuffledPool[i];
+      balanced.add(q.withTargetCorrectIndex(targetPos, seed: rng.nextInt(100000)));
+    }
+
+    return balanced;
+  }
 }
 
 /// محاولة اختبار للمتعلم

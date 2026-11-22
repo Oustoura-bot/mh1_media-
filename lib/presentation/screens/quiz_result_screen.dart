@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../core/theme/app_theme.dart';
 import '../../core/enums/skill_type.dart';
+import '../../core/theme/app_theme.dart';
+import '../../domain/models/assessment_models.dart';
 import '../providers/adaptive_quiz_provider.dart';
+import '../providers/onboarding_provider.dart';
+import '../providers/session_provider.dart';
 
 /// شاشة نتيجة اختبار تحديد المستوى التكيفي
 class QuizResultScreen extends ConsumerWidget {
@@ -12,105 +15,135 @@ class QuizResultScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(adaptiveQuizProvider);
+    final measured = session.finalSkillScores.where((s) => s.isMeasured).toList();
+    final strengths = measured.where((s) => s.scorePercentage >= 70).toList();
+    final needsImprovement = measured.where((s) => s.scorePercentage < 70).toList();
 
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(24.0),
+          padding: const EdgeInsets.all(20.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // العنوان العلوي
               const Center(
                 child: Text(
                   'نتيجة اختبار تحديد المستوى',
                   style: TextStyle(
-                    color: AppColors.textWhite,
+                    color: AppColors.textPrimary,
                     fontSize: 20,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
               const SizedBox(height: 6),
               const Center(
                 child: Text(
-                  'تقييم إرشادي لتخصيص محتوى خطتك الدراسية',
+                  'تقييم تشخيصي مبدئي لبناء خطتك اليومية بدقة',
                   style: TextStyle(
-                    color: AppColors.textMuted,
+                    color: AppColors.textSecondary,
                     fontSize: 12,
                   ),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
 
-              // بطاقة المستوى التقديري العام
+              // بطاقة المستوى العام والشرح المختصر
               Container(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF142436), Color(0xFF101C2B)],
-                    begin: Alignment.topRight,
-                    end: Alignment.bottomLeft,
-                  ),
-                  borderRadius: BorderRadius.circular(24),
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                   border: Border.all(color: AppColors.borderTurquoise),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.primaryTurquoise.withOpacity(0.1),
-                      blurRadius: 30,
-                    ),
-                  ],
                 ),
                 child: Column(
                   children: [
                     const Text(
-                      'المستوى التقديري المبدئي',
-                      style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                      'مستواك الحالي المقدر',
+                      style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       session.finalOverallLevel.code,
                       style: const TextStyle(
-                        color: AppColors.primaryTurquoise,
+                        color: AppColors.primary,
                         fontSize: 36,
                         fontWeight: FontWeight.w900,
+                        fontFamily: AppTypography.fontLatin,
                       ),
                     ),
                     Text(
                       session.finalOverallLevel.titleAr,
                       style: const TextStyle(
-                        color: AppColors.textWhite,
-                        fontSize: 14,
+                        color: AppColors.textPrimary,
+                        fontSize: 15,
                         fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      session.finalOverallLevel.descriptionAr,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 12,
+                        height: 1.45,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
 
-              // قائمة نتائج المهارات الست المنفصلة
+              // نقاط القوة والمهارات التي تحتاج تحسيناً
+              Row(
+                children: [
+                  Expanded(
+                    child: _HighlightSummaryCard(
+                      title: 'نقاط القوة',
+                      icon: Icons.verified_rounded,
+                      accent: AppColors.primary,
+                      items: strengths.isNotEmpty
+                          ? strengths.map((s) => s.skillType.titleAr).toList()
+                          : ['الاستعداد للتعلم'],
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _HighlightSummaryCard(
+                      title: 'بحاجة لتحسين',
+                      icon: Icons.trending_up_rounded,
+                      accent: AppColors.accentAmber,
+                      items: needsImprovement.isNotEmpty
+                          ? needsImprovement.map((s) => s.skillType.titleAr).toList()
+                          : ['المحادثة والكتابة'],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+
               const Text(
-                'تقييم المهارات الست المنفصلة:',
+                'تفصيل المهارات:',
                 style: TextStyle(
-                  color: AppColors.textWhite,
+                  color: AppColors.textPrimary,
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
 
               Expanded(
                 child: ListView.separated(
                   itemCount: session.finalSkillScores.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 8),
                   itemBuilder: (context, index) {
-                    final item = session.finalSkillScores[index];
+                    final SkillScore item = session.finalSkillScores[index];
                     final isMeasured = item.isMeasured;
 
                     return Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                       decoration: BoxDecoration(
                         color: AppColors.surface,
                         borderRadius: BorderRadius.circular(16),
@@ -123,14 +156,14 @@ class QuizResultScreen extends ConsumerWidget {
                             children: [
                               Icon(
                                 _getSkillIcon(item.skillType),
-                                color: isMeasured ? AppColors.primaryTurquoise : AppColors.textSubtle,
+                                color: isMeasured ? AppColors.primary : AppColors.textSecondary,
                                 size: 18,
                               ),
                               const SizedBox(width: 10),
                               Text(
                                 item.skillType.titleAr,
                                 style: const TextStyle(
-                                  color: AppColors.textWhite,
+                                  color: AppColors.textPrimary,
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -143,9 +176,9 @@ class QuizResultScreen extends ConsumerWidget {
                                 Text(
                                   '${item.scorePercentage.toStringAsFixed(0)}%',
                                   style: const TextStyle(
-                                    color: AppColors.textMuted,
+                                    color: AppColors.textSecondary,
                                     fontSize: 12,
-                                    fontFamily: 'Roboto',
+                                    fontFamily: AppTypography.fontLatin,
                                   ),
                                 ),
                                 const SizedBox(width: 8),
@@ -158,7 +191,7 @@ class QuizResultScreen extends ConsumerWidget {
                                   child: Text(
                                     item.cefrEstimate?.code ?? 'A1',
                                     style: const TextStyle(
-                                      color: AppColors.primaryTurquoise,
+                                      color: AppColors.primary,
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -170,14 +203,14 @@ class QuizResultScreen extends ConsumerWidget {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF1F2B42),
+                                color: AppColors.background,
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: const Text(
-                                'غير مقاس',
+                                'تُقاس في الدروس',
                                 style: TextStyle(
-                                  color: AppColors.textSubtle,
-                                  fontSize: 11,
+                                  color: AppColors.textSecondary,
+                                  fontSize: 10,
                                 ),
                               ),
                             ),
@@ -187,50 +220,24 @@ class QuizResultScreen extends ConsumerWidget {
                   },
                 ),
               ),
+              const SizedBox(height: 12),
 
-              // التنبيه الإرشادي وإمكانية إعادة الاختبار بعد 30 يوماً
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF111E2E),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFF1B324D)),
-                ),
-                child: const Row(
-                  children: [
-                    Icon(Icons.info_outline_rounded, color: AppColors.primaryTurquoise, size: 20),
-                    SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'هذه النتيجة إرشادية لتخصيص الخطة وليست شهادة رسمية. يمكنك إعادة الاختبار بعد مرور 30 يوماً.',
-                        style: TextStyle(
-                          color: AppColors.textMuted,
-                          fontSize: 11,
-                          height: 1.4,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // زر الاعتماد والذهاب للخطة
               SizedBox(
                 height: 50,
                 child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryTurquoise,
-                    foregroundColor: const Color(0xFF0B0F19),
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                  ),
-                  onPressed: () {
+                  onPressed: () async {
+                    ref
+                        .read(onboardingProvider.notifier)
+                        .setCurrentLevel(session.finalOverallLevel);
+                    await ref
+                        .read(sessionProvider.notifier)
+                        .markPlacementCompleted(session.finalOverallLevel);
+                    if (!context.mounted) return;
                     context.go('/home');
                   },
                   child: const Text(
-                    'اعتماد الخطة وبدء الدروس',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900),
+                    'بدء الخطة اليومية',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
                   ),
                 ),
               ),
@@ -256,5 +263,60 @@ class QuizResultScreen extends ConsumerWidget {
       case SkillType.speaking:
         return Icons.mic_none_rounded;
     }
+  }
+}
+
+class _HighlightSummaryCard extends StatelessWidget {
+  final String title;
+  final IconData icon;
+  final Color accent;
+  final List<String> items;
+
+  const _HighlightSummaryCard({
+    required this.title,
+    required this.icon,
+    required this.accent,
+    required this.items,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: accent, size: 16),
+              const SizedBox(width: 6),
+              Text(
+                title,
+                style: TextStyle(
+                  color: accent,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            items.join(' • '),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 11.5,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

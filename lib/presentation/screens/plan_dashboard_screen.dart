@@ -1,78 +1,449 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/services/content_selection_service.dart';
 import '../../core/theme/app_theme.dart';
+import '../../data/repositories/user_session_repository.dart';
+import '../../domain/models/progress_models.dart';
+import '../providers/leitner_provider.dart';
 import '../providers/onboarding_provider.dart';
+import '../providers/session_provider.dart';
 
-/// Home احترافية: ترحيب، درس اليوم، إجراءات سريعة، وخطة واضحة.
-class PlanDashboardScreen extends ConsumerWidget {
+/// الشاشة الرئيسية لخطة التعلم اليومية (Plan Dashboard)
+/// تعرض ترحيب المتعلم، المستوى الحالي والمستهدف، إحصائيات السلسلة والكلمات،
+/// الإجراءات السريعة، وتفصيل درس اليوم وزر بدء الجلسة.
+class PlanDashboardScreen extends ConsumerStatefulWidget {
   const PlanDashboardScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final plan = ref.watch(onboardingProvider);
-    final hobby = plan.activeHobbyContent;
-    final prediction = plan.prediction;
+  ConsumerState<PlanDashboardScreen> createState() => _PlanDashboardScreenState();
+}
 
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-        children: [
-          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('صباح الخير، متعلم', style: AppTypography.title), const SizedBox(height: 3), Text('جاهز لخطوة جديدة في الإنجليزية؟', style: AppTypography.caption)]),
-            Container(width: 44, height: 44, decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(15)), child: const Icon(Icons.person_outline_rounded, color: AppColors.primary)),
-          ]),
-          const SizedBox(height: 18),
-          _hero(context, plan, hobby),
-          const SizedBox(height: 22),
-          _sectionTitle('درس اليوم', 'Today’s lesson'),
-          const SizedBox(height: 9),
-          _lessonCard(context, plan, hobby),
-          const SizedBox(height: 22),
-          _sectionTitle('اختصارات التعلم', 'Quick practice'),
-          const SizedBox(height: 9),
-          Row(children: [_quickAction(context, Icons.menu_book_rounded, 'المفردات', '/lesson'), _quickAction(context, Icons.headphones_rounded, 'الاستماع', '/listening'), _quickAction(context, Icons.style_rounded, 'المراجعة', '/spaced-repetition'), _quickAction(context, Icons.insights_rounded, 'التقدم', '/stats')]),
-          const SizedBox(height: 22),
-          _sectionTitle('مسار مستواك', 'Your CEFR path'),
-          const SizedBox(height: 9),
-          _levelCard(prediction),
-          const SizedBox(height: 22),
-          _sectionTitle('خطة اليوم', 'Today’s plan'),
-          const SizedBox(height: 9),
-          _agenda(),
-        ],
+class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
+  final UserSessionRepository _sessionRepo = UserSessionRepository();
+  UserLearningState? _learningState;
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadState();
+  }
+
+  Future<void> _loadState() async {
+    final state = await _sessionRepo.getUserLearningState();
+    if (!mounted) return;
+    setState(() {
+      _learningState = state;
+      _isLoading = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final onboarding = ref.watch(onboardingProvider);
+    final session = ref.watch(sessionProvider);
+    final leitner = ref.watch(leitnerProvider);
+
+    if (_isLoading || _learningState == null) {
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.primary),
+      );
+    }
+
+    final state = _learningState!;
+    final profile = session.profile;
+    final displayName = (profile?.displayName.isNotEmpty ?? false)
+        ? profile!.displayName
+        : 'المتعلم';
+    final currentLevel = profile?.currentCefrLevel ?? onboarding.currentLevel;
+    final targetLevel = profile?.targetCefrLevel ?? onboarding.targetLevel;
+    final dailyMinutes = profile?.dailyMinutes ?? onboarding.selectedDailyMinutes;
+    final activeDay = state.currentActiveDay;
+    final totalDays = state.totalPlanDays > 0 ? state.totalPlanDays : onboarding.selectedDays;
+    final overallPercent = (state.overallProgressPercentage * 100).round();
+    final masteredInLeitner =
+        leitner.cards.values.where((c) => c.boxNumber >= 4).length;
+    final masteredTotal = state.wordsMasteredCount > masteredInLeitner
+        ? state.wordsMasteredCount
+        : masteredInLeitner;
+
+    final encounteredIds = leitner.cards.values.map((c) => c.vocabularyItemId).toSet();
+    final todayLesson = ContentSelectionService.selectLessonForDay(
+      dayNumber: activeDay,
+      primaryHobbyKey: onboarding.primaryHobby,
+      userLevel: currentLevel,
+      encounteredWordIds: encounteredIds,
+    );
+
+    final isTodayDone = state.todayActivitiesCompleted;
+    final dayProgress = isTodayDone ? 1.0 : 0.25;
+
+    return RefreshIndicator(
+      color: AppColors.primary,
+      backgroundColor: AppColors.surface,
+      onRefresh: _loadState,
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // 1. بطاقة الترحيب والمستوى والتقدم العام
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'أهلاً بك، $displayName',
+                              style: const TextStyle(
+                                color: AppColors.textPrimary,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'اليوم $activeDay من $totalDays • الهدف: ${targetLevel.code}',
+                              style: const TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryTurquoiseGlow,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: AppColors.borderTurquoise),
+                        ),
+                        child: Text(
+                          '${currentLevel.code} → ${targetLevel.code}',
+                          style: const TextStyle(
+                            color: AppColors.primary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            fontFamily: AppTypography.fontLatin,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'تقدّم الخطة الإجمالي',
+                        style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                      ),
+                      Text(
+                        '$overallPercent% ($activeDay/$totalDays)',
+                        style: const TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: LinearProgressIndicator(
+                      value: state.overallProgressPercentage,
+                      minHeight: 8,
+                      backgroundColor: AppColors.background,
+                      valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // الإحصائيات الثلاثية
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildStatMiniBox(
+                          icon: Icons.local_fire_department_rounded,
+                          value: '${state.streakDays}',
+                          label: 'أيام متتالية',
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _buildStatMiniBox(
+                          icon: Icons.auto_awesome_rounded,
+                          value: '$masteredTotal',
+                          label: 'كلمات متقنة',
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _buildStatMiniBox(
+                          icon: Icons.timer_rounded,
+                          value: '$dailyMinutes د',
+                          label: 'الدراسة اليومية',
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            // 2. الإجراءات السريعة (4 أزرار)
+            const Text(
+              'إجراءات سريعة',
+              style: TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: _quickAction(
+                    context,
+                    Icons.translate_rounded,
+                    'المفردات',
+                    '/vocabulary',
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _quickAction(
+                    context,
+                    Icons.headphones_rounded,
+                    'الاستماع',
+                    '/listening',
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _quickAction(
+                    context,
+                    Icons.style_rounded,
+                    'المراجعة',
+                    '/spaced-repetition',
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _quickAction(
+                    context,
+                    Icons.insights_rounded,
+                    'التقدم',
+                    '/stats',
+                  ),
+                ),
+              ],
+            ),
+
+            // 3. تنبيه الاستدراك عند وجود أيام فائتة
+            if (state.hasMissedDays) ...[
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.accentAmber.withOpacity(0.5)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.history_toggle_off_rounded, color: AppColors.accentAmber, size: 24),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'وضع الاستدراك متاح (${state.missedDaysCount} أيام)',
+                            style: const TextStyle(
+                              color: AppColors.accentAmber,
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          const Text(
+                            'خطتك محفوظة تماماً ولم يفتك أي درس؛ تابع من حيث توقفت بأمان.',
+                            style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+
+            const SizedBox(height: 16),
+
+            // 4. الدرس المقترح لليوم وتفاصيل خطة اليوم
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+                border: Border.all(color: AppColors.borderTurquoise),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryTurquoiseGlow,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          isTodayDone ? 'جلسة اليوم مكتملة ✓' : 'درس اليوم المقترح • ${todayLesson.cefrLevel}',
+                          style: const TextStyle(
+                            color: AppColors.primary,
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        todayLesson.topicNameAr,
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    todayLesson.titleAr,
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    todayLesson.titleEn,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 12.5,
+                      fontFamily: AppTypography.fontLatin,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    todayLesson.summaryAr,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 12,
+                      height: 1.45,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+
+                  // شريط إنجاز جلسة اليوم
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(6),
+                          child: LinearProgressIndicator(
+                            value: dayProgress,
+                            minHeight: 7,
+                            backgroundColor: AppColors.background,
+                            valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        isTodayDone ? '100%' : '25%',
+                        style: const TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+
+                  // خطة اليوم المختصرة
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.background,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        _buildPlanSegment('${todayLesson.vocabulary.length}', 'مفردات'),
+                        _buildPlanSegment('${todayLesson.phrases.length}', 'عبارات'),
+                        _buildPlanSegment('${todayLesson.dialogue.length}', 'حوار'),
+                        _buildPlanSegment('${leitner.dueCards.length}', 'مراجعة'),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: ElevatedButton.icon(
+                      onPressed: () => context.push('/lesson'),
+                      icon: Icon(
+                        isTodayDone ? Icons.replay_rounded : Icons.play_arrow_rounded,
+                        size: 20,
+                      ),
+                      label: Text(
+                        isTodayDone
+                            ? 'مراجعة جلسة اليوم $activeDay'
+                            : 'ابدأ جلسة اليوم $activeDay ($dailyMinutes دقيقة)',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            // 5. توقع المستوى بناءً على الالتزام الحالي
+            _buildForecastCard(onboarding.prediction),
+          ],
+        ),
       ),
     );
-  }
-
-  Widget _hero(BuildContext context, OnboardingState plan, dynamic hobby) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(25), gradient: const LinearGradient(colors: [Color(0xFF203B3D), Color(0xFF1B1E2E)], begin: Alignment.topRight, end: Alignment.bottomLeft), border: Border.all(color: AppColors.primary.withOpacity(.35))),
-      child: Stack(children: [
-        Positioned(left: -16, bottom: -35, child: Icon(Icons.auto_stories_rounded, size: 160, color: AppColors.primary.withOpacity(.08))),
-        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [_pill(Icons.calendar_today_rounded, 'الخطة ${plan.selectedDays} يوماً'), _pill(hobby.hobbyIcon, hobby.hobbyTitleAr)]),
-          const SizedBox(height: 30),
-          const Text('خطوة صغيرة كل يوم\nتصنع فرقاً كبيراً', style: TextStyle(color: AppColors.textPrimary, fontSize: 24, fontWeight: FontWeight.w900, height: 1.18)),
-          const SizedBox(height: 7),
-          const Text('Small steps. Real progress.', style: TextStyle(color: AppColors.textSecondary, fontSize: 12, fontFamily: AppTypography.fontLatin)),
-          const SizedBox(height: 18),
-          Row(children: [Expanded(child: Text('لم تبدأ جلسة اليوم بعد', style: AppTypography.caption)), const Text('جاهز للبدء', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 11))]),
-          const SizedBox(height: 7),
-          ClipRRect(borderRadius: BorderRadius.circular(5), child: const LinearProgressIndicator(value: 0, minHeight: 6, backgroundColor: AppColors.background, valueColor: AlwaysStoppedAnimation(AppColors.primary))),
-          const SizedBox(height: 14),
-          SizedBox(height: 45, child: ElevatedButton.icon(onPressed: () => context.push('/lesson'), icon: const Icon(Icons.play_arrow_rounded), label: const Text('ابدأ جلسة اليوم'))),
-        ]),
-      ]),
-    );
-  }
-
-  Widget _pill(IconData icon, String text) => Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6), decoration: BoxDecoration(color: AppColors.primary.withOpacity(.13), borderRadius: BorderRadius.circular(10)), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(icon, color: AppColors.primary, size: 13), const SizedBox(width: 5), Text(text, style: const TextStyle(color: AppColors.primary, fontSize: 10, fontWeight: FontWeight.bold))]));
-
-  Widget _lessonCard(BuildContext context, OnboardingState plan, dynamic hobby) {
-    return InkWell(onTap: () => context.push('/lesson'), borderRadius: BorderRadius.circular(20), child: Container(padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(20)), child: Row(children: [Container(width: 62, height: 62, decoration: BoxDecoration(color: AppColors.primary.withOpacity(.13), borderRadius: BorderRadius.circular(17)), child: Icon(hobby.hobbyIcon, color: AppColors.primary, size: 30)), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(hobby.unitTitleAr, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.subtitle), const SizedBox(height: 4), Text(hobby.unitTitleEn, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, fontFamily: AppTypography.fontLatin)), const SizedBox(height: 7), Text('${plan.selectedDailyMinutes} دقيقة  •  مفردات وعبارات وحوار', style: const TextStyle(color: AppColors.textSecondary, fontSize: 10))])), const Icon(Icons.arrow_back_ios_rounded, color: AppColors.primary, size: 17)])));
   }
 
   Widget _quickAction(
@@ -81,43 +452,177 @@ class PlanDashboardScreen extends ConsumerWidget {
     String label,
     String route,
   ) {
-    return Expanded(
-      child: InkWell(
-        onTap: () => context.push(route),
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 3),
-          padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 3),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Column(
-            children: [
-              Icon(icon, color: AppColors.primary, size: 22),
-              const SizedBox(height: 7),
-              Text(
-                label,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                ),
+    return InkWell(
+      onTap: () => context.push(route),
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: AppColors.primary, size: 22),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _levelCard(dynamic prediction) => Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(19)), child: Row(children: [_level('المستوى الحالي', prediction.conservativeLevel.code), const Icon(Icons.trending_up_rounded, color: AppColors.primary), _level('الهدف', prediction.targetLevel.code, active: true)]));
+  Widget _buildStatMiniBox({
+    required IconData icon,
+    required String value,
+    required String label,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, color: AppColors.primary, size: 18),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: const TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          Text(
+            label,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 10,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
-  Widget _level(String label, String value, {bool active = false}) => Expanded(child: Column(children: [Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 10)), const SizedBox(height: 5), Text(value, style: TextStyle(color: active ? AppColors.primary : AppColors.textPrimary, fontSize: 24, fontWeight: FontWeight.w900))]));
+  Widget _buildPlanSegment(String count, String label) {
+    return Column(
+      children: [
+        Text(
+          count,
+          style: const TextStyle(
+            color: AppColors.primary,
+            fontSize: 15,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        Text(
+          label,
+          style: const TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: 10.5,
+          ),
+        ),
+      ],
+    );
+  }
 
-  Widget _agenda() => Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(19)), child: Column(children: [_agendaRow(Icons.translate_rounded, 'مفردات جديدة', '8 كلمات', true), _agendaRow(Icons.headphones_rounded, 'استماع قصير', '5 دقائق', false), _agendaRow(Icons.check_circle_outline_rounded, 'اختبار الإتقان', 'بعد الدرس', false)]));
+  Widget _buildForecastCard(dynamic prediction) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.insights_rounded, color: AppColors.primary, size: 18),
+              SizedBox(width: 8),
+              Text(
+                'المسار المتوقع لمستوى CEFR',
+                style: TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _buildPredictionTile(
+                  'محافظ',
+                  prediction.conservativeLevel.code,
+                  AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildPredictionTile(
+                  'التزام يومي',
+                  prediction.optimisticLevel.code,
+                  AppColors.primary,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildPredictionTile(
+                  'هدفك',
+                  prediction.targetLevel.code,
+                  AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 
-  Widget _agendaRow(IconData icon, String title, String meta, bool active) => Padding(padding: const EdgeInsets.symmetric(vertical: 7), child: Row(children: [Icon(icon, color: active ? AppColors.primary : AppColors.textSecondary, size: 21), const SizedBox(width: 11), Expanded(child: Text(title, style: const TextStyle(color: AppColors.textPrimary, fontSize: 12, fontWeight: FontWeight.bold))), Text(meta, style: const TextStyle(color: AppColors.textSecondary, fontSize: 10)), const SizedBox(width: 8), Icon(active ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, color: active ? AppColors.primary : AppColors.textSecondary, size: 18)]));
-
-  Widget _sectionTitle(String ar, String en) => Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(ar, style: AppTypography.subtitle), Text(en, style: const TextStyle(color: AppColors.textSecondary, fontSize: 10, fontFamily: AppTypography.fontLatin))]), const Icon(Icons.arrow_back_ios_rounded, color: AppColors.primary, size: 14)]);
+  Widget _buildPredictionTile(String title, String code, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        children: [
+          Text(
+            title,
+            style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            code,
+            style: TextStyle(
+              color: color,
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              fontFamily: AppTypography.fontLatin,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

@@ -311,3 +311,97 @@ class AppSettingsTable extends Table {
   @override
   Set<Column> get primaryKey => {key};
 }
+
+// 22. جدول جلسات اختبار تحديد المستوى التكيفي (PlacementSessionsTable)
+class PlacementSessionsTable extends Table {
+  TextColumn get id => text()();
+  TextColumn get userId => text().references(UserProfilesTable, #id, onDelete: KeyAction.cascade)();
+  TextColumn get status => text().withDefault(const Constant('in_progress'))(); // not_started, in_progress, completed
+  DateTimeColumn get startedAt => dateTime()();
+  DateTimeColumn get lastSavedAt => dateTime()();
+  DateTimeColumn get completedAt => dateTime().nullable()();
+  IntColumn get currentQuestionIndex => integer().withDefault(const Constant(0))();
+  TextColumn get currentLevelEstimate => text().withDefault(const Constant('A1'))();
+  TextColumn get poolVersion => text().withDefault(const Constant('1.0.0'))();
+  TextColumn get answeredQuestionsJson => text().withDefault(const Constant('[]'))();
+  TextColumn get userAnswersJson => text().withDefault(const Constant('{}'))();
+  IntColumn get selectedOptionIndex => integer().nullable()();
+  TextColumn get finalLevel => text().nullable()();
+  RealColumn get totalScore => real().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+// 23. جدول تفاصيل إجابات أسئلة تحديد المستوى (PlacementAnswersTable)
+class PlacementAnswersTable extends Table {
+  TextColumn get id => text()();
+  TextColumn get sessionId => text().references(PlacementSessionsTable, #id, onDelete: KeyAction.cascade)();
+  TextColumn get questionId => text()();
+  IntColumn get selectedOptionIndex => integer()();
+  BoolColumn get isCorrect => boolean()();
+  DateTimeColumn get answeredAt => dateTime()();
+  TextColumn get skillType => text()();
+  TextColumn get cefrLevel => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+// 24. جدول تقدم الأنشطة اليومية الفردية (DailyActivityProgressTable)
+class DailyActivityProgressTable extends Table {
+  TextColumn get id => text()();
+  TextColumn get userId => text().references(UserProfilesTable, #id, onDelete: KeyAction.cascade)();
+  TextColumn get planId => text().references(StudyPlansTable, #id, onDelete: KeyAction.cascade)();
+  IntColumn get dayNumber => integer()();
+  TextColumn get activityId => text()();
+  TextColumn get activityType => text()(); // lesson, vocab, quiz, review, listening
+  TextColumn get status => text().withDefault(const Constant('not_started'))(); // not_started, in_progress, completed, review, locked
+  DateTimeColumn get startedAt => dateTime()();
+  DateTimeColumn get completedAt => dateTime().nullable()();
+  RealColumn get score => real().withDefault(const Constant(0.0))();
+  RealColumn get masteryScore => real().withDefault(const Constant(0.0))();
+  IntColumn get attemptsCount => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+// 25. جدول تقدم الدروس التفصيلي (LessonProgressTable)
+class LessonProgressTable extends Table {
+  TextColumn get id => text()();
+  TextColumn get userId => text().references(UserProfilesTable, #id, onDelete: KeyAction.cascade)();
+  TextColumn get lessonId => text()();
+  IntColumn get dayNumber => integer()();
+  TextColumn get status => text().withDefault(const Constant('new'))(); // new, in_progress, completed, review, mastered
+  DateTimeColumn get startedAt => dateTime()();
+  DateTimeColumn get completedAt => dateTime().nullable()();
+  RealColumn get score => real().withDefault(const Constant(0.0))();
+  RealColumn get masteryScore => real().withDefault(const Constant(0.0))();
+  IntColumn get attemptsCount => integer().withDefault(const Constant(0))();
+  DateTimeColumn get lastViewedAt => dateTime()();
+  BoolColumn get isNew => boolean().withDefault(const Constant(true))();
+  BoolColumn get isReview => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+// 26. جدول سجل وتكرار ظهور المفردات (VocabularyExposureTable)
+class VocabularyExposureTable extends Table {
+  TextColumn get id => text()();
+  TextColumn get userId => text().references(UserProfilesTable, #id, onDelete: KeyAction.cascade)();
+  TextColumn get vocabularyItemId => text()();
+  DateTimeColumn get firstSeenAt => dateTime()();
+  DateTimeColumn get lastSeenAt => dateTime()();
+  IntColumn get exposureCount => integer().withDefault(const Constant(1))();
+  TextColumn get firstLessonId => text().withDefault(const Constant(''))();
+  TextColumn get lastLessonId => text().withDefault(const Constant(''))();
+  IntColumn get timesCorrect => integer().withDefault(const Constant(0))();
+  IntColumn get timesIncorrect => integer().withDefault(const Constant(0))();
+  TextColumn get status => text().withDefault(const Constant('new'))(); // new, learning, review, mastered
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+

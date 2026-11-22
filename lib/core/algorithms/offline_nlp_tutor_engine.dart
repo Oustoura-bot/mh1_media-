@@ -1,19 +1,18 @@
 /// معالج اللغة الطبيعية المحلي القائم على القواعد (Rule-Based Offline NLP Engine)
-/// يعمل بدون إنترنت 100% لتقديم تصحيحات لغوية وردود تعليمية فورية
-/// ضمن سيناريوهات محادثة تفاعلية مرتبطة بهوايات التطبيق
-/// التطوير بواسطة: mouh ait mbark
-
+/// يعمل بدون إنترنت 100% لتقديم تصحيحات لغوية لطيفة وردود تعليمية فورية
+/// ضمن سيناريوهات الحياة اليومية والهوايات داخل التطبيق.
 class OfflineNlpTutorEngine {
-  /// تحليل مدخلات المستخدم واستخراج القصد والتصحيح النحوي والرد التعليمي
+  /// تحليل مدخلات المستخدم واستخراج القصد والتصحيح النحوي اللطيف وأفضل عبارة مقترحة
   static NlpAnalysisResult processUserInput({
     required String text,
-    required String activeScenarioId, // 'airport', 'hotel', 'tech_review', 'football_tactics', 'general_coach'
+    required String activeScenarioId,
     required int currentTurn,
   }) {
-    final cleanText = text.trim().toLowerCase();
+    final originalText = text.trim();
+    final cleanText = originalText.toLowerCase();
 
-    // 1. فحص الأخطاء النحوية الشائعة (Common Transfer Errors) وتقديم تصحيح لطيف
-    final grammarCorrection = _detectGrammarMistakes(cleanText);
+    // 1. فحص الأخطاء النحوية الشائعة وتقديم تصحيح لطيف
+    final grammarCorrection = _detectGrammarMistakes(originalText);
 
     // 2. تحليل القصد وسياق السيناريو النشط
     final scenarioResponse = _generateScenarioResponse(
@@ -30,75 +29,114 @@ class OfflineNlpTutorEngine {
       correctedSentenceEn: grammarCorrection?.correctedSentenceEn,
       quickSuggestionsEn: scenarioResponse.suggestionsEn,
       encouragementAr: scenarioResponse.encouragementAr,
+      bestPhraseEn: scenarioResponse.bestPhraseEn,
+      bestPhraseAr: scenarioResponse.bestPhraseAr,
     );
   }
 
   /// كاشف الأخطاء النحوية القائم على القواعد (Rule-Based Pattern Matcher)
   static GrammarCorrection? _detectGrammarMistakes(String input) {
-    // خطأ 1: استخدام have للتعبير عن العمر (I have 25 years بدلاً من I am 25)
-    if (RegExp(r'\bi have \d+ years\b').hasMatch(input)) {
+    // خطأ 1: استخدام have للتعبير عن العمر (I have 25 years بدلاً من I am 25 years old)
+    final ageRegex = RegExp(r'\bi have (\d+) years\b', caseSensitive: false);
+    if (ageRegex.hasMatch(input)) {
       return GrammarCorrection(
         correctedSentenceEn: input.replaceAllMapped(
-          RegExp(r'\bi have (\d+) years\b'),
+          ageRegex,
           (m) => 'I am ${m[1]} years old',
         ),
-        explanationAr: 'في الإنجليزية نستخدم فعل الكينونة (am/is/are) للتعبير عن السن وليس فعل الملكية (have).',
+        explanationAr:
+            'في الإنجليزية نستخدم فعل الكينونة (am/is/are) للتعبير عن السن وليس فعل الملكية (have).',
       );
     }
 
-    // خطأ 2: استخدام he don't بدلاً من he doesn't
-    if (RegExp(r'\b(he|she|it) don\'?t\b').hasMatch(input)) {
+    // خطأ 2: استخدام he/she/it don't بدلاً من doesn't
+    final doesntRegex = RegExp(r"\b(he|she|it)\s+don'?t\b", caseSensitive: false);
+    if (doesntRegex.hasMatch(input)) {
       return GrammarCorrection(
-        correctedSentenceEn: input.replaceAll(RegExp(r'\bdon\'?t\b'), "doesn't"),
-        explanationAr: 'مع الضمائر المفردة الغائبة (he, she, it) نستخدم (doesn\'t) في صيغة النفي بالمضارع البسيط.',
+        correctedSentenceEn: input.replaceAllMapped(
+          doesntRegex,
+          (m) => "${m[1]} doesn't",
+        ),
+        explanationAr:
+            "مع الضمائر المفردة الغائبة (he, she, it) نستخدم (doesn't) في صيغة النفي بالمضارع البسيط.",
       );
     }
 
     // خطأ 3: استخدام can to do بدلاً من can do
-    if (RegExp(r'\bcan to \w+\b').hasMatch(input)) {
+    final canToRegex = RegExp(r'\b(can|could|should|must|will)\s+to\s+(\w+)\b', caseSensitive: false);
+    if (canToRegex.hasMatch(input)) {
       return GrammarCorrection(
-        correctedSentenceEn: input.replaceAll(RegExp(r'\bcan to\b'), 'can'),
-        explanationAr: 'الأفعال الناقصة مثل (can/could/should) يأتي بعدها الفعل المجرد مباشرة دون حرف الجر (to).',
+        correctedSentenceEn: input.replaceAllMapped(
+          canToRegex,
+          (m) => '${m[1]} ${m[2]}',
+        ),
+        explanationAr:
+            'الأفعال الناقصة مثل (can/could/should) يأتي بعدها الفعل المجرد مباشرة دون حرف الجر (to).',
       );
     }
 
-    // خطأ 4: i look forward to hear بدلاً من hearing
-    if (RegExp(r'\blook forward to hear\b').hasMatch(input)) {
+    // خطأ 4: look forward to hear بدلاً من hearing
+    final lookForwardRegex = RegExp(r'\blook forward to hear\b', caseSensitive: false);
+    if (lookForwardRegex.hasMatch(input)) {
       return GrammarCorrection(
-        correctedSentenceEn: input.replaceAll('look forward to hear', 'look forward to hearing'),
-        explanationAr: 'التعبير الاصطلاحي (look forward to) يتبعه دائماً اسم أو فعل بصيغة (ing).',
+        correctedSentenceEn: input.replaceAll(lookForwardRegex, 'look forward to hearing'),
+        explanationAr:
+            'التعبير الاصطلاحي (look forward to) يتبعه دائماً اسم أو فعل بصيغة (ing).',
       );
     }
 
     // خطأ 5: I am agree بدلاً من I agree
-    if (RegExp(r'\bi am agree\b').hasMatch(input)) {
+    final agreeRegex = RegExp(r'\bi\s+am\s+agree\b', caseSensitive: false);
+    if (agreeRegex.hasMatch(input)) {
       return GrammarCorrection(
-        correctedSentenceEn: input.replaceAll(RegExp(r'\bi am agree\b'), 'I agree'),
-        explanationAr: 'كلمة agree فعل تام في حد ذاتها، لذا نقول "I agree" مباشرة دون فعل الكينونة am.',
+        correctedSentenceEn: input.replaceAll(agreeRegex, 'I agree'),
+        explanationAr:
+            'كلمة agree فعل تام في حد ذاتها، لذا نقول "I agree" مباشرة دون فعل الكينونة am.',
       );
     }
 
     // خطأ 6: people is بدلاً من people are
-    if (RegExp(r'\bpeople is\b').hasMatch(input)) {
+    final peopleRegex = RegExp(r'\bpeople\s+is\b', caseSensitive: false);
+    if (peopleRegex.hasMatch(input)) {
       return GrammarCorrection(
-        correctedSentenceEn: input.replaceAll(RegExp(r'\bpeople is\b'), 'people are'),
-        explanationAr: 'كلمة people اسم جمع شاذ، لذلك تأخذ فعل الجمع (are) بدلاً من (is).',
+        correctedSentenceEn: input.replaceAll(peopleRegex, 'people are'),
+        explanationAr:
+            'كلمة people اسم جمع، لذلك تأخذ فعل الجمع (are) بدلاً من (is).',
       );
     }
 
     // خطأ 7: informations / advices (جمع أسماء غير معدودة)
-    if (RegExp(r'\b(informations|advices)\b').hasMatch(input)) {
+    final uncountableRegex = RegExp(r'\b(informations|advices)\b', caseSensitive: false);
+    if (uncountableRegex.hasMatch(input)) {
       return GrammarCorrection(
-        correctedSentenceEn: input.replaceAll('informations', 'information').replaceAll('advices', 'advice'),
-        explanationAr: 'الكلمتان information و advice اسمان غير معدودين (Uncountable)، ولا يجمعان بإضافة s.',
+        correctedSentenceEn: input
+            .replaceAll(RegExp(r'\binformations\b', caseSensitive: false), 'information')
+            .replaceAll(RegExp(r'\badvices\b', caseSensitive: false), 'advice'),
+        explanationAr:
+            'الكلمتان information و advice اسمان غير معدودين (Uncountable)، ولا يجمعان بإضافة s.',
       );
     }
 
-    // خطأ 8: he/she go بدلاً من goes
-    if (RegExp(r'\b(he|she) go to\b').hasMatch(input)) {
+    // خطأ 8: he/she/it go بدلاً من goes (يحافظ على الحرف الكبير الأول مثل He)
+    final heGoRegex = RegExp(r'\b(he|she|it)\s+go\b', caseSensitive: false);
+    if (heGoRegex.hasMatch(input)) {
       return GrammarCorrection(
-        correctedSentenceEn: input.replaceAll(RegExp(r'\bgo to\b'), 'goes to'),
-        explanationAr: 'مع الضمائر المفردة الغائبة (He/She) في المضارع البسيط، يضاف es للفعل go.',
+        correctedSentenceEn: input.replaceAllMapped(
+          heGoRegex,
+          (m) => '${m[1]} goes',
+        ),
+        explanationAr:
+            'مع الضمائر المفردة الغائبة (He/She/It) في المضارع البسيط، يأخذ الفعل go اللاحقة es ليصبح goes.',
+      );
+    }
+
+    // خطأ 9: I very like بدلاً من I really like
+    final veryLikeRegex = RegExp(r'\bvery\s+like\b', caseSensitive: false);
+    if (veryLikeRegex.hasMatch(input)) {
+      return GrammarCorrection(
+        correctedSentenceEn: input.replaceAll(veryLikeRegex, 'really like'),
+        explanationAr:
+            'لتقوية الأفعال مثل like نستخدم (really) أو (very much) في نهاية الجملة بدلاً من very قبل الفعل.',
       );
     }
 
@@ -113,27 +151,36 @@ class OfflineNlpTutorEngine {
   }) {
     switch (scenarioId) {
       // ------------------------------------------------------------------
-      // السيناريو 1: في المطار (Airport Check-in & Gate)
+      // 1. السفر والمطار (Airport / Travel)
       // ------------------------------------------------------------------
       case 'airport':
+      case 'travel':
         if (cleanText.contains('passport') || cleanText.contains('ticket') || cleanText.contains('here')) {
-          return _InternalReply(
+          return const _InternalReply(
             intent: 'provide_documents',
-            replyEn: 'Thank you! Your passport is verified. Do you have any luggage to check into the hold?',
-            replyAr: 'شكراً لك! تم التحقق من جواز سفرك. هل لديك أي حقائب ترغب في شحنها داخل باطن الطائرة؟',
-            encouragementAr: 'بداية ممتازة وتواصل واثق!',
+            replyEn:
+                'Thank you! Your passport is verified. Do you have any luggage to check into the hold?',
+            replyAr:
+                'شكراً لك! تم التحقق من جواز سفرك. هل لديك أي حقائب ترغب في شحنها؟',
+            encouragementAr: 'تواصل واضح وبداية ممتازة!',
+            bestPhraseEn: 'I have one suitcase to check in and one carry-on bag.',
+            bestPhraseAr: 'عبارة احترافية لوصف حقائبك عند موظف الطيران.',
             suggestionsEn: [
               'Just this one suitcase, and one carry-on bag.',
               'No luggage, only a small backpack.',
-              'Is my carry-on bag within the weight limit?',
+              'Can I request a window seat, please?',
             ],
           );
         } else if (cleanText.contains('window') || cleanText.contains('aisle') || cleanText.contains('seat')) {
-          return _InternalReply(
+          return const _InternalReply(
             intent: 'seat_request',
-            replyEn: 'Certainly! I have assigned you seat 14A by the window. Here is your boarding pass. Gate 22 opens in 45 minutes.',
-            replyAr: 'بكل سرور! حجزت لك المقعد 14A بجوار النافذة. تفضل بطاقة الصعود. تفتح البوابة 22 بعد 45 دقيقة.',
-            encouragementAr: 'استخدام رائع لطلب التفضيل!',
+            replyEn:
+                'Certainly! I have assigned you seat 14A by the window. Here is your boarding pass. Gate 22 opens in 45 minutes.',
+            replyAr:
+                'بكل سرور! خصصت لك المقعد 14A بجانب النافذة. تفضل بطاقة الصعود. البوابة 22 تفتح خلال 45 دقيقة.',
+            encouragementAr: 'طلب مهذب وصياغة ممتازة!',
+            bestPhraseEn: 'Could you tell me where the security checkpoint is?',
+            bestPhraseAr: 'طريقة مهذبة للسؤال عن موقع التفتيش الأمني.',
             suggestionsEn: [
               'Where is the security check area?',
               'Thank you so much! Have a great day.',
@@ -141,23 +188,31 @@ class OfflineNlpTutorEngine {
             ],
           );
         } else if (cleanText.contains('gate') || cleanText.contains('security') || cleanText.contains('where')) {
-          return _InternalReply(
+          return const _InternalReply(
             intent: 'directions_request',
-            replyEn: 'Security checkpoint is straight ahead on your right. Once through, gate 22 is a two-minute walk.',
-            replyAr: 'نقطة التفتيش الأمني أمامك مباشرة على اليمين. بعد اجتيازها، تبعد البوابة 22 دقيقتين سيراً.',
-            encouragementAr: 'سؤال واضح ومباشر!',
+            replyEn:
+                'Security checkpoint is straight ahead on your right. Once through, gate 22 is a two-minute walk.',
+            replyAr:
+                'نقطة التفتيش الأمني أمامك مباشرة على اليمين. بعد اجتيازها، البوابة 22 على بعد دقيقتين سيراً.',
+            encouragementAr: 'سؤال مباشر ومفيد في المطار!',
+            bestPhraseEn: 'Thank you for your assistance!',
+            bestPhraseAr: 'عبارة شكر أنيقة لموظفي الخدمة.',
             suggestionsEn: [
               'Thank you for your assistance!',
-              'Have a wonderful day.',
               'Is there a coffee shop near the gate?',
+              'What time does boarding start?',
             ],
           );
         }
-        return _InternalReply(
+        return const _InternalReply(
           intent: 'airport_greeting',
-          replyEn: 'Good morning! Welcome to the airline check-in counter. May I please see your passport and booking reference?',
-          replyAr: 'صباح الخير! مرحباً بك في مكتب تسجيل الرحلات. هل يمكنني رؤية جواز سفرك ورمز الحجز؟',
-          encouragementAr: 'أنت في محاكاة واقعية لمطار دولي.',
+          replyEn:
+              'Good morning! Welcome to the airline check-in counter. May I please see your passport and booking reference?',
+          replyAr:
+              'صباح الخير! مرحباً بك في مكتب تسجيل الرحلات. هل يمكنني رؤية جواز سفرك ومرجع الحجز؟',
+          encouragementAr: 'أنت الآن في محاكاة واقعية لمطار دولي.',
+          bestPhraseEn: 'Good morning! Here is my passport and e-ticket.',
+          bestPhraseAr: 'رد طبيعي ومؤدب عند الوصول لمكتب التسجيل.',
           suggestionsEn: [
             'Good morning! Here is my passport and e-ticket.',
             'I would like to check in for my flight to London, please.',
@@ -166,39 +221,49 @@ class OfflineNlpTutorEngine {
         );
 
       // ------------------------------------------------------------------
-      // السيناريو 2: في الفندق (Hotel Reception & Services)
+      // 2. الفندق والإقامة (Hotel Reception)
       // ------------------------------------------------------------------
       case 'hotel':
         if (cleanText.contains('reservation') || cleanText.contains('name') || cleanText.contains('book')) {
-          return _InternalReply(
+          return const _InternalReply(
             intent: 'hotel_booking_found',
-            replyEn: 'Yes, I found your reservation for a deluxe room. Could you please sign the registration card?',
-            replyAr: 'نعم، وجدت حجزك لغرفة ديلوكس. هل يمكنك التوقيع على بطاقة التسجيل من فضلك؟',
-            encouragementAr: 'صياغة ممتازة لتأكيد الحجز.',
+            replyEn:
+                'Yes, I found your reservation for a deluxe room. Could you please sign the registration card?',
+            replyAr:
+                'نعم، وجدت حجزك لغرفة ديلوكس. هل يمكنك التوقيع على بطاقة التسجيل من فضلك؟',
+            encouragementAr: 'صياغة ممتازة لتأكيد الحجز الفندقي.',
+            bestPhraseEn: 'Is breakfast included in my booking?',
+            bestPhraseAr: 'سؤال مهم للتحقق من الخدمات المشمولة في الإقامة.',
             suggestionsEn: [
               'Sure! Is breakfast included in my booking?',
               'What time is check-out tomorrow?',
               'Could I have the Wi-Fi password, please?',
             ],
           );
-        } else if (cleanText.contains('breakfast') || cleanText.contains('food') || cleanText.contains('wifi')) {
-          return _InternalReply(
+        } else if (cleanText.contains('breakfast') || cleanText.contains('wifi') || cleanText.contains('check-out')) {
+          return const _InternalReply(
             intent: 'amenities_inquiry',
-            replyEn: 'Breakfast is complimentary from 7:00 to 10:30 AM in the terrace hall. The Wi-Fi is free with no password.',
-            replyAr: 'الإفطار مجاني من 7:00 حتى 10:30 صباحاً في قاعة التراس. الواي فاي مجاني دون كلمة مرور.',
-            encouragementAr: 'سؤال ضروري في كل فندق!',
+            replyEn:
+                'Breakfast is complimentary from 7:00 to 10:30 AM in the terrace hall. The Wi-Fi password is on your key card folder.',
+            replyAr:
+                'الإفطار مجاني من 7:00 إلى 10:30 صباحاً في قاعة التراس. كلمة مرور الواي فاي مدونة على غلاف بطاقة الغرفة.',
+            encouragementAr: 'سؤال عملي رائع!',
+            bestPhraseEn: 'Thank you for the warm hospitality!',
+            bestPhraseAr: 'عبارة شكر رائعة للاستقبال.',
             suggestionsEn: [
               'What floor is my room on?',
-              'Can you arrange an airport shuttle for tomorrow morning?',
+              'Can you arrange an airport shuttle for tomorrow?',
               'Thank you for the warm hospitality!',
             ],
           );
         }
-        return _InternalReply(
+        return const _InternalReply(
           intent: 'hotel_welcome',
           replyEn: 'Welcome to Grand Plaza Hotel! How may I assist you with your stay today?',
           replyAr: 'أهلاً بك في فندق غراند بلازا! كيف يمكنني مساعدتك في إقامتك اليوم؟',
-          encouragementAr: 'أنت في مكتب الاستقبال الرئيسي.',
+          encouragementAr: 'تدرّب على عبارات حجز الفنادق.',
+          bestPhraseEn: 'Hello! I have a reservation under my name.',
+          bestPhraseAr: 'جملة مباشرة وسهلة عند دخول الفندق.',
           suggestionsEn: [
             'Hello! I have a reservation under the name Tariq.',
             'Do you have any available rooms for two nights?',
@@ -207,76 +272,322 @@ class OfflineNlpTutorEngine {
         );
 
       // ------------------------------------------------------------------
-      // السيناريو 3: مراجعة الكود والبرمجة (Tech Code Review)
+      // 3. المطعم وطلب الطعام (Restaurant / Cooking)
+      // ------------------------------------------------------------------
+      case 'restaurant':
+      case 'cooking':
+        if (cleanText.contains('menu') || cleanText.contains('table') || cleanText.contains('seat')) {
+          return const _InternalReply(
+            intent: 'restaurant_seating',
+            replyEn:
+                'Right this way! Here is a quiet table by the window, and here are your menus. Would you like something to drink first?',
+            replyAr:
+                'تفضل من هنا! هذه طاولة هادئة بجانب النافذة، وتفضل قائمة الطعام. هل تود مشروباً أولاً؟',
+            encouragementAr: 'بداية سلسة جداً في المطعم!',
+            bestPhraseEn: 'Could I have a glass of sparkling water, please?',
+            bestPhraseAr: 'طلب مهذب في المطاعم.',
+            suggestionsEn: [
+              'I would like grilled chicken with rice, please.',
+              'What is the chef’s special today?',
+              'Just still water for now, thank you.',
+            ],
+          );
+        } else if (cleanText.contains('order') ||
+            cleanText.contains('chicken') ||
+            cleanText.contains('special') ||
+            cleanText.contains('bill') ||
+            cleanText.contains('check')) {
+          if (cleanText.contains('bill') || cleanText.contains('check')) {
+            return const _InternalReply(
+              intent: 'request_bill',
+              replyEn: 'Certainly! Here is your bill. You can pay by card or cash whenever you are ready.',
+              replyAr: 'بكل تأكيد! تفضل الفاتورة. يمكنك الدفع بالبطاقة أو نقداً متى شئت.',
+              encouragementAr: 'أنهيت المحادثة في المطعم باحترافية!',
+              bestPhraseEn: 'Could we have the bill, please?',
+              bestPhraseAr: 'الطريقة الأشهر والألطف لطلب الحساب.',
+              suggestionsEn: [
+                'I will pay by credit card, please.',
+                'Everything was delicious, thank you!',
+                'Keep the change.',
+              ],
+            );
+          }
+          return const _InternalReply(
+            intent: 'food_order',
+            replyEn:
+                'Excellent choice! Your order will be ready in about 15 minutes. Do you have any food allergies we should know about?',
+            replyAr:
+                'اختيار ممتاز! سيكون طلبك جاهزاً خلال 15 دقيقة تقريباً. هل لديك أي حساسية تجاه مكونات معينة؟',
+            encouragementAr: 'طلب واضح وصحيح نحوياً!',
+            bestPhraseEn: 'Could we have the bill, please?',
+            bestPhraseAr: 'للطلب عند الانتهاء من الأكل.',
+            suggestionsEn: [
+              'No allergies, thank you.',
+              'Could we have the bill, please?',
+              'Can I have extra sauce on the side?',
+            ],
+          );
+        }
+        return const _InternalReply(
+          intent: 'restaurant_greeting',
+          replyEn: 'Good evening! Welcome to Olive Garden Bistro. A table for one or two?',
+          replyAr: 'مساء الخير! أهلاً بكم في مطعم أوليف غاردن. هل الطاولة لشخص واحد أم لاثنين؟',
+          encouragementAr: 'أنت تتدرب الآن على محادثة مطعم حقيقية.',
+          bestPhraseEn: 'A table for two, please. Could we see the menu?',
+          bestPhraseAr: 'جملة عملية لحجز طاولة وطلب القائمة.',
+          suggestionsEn: [
+            'A table for two, please. Could we see the menu?',
+            'Do you have any vegetarian dishes?',
+            'I would like to order the chef’s special.',
+          ],
+        );
+
+      // ------------------------------------------------------------------
+      // 4. التسوق والمتاجر (Shopping)
+      // ------------------------------------------------------------------
+      case 'shopping':
+        if (cleanText.contains('size') || cleanText.contains('try') || cleanText.contains('fit')) {
+          return const _InternalReply(
+            intent: 'fitting_room',
+            replyEn: 'Of course! We have medium and large in stock. The fitting rooms are right at the back.',
+            replyAr: 'بالطبع! لدينا المقاس المتوسط والكبير متوفران. غرف القياس في نهاية المتجر.',
+            encouragementAr: 'سؤال دقيق ومستخدم يومياً عند التسوق!',
+            bestPhraseEn: 'Does this come in another color?',
+            bestPhraseAr: 'عبارة رائعة للسؤال عن الألوان المتاحة.',
+            suggestionsEn: [
+              'How much does this jacket cost?',
+              'Does this come in dark blue?',
+              'I will take this one, please.',
+            ],
+          );
+        } else if (cleanText.contains('price') || cleanText.contains('much') || cleanText.contains('cost') || cleanText.contains('discount')) {
+          return const _InternalReply(
+            intent: 'price_inquiry',
+            replyEn: 'It is 45 dollars, and today there is a 20% weekend discount at checkout. Would you like to pay by card?',
+            replyAr: 'سعرها 45 دولاراً، واليوم يوجد خصم 20% عند الدفع. هل تفضل الدفع بالبطاقة؟',
+            encouragementAr: 'ممتاز! تعرف الآن كيف تسأل عن السعر والخصم.',
+            bestPhraseEn: 'Could I have a receipt, please?',
+            bestPhraseAr: 'لطلب فاتورة الشراء عند المحاسبة.',
+            suggestionsEn: [
+              'Yes, I will pay by card. Could I have a receipt?',
+              'Can I return it if it does not fit?',
+              'Thank you for your help!',
+            ],
+          );
+        }
+        return const _InternalReply(
+          intent: 'shopping_greeting',
+          replyEn: 'Hello and welcome! Are you looking for anything specific today, or just browsing?',
+          replyAr: 'مرحباً بك! هل تبحث عن شيء محدد اليوم أم تتصفح فقط؟',
+          encouragementAr: 'تدرّب على عبارات التسوق بثقة.',
+          bestPhraseEn: 'I am looking for a jacket in medium size.',
+          bestPhraseAr: 'عبارة واضحة لتحديد المنتج والمقاس.',
+          suggestionsEn: [
+            'I am looking for a casual jacket in medium size.',
+            'Just browsing, thank you!',
+            'How much is this shirt?',
+          ],
+        );
+
+      // ------------------------------------------------------------------
+      // 5. العمل والمقابلات (Business & Work)
+      // ------------------------------------------------------------------
+      case 'business':
+      case 'work':
+        if (cleanText.contains('experience') || cleanText.contains('project') || cleanText.contains('team')) {
+          return const _InternalReply(
+            intent: 'work_experience',
+            replyEn:
+                'Impressive background! How do you usually handle tight deadlines when collaborating with a remote team?',
+            replyAr:
+                'خبرة رائعة! كيف تتعامل عادة مع المواعيد النهائية الضيقة عند العمل مع فريق عن بُعد؟',
+            encouragementAr: 'إجابة مهنية واثقة جداً!',
+            bestPhraseEn: 'I prioritize critical tasks and communicate clearly with my team.',
+            bestPhraseAr: 'صياغة احترافية جداً لمقابلات العمل.',
+            suggestionsEn: [
+              'I prioritize tasks and communicate daily progress.',
+              'I break large goals into clear milestones.',
+              'Could you tell me more about the team culture?',
+            ],
+          );
+        }
+        return const _InternalReply(
+          intent: 'business_greeting',
+          replyEn:
+              'Good morning! Thank you for joining this interview. Could you briefly introduce yourself and your work experience?',
+          replyAr:
+              'صباح الخير! شكراً لحضورك هذه المقابلة. هل يمكنك تقديم نفسك بإيجاز وذكر خبرتك العملية؟',
+          encouragementAr: 'أنت في محاكاة مقابلة عمل باللغة الإنجليزية.',
+          bestPhraseEn: 'I have three years of experience working on mobile applications.',
+          bestPhraseAr: 'صياغة موجزة وقوية للتعريف بخبرتك.',
+          suggestionsEn: [
+            'I have three years of experience leading project teams.',
+            'I enjoy solving practical problems and learning fast.',
+            'What are the key priorities for this role?',
+          ],
+        );
+
+      // ------------------------------------------------------------------
+      // 6. التعارف والحديث اليومي (Introductions)
+      // ------------------------------------------------------------------
+      case 'introductions':
+        if (cleanText.contains('name') || cleanText.contains('from') || cleanText.contains('nice to meet')) {
+          return const _InternalReply(
+            intent: 'intro_response',
+            replyEn: 'Nice to meet you too! What do you enjoy doing in your free time?',
+            replyAr: 'سعيد بلقائك أيضاً! ما الذي تستمتع بفعله في وقت فراغك؟',
+            encouragementAr: 'تفاعل اجتماعي دافئ وطبيعي!',
+            bestPhraseEn: 'In my free time, I enjoy reading and learning English.',
+            bestPhraseAr: 'جملة ممتازة للتحدث عن الهوايات.',
+            suggestionsEn: [
+              'In my free time, I enjoy watching football and traveling.',
+              'I work in technology and love learning new skills.',
+              'How long have you lived in this city?',
+            ],
+          );
+        }
+        return const _InternalReply(
+          intent: 'intro_greeting',
+          replyEn: 'Hi there! I do not think we have met before. What is your name and where are you from?',
+          replyAr: 'أهلاً! لا أعتقد أننا التقينا من قبل. ما اسمك ومن أين أنت؟',
+          encouragementAr: 'التعارف هو أول مفتاح للثقة في التحدث.',
+          bestPhraseEn: 'Nice to meet you! My name is Tariq, and I am from Morocco.',
+          bestPhraseAr: 'عبارة كلاسيكية رائعة لبداية أي تعارف.',
+          suggestionsEn: [
+            'Nice to meet you! My name is Tariq.',
+            'I am from Casablanca. What do you do for a living?',
+            'I am practicing my English conversation skills.',
+          ],
+        );
+
+      // ------------------------------------------------------------------
+      // 7. السؤال عن الاتجاهات (Directions)
+      // ------------------------------------------------------------------
+      case 'directions':
+        if (cleanText.contains('station') || cleanText.contains('museum') || cleanText.contains('far') || cleanText.contains('walk')) {
+          return const _InternalReply(
+            intent: 'give_directions',
+            replyEn:
+                'Go straight for two blocks, then turn left at the traffic lights. The station will be right across the street.',
+            replyAr:
+                'سر للأمام لمسافة شارعين، ثم انعطف يساراً عند إشارة المرور. ستجد المحطة مباشرة في الجهة المقابلة.',
+            encouragementAr: 'سؤال واضح ودقيق!',
+            bestPhraseEn: 'How many minutes does it take on foot?',
+            bestPhraseAr: 'للاستفسار عن وقت المشي المطلوب.',
+            suggestionsEn: [
+              'How long does it take to walk there?',
+              'Got it! Turn left at the lights. Thank you!',
+              'Is there a bus stop nearby?',
+            ],
+          );
+        }
+        return const _InternalReply(
+          intent: 'directions_greeting',
+          replyEn: 'Sure, I know this neighborhood well! Where are you trying to get to?',
+          replyAr: 'بالتأكيد، أعرف هذا الحي جيداً! إلى أين تحاول الوصول؟',
+          encouragementAr: 'تدرب على فهم ووصف الاتجاهات في الشارع.',
+          bestPhraseEn: 'Excuse me, could you tell me the way to the train station?',
+          bestPhraseAr: 'أكثر عبارة استخداماً للسؤال عن الطريق بأدب.',
+          suggestionsEn: [
+            'Excuse me, where is the nearest train station?',
+            'How far is the National Museum from here?',
+            'Can I walk there or should I take a bus?',
+          ],
+        );
+
+      // ------------------------------------------------------------------
+      // 8. مراجعة الكود والبرمجة (Tech Code Review)
       // ------------------------------------------------------------------
       case 'tech_review':
+      case 'technology':
         if (cleanText.contains('bug') || cleanText.contains('null') || cleanText.contains('fix') || cleanText.contains('error')) {
-          return _InternalReply(
+          return const _InternalReply(
             intent: 'bug_discussion',
-            replyEn: 'Good catch! Adding a null check prevented a runtime crash. Did you also add a unit test for this case?',
-            replyAr: 'ملاحظة ممتازة! إضافة فحص القيمة الفارغة منعت انهيار البرنامج. هل أضفت أيضاً اختبار وحدة لهذه الحالة؟',
+            replyEn:
+                'Good catch! Adding a null check prevented a runtime crash. Did you also add a unit test for this case?',
+            replyAr:
+                'ملاحظة ممتازة! إضافة فحص القيمة الفارغة منعت انهيار البرنامج. هل أضفت أيضاً اختبار وحدة لهذه الحالة؟',
             encouragementAr: 'مصطلحات هندسية رفيعة!',
+            bestPhraseEn: 'Yes, all unit tests passed without regressions.',
+            bestPhraseAr: 'عبارة احترافية لتأكيد اجتياز الاختبارات.',
             suggestionsEn: [
-              'Yes, all unit tests passed with 100% code coverage.',
-              'I pushed the commit and created a pull request.',
-              'What do you think about refactoring this function?',
+              'Yes, all unit tests passed cleanly.',
+              'I refactored the asynchronous cache logic.',
+              'What do you think about simplifying this method?',
             ],
           );
         }
-        return _InternalReply(
+        return const _InternalReply(
           intent: 'tech_greeting',
-          replyEn: 'Hey there! I just reviewed your latest pull request on GitHub. Would you like to discuss the API architecture?',
-          replyAr: 'مرحباً! لقد راجعت للتو طلب السحب الأخير الخاص بك على غيت هاب. هل ترغب بمناقشة معمارية الـ API؟',
+          replyEn:
+              'Hey there! I just reviewed your latest pull request. Would you like to discuss the offline database architecture?',
+          replyAr:
+              'مرحباً! راجعت للتو طلب التعديل الأخير. هل تود مناقشة معمارية قاعدة البيانات المحلية؟',
           encouragementAr: 'حوار واقعي بين مهندسي برمجيات.',
+          bestPhraseEn: 'I fixed the concurrency bug and added offline caching.',
+          bestPhraseAr: 'جملة تقنية واضحة لوصف إصلاح الكود.',
           suggestionsEn: [
-            'Yes, I refactored the database query to reduce latency.',
-            'Did you notice any syntax errors in the controller?',
-            'The CI/CD pipeline deployed the changes to staging.',
+            'Yes, I fixed the bug with a safe lock transaction.',
+            'Did you notice any issues in the controller?',
+            'Let us write a unit test for edge cases.',
           ],
         );
 
       // ------------------------------------------------------------------
-      // السيناريو 4: تكتيك كرة القدم (Football Tactics)
+      // 9. تكتيك كرة القدم (Football Tactics)
       // ------------------------------------------------------------------
       case 'football_tactics':
+      case 'football':
         if (cleanText.contains('press') || cleanText.contains('counter') || cleanText.contains('space') || cleanText.contains('goal')) {
-          return _InternalReply(
+          return const _InternalReply(
             intent: 'tactical_discussion',
-            replyEn: 'Spot on! If we maintain high pressing, we will force their center-backs into costly turnovers.',
-            replyAr: 'أصبت كبد الحقيقة! إذا واصلنا الضغط العالي سنجبر قلبي دفاعهم على ارتكاب أخطاء وفقدان الاستحواذ.',
+            replyEn:
+                'Spot on! If we maintain high pressing, we will force their center-backs into costly turnovers.',
+            replyAr:
+                'تحليل دقيق! إذا واصلنا الضغط العالي سنجبر قلبي دفاعهم على ارتكاب أخطاء وفقدان الاستحواذ.',
             encouragementAr: 'تحليل تكتيكي كروي دقيق!',
+            bestPhraseEn: 'We should exploit the space behind their high line.',
+            bestPhraseAr: 'عبارة تكتيكية رائعة لوصف استغلال المساحات.',
             suggestionsEn: [
-              'We should exploit the space behind their high defensive line.',
-              'Our striker scored an absolute screamer in the top corner!',
-              'Let us keep a clean sheet and secure the three points.',
+              'We should exploit the space behind their defensive line.',
+              'Let us keep a clean sheet and win the three points.',
+              'Our midfield needs to control the tempo.',
             ],
           );
         }
-        return _InternalReply(
+        return const _InternalReply(
           intent: 'football_briefing',
-          replyEn: 'Coach here! Halftime tactical briefing: we are dominating possession, but need sharper finishing. What is your take?',
-          replyAr: 'المدرب معك! توجيهات تكتيكية بين الشوطين: نحن نسيطر على الاستحواذ لكن نحتاج إنهاءً أدق للهجمات. ما رأيك؟',
-          encouragementAr: 'أنت في غرفة الملابس التكتيكية.',
+          replyEn:
+              'Coach here! Halftime tactical briefing: we dominate possession, but need sharper finishing. What is your take?',
+          replyAr:
+              'المدرب معك! توجيهات بين الشوطين: نحن نسيطر على الاستحواذ لكن نحتاج إنهاءً أدق. ما رأيك؟',
+          encouragementAr: 'أنت في نقاش تكتيكي بالإنجليزية.',
+          bestPhraseEn: 'We need to press higher and launch quick counter-attacks.',
+          bestPhraseAr: 'جملة واضحة لطلب الضغط والمرتدات.',
           suggestionsEn: [
-            'We need to increase our counter-pressing on their midfield.',
-            'Their full-back is tired, so let us attack the left flank.',
-            'Let us bring on a substitute striker for more speed.',
+            'We need to increase our counter-pressing on midfield.',
+            'Let us attack the space on the left flank.',
+            'Let us bring on a fast striker.',
           ],
         );
 
       // ------------------------------------------------------------------
-      // السيناريو 5: المدرب اللغوي العام (General English Coach)
+      // 10. المدرب العام (General Coach)
       // ------------------------------------------------------------------
       default:
-        return _InternalReply(
+        return const _InternalReply(
           intent: 'coach_conversation',
-          replyEn: 'Hello! I am your offline language practice partner. Tell me about your day or ask me about any English phrase.',
-          replyAr: 'مرحباً! أنا شريكك المحلي لممارسة الإنجليزية دون إنترنت. أخبرني عن يومك أو اسألني عن أي عبارة ترغب بإتقانها.',
-          encouragementAr: 'المحادثة الحرة تبني الطلاقة والجرأة.',
+          replyEn:
+              'Hello! I am your offline language practice partner. Tell me about your day or ask me about any English phrase.',
+          replyAr:
+              'مرحباً! أنا شريكك المحلي لممارسة الإنجليزية دون إنترنت. أخبرني عن يومك أو اسألني عن أي عبارة ترغب بإتقانها.',
+          encouragementAr: 'المحادثة اليومية تبني الطلاقة والثقة.',
+          bestPhraseEn: 'Could you help me practice a natural daily conversation?',
+          bestPhraseAr: 'طلب لطيف لبدء التدريب اليومي.',
           suggestionsEn: [
             'How can I improve my English speaking confidence?',
             'What is the difference between "arrive in" and "arrive at"?',
-            'Could we practice ordering food at an English café?',
+            'Could we practice ordering food at a café?',
           ],
         );
     }
@@ -291,6 +602,8 @@ class NlpAnalysisResult {
   final String? correctedSentenceEn;
   final List<String> quickSuggestionsEn;
   final String encouragementAr;
+  final String? bestPhraseEn;
+  final String? bestPhraseAr;
 
   const NlpAnalysisResult({
     required this.responseTextEn,
@@ -300,6 +613,8 @@ class NlpAnalysisResult {
     this.correctedSentenceEn,
     required this.quickSuggestionsEn,
     required this.encouragementAr,
+    this.bestPhraseEn,
+    this.bestPhraseAr,
   });
 }
 
@@ -318,6 +633,8 @@ class _InternalReply {
   final String replyEn;
   final String replyAr;
   final String encouragementAr;
+  final String? bestPhraseEn;
+  final String? bestPhraseAr;
   final List<String> suggestionsEn;
 
   const _InternalReply({
@@ -325,6 +642,8 @@ class _InternalReply {
     required this.replyEn,
     required this.replyAr,
     required this.encouragementAr,
+    this.bestPhraseEn,
+    this.bestPhraseAr,
     required this.suggestionsEn,
   });
 }

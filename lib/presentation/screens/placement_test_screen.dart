@@ -36,7 +36,7 @@ class PlacementTestScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: BeOutSubPageAppBar(
+      appBar: AppBar(
         title: const Text('اختبار تحديد المستوى التكيفي'),
         leading: IconButton(
           icon: const Icon(Icons.close_rounded, color: AppColors.textWhite),
@@ -56,10 +56,10 @@ class PlacementTestScreen extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'السؤال $currentNumber من ~$totalQuestionsEstimate',
+                    'السؤال $currentNumber من 12 (جلسة تكيفية من بنك 30 سؤالاً)',
                     style: const TextStyle(
                       color: AppColors.textWhite,
-                      fontSize: 12,
+                      fontSize: 11,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -93,7 +93,81 @@ class PlacementTestScreen extends ConsumerWidget {
                   valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primaryTurquoise),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
+
+              // بانر استئناف التقدم المحفوظ إذا وجد
+              if (session.hasSavedProgress) ...[
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppColors.primaryTurquoise.withOpacity(0.5)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Row(
+                        children: [
+                          Icon(Icons.history_rounded, color: AppColors.primaryTurquoise, size: 20),
+                          SizedBox(width: 8),
+                          Text(
+                            'لديك تقدم سابق محفوظ في هذا الاختبار',
+                            style: TextStyle(
+                              color: AppColors.textWhite,
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'تم حفظ إجاباتك السابقة تلقائياً في ذاكرة هاتفك. هل تود المتابعة من حيث توقفت؟',
+                        style: TextStyle(color: AppColors.textMuted, fontSize: 11),
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primaryTurquoise,
+                                foregroundColor: const Color(0xFF0B0F19),
+                                elevation: 0,
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              ),
+                              onPressed: () => notifier.resumeSavedQuiz(),
+                              child: const Text(
+                                'استئناف الاختبار',
+                                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: OutlinedButton(
+                              style: OutlinedButton.styleFrom(
+                                side: const BorderSide(color: AppColors.border),
+                                foregroundColor: AppColors.textMuted,
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              ),
+                              onPressed: () => notifier.resetQuiz(),
+                              child: const Text(
+                                'البدء من جديد',
+                                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
 
               // كارت السؤال التكيفي
               Expanded(

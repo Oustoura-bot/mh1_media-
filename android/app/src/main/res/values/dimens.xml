@@ -1,29 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- شبكة التباعد الأساسية 8dp Grid -->
+    <!-- شبكة التباعد 8dp -->
     <dimen name="spacing_8">8dp</dimen>
     <dimen name="spacing_16">16dp</dimen>
     <dimen name="spacing_24">24dp</dimen>
     <dimen name="spacing_32">32dp</dimen>
 
-    <!-- الأشكال ونصف القطر (Corner Radii) -->
+    <!-- الزوايا الدائرية 16-20dp -->
     <dimen name="radius_input">16dp</dimen>
-    <dimen name="radius_card">20dp</dimen>
-    <dimen name="radius_button">20dp</dimen>
+    <dimen name="radius_card">18dp</dimen>
+    <dimen name="radius_button">18dp</dimen>
     <dimen name="radius_dialog">20dp</dimen>
 
-    <!-- الظلال والارتفاعات (Elevation = 0) -->
+    <!-- بدون ظلال ثقيلة -->
     <dimen name="elevation_none">0dp</dimen>
 
-    <!-- مساحة اللمس الأدنى Touch Target -->
+    <!-- مساحة اللمس الأدنى -->
     <dimen name="min_touch_target">48dp</dimen>
 
-    <!-- شريط التنقل السفلي Bottom Navigation -->
-    <dimen name="bottom_nav_height">72dp</dimen>
-    <dimen name="bottom_nav_icon_size">28dp</dimen>
+    <!-- شريط التنقل السفلي -->
+    <dimen name="bottom_nav_height">70dp</dimen>
+    <dimen name="bottom_nav_icon_size">26dp</dimen>
     <dimen name="appbar_icon_size">24dp</dimen>
 
-    <!-- أحجام النصوص الثابتة Typography Scale -->
+    <!-- أحجام النصوص -->
     <dimen name="text_size_title">20sp</dimen>
     <dimen name="text_size_subtitle">16sp</dimen>
     <dimen name="text_size_body">14sp</dimen>

@@ -1,30 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- الألوان الأساسية المعتمدة لنظام التصميم الداكن -->
-    <!-- الخلفية لجميع الشاشات -->
-    <color name="bg_screen">#12141F</color>
-    <color name="launch_background">#12141F</color>
+    <!-- نظام الألوان الداكن الموحد للتطبيق -->
+    <color name="bg_screen">#131521</color>
+    <color name="launch_background">#131521</color>
 
-    <!-- الأسطح والبطاقات والنوافذ المنبثقة -->
-    <color name="surface_card">#1B1E2E</color>
+    <!-- البطاقات والأسطح -->
+    <color name="surface_card">#222530</color>
 
-    <!-- اللون الرئيسي واللكنة (الأيقونة والنص النشط، الأزرار، العناصر المحددة، المؤشرات، والشعار) -->
-    <color name="color_primary">#00E0B0</color>
-    <color name="color_accent">#00E0B0</color>
-    <color name="icon_background">#00E0B0</color>
+    <!-- اللون الأساسي الفيروزي -->
+    <color name="color_primary">#46D9BD</color>
+    <color name="color_accent">#46D9BD</color>
+    <color name="icon_background">#131521</color>
 
-    <!-- النص الأساسي والأيقونات غير النشطة -->
+    <!-- النصوص -->
     <color name="text_primary">#FFFFFF</color>
     <color name="icon_inactive">#FFFFFF</color>
-
-    <!-- النص الثانوي -->
     <color name="text_secondary">#9AA0B4</color>
 
-    <!-- التنبيهات والأخطاء وشارة المباشر فقط -->
+    <!-- التنبيهات والأخطاء -->
     <color name="color_alert">#FF3B3B</color>
     <color name="color_error">#FF3B3B</color>
     <color name="color_live_badge">#FF3B3B</color>
 
-    <!-- لون شفاف للمؤشرات النشطة بدون خلفية بيضاوية -->
     <color name="transparent">#00000000</color>
 </resources>

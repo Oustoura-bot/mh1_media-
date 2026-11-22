@@ -2,350 +2,367 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
+import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
+import '../../data/repositories/user_session_repository.dart';
+import '../../domain/models/progress_models.dart';
+import '../providers/leitner_provider.dart';
 import '../providers/navigation_provider.dart';
+import '../providers/session_provider.dart';
 import '../widgets/custom_bottom_nav.dart';
 import '../widgets/custom_modal_dialog.dart';
+import '../widgets/custom_top_bar.dart';
 import 'plan_dashboard_screen.dart';
 
 /// الشاشة الهيكلية الرئيسية (Shell Screen)
-class MainShellScreen extends ConsumerWidget {
+/// تحافظ على حالة التبويبات الخمسة عبر IndexedStack وتعرض بيانات حقيقية ديناميكية
+class MainShellScreen extends ConsumerStatefulWidget {
   const MainShellScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MainShellScreen> createState() => _MainShellScreenState();
+}
+
+class _MainShellScreenState extends ConsumerState<MainShellScreen> {
+  final UserSessionRepository _sessionRepo = UserSessionRepository();
+  UserLearningState? _learningState;
+  String _selectedLessonsTopic = 'all';
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshLocalStats();
+  }
+
+  Future<void> _refreshLocalStats() async {
+    final state = await _sessionRepo.getUserLearningState();
+    if (!mounted) return;
+    setState(() {
+      _learningState = state;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final activeTab = ref.watch(activeTabProvider);
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: BeOutTopAppBar(
-        onMenuTap: () {
-          _showOfflineInfoDialog(context);
-        },
-        onRefreshTap: () {
+      appBar: CustomTopBar(
+        onMenuPressed: () => _showQuickMenuDialog(context),
+        onRefreshPressed: () async {
+          await _refreshLocalStats();
+          if (!context.mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('تم تحديث إحصائيات المراجعة والتقدم المحلي'),
+              content: Text('تم تحديث بيانات الخطة والتقدم المحلي'),
               duration: Duration(seconds: 1),
             ),
           );
         },
       ),
-      body: _buildTabContent(context, activeTab),
+      body: IndexedStack(
+        index: activeTab.index,
+        children: [
+          const PlanDashboardScreen(),
+          _buildLessonsTab(context),
+          _buildSpacedReviewTab(context),
+          _buildTutorTab(context),
+          _buildStatsTab(context),
+        ],
+      ),
       bottomNavigationBar: CustomBottomNav(
         currentTab: activeTab,
         onTabSelected: (tab) {
           ref.read(activeTabProvider.notifier).state = tab;
+          if (tab == MainTab.stats || tab == MainTab.lessons) {
+            _refreshLocalStats();
+          }
         },
       ),
     );
   }
 
-  Widget _buildTabContent(BuildContext context, MainTab tab) {
-    switch (tab) {
-      case MainTab.plan:
-        return const PlanDashboardScreen();
-      case MainTab.lessons:
-        return _buildLessonsTab(context);
-      case MainTab.review:
-        return _buildSpacedReviewTab(context);
-      case MainTab.tutor:
-        return _buildTutorTab(context);
-      case MainTab.stats:
-        return _buildStatsTab(context);
-    }
-  }
-
-  /// تبويب الدروس والوحدات التعليمية
+  /// تبويب الدروس والوحدات التعليمية الديناميكي
   Widget _buildLessonsTab(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(20),
-      children: [
-        const Text(
-          'مسار الدروس التأسيسية (CEFR A1)',
-          style: TextStyle(
-            color: AppColors.textWhite,
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 4),
-        const Text(
-          'دروس تفاعلية تعمل دون اتصال بالكامل ومخصصة في سياق اهتماماتك (اضغط للبدء)',
-          style: TextStyle(
-            color: AppColors.textMuted,
-            fontSize: 12,
-          ),
-        ),
-        const SizedBox(height: 16),
+    final lessons = _selectedLessonsTopic == 'all'
+        ? ComprehensiveCurriculumData.allLessons
+        : ComprehensiveCurriculumData.getLessonsByTopic(_selectedLessonsTopic);
+    final completedDays = _learningState?.completedDayNumbers ?? const [];
 
-        _buildLessonCard(
-          context: context,
-          titleAr: 'الوحدة 1: في المطار وإنهاء إجراءات السفر',
-          titleEn: 'Unit 1: At the Airport & Check-in',
-          level: 'A1',
-          timeMinutes: 15,
-          vocabCount: 8,
-          isCompleted: false,
-          isActive: true,
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 14, 18, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'مسار الدروس اليومية',
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => context.push('/vocabulary'),
+                    icon: const Icon(Icons.menu_book_rounded, size: 16, color: AppColors.primary),
+                    label: const Text(
+                      'المفردات',
+                      style: TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    _buildTopicFilterChip('all', 'الكل'),
+                    const SizedBox(width: 6),
+                    ...ComprehensiveCurriculumData.topics.map(
+                      (t) => Padding(
+                        padding: const EdgeInsets.only(left: 6),
+                        child: _buildTopicFilterChip(t['key']!, t['nameAr']!),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: 12),
-        _buildLessonCard(
-          context: context,
-          titleAr: 'الوحدة 2: في الفندق وحجز الغرفة',
-          titleEn: 'Unit 2: At the Hotel & Room Reservation',
-          level: 'A1',
-          timeMinutes: 15,
-          vocabCount: 8,
-          isCompleted: false,
-          isActive: false,
-        ),
-        const SizedBox(height: 12),
-        _buildLessonCard(
-          context: context,
-          titleAr: 'الوحدة 3: التوجيهات والتنقل في المدينة',
-          titleEn: 'Unit 3: Directions & Getting Around the City',
-          level: 'A1',
-          timeMinutes: 15,
-          vocabCount: 8,
-          isCompleted: false,
-          isActive: false,
+        Expanded(
+          child: ListView.separated(
+            padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),
+            itemCount: lessons.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 10),
+            itemBuilder: (context, index) {
+              final lesson = lessons[index];
+              final isCompleted = completedDays.contains(lesson.lessonNumber);
+              final isCurrent = (_learningState?.currentActiveDay ?? 1) == lesson.lessonNumber;
+
+              return InkWell(
+                onTap: () => context.push('/lesson'),
+                borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+                    border: Border.all(
+                      color: isCurrent ? AppColors.primary : AppColors.border,
+                      width: isCurrent ? 1.5 : 1,
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: AppColors.primaryTurquoiseGlow,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              '${lesson.cefrLevel} • ${lesson.topicNameAr}',
+                              style: const TextStyle(
+                                color: AppColors.primary,
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          Icon(
+                            isCompleted
+                                ? Icons.check_circle_rounded
+                                : Icons.play_circle_fill_rounded,
+                            color: AppColors.primary,
+                            size: 24,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        lesson.titleAr,
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        lesson.titleEn,
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 12,
+                          fontFamily: AppTypography.fontLatin,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        '${lesson.vocabulary.length} مفردات • ${lesson.phrases.length} عبارات • حوار ${lesson.dialogue.length} أسطر',
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
         ),
       ],
     );
   }
 
-  Widget _buildLessonCard({
-    required BuildContext context,
-    required String titleAr,
-    required String titleEn,
-    required String level,
-    required int timeMinutes,
-    required int vocabCount,
-    required bool isCompleted,
-    required bool isActive,
-  }) {
+  Widget _buildTopicFilterChip(String key, String label) {
+    final isSelected = _selectedLessonsTopic == key;
     return InkWell(
-      onTap: () {
-        context.push('/lesson');
-      },
-      borderRadius: BorderRadius.circular(20),
+      onTap: () => setState(() => _selectedLessonsTopic = key),
+      borderRadius: BorderRadius.circular(14),
       child: Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: isActive ? const Color(0xFF142436) : AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: isActive ? AppColors.primaryTurquoise : AppColors.border,
-          width: isActive ? 1.5 : 1,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: isSelected ? AppColors.primary : AppColors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: isSelected ? AppColors.primary : AppColors.border),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: isSelected ? AppColors.background : AppColors.textPrimary,
+            fontSize: 11.5,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                decoration: BoxDecoration(
-                  color: AppColors.primaryTurquoiseGlow,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  'المستوى $level',
-                  style: const TextStyle(
-                    color: AppColors.primaryTurquoise,
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              Row(
-                children: [
-                  const Icon(Icons.timer_outlined, color: AppColors.textMuted, size: 14),
-                  const SizedBox(width: 4),
-                  Text(
-                    '$timeMinutes دقيقة',
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(
-            titleAr,
-            style: const TextStyle(
-              color: AppColors.textWhite,
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            titleEn,
-            style: const TextStyle(
-              color: AppColors.textMuted,
-              fontSize: 12,
-              fontFamily: 'Roboto',
-            ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                '$vocabCount مفردات • 5 عبارات • حوار صوتي',
-                style: const TextStyle(color: AppColors.textSubtle, fontSize: 11),
-              ),
-              if (isActive)
-                const Icon(Icons.play_circle_fill_rounded, color: AppColors.primaryTurquoise, size: 28)
-              else
-                const Icon(Icons.lock_outline_rounded, color: AppColors.textSubtle, size: 20),
-            ],
-          ),
-        ],
-      ),
-    ),
     );
   }
 
-  /// تبويب المراجعة المتباعدة (نظام لايتنر)
+  /// تبويب المراجعة المتباعدة المتصل بمحرك لايتنر الحقيقي
   Widget _buildSpacedReviewTab(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(20),
+    final leitnerState = ref.watch(leitnerProvider);
+    final dueCards = leitnerState.dueCards;
+    final boxCounts = leitnerState.boxCounts;
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Text(
-            'مراجعة الكلمات المتباعدة (نظام لايتنر)',
+            'المراجعة المتباعدة (نظام لايتنر)',
             style: TextStyle(
-              color: AppColors.textWhite,
+              color: AppColors.textPrimary,
               fontSize: 18,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w800,
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
-            'تعود الكلمات الصعبة في سياقات مختلفة، وتزداد الفواصل للكلمات المتقنة.',
-            style: TextStyle(
-              color: AppColors.textMuted,
-              fontSize: 12,
-            ),
+          Text(
+            'بطاقات مستحقة اليوم: ${dueCards.length} • إتقان طويل المدى: ${leitnerState.longTermMasteryPercentage.toStringAsFixed(0)}%',
+            style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
 
-          // بطاقة الكلمة المستحقة
+          // صناديق لايتنر الخمسة الحقيقية
+          Row(
+            children: List.generate(5, (i) {
+              final box = i + 1;
+              final count = boxCounts[box] ?? 0;
+              return Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          '$count',
+                          style: const TextStyle(
+                            color: AppColors.primary,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'صندوق $box',
+                          style: const TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }),
+          ),
+          const SizedBox(height: 18),
+
           Container(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               color: AppColors.surface,
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(AppDimens.radiusCard),
               border: Border.all(color: AppColors.borderTurquoise),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.primaryTurquoise.withOpacity(0.08),
-                  blurRadius: 30,
-                ),
-              ],
             ),
             child: Column(
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryTurquoiseGlow,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Text(
-                        'الصندوق 2 • مراجعة بعد 3 أيام',
-                        style: TextStyle(color: AppColors.primaryTurquoise, fontSize: 11, fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                    const Icon(Icons.volume_up_rounded, color: AppColors.primaryTurquoise, size: 22),
-                  ],
+                Icon(
+                  dueCards.isEmpty ? Icons.verified_rounded : Icons.style_rounded,
+                  color: AppColors.primary,
+                  size: 46,
                 ),
-                const SizedBox(height: 24),
-                const Text(
-                  'Passport',
-                  style: TextStyle(
-                    color: AppColors.textWhite,
-                    fontSize: 28,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 1,
+                const SizedBox(height: 12),
+                Text(
+                  dueCards.isEmpty
+                      ? 'أنهيت مراجعة جميع البطاقات المستحقة اليوم!'
+                      : 'لديك ${dueCards.length} بطاقة جاهزة للمراجعة السياقية',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 4),
-                const Text(
-                  '/ˈpɑːspɔːt/',
-                  style: TextStyle(color: AppColors.textMuted, fontSize: 13, fontFamily: 'Roboto'),
+                const SizedBox(height: 6),
+                Text(
+                  dueCards.isEmpty
+                      ? 'جميع كلماتك موزعة على الصناديق وفق منحنى إبينغهاوس. يمكنك استعراض الصناديق أو بدء درس جديد.'
+                      : 'تُقيّم الكلمات عبر الصناديق الخمسة وتعود الكلمات الصعبة للمراجعة المكثفة تلقائياً.',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 12, height: 1.5),
                 ),
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppColors.background,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: const Text(
-                    '"Could you please show me your passport and boarding pass?"',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: AppColors.textWhite, fontSize: 12, fontStyle: FontStyle.italic),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: Color(0xFFEF4444)),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                        ),
-                        onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('تمت إعادة الكلمة إلى الصندوق 1 للمراجعة غداً'), duration: Duration(seconds: 1)),
-                          );
-                        },
-                        child: const Text('لم أتذكرها', style: TextStyle(color: Color(0xFFEF4444), fontSize: 11, fontWeight: FontWeight.bold)),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primaryTurquoise,
-                          foregroundColor: const Color(0xFF0B0F19),
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                        ),
-                        onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('ممتاز! تم ترقية الكلمة إلى الصندوق 3'), duration: Duration(seconds: 1)),
-                          );
-                        },
-                        child: const Text('تذكرتها بسهولة', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 18),
                 SizedBox(
                   width: double.infinity,
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: AppColors.primaryTurquoise),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
+                  height: 48,
+                  child: ElevatedButton.icon(
                     onPressed: () => context.push('/spaced-repetition'),
-                    icon: const Icon(Icons.style_rounded, color: AppColors.primaryTurquoise, size: 18),
-                    label: const Text('فتح واجهة لايتنر الكاملة والملعب ثلاثي الأبعاد', style: TextStyle(color: AppColors.primaryTurquoise, fontSize: 12, fontWeight: FontWeight.bold)),
+                    icon: const Icon(Icons.play_arrow_rounded),
+                    label: Text(
+                      dueCards.isEmpty ? 'استعراض الصناديق الخمسة' : 'بدء جلسة المراجعة الآن',
+                    ),
                   ),
                 ),
               ],
@@ -356,51 +373,81 @@ class MainShellScreen extends ConsumerWidget {
     );
   }
 
-  /// تبويب المعلم الذكي (محادثات وسيناريوهات محددة مسبقاً تعمل دون إنترنت)
+  /// تبويب المساعد الذكي أوفلاين (جميع السيناريوهات الواقعية)
   Widget _buildTutorTab(BuildContext context) {
+    final scenarios = [
+      {
+        'id': 'travel',
+        'titleAr': 'المطار وإجراءات السفر',
+        'titleEn': 'Airport Check-in & Gate',
+        'icon': Icons.flight_takeoff_rounded,
+      },
+      {
+        'id': 'hotel',
+        'titleAr': 'الفندق والاستقبال',
+        'titleEn': 'Hotel Reception & Room Service',
+        'icon': Icons.hotel_rounded,
+      },
+      {
+        'id': 'cooking',
+        'titleAr': 'المطعم وطلب الطعام',
+        'titleEn': 'Ordering Food at a Restaurant',
+        'icon': Icons.restaurant_rounded,
+      },
+      {
+        'id': 'shopping',
+        'titleAr': 'المتجر والتسوق',
+        'titleEn': 'Shopping & Asking Prices',
+        'icon': Icons.shopping_bag_rounded,
+      },
+      {
+        'id': 'business',
+        'titleAr': 'العمل والمقابلات المهنية',
+        'titleEn': 'Workplace & Job Interviews',
+        'icon': Icons.work_outline_rounded,
+      },
+      {
+        'id': 'introductions',
+        'titleAr': 'التعارف والمحادثة اليومية',
+        'titleEn': 'Introductions & Small Talk',
+        'icon': Icons.waving_hand_rounded,
+      },
+      {
+        'id': 'directions',
+        'titleAr': 'الاتجاهات والتنقل في المدينة',
+        'titleEn': 'Asking & Giving Directions',
+        'icon': Icons.directions_rounded,
+      },
+    ];
+
     return ListView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(18),
       children: [
         const Text(
-          'المعلم الإنجليزي الذكي (AI Tutor)',
+          'المساعد الذكي للمحادثة (أوفلاين)',
           style: TextStyle(
-            color: AppColors.textWhite,
+            color: AppColors.textPrimary,
             fontSize: 18,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w800,
           ),
         ),
         const SizedBox(height: 4),
         const Text(
-          'محادثات وسيناريوهات تفاعلية مبرمجة مسبقاً تعمل دون اتصال 100% مع تصحيح لطيف (اضغط لبدء المحادثة)',
-          style: TextStyle(
-            color: AppColors.textMuted,
-            fontSize: 12,
+          'اختر موقفاً حياتياً للتدرب على الحوار مع تصحيح فوري واقتراح أفضل العبارات دون إنترنت.',
+          style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+        ),
+        const SizedBox(height: 14),
+        ...scenarios.map(
+          (item) => Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: _buildScenarioCard(
+              context: context,
+              scenarioId: item['id'] as String,
+              titleAr: item['titleAr'] as String,
+              titleEn: item['titleEn'] as String,
+              icon: item['icon'] as IconData,
+            ),
           ),
-        ),
-        const SizedBox(height: 16),
-
-        _buildScenarioCard(
-          context: context,
-          titleAr: 'سيناريو كاونتر المطار وإنهاء إجراءات السفر',
-          titleEn: 'Airport Check-in Role-play',
-          icon: Icons.flight_takeoff_rounded,
-          turnsCount: '6 جولات تفاعلية',
-        ),
-        const SizedBox(height: 12),
-        _buildScenarioCard(
-          context: context,
-          titleAr: 'سيناريو استقبال الفندق وطلب الخدمات',
-          titleEn: 'Hotel Reception & Room Amenities',
-          icon: Icons.hotel_rounded,
-          turnsCount: '5 جولات تفاعلية',
-        ),
-        const SizedBox(height: 12),
-        _buildScenarioCard(
-          context: context,
-          titleAr: 'سيناريو طلب الوجبة في المطعم',
-          titleEn: 'Ordering Food at a Restaurant',
-          icon: Icons.restaurant_rounded,
-          turnsCount: '5 جولات تفاعلية',
         ),
       ],
     );
@@ -408,105 +455,154 @@ class MainShellScreen extends ConsumerWidget {
 
   Widget _buildScenarioCard({
     required BuildContext context,
+    required String scenarioId,
     required String titleAr,
     required String titleEn,
     required IconData icon,
-    required String turnsCount,
   }) {
     return InkWell(
-      onTap: () {
-        context.push('/tutor');
-      },
-      borderRadius: BorderRadius.circular(20),
+      onTap: () => context.push('/tutor?scenario=$scenarioId'),
+      borderRadius: BorderRadius.circular(AppDimens.radiusCard),
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(AppDimens.radiusCard),
           border: Border.all(color: AppColors.border),
         ),
         child: Row(
           children: [
             Container(
-              width: 46,
-              height: 46,
+              width: 44,
+              height: 44,
               decoration: BoxDecoration(
                 color: AppColors.primaryTurquoiseGlow,
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Icon(icon, color: AppColors.primaryTurquoise, size: 22),
+              child: Icon(icon, color: AppColors.primary, size: 22),
             ),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(titleAr, style: const TextStyle(color: AppColors.textWhite, fontSize: 13, fontWeight: FontWeight.bold)),
+                  Text(
+                    titleAr,
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   const SizedBox(height: 2),
-                  Text(titleEn, style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontFamily: 'Roboto')),
-                  const SizedBox(height: 4),
-                  Text(turnsCount, style: const TextStyle(color: AppColors.primaryTurquoise, fontSize: 10, fontWeight: FontWeight.bold)),
+                  Text(
+                    titleEn,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 11.5,
+                      fontFamily: AppTypography.fontLatin,
+                    ),
+                  ),
                 ],
               ),
             ),
-            const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textMuted, size: 16),
+            const Icon(Icons.arrow_forward_ios_rounded, color: AppColors.primary, size: 16),
           ],
         ),
       ),
     );
   }
 
-  /// تبويب التقدم والإحصائيات
+  /// تبويب التقدم والإحصائيات الحقيقي
   Widget _buildStatsTab(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(20),
+    final session = ref.watch(sessionProvider);
+    final leitner = ref.watch(leitnerProvider);
+    final state = _learningState;
+    final minutes = state?.totalMinutesSpent ?? 0;
+    final streak = state?.streakDays ?? session.profile?.streakDays ?? 0;
+    final mastered = leitner.cards.values.where((c) => c.boxNumber >= 4).length;
+    final completedDays = state?.completedDaysCount ?? 0;
+    final totalDays = state?.totalPlanDays ?? session.profile?.totalDays ?? 60;
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Text(
-            'سجل الإنجاز والتقدم اللغوي',
+            'التقدم والإحصائيات الفعلية',
             style: TextStyle(
-              color: AppColors.textWhite,
+              color: AppColors.textPrimary,
               fontSize: 18,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w800,
             ),
           ),
           const SizedBox(height: 4),
           const Text(
-            'جميع إحصائياتك مخزنة محلياً في جدول DailyProgressTable',
-            style: TextStyle(
-              color: AppColors.textMuted,
-              fontSize: 12,
-            ),
+            'أرقامك الحقيقية المحفوظة محلياً من جلسات التعلم والمراجعة',
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
           ),
-          const SizedBox(height: 20),
-
+          const SizedBox(height: 16),
           Row(
             children: [
-              Expanded(
-                child: _buildStatItem('الدقائق المكتملة', '15', 'دقيقة اليوم'),
-              ),
+              Expanded(child: _buildStatItem('الدقائق المنجزة', '$minutes', 'دقيقة تعلّم')),
               const SizedBox(width: 10),
-              Expanded(
-                child: _buildStatItem('سلسلة الأيام', '1', 'يوم متتالي 🔥'),
-              ),
+              Expanded(child: _buildStatItem('سلسلة الالتزام', '$streak', 'يوم متتالي')),
               const SizedBox(width: 10),
-              Expanded(
-                child: _buildStatItem('الكلمات المتقنة', '8', 'مفردات سياقية'),
-              ),
+              Expanded(child: _buildStatItem('المتقنة', '$mastered', 'صندوق 4 و 5')),
             ],
           ),
-          const SizedBox(height: 20),
-          ElevatedButton.icon(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryTurquoise,
-              foregroundColor: const Color(0xFF0B0F19),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-              padding: const EdgeInsets.symmetric(vertical: 14),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+              border: Border.all(color: AppColors.border),
             ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'الأيام المنجزة: $completedDays من $totalDays يوماً',
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: LinearProgressIndicator(
+                    value: totalDays > 0 ? (completedDays / totalDays).clamp(0.0, 1.0) : 0.0,
+                    minHeight: 8,
+                    backgroundColor: AppColors.background,
+                    valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+          ElevatedButton.icon(
             onPressed: () => context.push('/stats'),
             icon: const Icon(Icons.analytics_rounded, size: 20),
-            label: const Text('عرض تقرير الإحصائيات الشاملة وتحليل CEFR', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+            label: const Text('عرض التقرير التفصيلي وتحليل المهارات'),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.primary,
+              side: const BorderSide(color: AppColors.borderTurquoise),
+              minimumSize: const Size.fromHeight(48),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppDimens.radiusButton),
+              ),
+            ),
+            onPressed: () => context.push('/settings'),
+            icon: const Icon(Icons.settings_rounded, size: 19),
+            label: const Text('الإعدادات وإدارة الحساب'),
           ),
         ],
       ),
@@ -515,32 +611,39 @@ class MainShellScreen extends ConsumerWidget {
 
   Widget _buildStatItem(String label, String value, String sub) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
-          Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
+          Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 10.5)),
           const SizedBox(height: 6),
-          Text(value, style: const TextStyle(color: AppColors.primaryTurquoise, fontSize: 22, fontWeight: FontWeight.w900)),
+          Text(
+            value,
+            style: const TextStyle(
+              color: AppColors.primary,
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
           const SizedBox(height: 2),
-          Text(sub, style: const TextStyle(color: AppColors.textSubtle, fontSize: 9)),
+          Text(sub, style: const TextStyle(color: AppColors.textSecondary, fontSize: 9.5)),
         ],
       ),
     );
   }
 
-  void _showOfflineInfoDialog(BuildContext context) {
+  void _showQuickMenuDialog(BuildContext context) {
     showDialog(
       context: context,
       builder: (ctx) => CustomModalDialog(
-        title: 'إعدادات ورحلة الإنجليزية 60',
+        title: 'English Journey 60',
         description:
-            'التطبيق يعمل دون اتصال بالكامل. بياناتك وتقدمك مخزنة محلياً في هاتفك بأمان تام دون أي حاجة للإنترنت.',
-        primaryButtonText: 'فتح الإعدادات والخصوصية',
+            'تطبيقك لتعلم اللغة الإنجليزية أوفلاين بالكامل. كافة الدروس والمفردات والتقدم محفوظة بأمان على جهازك.',
+        primaryButtonText: 'فتح الإعدادات',
         secondaryButtonText: 'إغلاق',
         onPrimaryPressed: () {
           Navigator.of(ctx).pop();

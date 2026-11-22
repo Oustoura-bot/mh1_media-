@@ -9,6 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
+    "validate-quiz": "node scripts/validate_quiz_bank.cjs",
     "lint": "tsc --noEmit"
   },
   "dependencies": {

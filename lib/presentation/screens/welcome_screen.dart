@@ -1,60 +1,253 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
+import '../providers/navigation_provider.dart';
+import '../providers/session_provider.dart';
 import '../widgets/custom_modal_dialog.dart';
 
-class WelcomeScreen extends StatelessWidget {
+/// الشاشة الترحيبية للتطبيق - تعمل بالكامل أوفلاين
+class WelcomeScreen extends ConsumerWidget {
   const WelcomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(22, 18, 22, 28),
-          children: [
-            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              _brand(),
-              Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7), decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12)), child: const Row(children: [Icon(Icons.wifi_off_rounded, color: AppColors.primary, size: 15), SizedBox(width: 5), Text('Offline', style: TextStyle(color: AppColors.primary, fontSize: 11, fontWeight: FontWeight.bold))])),
-            ]),
-            const SizedBox(height: 34),
-            Container(
-              height: 250,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), gradient: const LinearGradient(colors: [Color(0xFF1C2734), Color(0xFF1B1E2E)], begin: Alignment.topRight, end: Alignment.bottomLeft), border: Border.all(color: AppColors.border)),
-              child: Stack(children: [
-                Positioned(left: -15, bottom: -24, child: Icon(Icons.auto_stories_rounded, size: 180, color: AppColors.primary.withOpacity(.08))),
-                Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.end, children: [
-                  Container(width: 52, height: 52, decoration: BoxDecoration(color: AppColors.primary.withOpacity(.15), borderRadius: BorderRadius.circular(17)), child: const Icon(Icons.travel_explore_rounded, color: AppColors.primary, size: 28)),
-                  const SizedBox(height: 20),
-                  const Text('رحلتك الإنجليزية،\nبطريقتك أنت', style: TextStyle(color: AppColors.textPrimary, fontSize: 27, fontWeight: FontWeight.w900, height: 1.15)),
-                  const SizedBox(height: 7),
-                  const Text('Learn English through the things you love.', style: TextStyle(color: AppColors.textSecondary, fontSize: 12, fontFamily: AppTypography.fontLatin)),
-                ]),
-              ]),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: MediaQuery.of(context).size.height - 70,
             ),
-            const SizedBox(height: 24),
-            const Text('ابدأ بخيار يناسبك', style: AppTypography.subtitle),
-            const SizedBox(height: 5),
-            const Text('Start with an account or explore as a guest', style: AppTypography.caption),
-            const SizedBox(height: 14),
-            SizedBox(height: 54, child: ElevatedButton.icon(onPressed: () => context.push('/register'), icon: const Icon(Icons.person_add_alt_1_rounded), label: const Text('إنشاء حساب محلي'))),
-            const SizedBox(height: 10),
-            SizedBox(height: 52, child: OutlinedButton.icon(onPressed: () => context.push('/login'), icon: const Icon(Icons.login_rounded), label: const Text('تسجيل الدخول'))),
-            const SizedBox(height: 10),
-            TextButton.icon(onPressed: () => context.push('/duration'), icon: const Icon(Icons.explore_outlined, size: 19), label: const Text('المتابعة كضيف')),
-            const SizedBox(height: 16),
-            InkWell(onTap: () => _showOfflineNoticeModal(context), borderRadius: BorderRadius.circular(15), child: Container(padding: const EdgeInsets.all(13), decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(15)), child: const Row(children: [Icon(Icons.verified_user_outlined, color: AppColors.primary, size: 18), SizedBox(width: 9), Expanded(child: Text('بياناتك تبقى على جهازك، والتعلم الأساسي يعمل دون إنترنت.', style: AppTypography.caption))]))),
-          ],
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                // الشعار العلوي
+                Padding(
+                  padding: const EdgeInsets.only(top: 16.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryTurquoiseGlow,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: AppColors.borderTurquoise),
+                        ),
+                        child: const Icon(
+                          Icons.school_rounded,
+                          color: AppColors.primary,
+                          size: 26,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      RichText(
+                        text: const TextSpan(
+                          style: TextStyle(
+                            fontFamily: AppTypography.fontLatin,
+                            fontSize: 24,
+                            fontWeight: FontWeight.w800,
+                          ),
+                          children: [
+                            TextSpan(
+                              text: 'English ',
+                              style: TextStyle(color: AppColors.primary),
+                            ),
+                            TextSpan(
+                              text: 'Journey 60',
+                              style: TextStyle(color: AppColors.textPrimary),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 28),
+
+                // المحتوى المركزي
+                Column(
+                  children: [
+                    Container(
+                      width: 132,
+                      height: 132,
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: AppColors.borderTurquoise,
+                          width: 2,
+                        ),
+                      ),
+                      child: const Center(
+                        child: Icon(
+                          Icons.travel_explore_rounded,
+                          color: AppColors.primary,
+                          size: 64,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    const Text(
+                      'رحلتك اليومية لتعلّم الإنجليزية',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'خطة ذكية مخصصة لمستواك وهواياتك خلال 30 إلى 60 يوماً — تعمل 100% دون إنترنت',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 13,
+                        height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Daily Offline English Mastery • Tailored to Your Pace',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 12,
+                        fontFamily: AppTypography.fontLatin,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.offline_bolt_rounded,
+                            color: AppColors.primary,
+                            size: 16,
+                          ),
+                          SizedBox(width: 8),
+                          Text(
+                            'يعمل دون إنترنت • حفظ محلي آمن • بدون إعلانات',
+                            style: TextStyle(
+                              color: AppColors.primary,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 28),
+
+                // أزرار الدخول: حساب جديد، تسجيل الدخول، وضع الضيف
+                Column(
+                  children: [
+                    SizedBox(
+                      width: double.infinity,
+                      height: 50,
+                      child: ElevatedButton.icon(
+                        onPressed: () => context.push('/register'),
+                        icon: const Icon(Icons.person_add_alt_1_rounded, size: 20),
+                        label: const Text(
+                          'إنشاء حساب جديد',
+                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.textPrimary,
+                          side: const BorderSide(color: AppColors.borderTurquoise),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(AppDimens.radiusButton),
+                          ),
+                        ),
+                        onPressed: () => context.push('/login'),
+                        icon: const Icon(Icons.login_rounded, size: 19, color: AppColors.primary),
+                        label: const Text(
+                          'تسجيل الدخول',
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: TextButton.icon(
+                        style: TextButton.styleFrom(
+                          backgroundColor: AppColors.surface,
+                          foregroundColor: AppColors.textPrimary,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(AppDimens.radiusButton),
+                            side: const BorderSide(color: AppColors.border),
+                          ),
+                        ),
+                        onPressed: () async {
+                          await ref.read(sessionProvider.notifier).startGuest();
+                          ref.read(onboardingStepProvider.notifier).state =
+                              OnboardingStep.duration;
+                          if (!context.mounted) return;
+                          context.go('/duration');
+                        },
+                        icon: const Icon(Icons.flash_on_rounded, size: 18, color: AppColors.primary),
+                        label: const Text(
+                          'الدخول كضيف (بدء سريع أوفلاين)',
+                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextButton(
+                      onPressed: () => _showOfflineNoticeModal(context),
+                      child: const Text(
+                        'كيف يعمل التطبيق بدون إنترنت؟',
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 12,
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
 
-  Widget _brand() => const Row(children: [Icon(Icons.auto_awesome_rounded, color: AppColors.primary, size: 22), SizedBox(width: 8), Text('English Journey 60', style: TextStyle(color: AppColors.textPrimary, fontSize: 17, fontWeight: FontWeight.w900))]);
-
   void _showOfflineNoticeModal(BuildContext context) {
-    showDialog(context: context, builder: (ctx) => CustomModalDialog(title: 'تعلم دون إنترنت', description: 'الدروس والمفردات والاختبارات الأساسية تعمل محلياً على جهازك، ولا تحتاج إلى اتصال مستمر بالإنترنت.', primaryButtonText: 'فهمت', onPrimaryPressed: () => Navigator.of(ctx).pop()));
+    showDialog(
+      context: context,
+      builder: (ctx) => CustomModalDialog(
+        title: 'التعلّم الكامل دون إنترنت',
+        description:
+            'جميع الدروس والمفردات وقواعد النحو والتكرار المتباعد ومحرك النطق الصوتي تعمل محلياً على جهازك. تقدمك محفوظ محلياً ولن تغادر بياناتك هاتفك.',
+        primaryButtonText: 'حسناً، فهمت',
+        onPrimaryPressed: () => Navigator.of(ctx).pop(),
+      ),
+    );
   }
 }

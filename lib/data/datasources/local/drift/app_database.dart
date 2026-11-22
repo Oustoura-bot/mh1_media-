@@ -30,17 +30,31 @@ part 'app_database.g.dart';
   ConversationSessionsTable,
   TutorMessagesTable,
   AppSettingsTable,
+  PlacementSessionsTable,
+  PlacementAnswersTable,
+  DailyActivityProgressTable,
+  LessonProgressTable,
+  VocabularyExposureTable,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? _openConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (Migrator m) async {
           await m.createAll();
+        },
+        onUpgrade: (Migrator m, int from, int to) async {
+          if (from < 2) {
+            await m.createTable(placementSessionsTable);
+            await m.createTable(placementAnswersTable);
+            await m.createTable(dailyActivityProgressTable);
+            await m.createTable(lessonProgressTable);
+            await m.createTable(vocabularyExposureTable);
+          }
         },
         beforeOpen: (details) async {
           // تفعيل القيود والمفاتيح الأجنبية في SQLite

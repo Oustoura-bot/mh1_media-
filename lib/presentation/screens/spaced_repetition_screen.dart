@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import '../../core/enums/mastery_status.dart';
+import '../../core/services/speech_service.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/services/offline_tts_service.dart';
-import '../providers/onboarding_provider.dart';
+import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
+import '../../domain/models/progress_models.dart';
+import '../providers/leitner_provider.dart';
 import '../widgets/custom_top_bar.dart';
-import '../widgets/isometric_pitch_widget.dart';
 
-/// الشاشة 11: شاشة مراجعة الكلمات المتباعدة (Spaced Repetition / Leitner Screen)
-/// تدعم تقليب البطاقة الفلاشية، والصناديق الخمسة حسب الهواية، وعند اكتمال المراجعة تعرض الملعب 3D الآيزومتري
+/// شاشة مراجعة الكلمات المتباعدة (Spaced Repetition / Leitner 5-Box Screen)
+/// مرتبطة فعلياً بـ leitnerProvider وتُحدّث الصناديق ومواعيد المراجعة الحقيقية مع حفظ محلي دائم.
 class SpacedRepetitionScreen extends ConsumerStatefulWidget {
   const SpacedRepetitionScreen({super.key});
 
@@ -16,48 +19,94 @@ class SpacedRepetitionScreen extends ConsumerStatefulWidget {
 }
 
 class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen> {
-  int _activeBox = 2;
+  final SpeechService _speechService = SpeechService();
   bool _isFlipped = false;
-  int _currentCardIdx = 0;
-  bool _showEmptyStatePitch = false;
 
-  final List<Map<String, String>> _dueCards = [
-    {
-      'word': 'Boarding Pass',
-      'phonetic': '/ˈbɔːdɪŋ pɑːs/',
-      'meaningAr': 'بطاقة صعود الطائرة',
-      'sentenceEn': 'Show your boarding pass at the gate.',
-      'sentenceAr': 'أظهر بطاقة الصعود عند البوابة.',
-      'box': 'الصندوق 2 • كل 3 أيام',
-    },
-    {
-      'word': 'Baggage Claim',
-      'phonetic': '/ˈbæɡɪdʒ kleɪm/',
-      'meaningAr': 'منطقة استلام الأمتعة',
-      'sentenceEn': 'Where is the baggage claim area?',
-      'sentenceAr': 'أين توجد منطقة استلام الأمتعة؟',
-      'box': 'الصندوق 2 • كل 3 أيام',
-    },
-    {
-      'word': 'Delay',
-      'phonetic': '/dɪˈleɪ/',
-      'meaningAr': 'تأخير في الموعد',
-      'sentenceEn': 'The flight has a 30-minute delay.',
-      'sentenceAr': 'الرحلة بها تأخير لمدة 30 دقيقة.',
-      'box': 'الصندوق 2 • كل 3 أيام',
-    },
-  ];
+  /// البحث عن بيانات الكلمة الكاملة من المنهج عبر vocabularyItemId
+  Map<String, String> _resolveVocabDetails(ReviewCard card) {
+    for (final lesson in ComprehensiveCurriculumData.allLessons) {
+      for (final word in lesson.vocabulary) {
+        if (word['id'] == card.vocabularyItemId) {
+          return {
+            'word': word['en'] ?? card.vocabularyItemId,
+            'phonetic': word['phonetic'] ?? '',
+            'meaningAr': word['ar'] ?? '',
+            'exampleEn': word['example'] ?? '',
+            'topicAr': lesson.topicNameAr,
+          };
+        }
+      }
+    }
+    return {
+      'word': card.vocabularyItemId,
+      'phonetic': '',
+      'meaningAr': 'مفردة محفوظة للمراجعة',
+      'exampleEn': '',
+      'topicAr': card.hobbyId,
+    };
+  }
+
+  String _formatDateAr(DateTime? date) {
+    if (date == null) return 'غير محدد';
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final target = DateTime(date.year, date.month, date.day);
+    final diff = target.difference(today).inDays;
+    if (diff <= 0) return 'اليوم';
+    if (diff == 1) return 'غداً (${date.day}/${date.month})';
+    return 'بعد $diff أيام (${date.day}/${date.month})';
+  }
+
+  Future<void> _speakWord(String word) async {
+    final ok = await _speechService.playOrSpeak(word);
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(SpeechService.getOfflineTtsGuidanceAr()),
+          backgroundColor: AppColors.surface,
+        ),
+      );
+    }
+  }
+
+  Future<void> _handleReview(ReviewCard card, bool isSuccess) async {
+    await ref.read(leitnerProvider.notifier).recordReview(card.id, isSuccess);
+    if (!mounted) return;
+    setState(() {
+      _isFlipped = false;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          isSuccess
+              ? 'أحسنت! تمت ترقية الكلمة إلى الصندوق ${(card.boxNumber + 1).clamp(1, 5)}'
+              : 'تمت إعادة الكلمة إلى الصندوق 1 لمراجعتها غداً',
+        ),
+        backgroundColor: AppColors.surface,
+        duration: const Duration(milliseconds: 1400),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final leitnerState = ref.watch(leitnerProvider);
+    final dueCards = leitnerState.dueCards;
+    final boxCounts = leitnerState.boxCounts;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: CustomTopBar(
-        onMenuPressed: () => Navigator.of(context).pop(),
+        onMenuPressed: () {
+          if (Navigator.of(context).canPop()) {
+            Navigator.of(context).pop();
+          } else {
+            context.go('/home');
+          }
+        },
         onRefreshPressed: () {
-          setState(() {
-            _showEmptyStatePitch = !_showEmptyStatePitch;
-          });
+          ref.read(leitnerProvider.notifier).loadCardsForActiveUser();
+          setState(() => _isFlipped = false);
         },
       ),
       body: SafeArea(
@@ -66,7 +115,6 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // العنوان والوصف
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -76,99 +124,81 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
                       Text(
                         'مراجعة الكلمات المتباعدة (لايتنر)',
                         style: TextStyle(
-                          color: AppColors.textWhite,
+                          color: AppColors.textPrimary,
                           fontSize: 17,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       SizedBox(height: 2),
                       Text(
-                        'الذاكرة الدائمة وفق منحنى النسيان لإبينغهاوس',
-                        style: TextStyle(color: AppColors.textMuted, fontSize: 11),
+                        'الذاكرة طويلة المدى عبر 5 صناديق ذكية',
+                        style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
                       ),
                     ],
                   ),
-                  IconButton(
-                    onPressed: () {
-                      setState(() {
-                        _showEmptyStatePitch = !_showEmptyStatePitch;
-                      });
-                    },
-                    icon: Icon(
-                      _showEmptyStatePitch ? Icons.view_carousel_rounded : Icons.sports_soccer_rounded,
-                      color: AppColors.primaryTurquoise,
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.borderTurquoise),
                     ),
-                    tooltip: 'التبديل للملعب 3D الآيزومتري',
+                    child: Text(
+                      'مستحق: ${dueCards.length}',
+                      style: const TextStyle(
+                        color: AppColors.primary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 16),
 
-              // الصناديق الخمسة (Boxes 1 to 5)
-              Row(
-                children: List.generate(5, (index) {
-                  final boxNum = index + 1;
-                  final isSelected = _activeBox == boxNum;
-                  return Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 2.0),
-                      child: InkWell(
-                        onTap: () {
-                          setState(() {
-                            _activeBox = boxNum;
-                            _isFlipped = false;
-                            _currentCardIdx = 0;
-                          });
-                        },
-                        borderRadius: BorderRadius.circular(12),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          decoration: BoxDecoration(
-                            color: isSelected ? AppColors.primaryTurquoiseGlow : AppColors.surface,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: isSelected ? AppColors.primaryTurquoise : AppColors.border,
-                              width: isSelected ? 1.5 : 1,
-                            ),
-                          ),
-                          child: Column(
-                            children: [
-                              Text(
-                                'ص $boxNum',
-                                style: TextStyle(
-                                  color: isSelected ? AppColors.primaryTurquoise : AppColors.textWhite,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                boxNum == 1
-                                    ? 'يومي'
-                                    : boxNum == 2
-                                        ? '3 أيام'
-                                        : boxNum == 3
-                                            ? '7 أيام'
-                                            : boxNum == 4
-                                                ? '14 يوم'
-                                                : '30 يوم',
-                                style: const TextStyle(color: AppColors.textSubtle, fontSize: 9),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+              // شريط تصفية الصناديق (الكل + 5 صناديق حقيقية)
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    _buildBoxChip(
+                      boxNumber: 0,
+                      label: 'المستحقة اليوم',
+                      subtitle: '${dueCards.length} بطاقة',
+                      isSelected: leitnerState.filterBox == 0,
                     ),
-                  );
-                }),
+                    const SizedBox(width: 6),
+                    ...List.generate(5, (index) {
+                      final boxNum = index + 1;
+                      final intervalLabel = boxNum == 1
+                          ? 'يومي'
+                          : boxNum == 2
+                              ? '3 أيام'
+                              : boxNum == 3
+                                  ? '7 أيام'
+                                  : boxNum == 4
+                                      ? '14 يوم'
+                                      : '30 يوم';
+                      return Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 6),
+                        child: _buildBoxChip(
+                          boxNumber: boxNum,
+                          label: 'ص $boxNum (${boxCounts[boxNum] ?? 0})',
+                          subtitle: intervalLabel,
+                          isSelected: leitnerState.filterBox == boxNum,
+                        ),
+                      );
+                    }),
+                  ],
+                ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 18),
 
-              // المحتوى: إما بطاقة الفلاش أو الملعب 3D
+              // المحتوى الرئيسي: بطاقة مراجعة حقيقية أو حالة فراغ حقيقية
               Expanded(
-                child: _showEmptyStatePitch
-                    ? _buildIsometricPitchEmptyState()
-                    : _buildFlashcardView(),
+                child: dueCards.isEmpty
+                    ? _buildRealEmptyState(leitnerState)
+                    : _buildFlashcardView(dueCards.first, dueCards.length),
               ),
             ],
           ),
@@ -177,165 +207,293 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
     );
   }
 
-  Widget _buildIsometricPitchEmptyState() {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const SizedBox(
-          width: 220,
-          height: 180,
-          child: IsometricPitchWidget(
-            showText: false,
+  Widget _buildBoxChip({
+    required int boxNumber,
+    required String label,
+    required String subtitle,
+    required bool isSelected,
+  }) {
+    return InkWell(
+      onTap: () {
+        ref.read(leitnerProvider.notifier).setBoxFilter(boxNumber);
+        setState(() => _isFlipped = false);
+      },
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? AppColors.primaryTurquoiseGlow : AppColors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: isSelected ? AppColors.primary : AppColors.border,
           ),
         ),
-        const SizedBox(height: 16),
-        const Text(
-          'ليس هناك أي بطاقات مستحقة للمراجعة الأن',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: AppColors.textWhite,
-            fontSize: 16,
-            fontWeight: FontWeight.w900,
-          ),
+        child: Column(
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                color: isSelected ? AppColors.primary : AppColors.textPrimary,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
+            ),
+          ],
         ),
-        const SizedBox(height: 4),
-        const Text(
-          'No review cards are available right now',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: AppColors.textMuted,
-            fontSize: 12,
-            fontFamily: 'Roboto',
-          ),
-        ),
-        const SizedBox(height: 20),
-        ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF15E5B4),
-            foregroundColor: const Color(0xFF090D16),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          ),
-          onPressed: () {
-            setState(() {
-              _showEmptyStatePitch = false;
-            });
-          },
-          child: const Text('العودة للبطاقات المتاحة', style: TextStyle(fontWeight: FontWeight.w900)),
-        ),
-      ],
+      ),
     );
   }
 
-  Widget _buildFlashcardView() {
-    final hobbyContent = ref.watch(onboardingProvider).activeHobbyContent;
-    final dueCards = hobbyContent.flashcards.isNotEmpty ? hobbyContent.flashcards : _dueCards;
-    final card = dueCards[_currentCardIdx % dueCards.length];
+  Widget _buildRealEmptyState(LeitnerState leitnerState) {
+    final nextReview = leitnerState.getNextScheduledReviewDate();
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 72,
+            height: 72,
+            decoration: BoxDecoration(
+              color: AppColors.primaryTurquoiseGlow,
+              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.borderTurquoise),
+            ),
+            child: const Icon(Icons.task_alt_rounded, color: AppColors.primary, size: 38),
+          ),
+          const SizedBox(height: 18),
+          const Text(
+            'أحسنت! لا توجد بطاقات مستحقة للمراجعة الآن',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 17,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'أنجزت جميع مراجعاتك المجدولة حالياً. موعد المراجعة القادمة: ${_formatDateAr(nextReview)}',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AppColors.textSecondary, fontSize: 12, height: 1.5),
+          ),
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              Expanded(
+                child: _buildStatPill('الكلمات المتقنة', '${leitnerState.masteredCount}'),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _buildStatPill('إجمالي البطاقات', '${leitnerState.cards.length}'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 22),
+          SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.background,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              ),
+              onPressed: () {
+                if (leitnerState.filterBox != 0) {
+                  ref.read(leitnerProvider.notifier).setBoxFilter(0);
+                } else {
+                  context.go('/lesson');
+                }
+              },
+              icon: Icon(leitnerState.filterBox != 0 ? Icons.filter_alt_off_rounded : Icons.menu_book_rounded),
+              label: Text(
+                leitnerState.filterBox != 0 ? 'عرض كل البطاقات المستحقة' : 'العودة إلى الدرس',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatPill(String label, String value) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        children: [
+          Text(
+            value,
+            style: const TextStyle(color: AppColors.primary, fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFlashcardView(ReviewCard card, int remainingCount) {
+    final details = _resolveVocabDetails(card);
+    final mastery = MasteryStatus.fromString(card.masteryStateCode);
 
     return Column(
       children: [
         Expanded(
           child: GestureDetector(
-            onTap: () {
-              setState(() {
-                _isFlipped = !_isFlipped;
-              });
-            },
+            onTap: () => setState(() => _isFlipped = !_isFlipped),
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
+              duration: const Duration(milliseconds: 250),
               width: double.infinity,
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
                 color: AppColors.surface,
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: AppColors.borderTurquoise, width: 1.5),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.primaryTurquoise.withOpacity(0.08),
-                    blurRadius: 30,
-                    offset: const Offset(0, 10),
-                  ),
-                ],
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryTurquoiseGlow,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      card['box']!,
-                      style: const TextStyle(color: AppColors.primaryTurquoise, fontSize: 11, fontWeight: FontWeight.bold),
-                    ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryTurquoiseGlow,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          'الصندوق ${card.boxNumber} • كل ${card.intervalDays} ${card.intervalDays == 1 ? 'يوم' : 'أيام'}',
+                          style: const TextStyle(color: AppColors.primary, fontSize: 11, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      Text(
+                        'متبقي $remainingCount',
+                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                      ),
+                    ],
                   ),
                   const Spacer(),
+
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(
-                        card['word']!,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: AppColors.textWhite,
-                          fontSize: 30,
-                          fontWeight: FontWeight.w900,
-                          fontFamily: 'Roboto',
+                      Flexible(
+                        child: Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: Text(
+                            details['word']!,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: AppColors.textPrimary,
+                              fontSize: 28,
+                              fontWeight: FontWeight.w800,
+                              fontFamily: AppTheme.fontFamilyEn,
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
                       IconButton(
-                        onPressed: () {
-                          OfflineTtsService().speak(card['word']!);
-                        },
-                        icon: const Icon(Icons.volume_up_rounded, color: AppColors.primaryTurquoise, size: 24),
+                        onPressed: () => _speakWord(details['word']!),
+                        icon: const Icon(Icons.volume_up_rounded, color: AppColors.primary, size: 24),
                         style: IconButton.styleFrom(backgroundColor: AppColors.background),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    card['phonetic']!,
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 14, fontFamily: 'Roboto'),
-                  ),
+                  if (details['phonetic']!.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      details['phonetic']!,
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 13,
+                        fontFamily: AppTheme.fontFamilyEn,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 20),
+
                   if (_isFlipped) ...[
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                       decoration: BoxDecoration(
                         color: AppColors.background,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AppColors.border),
                       ),
                       child: Text(
-                        card['meaningAr']!,
-                        style: const TextStyle(color: AppColors.primaryTurquoise, fontSize: 18, fontWeight: FontWeight.bold),
+                        details['meaningAr']!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 14),
+                    if (details['exampleEn']!.isNotEmpty) ...[
+                      const SizedBox(height: 14),
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Text(
+                          '"${details['exampleEn']!}"',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 13,
+                            fontFamily: AppTheme.fontFamilyEn,
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 8),
                     Text(
-                      '"${card['sentenceEn']!}"',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: AppColors.textWhite, fontSize: 13, fontStyle: FontStyle.italic, fontFamily: 'Roboto'),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      card['sentenceAr']!,
-                      style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                      'حالة الإتقان: ${mastery.titleAr}',
+                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
                     ),
                   ] else ...[
                     const Text(
-                      'اضغط على البطاقة لكشف المعنى العربي والمثال',
-                      style: TextStyle(color: AppColors.textSubtle, fontSize: 12),
+                      'انقر على البطاقة لكشف المعنى العربي والجملة السياقية',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
                     ),
                   ],
                   const Spacer(),
+
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: const [
-                      Icon(Icons.touch_app_rounded, color: AppColors.primaryTurquoise, size: 16),
-                      SizedBox(width: 4),
-                      Text('انقر للقلب', style: TextStyle(color: AppColors.primaryTurquoise, fontSize: 11)),
+                    children: [
+                      Icon(
+                        _isFlipped ? Icons.visibility_off_rounded : Icons.touch_app_rounded,
+                        color: AppColors.primary,
+                        size: 16,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        _isFlipped ? 'إخفاء الترجمة' : 'انقر لقلب البطاقة',
+                        style: const TextStyle(color: AppColors.primary, fontSize: 11, fontWeight: FontWeight.bold),
+                      ),
                     ],
                   ),
                 ],
@@ -343,63 +501,40 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
             ),
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
 
-        // أزرار اتخاذ القرار في التكرار المتباعد
+        // أزرار التقييم المربوطة بمحرك لايتنر
         Row(
           children: [
             Expanded(
               child: OutlinedButton(
                 style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: Color(0xFFFF4D4D)),
+                  foregroundColor: AppColors.error,
+                  side: const BorderSide(color: AppColors.error),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
-                onPressed: () {
-                  setState(() {
-                    if (dueCards.isNotEmpty) {
-                      if (_currentCardIdx + 1 >= dueCards.length) {
-                        _showEmptyStatePitch = true;
-                        _currentCardIdx = 0;
-                      } else {
-                        _currentCardIdx++;
-                      }
-                    }
-                    _isFlipped = false;
-                  });
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('تمت إعادة الكلمة إلى الصندوق 1 للمراجعة غداً')),
-                  );
-                },
-                child: const Text('لم أتذكر (صندوق 1)', style: TextStyle(color: Color(0xFFFF4D4D), fontWeight: FontWeight.bold, fontSize: 12)),
+                onPressed: () => _handleReview(card, false),
+                child: const Text(
+                  'نسيتها (صندوق 1)',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                ),
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryTurquoise,
-                  foregroundColor: const Color(0xFF090D16),
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.background,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
-                onPressed: () {
-                  setState(() {
-                    if (dueCards.isNotEmpty) {
-                      if (_currentCardIdx + 1 >= dueCards.length) {
-                        _showEmptyStatePitch = true;
-                        _currentCardIdx = 0;
-                      } else {
-                        _currentCardIdx++;
-                      }
-                    }
-                    _isFlipped = false;
-                  });
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('رائع! ترقية الكلمة للصندوق التالي')),
-                  );
-                },
-                child: const Text('تذكرتها بسهولة', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12)),
+                onPressed: () => _handleReview(card, true),
+                child: const Text(
+                  'تذكرتها (ترقية)',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                ),
               ),
             ),
           ],
