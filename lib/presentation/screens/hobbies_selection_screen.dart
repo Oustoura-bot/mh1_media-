@@ -33,7 +33,7 @@ class _HobbiesSelectionScreenState extends ConsumerState<HobbiesSelectionScreen>
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
+      appBar: BeOutSubPageAppBar(
         title: const Text('هواياتك المفضلة'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_forward_ios_rounded, color: AppColors.textWhite, size: 20),

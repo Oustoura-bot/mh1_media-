@@ -41,7 +41,7 @@ class _GoalSelectionScreenState extends ConsumerState<GoalSelectionScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
+      appBar: BeOutSubPageAppBar(
         title: const Text('هدفك من التعلم'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_forward_ios_rounded, color: AppColors.textWhite, size: 20),

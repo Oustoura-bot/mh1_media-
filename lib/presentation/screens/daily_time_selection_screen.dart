@@ -26,7 +26,7 @@ class DailyTimeSelectionScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
+      appBar: BeOutSubPageAppBar(
         title: const Text('الوقت اليومي المتاح'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_forward_ios_rounded, color: AppColors.textWhite, size: 20),

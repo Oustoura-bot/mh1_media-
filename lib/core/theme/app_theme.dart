@@ -307,6 +307,38 @@ class BeOutTopAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
+/// شريط الصفحات الداخلية: نفس هوية BeOut مع زر رجوع اختياري.
+/// يُستخدم في الدروس والاختبارات والإعدادات والمصادقة حتى لا تختلف الواجهات.
+class BeOutSubPageAppBar extends StatelessWidget implements PreferredSizeWidget {
+  final Widget? leading;
+  final Widget? title;
+  final List<Widget>? actions;
+
+  const BeOutSubPageAppBar({
+    super.key,
+    this.leading,
+    this.title,
+    this.actions,
+  });
+
+  @override
+  Size get preferredSize => const Size.fromHeight(45.0);
+
+  @override
+  Widget build(BuildContext context) {
+    return AppBar(
+      toolbarHeight: 45.0,
+      backgroundColor: AppColors.background,
+      elevation: AppDimens.elevationNone,
+      scrolledUnderElevation: AppDimens.elevationNone,
+      centerTitle: true,
+      leading: leading,
+      title: title,
+      actions: actions,
+    );
+  }
+}
+
 /// إعداد الثيم الشامل Material3 والتطبيق الصارم للتصميم المعتمد
 class AppTheme {
   static ThemeData get darkTheme {

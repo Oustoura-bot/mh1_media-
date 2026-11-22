@@ -39,7 +39,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(leading: IconButton(onPressed: () => context.pop(), icon: const Icon(Icons.arrow_back_rounded)), title: const Text('إنشاء حساب محلي')),
+      appBar: BeOutSubPageAppBar(leading: IconButton(onPressed: () => context.pop(), icon: const Icon(Icons.arrow_back_rounded)), title: const Text('إنشاء حساب محلي')),
       body: SafeArea(child: ListView(padding: const EdgeInsets.fromLTRB(24, 24, 24, 30), children: [
         const Text('ابدأ ملفك التعليمي', style: AppTypography.title),
         const SizedBox(height: 6),
