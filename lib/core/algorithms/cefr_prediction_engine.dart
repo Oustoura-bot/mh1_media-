@@ -61,7 +61,7 @@ class CefrPredictionEngine {
 
     if (currentLevel.orderIndex <= CefrLevel.a1.orderIndex && targetLevel.orderIndex >= CefrLevel.b2.orderIndex) {
       suggestedMilestone = (currentLevel == CefrLevel.preA1) ? CefrLevel.a1 : CefrLevel.a2;
-      explanation = 'مرحباً بك! يتطلب الوصول إلى مستوى B2 الحقيقي ما بين 400 إلى 600 ساعة تدريب وتفاعل لغوي. '
+      explanation = 'مرحباً بك! الوصول إلى مستوى B2 خلال هذه المدة غير متوقع؛ يتطلب B2 الحقيقي ما بين 400 إلى 600 ساعة تدريب وتفاعل لغوي. '
           'خلال خطتك الحالية ($days يوماً بمعدل $dailyMinutes دقيقة يومياً = ${(totalHours).toStringAsFixed(1)} ساعة إجمالية)، '
           'الهدف الواقعي والصلب هو إتقان مستوى (${suggestedMilestone.code} - ${suggestedMilestone.titleAr}) بكل ثقة، '
           'وهو إنجاز ممتاز يؤسس لانطلاقة أسرع نحو المراحل المتقدمة دون إحباط.';

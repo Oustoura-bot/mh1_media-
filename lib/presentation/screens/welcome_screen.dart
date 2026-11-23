@@ -44,23 +44,13 @@ class WelcomeScreen extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(width: 12),
-                      RichText(
-                        text: const TextSpan(
-                          style: TextStyle(
-                            fontFamily: AppTypography.fontLatin,
-                            fontSize: 24,
-                            fontWeight: FontWeight.w800,
-                          ),
-                          children: [
-                            TextSpan(
-                              text: 'English ',
-                              style: TextStyle(color: AppColors.primary),
-                            ),
-                            TextSpan(
-                              text: 'Journey 60',
-                              style: TextStyle(color: AppColors.textPrimary),
-                            ),
-                          ],
+                      const Text(
+                        'English Journey 60',
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontFamily: AppTypography.fontLatin,
+                          fontSize: 24,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                     ],

@@ -13,7 +13,12 @@ import '../providers/session_provider.dart';
 /// تعرض ترحيب المتعلم، المستوى الحالي والمستهدف، إحصائيات السلسلة والكلمات،
 /// الإجراءات السريعة، وتفصيل درس اليوم وزر بدء الجلسة.
 class PlanDashboardScreen extends ConsumerStatefulWidget {
-  const PlanDashboardScreen({super.key});
+  final bool excludeReviewQuickAction;
+
+  const PlanDashboardScreen({
+    super.key,
+    this.excludeReviewQuickAction = false,
+  });
 
   @override
   ConsumerState<PlanDashboardScreen> createState() => _PlanDashboardScreenState();
@@ -240,15 +245,17 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
                     '/listening',
                   ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _quickAction(
-                    context,
-                    Icons.style_rounded,
-                    'المراجعة',
-                    '/spaced-repetition',
+                if (!widget.excludeReviewQuickAction) ...[
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _quickAction(
+                      context,
+                      Icons.style_rounded,
+                      'المراجعة',
+                      '/spaced-repetition',
+                    ),
                   ),
-                ),
+                ],
                 const SizedBox(width: 8),
                 Expanded(
                   child: _quickAction(
