@@ -1,6 +1,5 @@
 import '../enums/cefr_level.dart';
 import '../../domain/models/user_models.dart';
-import '../../domain/models/progress_models.dart';
 
 /// توزيع وقت الدرس اليومي بالدقائق
 class LessonTimeDistribution {
