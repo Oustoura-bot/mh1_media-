@@ -81,7 +81,7 @@ class _AuthScaffold extends StatelessWidget {
       backgroundColor: AppColors.background,
       appBar: BeOutSubPageAppBar(leading: IconButton(onPressed: () => context.pop(), icon: const Icon(Icons.arrow_back_rounded)), title: const Text('English Journey 60')),
       body: SafeArea(child: ListView(padding: const EdgeInsets.fromLTRB(24, 24, 24, 30), children: [
-        Container(width: 74, height: 74, decoration: BoxDecoration(color: AppColors.primary.withOpacity(.12), borderRadius: BorderRadius.circular(22)), child: const Icon(Icons.auto_awesome_rounded, color: AppColors.primary, size: 38)),
+        Container(width: 74, height: 74, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .12), borderRadius: BorderRadius.circular(22)), child: const Icon(Icons.auto_awesome_rounded, color: AppColors.primary, size: 38)),
         const SizedBox(height: 24),
         Text(title, style: AppTypography.title),
         const SizedBox(height: 5),

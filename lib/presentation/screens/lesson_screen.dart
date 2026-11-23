@@ -383,7 +383,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
                 color: isUser ? const Color(0xFF142436) : AppColors.surface,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: isUser ? AppColors.primaryTurquoise.withOpacity(0.4) : AppColors.border,
+                  color: isUser ? AppColors.primaryTurquoise.withValues(alpha: 0.4) : AppColors.border,
                 ),
               ),
               child: Column(

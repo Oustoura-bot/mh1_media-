@@ -146,7 +146,7 @@ class _PitchAndFlamesPainter extends CustomPainter {
     canvas.drawPath(pitchPath, pitchPaint);
 
     final linesPaint = Paint()
-      ..color = Colors.white.withOpacity(0.85)
+      ..color = Colors.white.withValues(alpha: 0.85)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.0;
 
@@ -193,7 +193,7 @@ class _PitchAndFlamesPainter extends CustomPainter {
       ballCenter,
       ballRadius,
       Paint()
-        ..color = AppColors.background.withOpacity(0.4)
+        ..color = AppColors.background.withValues(alpha: 0.4)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
     );
 
