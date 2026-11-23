@@ -14,10 +14,12 @@ import '../providers/session_provider.dart';
 /// الإجراءات السريعة، وتفصيل درس اليوم وزر بدء الجلسة.
 class PlanDashboardScreen extends ConsumerStatefulWidget {
   final bool excludeReviewQuickAction;
+  final bool excludeProgressQuickAction;
 
   const PlanDashboardScreen({
     super.key,
     this.excludeReviewQuickAction = false,
+    this.excludeProgressQuickAction = false,
   });
 
   @override
@@ -256,15 +258,17 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
                     ),
                   ),
                 ],
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _quickAction(
-                    context,
-                    Icons.insights_rounded,
-                    'التقدم',
-                    '/stats',
+                if (!widget.excludeProgressQuickAction) ...[
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _quickAction(
+                      context,
+                      Icons.insights_rounded,
+                      'التقدم',
+                      '/stats',
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
 
