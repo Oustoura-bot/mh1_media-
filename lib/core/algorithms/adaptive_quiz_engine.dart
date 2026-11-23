@@ -165,38 +165,6 @@ class AdaptiveQuizEngine {
     return results;
   }
 
-  static CefrLevel _stepUpLevel(CefrLevel current) {
-    switch (current) {
-      case CefrLevel.preA1:
-        return CefrLevel.a1;
-      case CefrLevel.a1:
-        return CefrLevel.a2;
-      case CefrLevel.a2:
-        return CefrLevel.b1;
-      case CefrLevel.b1:
-      case CefrLevel.b2:
-      case CefrLevel.c1:
-      case CefrLevel.c2:
-        return CefrLevel.b2;
-    }
-  }
-
-  static CefrLevel _stepDownLevel(CefrLevel current) {
-    switch (current) {
-      case CefrLevel.preA1:
-      case CefrLevel.a1:
-        return CefrLevel.preA1;
-      case CefrLevel.a2:
-        return CefrLevel.a1;
-      case CefrLevel.b1:
-        return CefrLevel.a2;
-      case CefrLevel.b2:
-      case CefrLevel.c1:
-      case CefrLevel.c2:
-        return CefrLevel.b1;
-    }
-  }
-
   static CefrLevel _estimateCefrFromPercentage(double percentage) {
     if (percentage >= 85) return CefrLevel.b2;
     if (percentage >= 65) return CefrLevel.b1;
