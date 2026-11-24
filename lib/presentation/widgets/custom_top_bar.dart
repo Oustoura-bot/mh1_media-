@@ -46,32 +46,22 @@ class CustomTopBar extends StatelessWidget implements PreferredSizeWidget {
                     : AppMenuIcon(onTap: onMenuPressed)
               else
                 const SizedBox(width: AppDimens.minTouchTarget),
-              Expanded(
-                child: Center(
-                  child: RichText(
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    text: const TextSpan(
+                Expanded(
+                  child: Center(
+                    child: const Text(
+                      'English Journey 60',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
+                        color: AppColors.textPrimary,
                         fontFamily: AppTypography.fontLatin,
                         fontSize: 17,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.2,
                       ),
-                      children: [
-                        TextSpan(
-                          text: 'English ',
-                          style: TextStyle(color: AppColors.primary),
-                        ),
-                        TextSpan(
-                          text: 'Journey 60',
-                          style: TextStyle(color: AppColors.textPrimary),
-                        ),
-                      ],
                     ),
                   ),
                 ),
-              ),
               if (onRefreshPressed != null)
                 IconButton(
                   icon: Icon(
