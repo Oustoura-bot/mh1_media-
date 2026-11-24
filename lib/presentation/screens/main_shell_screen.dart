@@ -64,7 +64,10 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
       body: IndexedStack(
         index: activeTab.index,
         children: [
-          const PlanDashboardScreen(),
+          const PlanDashboardScreen(
+            excludeReviewQuickAction: true,
+            excludeProgressQuickAction: true,
+          ),
           _buildLessonsTab(context),
           _buildSpacedReviewTab(context),
           _buildTutorTab(context),

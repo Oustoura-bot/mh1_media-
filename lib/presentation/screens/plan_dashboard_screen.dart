@@ -14,7 +14,14 @@ import '../widgets/connection_status_banner.dart';
 /// تعرض ترحيب المتعلم، المستوى الحالي والمستهدف، إحصائيات السلسلة والكلمات،
 /// الإجراءات السريعة، وتفصيل درس اليوم وزر بدء الجلسة.
 class PlanDashboardScreen extends ConsumerStatefulWidget {
-  const PlanDashboardScreen({super.key});
+  final bool excludeReviewQuickAction;
+  final bool excludeProgressQuickAction;
+
+  const PlanDashboardScreen({
+    super.key,
+    this.excludeReviewQuickAction = false,
+    this.excludeProgressQuickAction = false,
+  });
 
   @override
   ConsumerState<PlanDashboardScreen> createState() => _PlanDashboardScreenState();
@@ -244,24 +251,28 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
                     '/listening',
                   ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _quickAction(
-                    context,
-                    Icons.style_rounded,
-                    'المراجعة',
-                    '/spaced-repetition',
+                if (!widget.excludeReviewQuickAction) ...[
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _quickAction(
+                      context,
+                      Icons.style_rounded,
+                      'المراجعة',
+                      '/spaced-repetition',
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _quickAction(
-                    context,
-                    Icons.insights_rounded,
-                    'التقدم',
-                    '/stats',
+                ],
+                if (!widget.excludeProgressQuickAction) ...[
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _quickAction(
+                      context,
+                      Icons.insights_rounded,
+                      'التقدم',
+                      '/stats',
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
 

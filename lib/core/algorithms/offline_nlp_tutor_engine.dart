@@ -273,7 +273,10 @@ class OfflineNlpTutorEngine {
       // 2. الفندق والإقامة (Hotel Reception)
       // ------------------------------------------------------------------
       case 'hotel':
-        if (cleanText.contains('reservation') || cleanText.contains('name') || cleanText.contains('book')) {
+        if ((cleanText.contains('reservation') || cleanText.contains('name') || cleanText.contains('book')) &&
+            !cleanText.contains('breakfast') &&
+            !cleanText.contains('wifi') &&
+            !cleanText.contains('check-out')) {
           return const _InternalReply(
             intent: 'hotel_booking_found',
             replyEn:
