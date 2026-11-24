@@ -41,7 +41,7 @@ class PostSessionReportScreen extends StatelessWidget {
                   border: Border.all(color: AppColors.borderTurquoise),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.primaryTurquoise.withValues(alpha: 0.1),
+                      color: AppColors.primaryTurquoise.withOpacity(0.1),
                       blurRadius: 30,
                     ),
                   ],
@@ -73,7 +73,7 @@ class PostSessionReportScreen extends StatelessWidget {
                     const Text(
                       'Session completed with high retention & local storage',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: AppColors.textMuted, fontSize: 11, fontFamily: 'Roboto'),
+                      style: TextStyle(color: AppColors.textMuted, fontSize: 11, fontFamily: AppTypography.fontLatin),
                     ),
                   ],
                 ),

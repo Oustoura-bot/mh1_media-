@@ -66,18 +66,18 @@ void main() {
     });
 
     test('4. 7-Day recalculation with high commitment (100% attendance)', () {
+      final now = DateTime.now();
       final mockPlan = StudyPlan(
         id: 'plan_test_1',
         userId: 'user_1',
-        titleAr: 'خطة 60 يوماً',
+        startDate: now,
+        endDate: now.add(const Duration(days: 60)),
         totalDays: 60,
         dailyMinutes: 20,
-        startLevel: CefrLevel.a1,
+        conservativeExpectedCefr: CefrLevel.a2,
+        optimisticExpectedCefr: CefrLevel.b1,
         targetCefr: CefrLevel.b1,
-        conservativeCefr: CefrLevel.a2,
-        optimisticCefr: CefrLevel.b1,
-        createdAt: DateTime.now(),
-        updatedAt: DateTime.now(),
+        lastRecalculatedAt: now,
       );
 
       final result = StudyPlanningEngine.recalculateWeeklyProjection(
@@ -95,18 +95,18 @@ void main() {
     });
 
     test('5. 7-Day recalculation with lower attendance (gentle soft step without harsh drop)', () {
+      final now = DateTime.now();
       final mockPlan = StudyPlan(
         id: 'plan_test_2',
         userId: 'user_2',
-        titleAr: 'خطة 60 يوماً',
+        startDate: now,
+        endDate: now.add(const Duration(days: 60)),
         totalDays: 60,
         dailyMinutes: 15,
-        startLevel: CefrLevel.a2,
+        conservativeExpectedCefr: CefrLevel.a2,
+        optimisticExpectedCefr: CefrLevel.b1,
         targetCefr: CefrLevel.b2,
-        conservativeCefr: CefrLevel.a2,
-        optimisticCefr: CefrLevel.b1,
-        createdAt: DateTime.now(),
-        updatedAt: DateTime.now(),
+        lastRecalculatedAt: now,
       );
 
       final result = StudyPlanningEngine.recalculateWeeklyProjection(

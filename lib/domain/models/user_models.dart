@@ -140,44 +140,20 @@ class StudyPlan {
   final bool isActive;
   final String recalculationReasonAr;
 
-  // أسماء توافقية للإصدارات السابقة والاختبارات القديمة.
-  final String titleAr;
-  final CefrLevel startLevel;
-  final CefrLevel conservativeCefr;
-  final CefrLevel optimisticCefr;
-  final DateTime createdAt;
-  final DateTime updatedAt;
-
-  StudyPlan({
+  const StudyPlan({
     required this.id,
     required this.userId,
-    DateTime? startDate,
-    DateTime? endDate,
+    required this.startDate,
+    required this.endDate,
     required this.totalDays,
     required this.dailyMinutes,
-    CefrLevel? conservativeExpectedCefr,
-    CefrLevel? optimisticExpectedCefr,
+    required this.conservativeExpectedCefr,
+    required this.optimisticExpectedCefr,
     required this.targetCefr,
-    DateTime? lastRecalculatedAt,
+    required this.lastRecalculatedAt,
     this.isActive = true,
     this.recalculationReasonAr = 'خطة التأسيس المبدئية',
-    String? titleAr,
-    CefrLevel? startLevel,
-    CefrLevel? conservativeCefr,
-    CefrLevel? optimisticCefr,
-    DateTime? createdAt,
-    DateTime? updatedAt,
-  })  : startDate = startDate ?? createdAt ?? DateTime.now(),
-        endDate = endDate ?? updatedAt ?? DateTime.now(),
-        conservativeExpectedCefr = conservativeExpectedCefr ?? conservativeCefr ?? CefrLevel.a1,
-        optimisticExpectedCefr = optimisticExpectedCefr ?? optimisticCefr ?? CefrLevel.a2,
-        lastRecalculatedAt = lastRecalculatedAt ?? updatedAt ?? DateTime.now(),
-        titleAr = titleAr ?? 'خطة $totalDays يوماً',
-        startLevel = startLevel ?? CefrLevel.preA1,
-        conservativeCefr = conservativeCefr ?? conservativeExpectedCefr ?? CefrLevel.a1,
-        optimisticCefr = optimisticCefr ?? optimisticExpectedCefr ?? CefrLevel.a2,
-        createdAt = createdAt ?? startDate ?? DateTime.now(),
-        updatedAt = updatedAt ?? lastRecalculatedAt ?? endDate ?? DateTime.now();
+  });
 
   Map<String, dynamic> toMap() {
     return {
@@ -200,14 +176,14 @@ class StudyPlan {
     return StudyPlan(
       id: map['id'] as String,
       userId: map['user_id'] as String,
-      startDate: DateTime.tryParse(map['start_date'] as String? ?? ''),
-      endDate: DateTime.tryParse(map['end_date'] as String? ?? ''),
+      startDate: DateTime.tryParse(map['start_date'] as String? ?? '') ?? DateTime.now(),
+      endDate: DateTime.tryParse(map['end_date'] as String? ?? '') ?? DateTime.now().add(const Duration(days: 60)),
       totalDays: (map['total_days'] as int?) ?? 60,
       dailyMinutes: (map['daily_minutes'] as int?) ?? 15,
       conservativeExpectedCefr: CefrLevel.fromString(map['conservative_expected_cefr'] as String? ?? 'a1'),
       optimisticExpectedCefr: CefrLevel.fromString(map['optimistic_expected_cefr'] as String? ?? 'a2'),
       targetCefr: CefrLevel.fromString(map['target_cefr'] as String? ?? 'b1'),
-      lastRecalculatedAt: DateTime.tryParse(map['last_recalculated_at'] as String? ?? ''),
+      lastRecalculatedAt: DateTime.tryParse(map['last_recalculated_at'] as String? ?? '') ?? DateTime.now(),
       isActive: (map['is_active'] as int? ?? 1) == 1,
       recalculationReasonAr: map['recalculation_reason_ar'] as String? ?? 'خطة التأسيس المبدئية',
     );

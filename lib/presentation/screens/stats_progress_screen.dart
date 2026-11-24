@@ -215,14 +215,21 @@ class _StatsProgressScreenState extends ConsumerState<StatsProgressScreen> {
                         ] else ...[
                           ...rawScores.map((item) {
                             final map = item as Map<String, dynamic>;
-                            final skillName = _skillLabelAr(map['skill'] as String? ?? '');
-                            final score = ((map['score'] as num?) ?? 0).toDouble().clamp(0.0, 100.0);
-                            final levelCode = map['estimatedLevel'] as String? ?? currentLevel.code;
-                            final isSelfPractice = (map['skill'] == 'speaking' || map['skill'] == 'writing') && score == 0;
+                            final rawSkillCode = (map['skill_type'] as String?) ?? (map['skill'] as String?) ?? '';
+                            final skillName = _skillLabelAr(rawSkillCode);
+                            final score = ((map['score_percentage'] as num?) ?? (map['score'] as num?) ?? 0)
+                                .toDouble()
+                                .clamp(0.0, 100.0);
+                            final levelCode = (map['cefr_estimate'] as String?) ??
+                                (map['estimatedLevel'] as String?) ??
+                                currentLevel.code;
+                            final isMeasuredFlag = map.containsKey('is_measured')
+                                ? (map['is_measured'] as int? ?? 1) == 1
+                                : !((rawSkillCode == 'speaking' || rawSkillCode == 'writing') && score == 0);
                             return _buildSkillRow(
                               skillName,
                               score / 100.0,
-                              isSelfPractice ? 'تدريب ذاتي أوفلاين' : '${score.round()}% • $levelCode',
+                              !isMeasuredFlag ? 'تدريب ذاتي أوفلاين' : '${score.round()}% • $levelCode',
                             );
                           }),
                         ],

@@ -107,7 +107,7 @@ class _LessonMasteryQuizScreenState extends ConsumerState<LessonMasteryQuizScree
                         color: AppColors.textWhite,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        fontFamily: 'Roboto',
+                        fontFamily: AppTypography.fontLatin,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -177,7 +177,7 @@ class _LessonMasteryQuizScreenState extends ConsumerState<LessonMasteryQuizScree
                                 color: textColor,
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
-                                fontFamily: 'Roboto',
+                                fontFamily: AppTypography.fontLatin,
                               ),
                             ),
                             if (_isAnswerSubmitted && isCorrect)

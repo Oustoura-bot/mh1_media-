@@ -2,10 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/services/speech_service.dart';
+import '../../core/services/sync_service.dart';
 import '../../core/theme/app_theme.dart';
+import '../../data/repositories/remote_content_repository.dart';
 import '../../data/repositories/user_session_repository.dart';
+import '../providers/network_status_provider.dart';
 import '../providers/onboarding_provider.dart';
 import '../providers/session_provider.dart';
+import '../widgets/connection_status_banner.dart';
 import '../widgets/custom_modal_dialog.dart';
 import '../widgets/custom_top_bar.dart';
 
@@ -21,6 +25,8 @@ class SettingsPrivacyScreen extends ConsumerStatefulWidget {
 
 class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
   final UserSessionRepository _sessionRepo = UserSessionRepository();
+  final SyncService _syncService = SyncService();
+  final RemoteContentRepository _remoteContentRepo = RemoteContentRepository();
 
   int _selectedDuration = 60;
   int _dailyMinutes = 15;
@@ -30,6 +36,10 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
   bool _darkMode = true;
   Map<String, dynamic>? _retakeInfo;
   bool _isLoading = true;
+  bool _isSyncingNow = false;
+  int _pendingSyncCount = 0;
+  DateTime? _lastSyncedAt;
+  int _cachedRemoteCount = 0;
 
   @override
   void initState() {
@@ -40,6 +50,9 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
   Future<void> _loadSettings() async {
     final settings = await _sessionRepo.getUserSettings();
     final retake = await _sessionRepo.checkRetakeEligibility();
+    final pendingSync = await _syncService.getPendingRecords();
+    final lastSynced = await _syncService.getLastSyncedAt();
+    final remoteCached = await _remoteContentRepo.getCachedRemoteVocabulary();
     if (!mounted) return;
     setState(() {
       _selectedDuration = (settings['durationDays'] as int?) ?? 60;
@@ -49,8 +62,32 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
       _speechRate = ((settings['speechRate'] as num?) ?? 1.0).toDouble();
       _darkMode = (settings['darkMode'] as bool?) ?? true;
       _retakeInfo = retake;
+      _pendingSyncCount = pendingSync.length;
+      _lastSyncedAt = lastSynced;
+      _cachedRemoteCount = remoteCached.length;
       _isLoading = false;
     });
+  }
+
+  Future<void> _handleManualSync() async {
+    setState(() => _isSyncingNow = true);
+    await ref.read(networkStatusProvider.notifier).checkConnectivity();
+    final syncResult = await _syncService.syncNow();
+    final fetchResult = await _remoteContentRepo.fetchAndCacheLessons();
+    if (!mounted) return;
+    setState(() {
+      _isSyncingNow = false;
+      _pendingSyncCount = syncResult.pendingCount;
+      _lastSyncedAt = syncResult.lastSyncedAt ?? _lastSyncedAt;
+      _cachedRemoteCount = fetchResult.totalCachedCount;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('${syncResult.messageAr}\n${fetchResult.messageAr}'),
+        backgroundColor: AppColors.surface,
+        duration: const Duration(seconds: 3),
+      ),
+    );
   }
 
   Future<void> _persistSettings({
@@ -417,6 +454,89 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
                   ),
                   const SizedBox(height: 16),
 
+                  // الاتصال والمزامنة والذكاء الاصطناعي والخصوصية
+                  Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Text(
+                          'الذكاء الاصطناعي والمزامنة والخصوصية',
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        const ConnectionStatusBanner(),
+                        const SizedBox(height: 8),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text(
+                            'تفعيل المساعد الذكي عند توفر الإنترنت',
+                            style: TextStyle(
+                                color: AppColors.textPrimary, fontSize: 12),
+                          ),
+                          subtitle: const Text(
+                            'يتحوّل تلقائياً إلى المساعد المحلي Offline عند انقطاع الإنترنت أو تعذر الخدمة.',
+                            style: TextStyle(
+                                color: AppColors.textSecondary, fontSize: 10),
+                          ),
+                          value: ref.watch(networkStatusProvider).onlineAiOptIn,
+                          activeColor: AppColors.primary,
+                          onChanged: (val) => ref
+                              .read(networkStatusProvider.notifier)
+                              .setOnlineAiOptIn(val),
+                        ),
+                        const Divider(color: AppColors.border, height: 18),
+                        Text(
+                          _lastSyncedAt != null
+                              ? 'آخر مزامنة: ${_lastSyncedAt!.toLocal().toString().substring(0, 16)} • سجلات قيد الانتظار: $_pendingSyncCount • كلمات إضافية مخزنة: $_cachedRemoteCount'
+                              : 'سجلات محلية بانتظار المزامنة: $_pendingSyncCount • كلمات إضافية مخزنة: $_cachedRemoteCount',
+                          style: const TextStyle(
+                              color: AppColors.textSecondary, fontSize: 11),
+                        ),
+                        const SizedBox(height: 10),
+                        ElevatedButton.icon(
+                          onPressed: _isSyncingNow ? null : _handleManualSync,
+                          icon: _isSyncingNow
+                              ? const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: AppColors.background,
+                                  ),
+                                )
+                              : const Icon(Icons.sync_rounded, size: 18),
+                          label: Text(
+                            _isSyncingNow
+                                ? 'جاري المزامنة وتحديث المحتوى...'
+                                : 'مزامنة الآن وتحديث المحتوى',
+                            style: const TextStyle(
+                                fontSize: 12, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        const Text(
+                          'ملاحظة الخصوصية: بياناتك التعليمية وكلمات المرور محفوظة محلياً على جهازك. لا يتم إرسال أي نص لخادم خارجي إلا عند تفعيل المساعد المتصل وإرسال رسالة يدوياً.',
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 10.5,
+                            height: 1.45,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
                   // معلومات التطبيق والحساب
                   Container(
                     padding: const EdgeInsets.all(18),
@@ -438,7 +558,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
                         ),
                         const SizedBox(height: 6),
                         const Text(
-                          'English Journey 60 • الإصدار 1.0.0 • يعمل بالكامل دون اتصال بالإنترنت',
+                          'mh1_learn • الإصدار 1.0.0 • يعمل بكامل وظائفه أوفلاين ويدعم المزامنة أونلاين',
                           style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
                         ),
                         const SizedBox(height: 14),

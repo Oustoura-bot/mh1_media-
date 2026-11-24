@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 import '../../core/enums/cefr_level.dart';
 import '../../core/enums/placement_status.dart';
+import '../../core/services/sync_service.dart';
 import '../../domain/models/assessment_models.dart';
 import '../../domain/models/progress_models.dart';
 import '../../domain/models/user_models.dart';
@@ -167,6 +168,20 @@ class UserSessionRepository {
     };
     attemptsRaw.add(jsonEncode(attemptMap));
     await prefs.setStringList(_keyPlacementAttempts, attemptsRaw);
+
+    await SyncService().enqueueMutation(
+      SyncRecord(
+        id: 'placement_$activeId',
+        userId: activeId,
+        entityType: 'placement',
+        payload: {
+          'level': finalLevel.code,
+          'percentage': scorePercentage,
+        },
+        version: attemptsRaw.length,
+        updatedAt: now,
+      ),
+    );
   }
 
   /// جلب آخر محاولة لاختبار تحديد المستوى
@@ -351,6 +366,22 @@ class UserSessionRepository {
         await prefs.setString('ej60_local_profile_${updated.userId}', jsonEncode(localMap));
       } catch (_) {}
     }
+
+    await SyncService().enqueueMutation(
+      SyncRecord(
+        id: 'progress_${updated.userId}',
+        userId: updated.userId,
+        entityType: 'progress',
+        payload: {
+          'currentActiveDay': updated.currentActiveDay,
+          'completedDaysCount': updated.completedDaysCount,
+          'totalMinutesSpent': updated.totalMinutesSpent,
+          'streakDays': updated.streakDays,
+        },
+        version: updated.completedDaysCount + 1,
+        updatedAt: now,
+      ),
+    );
 
     return updated;
   }

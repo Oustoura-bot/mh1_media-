@@ -42,7 +42,7 @@ class AdaptiveQuizEngine {
   static QuizQuestion? selectNextAdaptiveQuestion({
     required List<QuizQuestion> pool,
     required List<QuizQuestion> answeredQuestions,
-    required QuizQuestion lastQuestion,
+    QuizQuestion? lastQuestion,
     required bool wasCorrect,
     required CefrLevel currentLevelEstimate,
   }) {
@@ -57,7 +57,9 @@ class AdaptiveQuizEngine {
     final targetNextLevel = currentLevelEstimate;
 
     // تنويع المهارات: محاولة اختيار مهارة مختلفة عن السؤال السابق
-    final nextSkillCandidates = remainingPool.where((q) => q.skillType != lastQuestion.skillType).toList();
+    final nextSkillCandidates = lastQuestion != null
+        ? remainingPool.where((q) => q.skillType != lastQuestion.skillType).toList()
+        : remainingPool;
     final effectivePool = nextSkillCandidates.isNotEmpty ? nextSkillCandidates : remainingPool;
 
     // البحث عن سؤال يطابق المستوى المستهدف

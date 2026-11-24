@@ -132,6 +132,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Text(
+                'mh1_learn',
+                style: TextStyle(
+                  color: AppColors.primary,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                  fontFamily: AppTypography.fontLatin,
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Text(
                 'مرحباً بعودتك',
                 style: TextStyle(
                   color: AppColors.textPrimary,
@@ -141,7 +151,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
               const SizedBox(height: 6),
               const Text(
-                'أدخل بريدك الإلكتروني وكلمة المرور أو اختر ملفك المحفوظ محلياً',
+                'أدخل بريدك الإلكتروني وكلمة المرور أو اختر ملفك المحفوظ محلياً على جهازك',
                 style: TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 13,
@@ -207,7 +217,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.alert.withValues(alpha: 0.14),
+                    color: AppColors.alert.withOpacity(0.14),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(color: AppColors.alert),
                   ),

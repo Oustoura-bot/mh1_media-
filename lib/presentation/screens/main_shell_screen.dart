@@ -8,6 +8,7 @@ import '../../domain/models/progress_models.dart';
 import '../providers/leitner_provider.dart';
 import '../providers/navigation_provider.dart';
 import '../providers/session_provider.dart';
+import '../widgets/connection_status_banner.dart';
 import '../widgets/custom_bottom_nav.dart';
 import '../widgets/custom_modal_dialog.dart';
 import '../widgets/custom_top_bar.dart';
@@ -63,10 +64,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
       body: IndexedStack(
         index: activeTab.index,
         children: [
-          const PlanDashboardScreen(
-            excludeReviewQuickAction: true,
-            excludeProgressQuickAction: true,
-          ),
+          const PlanDashboardScreen(),
           _buildLessonsTab(context),
           _buildSpacedReviewTab(context),
           _buildTutorTab(context),
@@ -376,13 +374,13 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
     );
   }
 
-  /// تبويب المساعد الذكي أوفلاين (جميع السيناريوهات الواقعية)
+  /// تبويب المساعد الذكي (يدعم Online و Offline لجميع السيناريوهات الحياتية)
   Widget _buildTutorTab(BuildContext context) {
     final scenarios = [
       {
-        'id': 'travel',
+        'id': 'airport',
         'titleAr': 'المطار وإجراءات السفر',
-        'titleEn': 'Airport Check-in & Gate',
+        'titleEn': 'Airport Check-in & Travel',
         'icon': Icons.flight_takeoff_rounded,
       },
       {
@@ -392,16 +390,10 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
         'icon': Icons.hotel_rounded,
       },
       {
-        'id': 'cooking',
+        'id': 'restaurant',
         'titleAr': 'المطعم وطلب الطعام',
         'titleEn': 'Ordering Food at a Restaurant',
         'icon': Icons.restaurant_rounded,
-      },
-      {
-        'id': 'shopping',
-        'titleAr': 'المتجر والتسوق',
-        'titleEn': 'Shopping & Asking Prices',
-        'icon': Icons.shopping_bag_rounded,
       },
       {
         'id': 'business',
@@ -410,16 +402,40 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
         'icon': Icons.work_outline_rounded,
       },
       {
-        'id': 'introductions',
-        'titleAr': 'التعارف والمحادثة اليومية',
-        'titleEn': 'Introductions & Small Talk',
-        'icon': Icons.waving_hand_rounded,
+        'id': 'study',
+        'titleAr': 'الدراسة والجامعة',
+        'titleEn': 'University & Study Discussions',
+        'icon': Icons.school_rounded,
       },
       {
-        'id': 'directions',
-        'titleAr': 'الاتجاهات والتنقل في المدينة',
-        'titleEn': 'Asking & Giving Directions',
-        'icon': Icons.directions_rounded,
+        'id': 'shopping',
+        'titleAr': 'المتجر والتسوق',
+        'titleEn': 'Shopping & Asking Prices',
+        'icon': Icons.shopping_bag_rounded,
+      },
+      {
+        'id': 'health',
+        'titleAr': 'الصحة والعيادة الطبية',
+        'titleEn': 'Health & Doctor Consultation',
+        'icon': Icons.medical_services_rounded,
+      },
+      {
+        'id': 'football_tactics',
+        'titleAr': 'كرة القدم والرياضة',
+        'titleEn': 'Football Tactics & Sports Talk',
+        'icon': Icons.sports_soccer_rounded,
+      },
+      {
+        'id': 'tech_review',
+        'titleAr': 'التقنية والبرمجة',
+        'titleEn': 'Software & Tech Discussions',
+        'icon': Icons.code_rounded,
+      },
+      {
+        'id': 'introductions',
+        'titleAr': 'الحياة اليومية والتعارف',
+        'titleEn': 'Daily Life & Small Talk',
+        'icon': Icons.waving_hand_rounded,
       },
     ];
 
@@ -427,7 +443,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
       padding: const EdgeInsets.all(18),
       children: [
         const Text(
-          'المساعد الذكي للمحادثة (أوفلاين)',
+          'المساعد الذكي للمحادثة',
           style: TextStyle(
             color: AppColors.textPrimary,
             fontSize: 18,
@@ -436,9 +452,11 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
         ),
         const SizedBox(height: 4),
         const Text(
-          'اختر موقفاً حياتياً للتدرب على الحوار مع تصحيح فوري واقتراح أفضل العبارات دون إنترنت.',
+          'يعمل محلياً دون إنترنت تلقائياً، ويتصل بالمساعد الذكي السحابي عند التوفر مع شرح الأخطاء واقتراح الصياغة الطبيعية.',
           style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
         ),
+        const SizedBox(height: 12),
+        const ConnectionStatusBanner(),
         const SizedBox(height: 14),
         ...scenarios.map(
           (item) => Padding(
@@ -643,9 +661,9 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
     showDialog(
       context: context,
       builder: (ctx) => CustomModalDialog(
-        title: 'English Journey 60',
+        title: 'mh1_learn',
         description:
-            'تطبيقك لتعلم اللغة الإنجليزية أوفلاين بالكامل. كافة الدروس والمفردات والتقدم محفوظة بأمان على جهازك.',
+            'تطبيقك الذكي لتعلم اللغة الإنجليزية: يعمل بكفاءة كاملة دون إنترنت مع مزامنة ومساعد ذكي اختياري عند الاتصال.',
         primaryButtonText: 'فتح الإعدادات',
         secondaryButtonText: 'إغلاق',
         onPrimaryPressed: () {

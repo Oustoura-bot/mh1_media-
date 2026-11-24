@@ -84,8 +84,6 @@ class AppTypography {
   static const String fontArabic = 'Tajawal';
   static const String fontArabicFallback = 'Tajawal';
   static const String fontLatin = 'Gilroy';
-  static const String fontFamilyAr = fontArabic;
-  static const String fontFamilyEn = fontLatin;
 
   // Title: Bold 20sp
   static const TextStyle title = TextStyle(
@@ -239,37 +237,6 @@ class AppMenuIcon extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// شريط الصفحات الداخلية الموحد بأسلوب BeOut.
-class BeOutSubPageAppBar extends StatelessWidget implements PreferredSizeWidget {
-  final Widget? leading;
-  final Widget? title;
-  final List<Widget>? actions;
-
-  const BeOutSubPageAppBar({
-    super.key,
-    this.leading,
-    this.title,
-    this.actions,
-  });
-
-  @override
-  Size get preferredSize => const Size.fromHeight(AppDimens.topBarHeight);
-
-  @override
-  Widget build(BuildContext context) {
-    return AppBar(
-      toolbarHeight: AppDimens.topBarHeight,
-      backgroundColor: AppColors.background,
-      elevation: AppDimens.elevationNone,
-      scrolledUnderElevation: AppDimens.elevationNone,
-      centerTitle: true,
-      leading: leading,
-      title: title,
-      actions: actions,
     );
   }
 }

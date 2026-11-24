@@ -3,8 +3,10 @@ import '../../core/enums/cefr_level.dart';
 import '../../core/services/content_selection_service.dart';
 import '../datasources/local/content/comprehensive_curriculum_data.dart';
 
+import 'remote_content_repository.dart';
+
 /// مستودع المحتوى التعليمي والدروس (Content Repository)
-/// يضمن الوصول دون إنترنت لكامل مكتبة الدروس والمفردات والتمارين
+/// يضمن الوصول دون إنترنت لكامل مكتبة الدروس والمفردات والتمارين، ويدمج الكلمات الإضافية المحملة بأمان
 class ContentRepository {
   static const String _keyEncounteredWordsPrefix = 'ej60_encountered_words_';
   static final ContentRepository _instance = ContentRepository._internal();
@@ -17,13 +19,51 @@ class ContentRepository {
     required int dayNumber,
     required String hobbyKey,
     required CefrLevel level,
+    RemoteContentRepository? remoteRepo,
   }) async {
     final encounteredWords = await getEncounteredWordIds(userId);
-    return ContentSelectionService.selectLessonForDay(
+    final baseLesson = ContentSelectionService.selectLessonForDay(
       dayNumber: dayNumber,
       primaryHobbyKey: hobbyKey,
       userLevel: level,
       encounteredWordIds: encounteredWords,
+    );
+
+    final remote = remoteRepo ?? RemoteContentRepository();
+    final extraRemoteWords =
+        await remote.getAvailableNewRemoteWords(encounteredWords);
+    if (extraRemoteWords.isEmpty) {
+      return baseLesson;
+    }
+
+    // دمج كلمات إضافية محملة مسبقاً دون تكرار الكلمات الموجودة
+    final combinedVocab = List<Map<String, String>>.from(baseLesson.vocabulary);
+    final existingIds = combinedVocab.map((v) => v['id'] ?? '').toSet();
+    for (final w in extraRemoteWords) {
+      final wId = w['id'] ?? '';
+      if (wId.isNotEmpty &&
+          !existingIds.contains(wId) &&
+          !encounteredWords.contains(wId)) {
+        combinedVocab.add(w);
+        existingIds.add(wId);
+        if (combinedVocab.length >= 10) break;
+      }
+    }
+
+    return CurriculumLessonData(
+      id: baseLesson.id,
+      topicKey: baseLesson.topicKey,
+      topicNameAr: baseLesson.topicNameAr,
+      topicNameEn: baseLesson.topicNameEn,
+      lessonNumber: baseLesson.lessonNumber,
+      cefrLevel: baseLesson.cefrLevel,
+      titleAr: baseLesson.titleAr,
+      titleEn: baseLesson.titleEn,
+      summaryAr: baseLesson.summaryAr,
+      vocabulary: combinedVocab,
+      phrases: baseLesson.phrases,
+      dialogue: baseLesson.dialogue,
+      exercises: baseLesson.exercises,
     );
   }
 

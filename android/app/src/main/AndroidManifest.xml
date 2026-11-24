@@ -16,7 +16,7 @@
     <uses-permission android:name="android.permission.VIBRATE"/>
 
     <application
-        android:label="English Journey 60"
+        android:label="mh1_learn"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:theme="@style/LaunchTheme"

@@ -75,9 +75,7 @@ class LocalUserProfile {
       passwordHash: map['passwordHash'] as String? ?? '',
       createdAt: DateTime.tryParse(map['createdAt'] as String? ?? '') ?? DateTime.now(),
       lastActiveAt: DateTime.tryParse(map['lastActiveAt'] as String? ?? '') ?? DateTime.now(),
-      currentCefrLevel: CefrLevel.fromString(
-        map['currentCefrLevel'] as String? ?? 'preA1',
-      ),
+      currentCefrLevel: CefrLevel.fromString(map['currentCefrLevel'] as String? ?? 'preA1'),
       targetCefrLevel: CefrLevel.fromString(map['targetCefrLevel'] as String? ?? 'b1'),
       dailyMinutes: (map['dailyMinutes'] as int?) ?? 15,
       totalDays: (map['totalDays'] as int?) ?? 60,

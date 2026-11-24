@@ -68,11 +68,14 @@ class ContentSelectionService {
 
     // 3. تصفية المفردات لضمان عدم تكرار الكلمات التي أتقنها أو صادفها المتعلم ككلمات جديدة
     final List<Map<String, String>> unencounteredVocab = [];
+    final List<Map<String, String>> reviewVocab = [];
 
     for (final vocab in selectedLesson.vocabulary) {
       final vocabId = vocab['id'] ?? vocab['en'] ?? '';
       if (!encounteredWordIds.contains(vocabId)) {
         unencounteredVocab.add(vocab);
+      } else {
+        reviewVocab.add(vocab);
       }
     }
 
@@ -92,6 +95,11 @@ class ContentSelectionService {
       }
     }
 
+    // إذا تعذر استكمال 8 كلمات جديدة، نضيف كلمات تحتاج مراجعة
+    if (finalVocabList.length < 8 && reviewVocab.isNotEmpty) {
+      finalVocabList.addAll(reviewVocab.take(8 - finalVocabList.length));
+    }
+
     // الحفاظ على 8 إلى 10 كلمات كحد أقصى للدرس اليومي لمنع الإجهاد المعرفي
     final clampedVocab = finalVocabList.take(8).toList();
 
@@ -105,7 +113,7 @@ class ContentSelectionService {
       titleAr: 'اليوم $dayNumber: ${selectedLesson.titleAr}',
       titleEn: 'Day $dayNumber: ${selectedLesson.titleEn}',
       summaryAr: selectedLesson.summaryAr,
-      vocabulary: clampedVocab,
+      vocabulary: clampedVocab.isNotEmpty ? clampedVocab : selectedLesson.vocabulary,
       phrases: selectedLesson.phrases,
       dialogue: selectedLesson.dialogue,
       exercises: selectedLesson.exercises,

@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
 
-/// جداول قاعدة بيانات Drift لجميع كيانات English Journey 60
+/// جداول قاعدة بيانات Drift لجميع كيانات mh1_learn
 /// تضمن أمان الأنواع (Type-Safety)، القيود، والفهارس، والحذف المتتالي (CASCADE)
 
 // 1. جدول المستخدم

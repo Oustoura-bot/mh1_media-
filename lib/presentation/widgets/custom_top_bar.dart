@@ -12,7 +12,7 @@ class CustomTopBar extends StatelessWidget implements PreferredSizeWidget {
     super.key,
     this.onMenuPressed,
     this.onRefreshPressed,
-    this.title = 'English Journey 60',
+    this.title = 'mh1_learn',
     this.actionIcon,
   });
 
@@ -46,22 +46,22 @@ class CustomTopBar extends StatelessWidget implements PreferredSizeWidget {
                     : AppMenuIcon(onTap: onMenuPressed)
               else
                 const SizedBox(width: AppDimens.minTouchTarget),
-                Expanded(
-                  child: Center(
-                    child: const Text(
-                      'English Journey 60',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: AppColors.textPrimary,
-                        fontFamily: AppTypography.fontLatin,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.2,
-                      ),
+              Expanded(
+                child: Center(
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.primary,
+                      fontFamily: AppTypography.fontLatin,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.2,
                     ),
                   ),
                 ),
+              ),
               if (onRefreshPressed != null)
                 IconButton(
                   icon: Icon(

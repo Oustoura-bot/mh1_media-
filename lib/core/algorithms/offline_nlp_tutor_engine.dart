@@ -7,6 +7,8 @@ class OfflineNlpTutorEngine {
     required String text,
     required String activeScenarioId,
     required int currentTurn,
+    String cefrLevel = 'A1',
+    List<String> recentReplies = const [],
   }) {
     final originalText = text.trim();
     final cleanText = originalText.toLowerCase();
@@ -15,11 +17,21 @@ class OfflineNlpTutorEngine {
     final grammarCorrection = _detectGrammarMistakes(originalText);
 
     // 2. تحليل القصد وسياق السيناريو النشط
-    final scenarioResponse = _generateScenarioResponse(
+    var scenarioResponse = _generateScenarioResponse(
       cleanText: cleanText,
       scenarioId: activeScenarioId,
       turn: currentTurn,
     );
+
+    // 3. منع تكرار الرد نفسه حرفياً عند إرسال رسائل متتابعة
+    if (recentReplies.contains(scenarioResponse.replyEn)) {
+      scenarioResponse = _buildNonRepetitiveVariation(
+        scenarioResponse: scenarioResponse,
+        turn: currentTurn,
+      );
+    }
+
+    final levelHint = _cefrGuidanceSuffix(cefrLevel);
 
     return NlpAnalysisResult(
       responseTextEn: scenarioResponse.replyEn,
@@ -28,10 +40,47 @@ class OfflineNlpTutorEngine {
       grammarCorrectionAr: grammarCorrection?.explanationAr,
       correctedSentenceEn: grammarCorrection?.correctedSentenceEn,
       quickSuggestionsEn: scenarioResponse.suggestionsEn,
-      encouragementAr: scenarioResponse.encouragementAr,
+      encouragementAr: '${scenarioResponse.encouragementAr} $levelHint'.trim(),
       bestPhraseEn: scenarioResponse.bestPhraseEn,
       bestPhraseAr: scenarioResponse.bestPhraseAr,
     );
+  }
+
+  static _InternalReply _buildNonRepetitiveVariation({
+    required _InternalReply scenarioResponse,
+    required int turn,
+  }) {
+    const followUps = [
+      'Great follow-up! Could you add one more detail about what you prefer next?',
+      'That sounds very natural! How would you answer if the situation required a follow-up question?',
+      'Nice phrasing! Try using a polite follow-up question to keep the conversation flowing.',
+    ];
+    const followUpsAr = [
+      'متابعة رائعة! هل يمكنك إضافة تفصيل إضافي لما تفضله في الخطوة التالية؟',
+      'تعبير طبيعي جداً! كيف سترد إذا تطلب الموقف سؤال متابعة؟',
+      'صياغة جميلة! جرّب طرح سؤال متابعة مهذب لاستمرار المحادثة.',
+    ];
+    final idx = turn.abs() % followUps.length;
+    return _InternalReply(
+      intent: '${scenarioResponse.intent}_turn_$turn',
+      replyEn: followUps[idx],
+      replyAr: followUpsAr[idx],
+      encouragementAr: scenarioResponse.encouragementAr,
+      bestPhraseEn: scenarioResponse.bestPhraseEn,
+      bestPhraseAr: scenarioResponse.bestPhraseAr,
+      suggestionsEn: scenarioResponse.suggestionsEn,
+    );
+  }
+
+  static String _cefrGuidanceSuffix(String cefrLevel) {
+    final normalized = cefrLevel.toUpperCase();
+    if (normalized == 'PRE-A1' || normalized == 'A1') {
+      return '(مناسب لمستوى $normalized: جمل قصيرة وواضحة)';
+    }
+    if (normalized == 'A2') {
+      return '(مناسب لمستوى A2: ركّز على الربط السلس والأسئلة المهذبة)';
+    }
+    return '(مناسب لمستوى $normalized: استخدم تعابير طبيعية وأكثر تفصيلاً)';
   }
 
   /// كاشف الأخطاء النحوية القائم على القواعد (Rule-Based Pattern Matcher)
@@ -224,10 +273,7 @@ class OfflineNlpTutorEngine {
       // 2. الفندق والإقامة (Hotel Reception)
       // ------------------------------------------------------------------
       case 'hotel':
-        if ((cleanText.contains('reservation') || cleanText.contains('name') || cleanText.contains('book')) &&
-            !cleanText.contains('breakfast') &&
-            !cleanText.contains('wifi') &&
-            !cleanText.contains('check-out')) {
+        if (cleanText.contains('reservation') || cleanText.contains('name') || cleanText.contains('book')) {
           return const _InternalReply(
             intent: 'hotel_booking_found',
             replyEn:
@@ -431,9 +477,81 @@ class OfflineNlpTutorEngine {
         );
 
       // ------------------------------------------------------------------
-      // 6. التعارف والحديث اليومي (Introductions)
+      // 5ب. الدراسة والجامعة (Study & Campus)
+      // ------------------------------------------------------------------
+      case 'study':
+        if (cleanText.contains('exam') || cleanText.contains('assignment') || cleanText.contains('deadline') || cleanText.contains('paper')) {
+          return const _InternalReply(
+            intent: 'study_deadline',
+            replyEn:
+                'The research paper is due next Thursday at 5 PM. Make sure to include at least three academic references.',
+            replyAr:
+                'موعد تسليم البحث يوم الخميس القادم الساعة 5 مساءً. تأكد من تضمين ثلاثة مراجع علمية على الأقل.',
+            encouragementAr: 'سؤال أكاديمي واضح ومنظم!',
+            bestPhraseEn: 'Could you recommend a good reference for this topic?',
+            bestPhraseAr: 'عبارة أكاديمية مهذبة لطلب مصادر دراسية.',
+            suggestionsEn: [
+              'Could you clarify the structure of the paper?',
+              'Thank you! I will start the draft tonight.',
+              'Is there a study group I can join?',
+            ],
+          );
+        }
+        return const _InternalReply(
+          intent: 'study_greeting',
+          replyEn: 'Hello! Welcome to the academic advising center. Which course or assignment are you working on today?',
+          replyAr: 'مرحباً بك في مركز الإرشاد الأكاديمي. ما المادة أو البحث الذي تعمل عليه اليوم؟',
+          encouragementAr: 'أنت تتدرب على الإنجليزية الأكاديمية والدراسية.',
+          bestPhraseEn: 'I am studying computer science and preparing for an exam.',
+          bestPhraseAr: 'جملة واضحة للتعريف بتخصصك الدراسي.',
+          suggestionsEn: [
+            'I am studying computer science at university.',
+            'When is the deadline for the assignment?',
+            'Could you recommend extra practice materials?',
+          ],
+        );
+
+      // ------------------------------------------------------------------
+      // 5ج. الصحة والطبيب (Health & Doctor)
+      // ------------------------------------------------------------------
+      case 'health':
+      case 'doctor':
+        if (cleanText.contains('headache') || cleanText.contains('pain') || cleanText.contains('fever') || cleanText.contains('throat')) {
+          return const _InternalReply(
+            intent: 'health_symptoms',
+            replyEn:
+                'I understand. Have you been taking any medication, and do you have a fever?',
+            replyAr:
+                'أتفهم ذلك. هل تناولت أي دواء، وهل تعاني من ارتفاع في الحرارة؟',
+            encouragementAr: 'وصف واضح ودقيق للأعراض!',
+            bestPhraseEn: 'I have had a mild headache since yesterday morning.',
+            bestPhraseAr: 'وصف طبي دقيق لمدة الأعراض.',
+            suggestionsEn: [
+              'No fever, just a sore throat and fatigue.',
+              'How often should I take this medicine?',
+              'Should I get some rest for two days?',
+            ],
+          );
+        }
+        return const _InternalReply(
+          intent: 'health_greeting',
+          replyEn: 'Good morning! Please take a seat. How are you feeling today and what symptoms brought you in?',
+          replyAr: 'صباح الخير! تفضل بالجلوس. كيف تشعر اليوم وما الأعراض التي دفعتك للزيارة؟',
+          encouragementAr: 'محادثة أساسية ومهمة في العيادة الطبية.',
+          bestPhraseEn: 'I have had a headache since yesterday.',
+          bestPhraseAr: 'طريقة واضحة لشرح حالتك للطبيب.',
+          suggestionsEn: [
+            'I have a headache and a sore throat.',
+            'I would like a general health check-up.',
+            'Where is the nearest pharmacy?',
+          ],
+        );
+
+      // ------------------------------------------------------------------
+      // 6. التعارف والحياة اليومية (Introductions / Daily Life)
       // ------------------------------------------------------------------
       case 'introductions':
+      case 'daily_life':
         if (cleanText.contains('name') || cleanText.contains('from') || cleanText.contains('nice to meet')) {
           return const _InternalReply(
             intent: 'intro_response',

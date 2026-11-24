@@ -18,6 +18,10 @@ build/
 # Android
 android/.gradle/
 android/local.properties
+android/key.properties
 android/captures/
 android/gradleBuild/
 android/app/build/
+*.jks
+*.keystore
+output_apks/

@@ -8,19 +8,13 @@ import '../../domain/models/progress_models.dart';
 import '../providers/leitner_provider.dart';
 import '../providers/onboarding_provider.dart';
 import '../providers/session_provider.dart';
+import '../widgets/connection_status_banner.dart';
 
 /// الشاشة الرئيسية لخطة التعلم اليومية (Plan Dashboard)
 /// تعرض ترحيب المتعلم، المستوى الحالي والمستهدف، إحصائيات السلسلة والكلمات،
 /// الإجراءات السريعة، وتفصيل درس اليوم وزر بدء الجلسة.
 class PlanDashboardScreen extends ConsumerStatefulWidget {
-  final bool excludeReviewQuickAction;
-  final bool excludeProgressQuickAction;
-
-  const PlanDashboardScreen({
-    super.key,
-    this.excludeReviewQuickAction = false,
-    this.excludeProgressQuickAction = false,
-  });
+  const PlanDashboardScreen({super.key});
 
   @override
   ConsumerState<PlanDashboardScreen> createState() => _PlanDashboardScreenState();
@@ -96,6 +90,9 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const ConnectionStatusBanner(),
+            const SizedBox(height: 12),
+
             // 1. بطاقة الترحيب والمستوى والتقدم العام
             Container(
               padding: const EdgeInsets.all(18),
@@ -247,28 +244,24 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
                     '/listening',
                   ),
                 ),
-                if (!widget.excludeReviewQuickAction) ...[
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _quickAction(
-                      context,
-                      Icons.style_rounded,
-                      'المراجعة',
-                      '/spaced-repetition',
-                    ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _quickAction(
+                    context,
+                    Icons.style_rounded,
+                    'المراجعة',
+                    '/spaced-repetition',
                   ),
-                ],
-                if (!widget.excludeProgressQuickAction) ...[
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _quickAction(
-                      context,
-                      Icons.insights_rounded,
-                      'التقدم',
-                      '/stats',
-                    ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _quickAction(
+                    context,
+                    Icons.insights_rounded,
+                    'التقدم',
+                    '/stats',
                   ),
-                ],
+                ),
               ],
             ),
 
@@ -280,7 +273,7 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.accentAmber.withValues(alpha: 0.5)),
+                  border: Border.all(color: AppColors.accentAmber.withOpacity(0.5)),
                 ),
                 child: Row(
                   children: [

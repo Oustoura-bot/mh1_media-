@@ -2,15 +2,29 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../lib/core/services/connectivity_service.dart';
 import '../../lib/core/theme/app_theme.dart';
+import '../../lib/presentation/providers/network_status_provider.dart';
 import '../../lib/presentation/screens/auth/login_screen.dart';
 import '../../lib/presentation/screens/auth/register_screen.dart';
 import '../../lib/presentation/screens/main_shell_screen.dart';
 import '../../lib/presentation/screens/plan_dashboard_screen.dart';
 import '../../lib/presentation/screens/welcome_screen.dart';
+import '../../lib/presentation/widgets/connection_status_banner.dart';
 
-Widget _wrapWithApp(Widget child) {
+Widget _wrapWithApp(Widget child, {ConnectivityService? connectivity}) {
   return ProviderScope(
+    overrides: [
+      if (connectivity != null)
+        connectivityServiceProvider.overrideWithValue(connectivity),
+      networkStatusProvider.overrideWith(
+        (ref) => NetworkStatusNotifier(
+          connectivityService:
+              connectivity ?? ConnectivityService.withProbe(({required timeout}) async => false),
+          autoCheck: false,
+        ),
+      ),
+    ],
     child: MaterialApp(
       theme: AppTheme.darkTheme,
       home: Directionality(
@@ -28,11 +42,21 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  group('Widget Smoke & Navigation Tests', () {
-    testWidgets('MainShellScreen renders 5 bottom navigation tabs cleanly',
+  group('mh1_learn Widget Smoke & Navigation Tests', () {
+    testWidgets('MainShellScreen renders 5 bottom navigation tabs and mh1_learn brand',
         (WidgetTester tester) async {
       await tester.pumpWidget(
         ProviderScope(
+          overrides: [
+            networkStatusProvider.overrideWith(
+              (ref) => NetworkStatusNotifier(
+                connectivityService: ConnectivityService.withProbe(
+                  ({required timeout}) async => false,
+                ),
+                autoCheck: false,
+              ),
+            ),
+          ],
           child: MaterialApp(
             theme: AppTheme.darkTheme,
             home: const Directionality(
@@ -49,10 +73,10 @@ void main() {
       expect(find.text('المراجعة'), findsOneWidget);
       expect(find.text('المساعد'), findsOneWidget);
       expect(find.text('التقدم'), findsOneWidget);
-      expect(find.text('English Journey 60'), findsWidgets);
+      expect(find.text('mh1_learn'), findsWidgets);
     });
 
-    testWidgets('PlanDashboardScreen displays quick actions cleanly',
+    testWidgets('PlanDashboardScreen displays quick actions and offline banner cleanly',
         (WidgetTester tester) async {
       await tester.pumpWidget(_wrapWithApp(const PlanDashboardScreen()));
       await tester.pumpAndSettle();
@@ -62,9 +86,11 @@ void main() {
       expect(find.text('المراجعة'), findsOneWidget);
       expect(find.text('التقدم'), findsOneWidget);
       expect(find.text('إجراءات سريعة'), findsOneWidget);
+      expect(find.byType(ConnectionStatusBanner), findsOneWidget);
+      expect(find.textContaining('المساعد المحلي متاح'), findsOneWidget);
     });
 
-    testWidgets('Auth screens render cleanly without errors',
+    testWidgets('Auth screens render mh1_learn branding cleanly without errors',
         (WidgetTester tester) async {
       await tester.pumpWidget(
         ProviderScope(
@@ -78,7 +104,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('English Journey 60'), findsWidgets);
+      expect(find.text('mh1_learn'), findsWidgets);
 
       await tester.pumpWidget(
         ProviderScope(
@@ -92,6 +118,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      expect(find.text('mh1_learn'), findsWidgets);
       expect(find.text('تسجيل الدخول'), findsWidgets);
 
       await tester.pumpWidget(
@@ -106,7 +133,44 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('إنشاء حساب جديد'), findsWidgets);
+      expect(find.text('mh1_learn'), findsWidgets);
+      expect(find.text('إنشاء حساب محلي'), findsWidgets);
+      expect(find.text('إنشاء الحساب وبدء الرحلة'), findsOneWidget);
+    });
+
+    testWidgets('ConnectionStatusBanner updates visually between offline and online states',
+        (WidgetTester tester) async {
+      bool simulateOnline = false;
+      final probe = ConnectivityService.withProbe(
+        ({required timeout}) async => simulateOnline,
+      );
+      final notifier = NetworkStatusNotifier(
+        connectivityService: probe,
+        hasCloudEndpoint: true,
+        autoCheck: false,
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            networkStatusProvider.overrideWith((ref) => notifier),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.darkTheme,
+            home: const Directionality(
+              textDirection: TextDirection.rtl,
+              child: Scaffold(body: ConnectionStatusBanner()),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('تعمل دون إنترنت'), findsOneWidget);
+
+      simulateOnline = true;
+      await notifier.checkConnectivity();
+      await tester.pumpAndSettle();
+      expect(find.textContaining('متصل بالإنترنت — المساعد الذكي متاح'), findsOneWidget);
     });
   });
 }

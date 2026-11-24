@@ -103,7 +103,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
                         style: const TextStyle(
                           color: AppColors.textMuted,
                           fontSize: 12,
-                          fontFamily: 'Roboto',
+                          fontFamily: AppTypography.fontLatin,
                         ),
                       ),
                     ],
@@ -123,7 +123,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
               indicatorWeight: 3,
               labelColor: AppColors.primaryTurquoise,
               unselectedLabelColor: AppColors.textMuted,
-              labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontFamily: 'Cairo', fontSize: 13),
+              labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontFamily: AppTypography.fontArabic, fontSize: 13),
               tabs: const [
                 Tab(text: 'المفردات (Vocab)'),
                 Tab(text: 'العبارات (Phrases)'),
@@ -207,7 +207,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
                               color: AppColors.textWhite,
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              fontFamily: 'Roboto',
+                              fontFamily: AppTypography.fontLatin,
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -219,7 +219,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
                       ),
                       Text(
                         item['phonetic']!,
-                        style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontFamily: 'Roboto'),
+                        style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontFamily: AppTypography.fontLatin),
                       ),
                     ],
                   ),
@@ -257,7 +257,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
                   color: AppColors.textWhite,
                   fontSize: 12,
                   fontStyle: FontStyle.italic,
-                  fontFamily: 'Roboto',
+                  fontFamily: AppTypography.fontLatin,
                 ),
               ),
               const SizedBox(height: 2),
@@ -299,7 +299,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
                         color: AppColors.textWhite,
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        fontFamily: 'Roboto',
+                        fontFamily: AppTypography.fontLatin,
                       ),
                     ),
                   ),
@@ -383,7 +383,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
                 color: isUser ? const Color(0xFF142436) : AppColors.surface,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: isUser ? AppColors.primaryTurquoise.withValues(alpha: 0.4) : AppColors.border,
+                  color: isUser ? AppColors.primaryTurquoise.withOpacity(0.4) : AppColors.border,
                 ),
               ),
               child: Column(
@@ -414,7 +414,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
                     style: const TextStyle(
                       color: AppColors.textWhite,
                       fontSize: 13,
-                      fontFamily: 'Roboto',
+                      fontFamily: AppTypography.fontLatin,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

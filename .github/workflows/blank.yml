@@ -1,15 +1,15 @@
-name: Build English Journey 60 Android APK
+name: Build mh1_learn Android APK
 
 on:
   push:
-    branches: ["main", "master"]
+    branches: ["main", "master", "feature/*"]
   pull_request:
     branches: ["main", "master"]
   workflow_dispatch:
 
 jobs:
   build-apk:
-    name: Build Release APK
+    name: Analyze, Test & Build mh1_learn APK
     runs-on: ubuntu-latest
 
     steps:
@@ -52,16 +52,24 @@ jobs:
           flutter build apk --release
           flutter build apk --release --split-per-abi
 
-      - name: Collect Generated APKs
+      - name: Collect and Rename mh1_learn APKs
         run: |
           mkdir -p output_apks
-          find build/app/outputs/flutter-apk/ -name "*.apk" -exec cp {} output_apks/ \;
+          if [ -f build/app/outputs/flutter-apk/app-release.apk ]; then
+            cp build/app/outputs/flutter-apk/app-release.apk output_apks/mh1_learn-release.apk
+          fi
+          for apk in build/app/outputs/flutter-apk/app-*-release.apk; do
+            if [ -f "$apk" ]; then
+              base=$(basename "$apk")
+              cp "$apk" "output_apks/${base/app-/mh1_learn-}"
+            fi
+          done
           ls -la output_apks/
 
       - name: Upload APK as Build Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: English_Journey_60_Android_APK
+          name: mh1_learn_Android_APK
           path: output_apks/*.apk
           retention-days: 30
 

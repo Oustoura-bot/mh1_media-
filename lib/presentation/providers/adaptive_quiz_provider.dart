@@ -150,17 +150,10 @@ class AdaptiveQuizNotifier extends StateNotifier<AdaptiveQuizSessionState> {
       if (lastId != null) {
         nextQ = state.pool.firstWhere((q) => q.id == lastId, orElse: () => state.pool.first);
       } else {
-        if (state.pool.isEmpty) {
-          state = state.copyWith(hasSavedProgress: false);
-          return;
-        }
-        final lastQuestion = answeredQuestions.isNotEmpty
-            ? answeredQuestions.last
-            : state.currentQuestion ?? state.pool.first;
         nextQ = AdaptiveQuizEngine.selectNextAdaptiveQuestion(
           pool: state.pool,
           answeredQuestions: answeredQuestions,
-          lastQuestion: lastQuestion,
+          lastQuestion: answeredQuestions.isNotEmpty ? answeredQuestions.last : null,
           wasCorrect: true,
           currentLevelEstimate: CefrLevel.fromString(levelCode),
         );

@@ -27,7 +27,7 @@ import '../screens/stats_progress_screen.dart';
 import '../screens/vocabulary_screen.dart';
 import '../screens/welcome_screen.dart';
 
-/// مسارات GoRouter لجميع شاشات تطبيق English Journey 60
+/// مسارات GoRouter لجميع شاشات تطبيق mh1_learn
 class AppRouter {
   static final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 

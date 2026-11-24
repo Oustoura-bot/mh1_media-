@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../lib/core/enums/cefr_level.dart';
 import '../../lib/core/enums/placement_status.dart';
+import '../../lib/core/enums/skill_type.dart';
 import '../../lib/domain/models/assessment_models.dart';
 import '../../lib/data/repositories/user_session_repository.dart';
 
@@ -52,8 +53,22 @@ void main() {
 
       // Now record completion
       final scores = [
-        const SkillScore(skill: 'grammar', score: 85, maxScore: 100),
-        const SkillScore(skill: 'vocabulary', score: 90, maxScore: 100),
+        const SkillScore(
+          id: 'sc_grammar_test_uuid_attempt_123',
+          attemptId: 'test_uuid_attempt_123',
+          skillType: SkillType.grammar,
+          scorePercentage: 85.0,
+          cefrEstimate: CefrLevel.b1,
+          isMeasured: true,
+        ),
+        const SkillScore(
+          id: 'sc_vocabulary_test_uuid_attempt_123',
+          attemptId: 'test_uuid_attempt_123',
+          skillType: SkillType.vocabulary,
+          scorePercentage: 90.0,
+          cefrEstimate: CefrLevel.b2,
+          isMeasured: true,
+        ),
       ];
 
       await repository.recordPlacementCompletion(

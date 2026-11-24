@@ -89,7 +89,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('إنشاء حساب جديد'),
+        title: const Text('إنشاء حساب محلي'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded),
           onPressed: () {
@@ -126,6 +126,18 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               const SizedBox(height: 14),
               const Center(
                 child: Text(
+                  'mh1_learn',
+                  style: TextStyle(
+                    color: AppColors.primary,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    fontFamily: AppTypography.fontLatin,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Center(
+                child: Text(
                   'حساب محلي آمن 100% أوفلاين',
                   style: TextStyle(
                     color: AppColors.textPrimary,
@@ -137,7 +149,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               const SizedBox(height: 4),
               const Center(
                 child: Text(
-                  'تُحفظ بياناتك وتقدمك على جهازك فقط',
+                  'تُحفظ بياناتك وتقدمك على جهازك مع إمكانية المزامنة الاختيارية لاحقاً',
+                  textAlign: TextAlign.center,
                   style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 12,
@@ -211,7 +224,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.alert.withValues(alpha: 0.14),
+                    color: AppColors.alert.withOpacity(0.14),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(color: AppColors.alert),
                   ),

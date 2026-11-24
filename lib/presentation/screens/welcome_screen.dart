@@ -45,9 +45,9 @@ class WelcomeScreen extends ConsumerWidget {
                       ),
                       const SizedBox(width: 12),
                       const Text(
-                        'English Journey 60',
+                        'mh1_learn',
                         style: TextStyle(
-                          color: AppColors.textPrimary,
+                          color: AppColors.primary,
                           fontFamily: AppTypography.fontLatin,
                           fontSize: 24,
                           fontWeight: FontWeight.w800,
@@ -93,7 +93,7 @@ class WelcomeScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'خطة ذكية مخصصة لمستواك وهواياتك خلال 30 إلى 60 يوماً — تعمل 100% دون إنترنت',
+                      'خطة ذكية مخصصة لمستواك وهواياتك خلال 30 إلى 60 يوماً — تعمل دون إنترنت مع دعم ذكاء اصطناعي عند الاتصال',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: AppColors.textSecondary,
@@ -103,7 +103,7 @@ class WelcomeScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'Daily Offline English Mastery • Tailored to Your Pace',
+                      'mh1_learn • Smart Offline & Online English Mastery',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: AppColors.textSecondary,
@@ -129,7 +129,7 @@ class WelcomeScreen extends ConsumerWidget {
                           ),
                           SizedBox(width: 8),
                           Text(
-                            'يعمل دون إنترنت • حفظ محلي آمن • بدون إعلانات',
+                            'يعمل أوفلاين • ذكاء اصطناعي عند الاتصال • حفظ آمن',
                             style: TextStyle(
                               color: AppColors.primary,
                               fontSize: 11.5,
