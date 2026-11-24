@@ -41,7 +41,7 @@ class PostSessionReportScreen extends StatelessWidget {
                   border: Border.all(color: AppColors.borderTurquoise),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.primaryTurquoise.withOpacity(0.1),
+                      color: AppColors.primaryTurquoise.withValues(alpha: 0.1),
                       blurRadius: 30,
                     ),
                   ],

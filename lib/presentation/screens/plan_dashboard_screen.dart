@@ -273,7 +273,7 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.accentAmber.withOpacity(0.5)),
+                  border: Border.all(color: AppColors.accentAmber.withValues(alpha: 0.5)),
                 ),
                 child: Row(
                   children: [
