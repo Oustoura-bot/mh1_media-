@@ -832,7 +832,7 @@ class _PronunciationPracticeScreenState
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
                     color: isMissing
-                        ? AppColors.error.withOpacity(0.15)
+                        ? AppColors.error.withValues(alpha: 0.15)
                         : AppColors.primaryTurquoiseGlow,
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(

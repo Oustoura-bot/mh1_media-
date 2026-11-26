@@ -80,6 +80,14 @@ class VoiceTutorSession {
   final double? pronunciationScore;
   final bool usedOnlineAi;
 
+  /// مدة الجلسة بالثواني، محسوبة من وقت البدء إلى النهاية أو إلى الآن.
+  /// يحافظ هذا getter على توافق واجهة العرض دون إضافة حقل تخزين متكرر.
+  int get durationSeconds {
+    final end = endedAt ?? DateTime.now();
+    final seconds = end.difference(startedAt).inSeconds;
+    return seconds < 0 ? 0 : seconds;
+  }
+
   const VoiceTutorSession({
     required this.id,
     required this.scenarioId,

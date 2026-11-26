@@ -253,7 +253,7 @@ class _VoiceTutorScreenState extends ConsumerState<VoiceTutorScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
-                          color: _statusColor(state.status).withOpacity(0.16),
+                          color: _statusColor(state.status).withValues(alpha: 0.16),
                           borderRadius: BorderRadius.circular(10),
                           border:
                               Border.all(color: _statusColor(state.status)),

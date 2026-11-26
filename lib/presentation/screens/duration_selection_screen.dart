@@ -85,7 +85,7 @@ class DurationSelectionScreen extends ConsumerWidget {
                           boxShadow: isSelected
                               ? [
                                   BoxShadow(
-                                    color: AppColors.primaryTurquoise.withOpacity(0.12),
+                                    color: AppColors.primaryTurquoise.withValues(alpha: 0.12),
                                     blurRadius: 20,
                                   ),
                                 ]
