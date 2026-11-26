@@ -168,6 +168,10 @@ class _VoiceTutorScreenState extends ConsumerState<VoiceTutorScreen> {
       ),
       body: SafeArea(
         child: Column(
+          // تمديد الأطفال أفقياً يمنح لوحات التحكم والصفوف قيوداً finite.
+          // بدون ذلك يأخذ Container السفلي عرضاً غير محدود في اختبارات
+          // الواجهات والأجهزة الصغيرة، فتفشل Row/Column في حساب حجمها.
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // الترويسة: المجال، المستوى، شارة الحالة والوقت، وشريط الاتصال
             Container(
