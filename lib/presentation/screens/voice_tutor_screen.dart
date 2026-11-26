@@ -647,7 +647,13 @@ class _VoiceTutorScreenState extends ConsumerState<VoiceTutorScreen> {
       ),
       bottomNavigationBar: SafeArea(
         top: false,
-        child: _buildControlPanel(state, controller),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 220),
+          child: SizedBox(
+            width: double.infinity,
+            child: _buildControlPanel(state, controller),
+          ),
+        ),
       ),
     );
   }
@@ -656,6 +662,7 @@ class _VoiceTutorScreenState extends ConsumerState<VoiceTutorScreen> {
   Widget _buildControlPanel(VoiceTutorState state, VoiceTutorController controller) {
     // لوحة التحكم السفلية: زر الميكروفون الكبير + أزرار TTS + الكتابة البديلة
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
       decoration: const BoxDecoration(
         color: AppColors.surface,
@@ -715,8 +722,11 @@ class _VoiceTutorScreenState extends ConsumerState<VoiceTutorScreen> {
             ),
             const SizedBox(height: 10),
           ],
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 8,
             children: [
               IconButton(
                 tooltip: 'إعادة الاستماع',
