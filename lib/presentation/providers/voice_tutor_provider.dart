@@ -387,7 +387,10 @@ class VoiceTutorController extends StateNotifier<VoiceTutorState> {
       timestamp: DateTime.now(),
     );
 
-    final updatedTurns = [...(session?.turns ?? const []), userTurn];
+    final updatedTurns = <VoiceTutorTurn>[
+      ...(session?.turns ?? const <VoiceTutorTurn>[]),
+      userTurn,
+    ];
 
     state = state.copyWith(
       status: VoiceTutorStatus.waitingForAi,
@@ -402,7 +405,7 @@ class VoiceTutorController extends StateNotifier<VoiceTutorState> {
     final recentReplies = updatedTurns
         .where((t) => t.speaker == 'tutor')
         .map((t) => t.transcript)
-        .toList();
+        .toList(growable: false);
 
     final onlineOptIn = _ref.read(networkStatusProvider).onlineAiOptIn;
     final response = await _repository.requestTutorResponse(
@@ -434,7 +437,7 @@ class VoiceTutorController extends StateNotifier<VoiceTutorState> {
       timestamp: DateTime.now(),
     );
 
-    final allTurns = [...updatedTurns, tutorTurn];
+    final allTurns = <VoiceTutorTurn>[...updatedTurns, tutorTurn];
     final prevCorrections = session?.correctionsCount ?? 0;
     final newCorrections =
         response.correctedSentence != null ? prevCorrections + 1 : prevCorrections;

@@ -273,23 +273,7 @@ class OfflineNlpTutorEngine {
       // 2. الفندق والإقامة (Hotel Reception)
       // ------------------------------------------------------------------
       case 'hotel':
-        if (cleanText.contains('reservation') || cleanText.contains('name') || cleanText.contains('book')) {
-          return const _InternalReply(
-            intent: 'hotel_booking_found',
-            replyEn:
-                'Yes, I found your reservation for a deluxe room. Could you please sign the registration card?',
-            replyAr:
-                'نعم، وجدت حجزك لغرفة ديلوكس. هل يمكنك التوقيع على بطاقة التسجيل من فضلك؟',
-            encouragementAr: 'صياغة ممتازة لتأكيد الحجز الفندقي.',
-            bestPhraseEn: 'Is breakfast included in my booking?',
-            bestPhraseAr: 'سؤال مهم للتحقق من الخدمات المشمولة في الإقامة.',
-            suggestionsEn: [
-              'Sure! Is breakfast included in my booking?',
-              'What time is check-out tomorrow?',
-              'Could I have the Wi-Fi password, please?',
-            ],
-          );
-        } else if (cleanText.contains('breakfast') || cleanText.contains('wifi') || cleanText.contains('check-out')) {
+        if (cleanText.contains('breakfast') || cleanText.contains('wifi') || cleanText.contains('check-out')) {
           return const _InternalReply(
             intent: 'amenities_inquiry',
             replyEn:
@@ -303,6 +287,22 @@ class OfflineNlpTutorEngine {
               'What floor is my room on?',
               'Can you arrange an airport shuttle for tomorrow?',
               'Thank you for the warm hospitality!',
+            ],
+          );
+        } else if (cleanText.contains('reservation') || cleanText.contains('name') || cleanText.contains('book')) {
+          return const _InternalReply(
+            intent: 'hotel_booking_found',
+            replyEn:
+                'Yes, I found your reservation for a deluxe room. Could you please sign the registration card?',
+            replyAr:
+                'نعم، وجدت حجزك لغرفة ديلوكس. هل يمكنك التوقيع على بطاقة التسجيل من فضلك؟',
+            encouragementAr: 'صياغة ممتازة لتأكيد الحجز الفندقي.',
+            bestPhraseEn: 'Is breakfast included in my booking?',
+            bestPhraseAr: 'سؤال مهم للتحقق من الخدمات المشمولة في الإقامة.',
+            suggestionsEn: [
+              'Sure! Is breakfast included in my booking?',
+              'What time is check-out tomorrow?',
+              'Could I have the Wi-Fi password, please?',
             ],
           );
         }
