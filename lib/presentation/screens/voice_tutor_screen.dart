@@ -642,140 +642,148 @@ class _VoiceTutorScreenState extends ConsumerState<VoiceTutorScreen> {
                 ),
               ),
 
-            // لوحة التحكم السفلية: زر الميكروفون الكبير + أزرار TTS + الكتابة البديلة
-            Container(
-              padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
-              decoration: const BoxDecoration(
-                color: AppColors.surface,
-                border: Border(top: BorderSide(color: AppColors.border)),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (state.isTypingMode) ...[
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: _typingController,
-                            style: const TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 13,
-                              fontFamily: AppTheme.fontFamilyEn,
-                            ),
-                            decoration: InputDecoration(
-                              hintText: 'اكتب جملتك بالإنجليزية هنا...',
-                              hintStyle: const TextStyle(
-                                  color: AppColors.textSecondary, fontSize: 12),
-                              filled: true,
-                              fillColor: AppColors.background,
-                              contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 14, vertical: 10),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(14),
-                                borderSide:
-                                    const BorderSide(color: AppColors.border),
-                              ),
-                            ),
-                            onSubmitted: (val) async {
-                              _typingController.clear();
-                              await controller.submitTranscript(val);
-                              _scrollToBottom();
-                            },
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        IconButton(
-                          onPressed: () async {
-                            final text = _typingController.text;
-                            _typingController.clear();
-                            await controller.submitTranscript(text);
-                            _scrollToBottom();
-                          },
-                          icon: const Icon(Icons.send_rounded,
-                              color: AppColors.background),
-                          style: IconButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            padding: const EdgeInsets.all(12),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                  ],
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      IconButton(
-                        tooltip: 'إعادة الاستماع',
-                        onPressed: state.lastAiReplyEn.isEmpty
-                            ? null
-                            : controller.replayLastReply,
-                        icon: const Icon(Icons.replay_rounded,
-                            color: AppColors.primary),
-                        style: IconButton.styleFrom(
-                          backgroundColor: AppColors.background,
-                          padding: const EdgeInsets.all(12),
-                        ),
-                      ),
-                      ElevatedButton.icon(
-                        onPressed: state.status == VoiceTutorStatus.waitingForAi
-                            ? null
-                            : () => _onMicTap(state),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor:
-                              state.status == VoiceTutorStatus.listening
-                                  ? AppColors.error
-                                  : AppColors.primary,
-                          foregroundColor:
-                              state.status == VoiceTutorStatus.listening
-                                  ? AppColors.textPrimary
-                                  : AppColors.background,
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 24, vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                        ),
-                        icon: Icon(
-                          state.status == VoiceTutorStatus.listening
-                              ? Icons.stop_rounded
-                              : Icons.mic_rounded,
-                          size: 24,
-                        ),
-                        label: Text(
-                          state.status == VoiceTutorStatus.listening
-                              ? 'إيقاف الاستماع'
-                              : 'ابدأ التحدث',
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: 'إيقاف الصوت',
-                        onPressed: state.status == VoiceTutorStatus.speaking
-                            ? controller.stopSpeaking
-                            : null,
-                        icon: Icon(
-                          Icons.volume_off_rounded,
-                          color: state.status == VoiceTutorStatus.speaking
-                              ? AppColors.error
-                              : AppColors.textSecondary,
-                        ),
-                        style: IconButton.styleFrom(
-                          backgroundColor: AppColors.background,
-                          padding: const EdgeInsets.all(12),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
           ],
         ),
+      ),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: _buildControlPanel(state, controller),
+      ),
+    );
+  }
+
+
+  Widget _buildControlPanel(VoiceTutorState state, VoiceTutorController controller) {
+    // لوحة التحكم السفلية: زر الميكروفون الكبير + أزرار TTS + الكتابة البديلة
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        border: Border(top: BorderSide(color: AppColors.border)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (state.isTypingMode) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _typingController,
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 13,
+                      fontFamily: AppTheme.fontFamilyEn,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: 'اكتب جملتك بالإنجليزية هنا...',
+                      hintStyle: const TextStyle(
+                          color: AppColors.textSecondary, fontSize: 12),
+                      filled: true,
+                      fillColor: AppColors.background,
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 10),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide:
+                            const BorderSide(color: AppColors.border),
+                      ),
+                    ),
+                    onSubmitted: (val) async {
+                      _typingController.clear();
+                      await controller.submitTranscript(val);
+                      _scrollToBottom();
+                    },
+                  ),
+                ),
+                const SizedBox(width: 8),
+                IconButton(
+                  onPressed: () async {
+                    final text = _typingController.text;
+                    _typingController.clear();
+                    await controller.submitTranscript(text);
+                    _scrollToBottom();
+                  },
+                  icon: const Icon(Icons.send_rounded,
+                      color: AppColors.background),
+                  style: IconButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    padding: const EdgeInsets.all(12),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+          ],
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              IconButton(
+                tooltip: 'إعادة الاستماع',
+                onPressed: state.lastAiReplyEn.isEmpty
+                    ? null
+                    : controller.replayLastReply,
+                icon: const Icon(Icons.replay_rounded,
+                    color: AppColors.primary),
+                style: IconButton.styleFrom(
+                  backgroundColor: AppColors.background,
+                  padding: const EdgeInsets.all(12),
+                ),
+              ),
+              ElevatedButton.icon(
+                onPressed: state.status == VoiceTutorStatus.waitingForAi
+                    ? null
+                    : () => _onMicTap(state),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor:
+                      state.status == VoiceTutorStatus.listening
+                          ? AppColors.error
+                          : AppColors.primary,
+                  foregroundColor:
+                      state.status == VoiceTutorStatus.listening
+                          ? AppColors.textPrimary
+                          : AppColors.background,
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 24, vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                ),
+                icon: Icon(
+                  state.status == VoiceTutorStatus.listening
+                      ? Icons.stop_rounded
+                      : Icons.mic_rounded,
+                  size: 24,
+                ),
+                label: Text(
+                  state.status == VoiceTutorStatus.listening
+                      ? 'إيقاف الاستماع'
+                      : 'ابدأ التحدث',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: 'إيقاف الصوت',
+                onPressed: state.status == VoiceTutorStatus.speaking
+                    ? controller.stopSpeaking
+                    : null,
+                icon: Icon(
+                  Icons.volume_off_rounded,
+                  color: state.status == VoiceTutorStatus.speaking
+                      ? AppColors.error
+                      : AppColors.textSecondary,
+                ),
+                style: IconButton.styleFrom(
+                  backgroundColor: AppColors.background,
+                  padding: const EdgeInsets.all(12),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
