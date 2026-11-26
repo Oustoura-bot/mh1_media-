@@ -35,12 +35,18 @@ part 'app_database.g.dart';
   DailyActivityProgressTable,
   LessonProgressTable,
   VocabularyExposureTable,
+  VoiceSessionsTable,
+  VoiceTurnsTable,
+  PronunciationAttemptsTable,
+  RemoteLessonsTable,
+  ContentGenerationHistoryTable,
+  MicrophoneSettingsTable,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? _openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -54,6 +60,14 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(dailyActivityProgressTable);
             await m.createTable(lessonProgressTable);
             await m.createTable(vocabularyExposureTable);
+          }
+          if (from < 3) {
+            await m.createTable(voiceSessionsTable);
+            await m.createTable(voiceTurnsTable);
+            await m.createTable(pronunciationAttemptsTable);
+            await m.createTable(remoteLessonsTable);
+            await m.createTable(contentGenerationHistoryTable);
+            await m.createTable(microphoneSettingsTable);
           }
         },
         beforeOpen: (details) async {
@@ -130,6 +144,48 @@ class AppDatabase extends _$AppDatabase {
       batch.insertAll(skillScoresTable, scores);
     });
   }
+
+  // =================== عمليات الصوت والدروس السحابية (Voice & Remote Content) ===================
+
+  Future<List<VoiceSessionsTableData>> getVoiceSessionsForUser(String userId) =>
+      (select(voiceSessionsTable)
+            ..where((t) => t.userId.equals(userId))
+            ..orderBy([(t) => OrderingTerm.desc(t.startedAt)]))
+          .get();
+
+  Future<int> insertOrUpdateVoiceSession(VoiceSessionsTableCompanion entry) =>
+      into(voiceSessionsTable).insertOnConflictUpdate(entry);
+
+  Future<int> insertVoiceTurn(VoiceTurnsTableCompanion entry) =>
+      into(voiceTurnsTable).insertOnConflictUpdate(entry);
+
+  Future<int> deleteVoiceSessionsForUser(String userId) =>
+      (delete(voiceSessionsTable)..where((t) => t.userId.equals(userId))).go();
+
+  Future<List<PronunciationAttemptsTableData>> getPronunciationAttemptsForUser(
+          String userId) =>
+      (select(pronunciationAttemptsTable)
+            ..where((t) => t.userId.equals(userId))
+            ..orderBy([(t) => OrderingTerm.desc(t.attemptedAt)]))
+          .get();
+
+  Future<int> insertPronunciationAttempt(PronunciationAttemptsTableCompanion entry) =>
+      into(pronunciationAttemptsTable).insertOnConflictUpdate(entry);
+
+  Future<int> deletePronunciationAttemptsForUser(String userId) =>
+      (delete(pronunciationAttemptsTable)..where((t) => t.userId.equals(userId))).go();
+
+  Future<List<RemoteLessonsTableData>> getRemoteLessons() =>
+      select(remoteLessonsTable).get();
+
+  Future<int> insertRemoteLesson(RemoteLessonsTableCompanion entry) =>
+      into(remoteLessonsTable).insertOnConflictUpdate(entry);
+
+  Future<int> insertContentHistory(ContentGenerationHistoryTableCompanion entry) =>
+      into(contentGenerationHistoryTable).insertOnConflictUpdate(entry);
+
+  Future<int> upsertMicrophoneSettings(MicrophoneSettingsTableCompanion entry) =>
+      into(microphoneSettingsTable).insertOnConflictUpdate(entry);
 }
 
 LazyDatabase _openConnection() {

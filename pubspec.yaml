@@ -31,9 +31,11 @@ dependencies:
   # Local Preferences & Key-Value
   shared_preferences: ^2.3.3
 
-  # Audio playback & Speech (Local offline first)
+  # Audio playback, Speech-to-Text, TTS & Runtime Permissions
   audioplayers: ^6.1.0
   flutter_tts: ^4.2.2
+  speech_to_text: ^7.0.0
+  permission_handler: ^11.3.1
 
   # Utilities & Formatting
   intl: ^0.19.0

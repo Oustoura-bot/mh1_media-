@@ -143,7 +143,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       children: [
                         CircleAvatar(
                           radius: 40,
-                          backgroundColor: AppColors.primaryTurquoise.withValues(alpha: 0.15),
+                          backgroundColor: AppColors.primaryTurquoise.withOpacity(0.15),
                           child: Text(
                             profile.displayName.isNotEmpty ? profile.displayName[0] : 'U',
                             style: const TextStyle(
@@ -286,7 +286,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
-                            color: AppColors.primaryTurquoise.withValues(alpha: 0.15),
+                            color: AppColors.primaryTurquoise.withOpacity(0.15),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: AppColors.primaryTurquoise),
                           ),

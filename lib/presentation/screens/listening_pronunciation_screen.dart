@@ -162,6 +162,20 @@ class _ListeningPronunciationScreenState
                   ),
                 ],
               ),
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: () => context.push('/pronunciation-practice'),
+                icon: const Icon(Icons.mic_rounded, size: 18, color: AppColors.primary),
+                label: const Text(
+                  'تدرّب على النطق بالميكروفون • Pronunciation Practice',
+                  style: TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.bold),
+                ),
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: AppColors.borderTurquoise),
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                ),
+              ),
               const SizedBox(height: 14),
 
               // بطاقة مشغل الصوت المركزي

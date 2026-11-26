@@ -64,10 +64,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
       body: IndexedStack(
         index: activeTab.index,
         children: [
-          const PlanDashboardScreen(
-            excludeReviewQuickAction: true,
-            excludeProgressQuickAction: true,
-          ),
+          const PlanDashboardScreen(),
           _buildLessonsTab(context),
           _buildSpacedReviewTab(context),
           _buildTutorTab(context),
@@ -460,6 +457,38 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
         ),
         const SizedBox(height: 12),
         const ConnectionStatusBanner(),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: ElevatedButton.icon(
+                onPressed: () => context.push('/voice-tutor'),
+                icon: const Icon(Icons.mic_rounded, size: 18),
+                label: const Text('المحادثة الصوتية', style: TextStyle(fontSize: 12)),
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => context.push('/pronunciation-practice'),
+                icon: const Icon(Icons.record_voice_over_rounded, size: 18, color: AppColors.primary),
+                label: const Text(
+                  'تدريب النطق',
+                  style: TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.bold),
+                ),
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: AppColors.borderTurquoise),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                ),
+              ),
+            ),
+          ],
+        ),
         const SizedBox(height: 14),
         ...scenarios.map(
           (item) => Padding(

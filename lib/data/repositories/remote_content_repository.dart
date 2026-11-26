@@ -3,31 +3,193 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/config/app_config.dart';
+import '../../core/enums/cefr_level.dart';
 import '../../core/services/connectivity_service.dart';
+import '../datasources/local/content/comprehensive_curriculum_data.dart';
 
 typedef HttpGetJsonFn = Future<({int statusCode, String body})> Function(
   Uri uri,
   Duration timeout,
 );
 
+/// نموذج الدرس الإضافي القادم من الإنترنت بعد التحقق الصارم منه
+class RemoteLessonModel {
+  final String id;
+  final String topicKey;
+  final String cefrLevel;
+  final String titleAr;
+  final String titleEn;
+  final String summaryAr;
+  final List<Map<String, String>> vocabulary;
+  final List<Map<String, String>> phrases;
+  final List<Map<String, String>> dialogue;
+  final List<Map<String, dynamic>> exercises;
+  final DateTime createdAt;
+
+  const RemoteLessonModel({
+    required this.id,
+    required this.topicKey,
+    required this.cefrLevel,
+    required this.titleAr,
+    required this.titleEn,
+    required this.summaryAr,
+    required this.vocabulary,
+    required this.phrases,
+    required this.dialogue,
+    required this.exercises,
+    required this.createdAt,
+  });
+
+  CurriculumLessonData toCurriculumLesson(int indexNumber) {
+    final normalizedTopic =
+        ComprehensiveCurriculumData.normalizeTopicKey(topicKey);
+    final matchedTopic = ComprehensiveCurriculumData.topics.firstWhere(
+      (t) => t['key'] == normalizedTopic,
+      orElse: () => {'key': 'daily_life', 'nameAr': 'الحياة اليومية', 'nameEn': 'Daily Life'},
+    );
+    return CurriculumLessonData(
+      id: id,
+      topicKey: matchedTopic['key'] ?? normalizedTopic,
+      topicNameAr: matchedTopic['nameAr'] ?? 'محتوى إضافي',
+      topicNameEn: matchedTopic['nameEn'] ?? 'Supplementary Lesson',
+      lessonNumber: indexNumber,
+      cefrLevel: cefrLevel,
+      titleAr: titleAr,
+      titleEn: titleEn,
+      summaryAr: summaryAr,
+      vocabulary: vocabulary,
+      phrases: phrases,
+      dialogue: dialogue,
+      exercises: exercises,
+    );
+  }
+
+  Map<String, dynamic> toMap() => {
+        'id': id,
+        'topicKey': topicKey,
+        'cefrLevel': cefrLevel,
+        'titleAr': titleAr,
+        'titleEn': titleEn,
+        'summaryAr': summaryAr,
+        'vocabulary': vocabulary,
+        'phrases': phrases,
+        'dialogue': dialogue,
+        'exercises': exercises,
+        'createdAt': createdAt.toIso8601String(),
+      };
+
+  static RemoteLessonModel? tryFromDynamic(dynamic raw) {
+    if (raw is! Map) return null;
+    final map = Map<String, dynamic>.from(raw);
+    final id = (map['id'] ?? '').toString().trim();
+    final topicKey = (map['topicKey'] ?? '').toString().trim();
+    final cefrLevel = (map['cefrLevel'] ?? '').toString().trim();
+    final titleAr = (map['titleAr'] ?? '').toString().trim();
+    final titleEn = (map['titleEn'] ?? '').toString().trim();
+    final summaryAr = (map['summaryAr'] ?? '').toString().trim();
+
+    if (id.isEmpty ||
+        topicKey.isEmpty ||
+        cefrLevel.isEmpty ||
+        titleAr.isEmpty ||
+        titleEn.isEmpty) {
+      return null;
+    }
+
+    final rawVocab = map['vocabulary'];
+    if (rawVocab is! List) return null;
+    final vocab = <Map<String, String>>[];
+    for (final v in rawVocab) {
+      if (v is Map) {
+        final item = <String, String>{};
+        v.forEach((k, val) {
+          if (k != null && val != null) {
+            item[k.toString()] = val.toString().trim();
+          }
+        });
+        vocab.add(item);
+      }
+    }
+
+    final phrases = <Map<String, String>>[];
+    if (map['phrases'] is List) {
+      for (final p in (map['phrases'] as List)) {
+        if (p is Map) {
+          phrases.add(p.map((k, v) => MapEntry(k.toString(), (v ?? '').toString().trim())));
+        }
+      }
+    }
+
+    final dialogue = <Map<String, String>>[];
+    if (map['dialogue'] is List) {
+      for (final d in (map['dialogue'] as List)) {
+        if (d is Map) {
+          dialogue.add(d.map((k, v) => MapEntry(k.toString(), (v ?? '').toString().trim())));
+        }
+      }
+    }
+
+    final exercises = <Map<String, dynamic>>[];
+    if (map['exercises'] is List) {
+      for (final e in (map['exercises'] as List)) {
+        if (e is Map) {
+          exercises.add(Map<String, dynamic>.from(e));
+        }
+      }
+    }
+
+    return RemoteLessonModel(
+      id: id,
+      topicKey: topicKey,
+      cefrLevel: cefrLevel,
+      titleAr: titleAr,
+      titleEn: titleEn,
+      summaryAr: summaryAr.isNotEmpty ? summaryAr : titleAr,
+      vocabulary: vocab,
+      phrases: phrases,
+      dialogue: dialogue,
+      exercises: exercises,
+      createdAt: DateTime.tryParse((map['createdAt'] ?? '').toString()) ??
+          DateTime.now(),
+    );
+  }
+}
+
+/// نتيجة فحص صلاحية الدرس الإضافي قبل حفظه أو عرضه للمتعلم
+class RemoteLessonValidationResult {
+  final bool isValid;
+  final String? rejectionReasonAr;
+
+  const RemoteLessonValidationResult({
+    required this.isValid,
+    this.rejectionReasonAr,
+  });
+}
+
 /// نتيجة تحديث المحتوى الاختياري عبر الإنترنت
 class RemoteContentFetchResult {
   final bool success;
   final int newlyCachedCount;
+  final int newlyCachedLessonsCount;
+  final int rejectedLessonsCount;
   final int totalCachedCount;
   final String messageAr;
 
   const RemoteContentFetchResult({
     required this.success,
     required this.newlyCachedCount,
+    this.newlyCachedLessonsCount = 0,
+    this.rejectedLessonsCount = 0,
     required this.totalCachedCount,
     required this.messageAr,
   });
 }
 
-/// مستودع المحتوى السحابي الاختياري مع التخزين المحلي للعمل Offline بعد التحميل
+/// مستودع المحتوى السحابي الاختياري مع التحقق الصارم، منع التكرار، والتخزين المحلي للعمل Offline بعد التحميل
 class RemoteContentRepository {
   static const String _keyCachedVocab = 'ej60_remote_cached_vocab';
+  static const String _keyCachedLessons = 'ej60_remote_lessons';
+  static const String _keyContentHistory = 'ej60_content_generation_history';
   static const String _keyLastFetchedAt = 'ej60_remote_last_fetched_at';
 
   final ConnectivityService _connectivityService;
@@ -58,6 +220,269 @@ class RemoteContentRepository {
     }
   }
 
+  // ===================== التحقق الصارم من دروس Online ومنع التكرار =====================
+
+  static final Set<String> _validCefrCodes = {
+    'pre-a1',
+    'a1',
+    'a2',
+    'b1',
+    'b2',
+    'c1',
+  };
+
+  static final RegExp _unsafePattern = RegExp(
+    r'(<script|javascript:|onclick=|onerror=|eval\(|casino|gambling|betting|crypto\s+airdrop)',
+    caseSensitive: false,
+  );
+
+  /// قياس تشابه Jaccard بين نصوص الدروس لمنع الدروس شبه المكررة
+  static double computeTokenJaccardSimilarity(String a, String b) {
+    Set<String> tokenize(String s) => s
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9\s]'), ' ')
+        .split(RegExp(r'\s+'))
+        .where((w) => w.length > 2)
+        .toSet();
+
+    final setA = tokenize(a);
+    final setB = tokenize(b);
+    if (setA.isEmpty || setB.isEmpty) return 0.0;
+    final intersection = setA.intersection(setB).length;
+    final union = setA.union(setB).length;
+    return union == 0 ? 0.0 : intersection / union;
+  }
+
+  /// التحقق الصارم من الدرس الإضافي قبل قبوله
+  static RemoteLessonValidationResult validateRemoteLesson({
+    required RemoteLessonModel lesson,
+    required CefrLevel userLevel,
+    required Set<String> existingLessonIds,
+    required Set<String> encounteredWordIds,
+    required Set<String> existingWordsLower,
+    List<String> previousLessonSignatures = const [],
+  }) {
+    // 1. فحص الأمان والمحتوى غير التعليمي
+    final combinedSafetyText =
+        '${lesson.titleEn} ${lesson.titleAr} ${lesson.summaryAr} '
+        '${lesson.vocabulary.map((e) => '${e['en']} ${e['ar']} ${e['example']}').join(' ')}';
+    if (_unsafePattern.hasMatch(combinedSafetyText)) {
+      return const RemoteLessonValidationResult(
+        isValid: false,
+        rejectionReasonAr: 'تم رفض الدرس لاحتوائه على محتوى غير آمن أو غير تعليمي.',
+      );
+    }
+
+    // 2. التحقق من عدم تكرار المعرف
+    if (existingLessonIds.contains(lesson.id)) {
+      return const RemoteLessonValidationResult(
+        isValid: false,
+        rejectionReasonAr: 'الدرس مكرر وموجود مسبقاً في السجل.',
+      );
+    }
+
+    // 3. التحقق من المجال التعليمي
+    final validTopics =
+        ComprehensiveCurriculumData.topics.map((t) => t['key']!).toSet();
+    final normalizedTopic =
+        ComprehensiveCurriculumData.normalizeTopicKey(lesson.topicKey);
+    if (!validTopics.contains(normalizedTopic)) {
+      return const RemoteLessonValidationResult(
+        isValid: false,
+        rejectionReasonAr: 'الموضوع التعليمي للدرس غير معروف.',
+      );
+    }
+
+    // 4. التحقق من مستوى CEFR وعدم تجاوزه مستوى المتعلم بأكثر من درجة واحدة
+    final normalizedCefr = lesson.cefrLevel.trim().toLowerCase();
+    if (!_validCefrCodes.contains(normalizedCefr)) {
+      return const RemoteLessonValidationResult(
+        isValid: false,
+        rejectionReasonAr: 'مستوى CEFR غير صالح.',
+      );
+    }
+    final lessonCefr = CefrLevel.fromString(lesson.cefrLevel);
+    if (lessonCefr.orderIndex > userLevel.orderIndex + 1) {
+      return const RemoteLessonValidationResult(
+        isValid: false,
+        rejectionReasonAr: 'مستوى الدرس أعلى بكثير من مستوى المتعلم الحالي.',
+      );
+    }
+
+    // 5. التحقق من المفردات: حد أدنى 3 مفردات، كل منها يحتوي en و ar ومثال واضح دون تكرار
+    if (lesson.vocabulary.length < 3) {
+      return const RemoteLessonValidationResult(
+        isValid: false,
+        rejectionReasonAr: 'الدرس لا يحتوي على عدد كافٍ من المفردات التعليمية.',
+      );
+    }
+
+    final seenLocalEn = <String>{};
+    for (final v in lesson.vocabulary) {
+      final wid = (v['id'] ?? '').trim();
+      final en = (v['en'] ?? '').trim();
+      final ar = (v['ar'] ?? '').trim();
+      final example = (v['example'] ?? '').trim();
+      if (wid.isEmpty || en.isEmpty || ar.isEmpty || example.isEmpty) {
+        return const RemoteLessonValidationResult(
+          isValid: false,
+          rejectionReasonAr: 'إحدى المفردات تفتقد الترجمة العربية أو المثال التوضيحي.',
+        );
+      }
+      final enLower = en.toLowerCase();
+      if (encounteredWordIds.contains(wid) ||
+          existingWordsLower.contains(enLower) ||
+          seenLocalEn.contains(enLower)) {
+        return const RemoteLessonValidationResult(
+          isValid: false,
+          rejectionReasonAr: 'الدرس يحتوي على كلمات مكررة سبق تعلمها.',
+        );
+      }
+      seenLocalEn.add(enLower);
+    }
+
+    // 6. فحص التشابه العالي (>= 0.65) مع الدروس السابقة
+    final candidateSignature =
+        '${lesson.titleEn} ${lesson.vocabulary.map((w) => w['en'] ?? '').join(' ')} '
+        '${lesson.phrases.map((p) => p['en'] ?? '').join(' ')}';
+    for (final prevSig in previousLessonSignatures) {
+      if (computeTokenJaccardSimilarity(candidateSignature, prevSig) >= 0.65) {
+        return const RemoteLessonValidationResult(
+          isValid: false,
+          rejectionReasonAr: 'تم استبعاد الدرس لتشابهه الشديد مع درس سابق.',
+        );
+      }
+    }
+
+    return const RemoteLessonValidationResult(isValid: true);
+  }
+
+  // ===================== التخزين المحلي للدروس والمفردات والتاريخ =====================
+
+  Future<List<RemoteLessonModel>> getCachedRemoteLessons() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_keyCachedLessons);
+      if (raw == null || raw.isEmpty) return const [];
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return const [];
+      return decoded
+          .map(RemoteLessonModel.tryFromDynamic)
+          .whereType<RemoteLessonModel>()
+          .toList();
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  Future<Set<String>> getContentHistoryIds() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_keyContentHistory);
+      if (raw == null || raw.isEmpty) return {};
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return {};
+      return decoded
+          .whereType<Map>()
+          .map((e) => (e['lessonId'] ?? '').toString())
+          .where((id) => id.isNotEmpty)
+          .toSet();
+    } catch (_) {
+      return {};
+    }
+  }
+
+  Future<void> _recordContentHistory({
+    required String lessonId,
+    required String topicKey,
+    required String cefrLevel,
+    required String status,
+    String? rejectionReasonAr,
+  }) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_keyContentHistory);
+      final list = raw != null && raw.isNotEmpty
+          ? List<dynamic>.from(jsonDecode(raw) as List)
+          : <dynamic>[];
+      list.add({
+        'id': 'hist_${DateTime.now().millisecondsSinceEpoch}_$lessonId',
+        'lessonId': lessonId,
+        'topicKey': topicKey,
+        'cefrLevel': cefrLevel,
+        'status': status,
+        'rejectionReasonAr': rejectionReasonAr,
+        'recordedAt': DateTime.now().toIso8601String(),
+      });
+      await prefs.setString(_keyContentHistory, jsonEncode(list));
+    } catch (_) {}
+  }
+
+  /// حفظ درس محقق منه محلياً بعد فحص جميع شروط القبول
+  Future<RemoteLessonValidationResult> cacheValidatedRemoteLesson({
+    required RemoteLessonModel lesson,
+    required CefrLevel userLevel,
+    Set<String> encounteredWordIds = const {},
+  }) async {
+    final builtInIds = ComprehensiveCurriculumData.allLessons.map((l) => l.id).toSet();
+    final storedLessons = await getCachedRemoteLessons();
+    final historyIds = await getContentHistoryIds();
+    final existingIds = <String>{
+      ...builtInIds,
+      ...storedLessons.map((l) => l.id),
+      ...historyIds,
+    };
+
+    final existingWordsLower = <String>{
+      ...ComprehensiveCurriculumData.getAllVocabularyItems()
+          .map((w) => (w['en'] ?? '').toLowerCase()),
+      for (final l in storedLessons)
+        ...l.vocabulary.map((w) => (w['en'] ?? '').toLowerCase()),
+    };
+
+    final signatures = <String>[
+      for (final l in ComprehensiveCurriculumData.allLessons)
+        '${l.titleEn} ${l.vocabulary.map((w) => w['en'] ?? '').join(' ')}',
+      for (final l in storedLessons)
+        '${l.titleEn} ${l.vocabulary.map((w) => w['en'] ?? '').join(' ')}',
+    ];
+
+    final check = validateRemoteLesson(
+      lesson: lesson,
+      userLevel: userLevel,
+      existingLessonIds: existingIds,
+      encounteredWordIds: encounteredWordIds,
+      existingWordsLower: existingWordsLower,
+      previousLessonSignatures: signatures,
+    );
+
+    if (!check.isValid) {
+      await _recordContentHistory(
+        lessonId: lesson.id,
+        topicKey: lesson.topicKey,
+        cefrLevel: lesson.cefrLevel,
+        status: 'rejected',
+        rejectionReasonAr: check.rejectionReasonAr,
+      );
+      return check;
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    final updated = [...storedLessons, lesson];
+    await prefs.setString(
+      _keyCachedLessons,
+      jsonEncode(updated.map((l) => l.toMap()).toList()),
+    );
+    await cacheVocabularyPacket(lesson.vocabulary);
+    await _recordContentHistory(
+      lessonId: lesson.id,
+      topicKey: lesson.topicKey,
+      cefrLevel: lesson.cefrLevel,
+      status: 'accepted',
+    );
+    return check;
+  }
+
   /// استرجاع المفردات المخزنة محلياً من حزم التحديث للعمل بدون إنترنت
   Future<List<Map<String, String>>> getCachedRemoteVocabulary() async {
     try {
@@ -77,7 +502,8 @@ class RemoteContentRepository {
             }
           });
           if ((map['id']?.isNotEmpty ?? false) &&
-              (map['en']?.isNotEmpty ?? false)) {
+              (map['en']?.isNotEmpty ?? false) &&
+              (map['ar']?.isNotEmpty ?? false)) {
             result.add(map);
           }
         }
@@ -110,7 +536,7 @@ class RemoteContentRepository {
     return filtered;
   }
 
-  /// تخزين حزمة مفردات محلياً مع منع التكرار
+  /// تخزين حزمة مفردات محلياً مع منع التكرار والتحقق من وجود المعنى العربي
   Future<int> cacheVocabularyPacket(List<Map<String, String>> incoming) async {
     final prefs = await SharedPreferences.getInstance();
     final existing = await getCachedRemoteVocabulary();
@@ -123,7 +549,9 @@ class RemoteContentRepository {
     for (final item in incoming) {
       final id = item['id']?.trim() ?? '';
       final en = item['en']?.trim() ?? '';
-      if (id.isEmpty || en.isEmpty) continue;
+      final ar = item['ar']?.trim() ?? '';
+      if (id.isEmpty || en.isEmpty || ar.isEmpty) continue;
+      if (_unsafePattern.hasMatch('$en $ar')) continue;
       if (existingIds.contains(id) || existingEn.contains(en.toLowerCase())) {
         continue;
       }
@@ -138,8 +566,11 @@ class RemoteContentRepository {
     return added;
   }
 
-  /// محاولة تحميل محتوى تعليمي إضافي عند توفر الإنترنت وتخزينه محلياً
-  Future<RemoteContentFetchResult> fetchAndCacheLessons() async {
+  /// محاولة تحميل محتوى تعليمي إضافي عند توفر الإنترنت مع التحقق الصارم وتخزينه محلياً
+  Future<RemoteContentFetchResult> fetchAndCacheLessons({
+    CefrLevel userLevel = CefrLevel.b1,
+    Set<String> encounteredWordIds = const {},
+  }) async {
     final current = await getCachedRemoteVocabulary();
     final hasInternet = await _connectivityService.hasInternetConnection();
 
@@ -164,8 +595,20 @@ class RemoteContentRepository {
     }
 
     try {
+      final seenHistory = await getContentHistoryIds();
+      final baseUri = Uri.parse(_contentUrl);
+      final reqUri = seenHistory.isEmpty
+          ? baseUri
+          : baseUri.replace(
+              queryParameters: {
+                ...baseUri.queryParameters,
+                'level': userLevel.code,
+                'exclude': seenHistory.take(40).join(','),
+              },
+            );
+
       final res = await _httpGet(
-        Uri.parse(_contentUrl),
+        reqUri,
         AppConfig.networkTimeout,
       ).timeout(AppConfig.networkTimeout);
 
@@ -180,11 +623,14 @@ class RemoteContentRepository {
       }
 
       final decoded = jsonDecode(res.body);
-      final rawList = decoded is Map<String, dynamic>
+      final rawVocabList = decoded is Map<String, dynamic>
           ? decoded['vocabulary']
-          : decoded;
+          : (decoded is List ? decoded : null);
+      final rawLessonsList = decoded is Map<String, dynamic>
+          ? decoded['lessons']
+          : null;
 
-      if (rawList is! List) {
+      if (rawVocabList is! List && rawLessonsList is! List) {
         return RemoteContentFetchResult(
           success: false,
           newlyCachedCount: 0,
@@ -193,30 +639,59 @@ class RemoteContentRepository {
         );
       }
 
-      final parsed = <Map<String, String>>[];
-      for (final entry in rawList) {
-        if (entry is Map) {
-          final map = <String, String>{};
-          entry.forEach((k, v) {
-            if (k != null && v != null) {
-              map[k.toString()] = v.toString();
+      int addedWords = 0;
+      if (rawVocabList is List) {
+        final parsed = <Map<String, String>>[];
+        for (final entry in rawVocabList) {
+          if (entry is Map) {
+            final map = <String, String>{};
+            entry.forEach((k, v) {
+              if (k != null && v != null) {
+                map[k.toString()] = v.toString();
+              }
+            });
+            if ((map['id']?.isNotEmpty ?? false) &&
+                (map['en']?.isNotEmpty ?? false) &&
+                (map['ar']?.isNotEmpty ?? false)) {
+              parsed.add(map);
             }
-          });
-          if ((map['id']?.isNotEmpty ?? false) &&
-              (map['en']?.isNotEmpty ?? false)) {
-            parsed.add(map);
+          }
+        }
+        addedWords += await cacheVocabularyPacket(parsed);
+      }
+
+      int addedLessons = 0;
+      int rejectedLessons = 0;
+      if (rawLessonsList is List) {
+        for (final entry in rawLessonsList) {
+          final model = RemoteLessonModel.tryFromDynamic(entry);
+          if (model == null) {
+            rejectedLessons++;
+            continue;
+          }
+          final validation = await cacheValidatedRemoteLesson(
+            lesson: model,
+            userLevel: userLevel,
+            encounteredWordIds: encounteredWordIds,
+          );
+          if (validation.isValid) {
+            addedLessons++;
+            addedWords += model.vocabulary.length;
+          } else {
+            rejectedLessons++;
           }
         }
       }
 
-      final added = await cacheVocabularyPacket(parsed);
       final updated = await getCachedRemoteVocabulary();
       return RemoteContentFetchResult(
         success: true,
-        newlyCachedCount: added,
+        newlyCachedCount: addedWords,
+        newlyCachedLessonsCount: addedLessons,
+        rejectedLessonsCount: rejectedLessons,
         totalCachedCount: updated.length,
-        messageAr: added > 0
-            ? 'تم تحميل وحفظ $added كلمة جديدة للعمل بها لاحقاً بدون إنترنت.'
+        messageAr: (addedLessons > 0 || addedWords > 0)
+            ? 'تم التحقق وحفظ $addedLessons درساً و$addedWords كلمة للعمل أوفلاين.'
             : 'جميع الدروس الإضافية محدّثة ومحفوظة محلياً.',
       );
     } catch (_) {

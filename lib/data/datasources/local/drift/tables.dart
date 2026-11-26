@@ -405,3 +405,120 @@ class VocabularyExposureTable extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+// 27. جدول جلسات المحادثة الصوتية (VoiceSessionsTable)
+class VoiceSessionsTable extends Table {
+  @override
+  String get tableName => 'voice_sessions';
+
+  TextColumn get id => text()();
+  TextColumn get userId => text().references(UserProfilesTable, #id, onDelete: KeyAction.cascade)();
+  TextColumn get scenarioId => text()();
+  TextColumn get cefrLevel => text().withDefault(const Constant('A1'))();
+  DateTimeColumn get startedAt => dateTime()();
+  DateTimeColumn get endedAt => dateTime().nullable()();
+  IntColumn get turnsCount => integer().withDefault(const Constant(0))();
+  IntColumn get correctionsCount => integer().withDefault(const Constant(0))();
+  IntColumn get newWordsCount => integer().withDefault(const Constant(0))();
+  RealColumn get pronunciationScore => real().nullable()();
+  BoolColumn get usedOnlineAi => boolean().withDefault(const Constant(false))();
+  TextColumn get summaryJson => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+// 28. جدول جولات المحادثة الصوتية (VoiceTurnsTable)
+class VoiceTurnsTable extends Table {
+  @override
+  String get tableName => 'voice_turns';
+
+  TextColumn get id => text()();
+  TextColumn get sessionId => text().references(VoiceSessionsTable, #id, onDelete: KeyAction.cascade)();
+  TextColumn get speaker => text()();
+  TextColumn get transcript => text()();
+  TextColumn get correctedSentence => text().nullable()();
+  TextColumn get explanationAr => text().nullable()();
+  TextColumn get replyAr => text().nullable()();
+  RealColumn get pronunciationScore => real().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+// 29. جدول محاولات تدريب النطق (PronunciationAttemptsTable)
+class PronunciationAttemptsTable extends Table {
+  @override
+  String get tableName => 'pronunciation_attempts';
+
+  TextColumn get id => text()();
+  TextColumn get userId => text().references(UserProfilesTable, #id, onDelete: KeyAction.cascade)();
+  TextColumn get targetSentence => text()();
+  TextColumn get spokenTranscript => text()();
+  TextColumn get cefrLevel => text().withDefault(const Constant('A1'))();
+  RealColumn get approximateRatio => real().withDefault(const Constant(0.0))();
+  TextColumn get missingWordsJson => text().withDefault(const Constant('[]'))();
+  TextColumn get extraWordsJson => text().withDefault(const Constant('[]'))();
+  TextColumn get feedbackAr => text()();
+  TextColumn get practicedPhoneme => text().nullable()();
+  DateTimeColumn get attemptedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+// 30. جدول الدروس السحابية المحققة والمخزنة محلياً (RemoteLessonsTable)
+class RemoteLessonsTable extends Table {
+  @override
+  String get tableName => 'remote_lessons';
+
+  TextColumn get id => text()();
+  TextColumn get topicKey => text()();
+  TextColumn get cefrLevel => text()();
+  TextColumn get titleAr => text()();
+  TextColumn get titleEn => text()();
+  TextColumn get summaryAr => text()();
+  TextColumn get payloadJson => text()();
+  TextColumn get validationStatus => text().withDefault(const Constant('accepted'))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get cachedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+// 31. جدول سجل توليد وجلب المحتوى لمنع التكرار (ContentGenerationHistoryTable)
+class ContentGenerationHistoryTable extends Table {
+  @override
+  String get tableName => 'content_generation_history';
+
+  TextColumn get id => text()();
+  TextColumn get lessonId => text()();
+  TextColumn get topicKey => text()();
+  TextColumn get cefrLevel => text()();
+  TextColumn get status => text()(); // accepted, rejected, duplicate
+  TextColumn get rejectionReasonAr => text().nullable()();
+  DateTimeColumn get recordedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+// 32. جدول إعدادات الميكروفون والصوت (MicrophoneSettingsTable)
+class MicrophoneSettingsTable extends Table {
+  @override
+  String get tableName => 'microphone_settings';
+
+  TextColumn get userId => text().references(UserProfilesTable, #id, onDelete: KeyAction.cascade)();
+  TextColumn get localeId => text().withDefault(const Constant('en_US'))();
+  BoolColumn get autoSendAfterSilence => boolean().withDefault(const Constant(true))();
+  BoolColumn get autoSpeakAiReplies => boolean().withDefault(const Constant(true))();
+  BoolColumn get voiceConsentAccepted => boolean().withDefault(const Constant(false))();
+  RealColumn get ttsRate => real().withDefault(const Constant(1.0))();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {userId};
+}
+
+

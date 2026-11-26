@@ -161,6 +161,28 @@ class _OfflineTutorScreenState extends ConsumerState<OfflineTutorScreen> {
                       const SizedBox(width: 4),
                       ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: AppColors.background,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 6),
+                          minimumSize: Size.zero,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        onPressed: () => context.push(
+                            '/voice-tutor?scenario=${tutorState.activeScenarioId}'),
+                        icon: const Icon(Icons.mic_rounded, size: 15),
+                        label: const Text(
+                          'صوتي',
+                          style: TextStyle(
+                              fontSize: 11, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primaryTurquoiseGlow,
                           foregroundColor: AppColors.primary,
                           elevation: 0,
@@ -586,6 +608,17 @@ class _OfflineTutorScreenState extends ConsumerState<OfflineTutorScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
+                  IconButton(
+                    tooltip: 'المحادثة الصوتية',
+                    onPressed: () => context.push(
+                        '/voice-tutor?scenario=${tutorState.activeScenarioId}'),
+                    icon: const Icon(Icons.mic_rounded, color: AppColors.primary),
+                    style: IconButton.styleFrom(
+                      backgroundColor: AppColors.background,
+                      padding: const EdgeInsets.all(12),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
                   IconButton(
                     onPressed: tutorState.isLoading
                         ? null

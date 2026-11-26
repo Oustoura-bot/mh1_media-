@@ -6,6 +6,8 @@ import '../../core/services/sync_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/repositories/remote_content_repository.dart';
 import '../../data/repositories/user_session_repository.dart';
+import '../../data/repositories/voice_tutor_repository.dart';
+import '../../domain/models/voice_tutor_models.dart';
 import '../providers/network_status_provider.dart';
 import '../providers/onboarding_provider.dart';
 import '../providers/session_provider.dart';
@@ -27,6 +29,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
   final UserSessionRepository _sessionRepo = UserSessionRepository();
   final SyncService _syncService = SyncService();
   final RemoteContentRepository _remoteContentRepo = RemoteContentRepository();
+  final VoiceTutorRepository _voiceRepo = VoiceTutorRepository();
 
   int _selectedDuration = 60;
   int _dailyMinutes = 15;
@@ -34,6 +37,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
   bool _autoPlayAudio = true;
   double _speechRate = 1.0;
   bool _darkMode = true;
+  MicrophoneSettings _micSettings = const MicrophoneSettings();
   Map<String, dynamic>? _retakeInfo;
   bool _isLoading = true;
   bool _isSyncingNow = false;
@@ -53,6 +57,8 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
     final pendingSync = await _syncService.getPendingRecords();
     final lastSynced = await _syncService.getLastSyncedAt();
     final remoteCached = await _remoteContentRepo.getCachedRemoteVocabulary();
+    final userId = await _sessionRepo.getActiveUserId();
+    final micSettings = await _voiceRepo.getMicrophoneSettings(userId);
     if (!mounted) return;
     setState(() {
       _selectedDuration = (settings['durationDays'] as int?) ?? 60;
@@ -61,12 +67,27 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
       _autoPlayAudio = (settings['autoPlayAudio'] as bool?) ?? true;
       _speechRate = ((settings['speechRate'] as num?) ?? 1.0).toDouble();
       _darkMode = (settings['darkMode'] as bool?) ?? true;
+      _micSettings = micSettings;
       _retakeInfo = retake;
       _pendingSyncCount = pendingSync.length;
       _lastSyncedAt = lastSynced;
       _cachedRemoteCount = remoteCached.length;
       _isLoading = false;
     });
+  }
+
+  Future<void> _saveMicSettings(MicrophoneSettings next) async {
+    final userId = await _sessionRepo.getActiveUserId();
+    await _voiceRepo.saveMicrophoneSettings(userId: userId, settings: next);
+    if (!mounted) return;
+    setState(() => _micSettings = next);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('تم حفظ تفضيلات الصوت والميكروفون'),
+        backgroundColor: AppColors.surface,
+        duration: Duration(milliseconds: 1100),
+      ),
+    );
   }
 
   Future<void> _handleManualSync() async {
@@ -537,6 +558,136 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
                   ),
                   const SizedBox(height: 16),
 
+                  // إعدادات الصوت والميكروفون والخصوصية
+                  Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Text(
+                          'إعدادات الميكروفون وخصوصية الصوت',
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        _buildDropdownRow<String>(
+                          label: 'لهجة النطق والاستماع',
+                          value: _micSettings.localeId,
+                          items: const [
+                            DropdownMenuItem(value: 'en_US', child: Text('الأمريكية (en-US)')),
+                            DropdownMenuItem(value: 'en_GB', child: Text('البريطانية (en-GB)')),
+                          ],
+                          onChanged: (val) {
+                            if (val != null) {
+                              _saveMicSettings(_micSettings.copyWith(localeId: val));
+                            }
+                          },
+                        ),
+                        const Divider(color: AppColors.border, height: 18),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text(
+                            'إرسال الكلام تلقائياً بعد التوقف',
+                            style: TextStyle(color: AppColors.textPrimary, fontSize: 12),
+                          ),
+                          subtitle: const Text(
+                            'أو إيقافه لمراجعة النص المكتشف قبل الإرسال',
+                            style: TextStyle(color: AppColors.textSecondary, fontSize: 10),
+                          ),
+                          value: _micSettings.autoSendAfterSilence,
+                          activeColor: AppColors.primary,
+                          onChanged: (val) => _saveMicSettings(
+                            _micSettings.copyWith(autoSendAfterSilence: val),
+                          ),
+                        ),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text(
+                            'نطق ردود المساعد الذكي تلقائياً',
+                            style: TextStyle(color: AppColors.textPrimary, fontSize: 12),
+                          ),
+                          value: _micSettings.autoSpeakAiReplies,
+                          activeColor: AppColors.primary,
+                          onChanged: (val) => _saveMicSettings(
+                            _micSettings.copyWith(autoSpeakAiReplies: val),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'سياسة الخصوصية الصوتية: لا يطلب التطبيق إذن الميكروفون إلا عند الضغط على «ابدأ التحدث»، ولا يخزّن ملفات صوتية دائمة. عند تفعيل المساعد الذكي Online يُرسل النص المحوّل فقط لخادم الوسيط الآمن دون أي مفتاح سري في التطبيق.',
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 10.5,
+                            height: 1.45,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: () async {
+                                  final userId = await _sessionRepo.getActiveUserId();
+                                  await _voiceRepo.deleteVoiceSessions(userId);
+                                  if (!context.mounted) return;
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('تم حذف جميع جلسات المحادثة الصوتية'),
+                                      backgroundColor: AppColors.surface,
+                                    ),
+                                  );
+                                },
+                                icon: const Icon(Icons.mic_off_rounded, size: 15, color: AppColors.accentAmber),
+                                label: const Text(
+                                  'حذف جلسات الصوت',
+                                  style: TextStyle(fontSize: 11, color: AppColors.accentAmber),
+                                ),
+                                style: OutlinedButton.styleFrom(
+                                  side: const BorderSide(color: AppColors.accentAmber),
+                                  padding: const EdgeInsets.symmetric(vertical: 10),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: () async {
+                                  final userId = await _sessionRepo.getActiveUserId();
+                                  await _voiceRepo.deletePronunciationAttempts(userId);
+                                  if (!context.mounted) return;
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('تم حذف سجل محاولات النطق'),
+                                      backgroundColor: AppColors.surface,
+                                    ),
+                                  );
+                                },
+                                icon: const Icon(Icons.record_voice_over_rounded, size: 15, color: AppColors.accentAmber),
+                                label: const Text(
+                                  'حذف محاولات النطق',
+                                  style: TextStyle(fontSize: 11, color: AppColors.accentAmber),
+                                ),
+                                style: OutlinedButton.styleFrom(
+                                  side: const BorderSide(color: AppColors.accentAmber),
+                                  padding: const EdgeInsets.symmetric(vertical: 10),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
                   // معلومات التطبيق والحساب
                   Container(
                     padding: const EdgeInsets.all(18),
@@ -592,7 +743,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
                           onPressed: () => _confirmDataReset(context),
                           icon: const Icon(Icons.delete_outline_rounded, size: 18),
                           label: const Text(
-                            'حذف الحساب والبيانات المحلية',
+                            'حذف جميع بياناتي',
                             style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                           ),
                         ),

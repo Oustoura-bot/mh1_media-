@@ -20,11 +20,13 @@ import '../screens/placement_test_screen.dart';
 import '../screens/plan_dashboard_screen.dart';
 import '../screens/post_session_report_screen.dart';
 import '../screens/profile_screen.dart';
+import '../screens/pronunciation_practice_screen.dart';
 import '../screens/quiz_result_screen.dart';
 import '../screens/settings_privacy_screen.dart';
 import '../screens/spaced_repetition_screen.dart';
 import '../screens/stats_progress_screen.dart';
 import '../screens/vocabulary_screen.dart';
+import '../screens/voice_tutor_screen.dart';
 import '../screens/welcome_screen.dart';
 
 /// مسارات GoRouter لجميع شاشات تطبيق mh1_learn
@@ -139,6 +141,18 @@ class AppRouter {
         builder: (context, state) => OfflineTutorScreen(
           initialScenario: state.uri.queryParameters['scenario'],
         ),
+      ),
+      GoRoute(
+        path: '/voice-tutor',
+        name: 'voice-tutor',
+        builder: (context, state) => VoiceTutorScreen(
+          initialScenario: state.uri.queryParameters['scenario'],
+        ),
+      ),
+      GoRoute(
+        path: '/pronunciation-practice',
+        name: 'pronunciation-practice',
+        builder: (context, state) => const PronunciationPracticeScreen(),
       ),
       GoRoute(
         path: '/report',

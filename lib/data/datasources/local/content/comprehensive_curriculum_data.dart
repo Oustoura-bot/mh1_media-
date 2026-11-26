@@ -1459,9 +1459,188 @@ class ComprehensiveCurriculumData {
         },
       ],
     ),
+
+    // ==========================================
+    // 11. ADVANCED C1 LESSONS (توسيع المسار لمستوى C1)
+    // ==========================================
+    const CurriculumLessonData(
+      id: 'lsn_tr_04',
+      topicKey: 'travel',
+      topicNameAr: 'السفر والسياحة',
+      topicNameEn: 'Travel & Tourism',
+      lessonNumber: 4,
+      cefrLevel: 'C1',
+      titleAr: 'السياحة المستدامة والتفاوض في الأزمات اللوجستية',
+      titleEn: 'Sustainable Ecotourism & Handling Travel Disruptions',
+      summaryAr: 'إدارة الأزمات المفاجئة في السفر، المطالبة بالتعويضات، ومصطلحات السياحة المستدامة لمستوى C1.',
+      vocabulary: [
+        {'id': 'w_tr_31', 'en': 'sustainable tourism', 'ar': 'السياحة المستدامة', 'phonetic': '/səˈsteɪ.nə.bəl ˈtʊə.rɪ.zəm/', 'example': 'Sustainable tourism protects delicate local ecosystems.'},
+        {'id': 'w_tr_32', 'en': 'compensation', 'ar': 'تعويض مالي عن التأخير', 'phonetic': '/ˌkɒm.pənˈseɪ.ʃən/', 'example': 'Passengers claimed compensation after the six-hour cancellation.'},
+        {'id': 'w_tr_33', 'en': 'reimbursement', 'ar': 'استرداد النفقات المدفوعة', 'phonetic': '/ˌriː.ɪmˈbɜːs.mənt/', 'example': 'Keep receipts for full hotel reimbursement.'},
+        {'id': 'w_tr_34', 'en': 'diplomatic', 'ar': 'دبلوماسي / لبق في التفاوض', 'phonetic': '/ˌdɪp.ləˈmæt.ɪk/', 'example': 'A diplomatic tone resolves disputes faster at the desk.'},
+        {'id': 'w_tr_35', 'en': 'unforeseen', 'ar': 'غير متوقع / طارئ', 'phonetic': '/ˌʌn.fɔːˈsiːn/', 'example': 'The carrier cited unforeseen airspace restrictions.'},
+        {'id': 'w_tr_36', 'en': 'expedite', 'ar': 'يسرّع الإجراءات', 'phonetic': '/ˈek.spə.daɪt/', 'example': 'Could you expedite my luggage tracing request?'},
+        {'id': 'w_tr_37', 'en': 'carbon footprint', 'ar': 'البصمة الكربونية', 'phonetic': '/ˌkɑː.bən ˈfʊt.prɪnt/', 'example': 'Rail travel substantially reduces your carbon footprint.'},
+        {'id': 'w_tr_38', 'en': 'authentic immersion', 'ar': 'انغماس ثقافي أصيل', 'phonetic': '/ɔːˈθen.tɪk ɪˈmɜː.ʃən/', 'example': 'Homestays foster authentic immersion in local traditions.'},
+      ],
+      phrases: [
+        {'en': 'Under passenger rights regulations, I would like to request re-routing.', 'ar': 'بموجب أنظمة حقوق المسافرين، أود طلب إعادة التوجيه على رحلة بديلة.'},
+        {'en': 'Could you provide written confirmation of the delay reason?', 'ar': 'هل يمكنك تزويدي بتأكيد خطي لسبب التأخير؟'},
+        {'en': 'We prioritize low-impact accommodations that benefit local communities.', 'ar': 'نحن نفضّل أماكن الإقامة الصديقة للبيئة التي تدعم المجتمع المحلي.'},
+        {'en': 'Is there an alternative carrier departing earlier this evening?', 'ar': 'هل توجد شركة طيران بديلة تغادر في وقت أبكر هذا المساء؟'},
+      ],
+      dialogue: [
+        {'speaker': 'Traveler', 'en': 'Excuse me, my connecting flight was cancelled due to technical maintenance.', 'ar': 'عفواً، أُلغيت رحلتي المتصلة بسبب صيانة فنية.'},
+        {'speaker': 'Supervisor', 'en': 'I apologize for the disruption. Let me examine alternate routes immediately.', 'ar': 'أعتذر عن هذا الخلل. دعني أفحص المسارات البديلة فوراً.'},
+        {'speaker': 'Traveler', 'en': 'I have an essential summit tomorrow morning; could you endorse my ticket to an earlier partner airline?', 'ar': 'لدي قمة مهمة صباح الغد؛ هل يمكنك تحويل تذكرتي إلى شركة شريكة أبكر؟'},
+        {'speaker': 'Supervisor', 'en': 'Certainly. We can re-route you via Zurich departing in ninety minutes.', 'ar': 'بالتأكيد. يمكننا إعادة توجيهك عبر زيورخ بمغادرة خلال تسعين دقيقة.'},
+        {'speaker': 'Traveler', 'en': 'Will meal vouchers and written documentation be issued for my expense claim?', 'ar': 'هل ستُصدر قسائم وجبات ووثيقة خطية لمطالبة النفقات؟'},
+        {'speaker': 'Supervisor', 'en': 'Yes, everything has been logged and attached to your revised itinerary.', 'ar': 'نعم، تم تسجيل كل شيء وإرفاقه بخطة رحلتك المحدّثة.'},
+      ],
+      exercises: [
+        {
+          'question': 'Which formal noun refers to getting back money you already spent because of a cancelled service?',
+          'options': ['Reimbursement', 'Itinerary', 'Customs', 'Layover'],
+          'correctIndex': 0,
+          'explanation': 'Reimbursement تعني استرداد النفقات التي دفعها المسافر مسبقاً.'
+        },
+      ],
+    ),
+
+    const CurriculumLessonData(
+      id: 'lsn_wk_04',
+      topicKey: 'work',
+      topicNameAr: 'العمل والوظيفة',
+      topicNameEn: 'Work & Business',
+      lessonNumber: 4,
+      cefrLevel: 'C1',
+      titleAr: 'المفاوضات التنفيذية وإدارة أصحاب المصلحة',
+      titleEn: 'Executive Negotiations & Stakeholder Alignment',
+      summaryAr: 'صياغة المقترحات الاستراتيجية، الموازنة بين التكلفة والأثر، وإدارة التوافق المهني لمستوى C1.',
+      vocabulary: [
+        {'id': 'w_wk_31', 'en': 'stakeholder', 'ar': 'صاحب مصلحة / جهة معنية', 'phonetic': '/ˈsteɪkˌhəʊl.dər/', 'example': 'Align key stakeholders before finalizing the roadmap.'},
+        {'id': 'w_wk_32', 'en': 'consensus', 'ar': 'إجماع وتوافق في الآراء', 'phonetic': '/kənˈsen.səs/', 'example': 'The committee reached a consensus on Q4 targets.'},
+        {'id': 'w_wk_33', 'en': 'feasibility', 'ar': 'الجدوى وإمكانية التنفيذ', 'phonetic': '/ˌfiː.zəˈbɪl.ə.ti/', 'example': 'We conducted a thorough feasibility study first.'},
+        {'id': 'w_wk_34', 'en': 'mitigate', 'ar': 'يخفف من حدة المخاطر', 'phonetic': '/ˈmɪt.ɪ.ɡeɪt/', 'example': 'Phased launches mitigate operational risk.'},
+        {'id': 'w_wk_35', 'en': 'benchmark', 'ar': 'معيار مرجعي للقياس', 'phonetic': '/ˈbentʃ.mɑːk/', 'example': 'Industry benchmarks guide our quality standards.'},
+        {'id': 'w_wk_36', 'en': 'leverage', 'ar': 'يستثمر ميزة بفاعلية', 'phonetic': '/ˈlev.ər.ɪdʒ/', 'example': 'Let us leverage existing data to trim overhead.'},
+        {'id': 'w_wk_37', 'en': 'deliverable', 'ar': 'مخرَج أو تسليم مشروعي', 'phonetic': '/dɪˈlɪv.ər.ə.bəl/', 'example': 'Every milestone ends with a measurable deliverable.'},
+        {'id': 'w_wk_38', 'en': 'contingency', 'ar': 'خطة طوارئ بديلة', 'phonetic': '/kənˈtɪn.dʒən.si/', 'example': 'Always budget a ten-percent contingency reserve.'},
+      ],
+      phrases: [
+        {'en': 'From a risk-mitigation standpoint, phased rollout is preferable.', 'ar': 'من منظور تقليل المخاطر، يُفضّل الإطلاق التدريجي.'},
+        {'en': 'Where do our priorities converge on the budget allocation?', 'ar': 'أين تتقاطع أولوياتنا بشأن توزيع الميزانية؟'},
+        {'en': 'Let us quantify the expected return before committing resources.', 'ar': 'لنقم بقياس العائد المتوقع كمياً قبل تخصيص الموارد.'},
+        {'en': 'To bridge that gap, we could propose a quarterly review clause.', 'ar': 'لسد هذه الفجوة، يمكننا اقتراح بند للمراجعة ربع السنوية.'},
+      ],
+      dialogue: [
+        {'speaker': 'Director', 'en': 'Thank you for presenting the expansion proposal. What is our biggest bottleneck?', 'ar': 'شكراً لعرض مقترح التوسع. ما أكبر عقبة لدينا؟'},
+        {'speaker': 'Lead', 'en': 'Vendor onboarding timelines could delay Q2 deliverables unless we mitigate early.', 'ar': 'مواعيد تهيئة الموردين قد تؤخر مخرجات الربع الثاني ما لم نخفف المخاطر مبكراً.'},
+        {'speaker': 'Director', 'en': 'Have you built a contingency plan if primary suppliers miss the benchmark?', 'ar': 'هل أعددتم خطة طوارئ إذا أخفق الموردون الرئيسيون في تحقيق المعيار؟'},
+        {'speaker': 'Lead', 'en': 'Yes, we pre-vetted two regional backups and gained stakeholder consensus.', 'ar': 'نعم، اعتمدنا مسبقاً بديلين إقليميين وحصلنا على توافق الجهات المعنية.'},
+        {'speaker': 'Director', 'en': 'That addresses my concern. What is the feasibility of starting next Monday?', 'ar': 'هذا يعالج مخاوفي. ما مدى جدوى البدء الاثنين المقبل؟'},
+        {'speaker': 'Lead', 'en': 'Highly feasible, provided legal signs off on the service-level addendum today.', 'ar': 'قابل للتنفيذ بدرجة عالية، بشرط اعتماد الشؤون القانونية للملحق اليوم.'},
+      ],
+      exercises: [
+        {
+          'question': 'What does "mitigate operational risk" mean in business meetings?',
+          'options': ['Reduce the likelihood or impact of risks', 'Ignore safety rules', 'Double marketing spend', 'Cancel all contracts'],
+          'correctIndex': 0,
+          'explanation': 'Mitigate تعني التخفيف من حدة المخاطر أو آثارها المحتملة.'
+        },
+      ],
+    ),
+
+    const CurriculumLessonData(
+      id: 'lsn_tc_04',
+      topicKey: 'tech',
+      topicNameAr: 'التقنية والبرمجة',
+      topicNameEn: 'Technology & Coding',
+      lessonNumber: 4,
+      cefrLevel: 'C1',
+      titleAr: 'معمارية الأنظمة الموزعة والعمل دون اتصال',
+      titleEn: 'Distributed Systems & Offline-First Architecture',
+      summaryAr: 'مصطلحات التصميم المعماري، التزامن، وقابلية التوسع في الهندسة البرمجية المتقدمة (C1).',
+      vocabulary: [
+        {'id': 'w_tc_31', 'en': 'idempotent', 'ar': 'ثابت الأثر عند التكرار', 'phonetic': '/ˌaɪ.dɛmˈpəʊ.tənt/', 'example': 'Sync endpoints must be idempotent during retries.'},
+        {'id': 'w_tc_32', 'en': 'resilience', 'ar': 'المرونة والصمود أمام الأعطال', 'phonetic': '/rɪˈzɪl.i.əns/', 'example': 'Graceful fallbacks improve system resilience.'},
+        {'id': 'w_tc_33', 'en': 'concurrency', 'ar': 'التزامن ومعالجة المهام المتوازية', 'phonetic': '/kənˈkʌr.ən.si/', 'example': 'Careful locking prevents concurrency race conditions.'},
+        {'id': 'w_tc_34', 'en': 'telemetry', 'ar': 'قياس الأداء التقني وتشخيصه', 'phonetic': '/təˈlem.ə.tri/', 'example': 'Minimize telemetry overhead on low-bandwidth networks.'},
+        {'id': 'w_tc_35', 'en': 'schema migration', 'ar': 'ترحيل وتحديث بنية قاعدة البيانات', 'phonetic': '/ˈskiː.mə maɪˈɡreɪ.ʃən/', 'example': 'Write reversible schema migrations before releasing.'},
+        {'id': 'w_tc_36', 'en': 'deterministic', 'ar': 'حتمي النتائج وقابل للتكرار', 'phonetic': '/dɪˌtɜː.mɪˈnɪs.tɪk/', 'example': 'Keep conflict resolution deterministic across clients.'},
+        {'id': 'w_tc_37', 'en': 'throughput', 'ar': 'معدل الإنتاجية والمعالجة', 'phonetic': '/ˈθruː.pʊt/', 'example': 'Batch writes increased database throughput.'},
+        {'id': 'w_tc_38', 'en': 'abstraction', 'ar': 'التجريد البرمجي وفصل الاعتماديات', 'phonetic': '/æbˈstræk.ʃən/', 'example': 'Clean abstractions make platform plugins testable.'},
+      ],
+      phrases: [
+        {'en': 'Local storage remains the single source of truth while offline.', 'ar': 'يبقى التخزين المحلي المرجع الأساسي الموثوق أثناء انقطاع الاتصال.'},
+        {'en': 'We decoupled the speech adapter so unit tests run deterministically.', 'ar': 'فصلنا محوّل الكلام برمجياً لتعمل اختبارات الوحدة بثبات كامل.'},
+        {'en': 'Ensure backward compatibility across schema version upgrades.', 'ar': 'تأكد من التوافق الرجعي عند ترقية إصدارات قاعدة البيانات.'},
+        {'en': 'Avoid blocking the main UI isolate during heavy parsing.', 'ar': 'تجنب حجب خيط الواجهة الرئيسي أثناء التحليل الثقيل.'},
+      ],
+      dialogue: [
+        {'speaker': 'Architect', 'en': 'How does the sync engine handle intermittent connectivity?', 'ar': 'كيف يتعامل محرك المزامنة مع تقطع الاتصال؟'},
+        {'speaker': 'Engineer', 'en': 'Mutations queue locally first, and every cloud replay is strictly idempotent.', 'ar': 'تُصف التعديلات محلياً أولاً، وكل إعادة إرسال للسحابة تكون ثابتة الأثر.'},
+        {'speaker': 'Architect', 'en': 'And what happens if two devices modify the same learning streak?', 'ar': 'وماذا يحدث إذا عدّل جهازان سجل التقدم نفسه؟'},
+        {'speaker': 'Engineer', 'en': 'Our deterministic resolver keeps the highest cumulative value and latest timestamp.', 'ar': 'المحلل الحتمي لدينا يحتفظ بأعلى قيمة تراكمية وأحدث طابع زمني.'},
+        {'speaker': 'Architect', 'en': 'Solid design. Did you verify v3 database schema migration under existing profiles?', 'ar': 'تصميم متين. هل تحققت من ترحيل قاعدة البيانات v3 مع الحسابات القائمة؟'},
+        {'speaker': 'Engineer', 'en': 'Yes, automated tests confirm zero data loss during upgrades.', 'ar': 'نعم، تؤكد الاختبارات المؤتمتة عدم فقدان أي بيانات عند الترقية.'},
+      ],
+      exercises: [
+        {
+          'question': 'Why should cloud sync endpoints be idempotent?',
+          'options': ['Retrying the same request safely avoids duplicate mutations', 'It deletes local caches automatically', 'It disables HTTPS', 'It increases battery drain'],
+          'correctIndex': 0,
+          'explanation': 'Idempotent تعني أن تكرار الطلب الشبكي نفسه لا يسبب تكراراً أو تلفاً في البيانات.'
+        },
+      ],
+    ),
+
+    const CurriculumLessonData(
+      id: 'lsn_st_04',
+      topicKey: 'study',
+      topicNameAr: 'الدراسة والتعليم',
+      topicNameEn: 'Education & Study',
+      lessonNumber: 4,
+      cefrLevel: 'C1',
+      titleAr: 'التحليل النقدي والمنهجية البحثية الأكاديمية',
+      titleEn: 'Critical Synthesis & Academic Research Methodology',
+      summaryAr: 'بناء الحجة الأكاديمية، تقييم المصادر، وتلخيص الأوراق البحثية بمستوى C1.',
+      vocabulary: [
+        {'id': 'w_st_31', 'en': 'hypothesis', 'ar': 'فرضية علمية قابلة للاختبار', 'phonetic': '/haɪˈpɒθ.ə.sɪs/', 'example': 'The experiment validated our initial hypothesis.'},
+        {'id': 'w_st_32', 'en': 'empirical', 'ar': 'تجريبي مبني على الملاحظة والقياس', 'phonetic': '/ɪmˈpɪr.ɪ.kəl/', 'example': 'Provide empirical evidence to support your thesis.'},
+        {'id': 'w_st_33', 'en': 'synthesis', 'ar': 'تركيب ودمج الأفكار العلمية', 'phonetic': '/ˈsɪn.θə.sɪs/', 'example': 'A strong literature review offers critical synthesis.'},
+        {'id': 'w_st_34', 'en': 'corroborate', 'ar': 'يدعم ويؤكد بالأدلة', 'phonetic': '/kəˈrɒb.ə.reɪt/', 'example': 'Multiple studies corroborate the retention benefit.'},
+        {'id': 'w_st_35', 'en': 'nuance', 'ar': 'فارق دقيق في المعنى', 'phonetic': '/ˈnjuː.ɑːns/', 'example': 'Academic writing demands attention to nuance.'},
+        {'id': 'w_st_36', 'en': 'methodology', 'ar': 'منهجية البحث العلمي', 'phonetic': '/ˌmeθ.əˈdɒl.ə.dʒi/', 'example': 'Detail your sampling methodology clearly.'},
+        {'id': 'w_st_37', 'en': 'implication', 'ar': 'دلالة أو أثر مستنتج', 'phonetic': '/ˌɪm.plɪˈkeɪ.ʃən/', 'example': 'Discuss the pedagogical implications of these findings.'},
+        {'id': 'w_st_38', 'en': 'peer-reviewed', 'ar': 'محكّم علمياً من أقران التخصص', 'phonetic': '/ˌpɪə.rɪˈvjuːd/', 'example': 'Cite peer-reviewed journals whenever possible.'},
+      ],
+      phrases: [
+        {'en': 'While these findings are compelling, longitudinal replication is warranted.', 'ar': 'رغم إقناع هذه النتائج، ثمة حاجة لدراسات تتبعية ممتدة.'},
+        {'en': 'Conversely, recent qualitative surveys highlight contextual nuances.', 'ar': 'وعلى النقيض، تسلط المسوحات النوعية الحديثة الضوء على فروق سياقية دقيقة.'},
+        {'en': 'This observation underscores the necessity of spaced retrieval.', 'ar': 'تؤكد هذه الملاحظة ضرورة الاسترجاع المتباعد للمعلومات.'},
+        {'en': 'Let us examine whether the sample size biases the conclusion.', 'ar': 'دعنا نفحص ما إذا كان حجم العينة يؤثر على الاستنتاج.'},
+      ],
+      dialogue: [
+        {'speaker': 'Advisor', 'en': 'Your draft clearly defines the research question, yet needs deeper synthesis.', 'ar': 'مسودتك تحدد سؤال البحث بوضوح، لكنها تحتاج تركيباً أعمق للمصادر.'},
+        {'speaker': 'Student', 'en': 'Should I contrast the empirical cognitive studies against classroom surveys?', 'ar': 'هل أقارن الدراسات المعرفية التجريبية بمسوحات الفصول الدراسية؟'},
+        {'speaker': 'Advisor', 'en': 'Exactly. Show where independent data corroborates spaced repetition outcomes.', 'ar': 'تماماً. أظهر أين تؤكد البيانات المستقلة نتائج التكرار المتباعد.'},
+        {'speaker': 'Student', 'en': 'I will also acknowledge limitations in self-reported study duration.', 'ar': 'سأوضح أيضاً قيود الاعتماد على الإبلاغ الذاتي لمدة الدراسة.'},
+        {'speaker': 'Advisor', 'en': 'That nuance will strengthen your methodology chapter before peer review.', 'ar': 'هذا التدقيق سيقوّي فصل المنهجية قبل التحكيم العلمي.'},
+        {'speaker': 'Student', 'en': 'Thank you, I will submit the revised manuscript by Thursday.', 'ar': 'شكراً لك، سأرفع النسخة المنقحة يوم الخميس.'},
+      ],
+      exercises: [
+        {
+          'question': 'What characterizes "empirical" research?',
+          'options': ['Relies on verifiable observation and measurement', 'Uses only fictional stories', 'Avoids any data collection', 'Ignores methodology'],
+          'correctIndex': 0,
+          'explanation': 'Empirical يعني تجريبي مبني على الملاحظة والبيانات القابلة للتحقق.'
+        },
+      ],
+    ),
   ];
 
-  /// جلب جميع الكلمات المفردة (أكثر من 300 كلمة)
+  /// جلب جميع الكلمات المفردة (أكثر من 330 كلمة)
   static List<Map<String, String>> getAllVocabularyItems() {
     final List<Map<String, String>> result = [];
     for (final lesson in allLessons) {
@@ -1470,7 +1649,7 @@ class ComprehensiveCurriculumData {
     return result;
   }
 
-  /// جلب جميع العبارات العملية (أكثر من 100 عبارة)
+  /// جلب جميع العبارات العملية (أكثر من 110 عبارة)
   static List<Map<String, String>> getAllPhrases() {
     final List<Map<String, String>> result = [];
     for (final lesson in allLessons) {
@@ -1479,7 +1658,7 @@ class ComprehensiveCurriculumData {
     return result;
   }
 
-  /// جلب جميع الحوارات (30 حواراً كاملاً)
+  /// جلب جميع الحوارات (34 حواراً كاملاً)
   static List<List<Map<String, String>>> getAllDialogues() {
     return allLessons.map((l) => l.dialogue).toList();
   }
@@ -1493,9 +1672,34 @@ class ComprehensiveCurriculumData {
     }
   }
 
-  /// جلب الدروس بحسب الموضوع
+  /// تطبيع أسماء المجالات والهوايات لتوجيه كل مجال لمحتواه المخصص دون تكرار
+  static String normalizeTopicKey(String rawTopic) {
+    switch (rawTopic.trim().toLowerCase()) {
+      case 'airport':
+        return 'travel';
+      case 'cooking':
+        return 'restaurant';
+      case 'job_interviews':
+      case 'business':
+        return 'work';
+      case 'technology':
+        return 'tech';
+      case 'fitness':
+      case 'gym':
+        return 'health';
+      case 'cinema':
+      case 'movies':
+      case 'gaming':
+        return 'daily_life';
+      default:
+        return rawTopic.trim().toLowerCase();
+    }
+  }
+
+  /// جلب الدروس بحسب الموضوع (مع دعم تطبيع المجالات الفرعية)
   static List<CurriculumLessonData> getLessonsByTopic(String topicKey) {
-    final matches = allLessons.where((l) => l.topicKey == topicKey).toList();
+    final normalized = normalizeTopicKey(topicKey);
+    final matches = allLessons.where((l) => l.topicKey == normalized).toList();
     if (matches.isNotEmpty) return matches;
     return allLessons.take(3).toList();
   }

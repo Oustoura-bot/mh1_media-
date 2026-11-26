@@ -14,14 +14,7 @@ import '../widgets/connection_status_banner.dart';
 /// تعرض ترحيب المتعلم، المستوى الحالي والمستهدف، إحصائيات السلسلة والكلمات،
 /// الإجراءات السريعة، وتفصيل درس اليوم وزر بدء الجلسة.
 class PlanDashboardScreen extends ConsumerStatefulWidget {
-  final bool excludeReviewQuickAction;
-  final bool excludeProgressQuickAction;
-
-  const PlanDashboardScreen({
-    super.key,
-    this.excludeReviewQuickAction = false,
-    this.excludeProgressQuickAction = false,
-  });
+  const PlanDashboardScreen({super.key});
 
   @override
   ConsumerState<PlanDashboardScreen> createState() => _PlanDashboardScreenState();
@@ -77,12 +70,25 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
         : masteredInLeitner;
 
     final encounteredIds = leitner.cards.values.map((c) => c.vocabularyItemId).toSet();
-    final todayLesson = ContentSelectionService.selectLessonForDay(
+    final weakIds = leitner.cards.values
+        .where((c) => c.boxNumber <= 2 && c.failureCount > 0)
+        .map((c) => c.vocabularyItemId)
+        .toSet();
+    final masteredIds = leitner.cards.values
+        .where((c) => c.boxNumber >= 4)
+        .map((c) => c.vocabularyItemId)
+        .toSet();
+
+    final dailyBundle = ContentSelectionService.buildDailyBundle(
       dayNumber: activeDay,
       primaryHobbyKey: onboarding.primaryHobby,
       userLevel: currentLevel,
       encounteredWordIds: encounteredIds,
+      weakWordIds: weakIds,
+      masteredWordIds: masteredIds,
+      dailyMinutes: dailyMinutes,
     );
+    final todayLesson = dailyBundle.lesson;
 
     final isTodayDone = state.todayActivitiesCompleted;
     final dayProgress = isTodayDone ? 1.0 : 0.25;
@@ -251,28 +257,24 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
                     '/listening',
                   ),
                 ),
-                if (!widget.excludeReviewQuickAction) ...[
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _quickAction(
-                      context,
-                      Icons.style_rounded,
-                      'المراجعة',
-                      '/spaced-repetition',
-                    ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _quickAction(
+                    context,
+                    Icons.style_rounded,
+                    'المراجعة',
+                    '/spaced-repetition',
                   ),
-                ],
-                if (!widget.excludeProgressQuickAction) ...[
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _quickAction(
-                      context,
-                      Icons.insights_rounded,
-                      'التقدم',
-                      '/stats',
-                    ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _quickAction(
+                    context,
+                    Icons.insights_rounded,
+                    'التقدم',
+                    '/stats',
                   ),
-                ],
+                ),
               ],
             ),
 
@@ -284,7 +286,7 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.accentAmber.withValues(alpha: 0.5)),
+                  border: Border.all(color: AppColors.accentAmber.withOpacity(0.5)),
                 ),
                 child: Row(
                   children: [
@@ -412,7 +414,7 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
                   ),
                   const SizedBox(height: 14),
 
-                  // خطة اليوم المختصرة
+                  // خطة اليوم المختصرة (فصل الجديد عن المراجعة والضعيفة والمتقنة)
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
@@ -422,14 +424,42 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
-                        _buildPlanSegment('${todayLesson.vocabulary.length}', 'مفردات'),
-                        _buildPlanSegment('${todayLesson.phrases.length}', 'عبارات'),
-                        _buildPlanSegment('${todayLesson.dialogue.length}', 'حوار'),
-                        _buildPlanSegment('${leitner.dueCards.length}', 'مراجعة'),
+                        _buildPlanSegment('${dailyBundle.newVocabulary.length}', 'جديدة'),
+                        _buildPlanSegment('${dailyBundle.reviewVocabulary.length}', 'مراجعة'),
+                        _buildPlanSegment('${dailyBundle.weakWordsToPractice.length}', 'تحتاج تركيز'),
+                        _buildPlanSegment('${dailyBundle.masteredWordsCount}', 'متقنة'),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 10),
+                  InkWell(
+                    onTap: () => context.push('/pronunciation-practice'),
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                      decoration: BoxDecoration(
+                        color: AppColors.background,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.mic_rounded, color: AppColors.primary, size: 17),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              dailyBundle.dailyPronunciationTargetAr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                            ),
+                          ),
+                          const Icon(Icons.arrow_forward_ios_rounded, color: AppColors.primary, size: 13),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
 
                   SizedBox(
                     width: double.infinity,
@@ -444,6 +474,25 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
                         isTodayDone
                             ? 'مراجعة جلسة اليوم $activeDay'
                             : 'ابدأ جلسة اليوم $activeDay ($dailyMinutes دقيقة)',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: () => context.push(
+                        '/voice-tutor?scenario=${dailyBundle.suggestedVoiceScenario}',
+                      ),
+                      icon: const Icon(Icons.record_voice_over_rounded, size: 17, color: AppColors.primary),
+                      label: const Text(
+                        'محادثة صوتية سريعة لهذا الدرس (اختياري)',
+                        style: TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.bold),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: AppColors.borderTurquoise),
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                       ),
                     ),
                   ),

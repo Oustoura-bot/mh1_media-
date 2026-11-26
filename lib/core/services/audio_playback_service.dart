@@ -1,0 +1,38 @@
+import 'package:flutter/foundation.dart';
+import 'package:audioplayers/audioplayers.dart';
+
+/// خدمة تشغيل الملفات الصوتية المحلية الاختيارية (AudioPlaybackService)
+class AudioPlaybackService {
+  final AudioPlayer _player = AudioPlayer();
+  bool _isPlaying = false;
+
+  bool get isPlaying => _isPlaying;
+
+  Future<bool> playAsset(String assetPath, {double playbackRate = 1.0}) async {
+    if (assetPath.trim().isEmpty) return false;
+    try {
+      await _player.stop();
+      await _player.setPlaybackRate(playbackRate);
+      await _player.play(AssetSource(assetPath));
+      _isPlaying = true;
+      return true;
+    } catch (e) {
+      _isPlaying = false;
+      debugPrint('AudioPlaybackService error: $e');
+      return false;
+    }
+  }
+
+  Future<void> setPlaybackRate(double rate) async {
+    try {
+      await _player.setPlaybackRate(rate);
+    } catch (_) {}
+  }
+
+  Future<void> stop() async {
+    try {
+      await _player.stop();
+    } catch (_) {}
+    _isPlaying = false;
+  }
+}

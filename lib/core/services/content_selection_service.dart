@@ -1,13 +1,38 @@
 import '../enums/cefr_level.dart';
 import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
 
-/// خدمة اختيار وترتيب المحتوى الحتمية (Deterministic Content Selection Service)
-/// تمنع تكرار الكلمات ككلمات جديدة للمتعلم، وتختار الدروس والمفردات بناءً على:
-/// 1. اليوم في الخطة (1 إلى 60)
-/// 2. مستوى CEFR المقدر للمتعلم
-/// 3. الهواية أو الموضوع المفضل
-/// 4. الكلمات غير المصادفة سابقاً (Unencountered Words)
-/// 5. تكامل كلمات المراجعة المتباعدة من نظام لايتنر
+/// حزمة المحتوى اليومي المكيّف التي تفصل بوضوح بين:
+/// - المحتوى الجديد (New Content) غير المصادف سابقاً
+/// - محتوى المراجعة (Review Content)
+/// - الكلمات الضعيفة (Weak Words) التي تحتاج تثبيتاً
+/// - الكلمات المتقنة (Mastered Words) المستبعدة من قائمة الكلمات الجديدة
+/// - هدف النطق السريع وجلسة المحادثة الصوتية الاختيارية
+class ContentSelectionBundle {
+  final CurriculumLessonData lesson;
+  final List<Map<String, String>> newVocabulary;
+  final List<Map<String, String>> reviewVocabulary;
+  final List<Map<String, String>> weakWordsToPractice;
+  final int masteredWordsCount;
+  final CefrLevel effectiveCefrLevel;
+  final String adaptationNoteAr;
+  final String dailyPronunciationTargetAr;
+  final String suggestedVoiceScenario;
+
+  const ContentSelectionBundle({
+    required this.lesson,
+    required this.newVocabulary,
+    required this.reviewVocabulary,
+    required this.weakWordsToPractice,
+    required this.masteredWordsCount,
+    required this.effectiveCefrLevel,
+    required this.adaptationNoteAr,
+    required this.dailyPronunciationTargetAr,
+    required this.suggestedVoiceScenario,
+  });
+}
+
+/// خدمة اختيار وترتيب المحتوى التكيفي ومنع التكرار (Adaptive & Non-Repeating Content Selection Service)
+/// تدعم مستويات CEFR من Pre-A1 إلى C1 وتفصل بين New Content / Review Content / Weak Words / Mastered Words
 class ContentSelectionService {
   /// ترتيب المواضيع العشرة لتنويع التجربة اليومية دون ملل
   static const List<String> topicRotationOrder = [
@@ -23,79 +48,166 @@ class ContentSelectionService {
     'daily_life',
   ];
 
-  /// اختيار الدرس اليومي بناءً على اليوم ومستوى المتعلق وهوايته
-  static CurriculumLessonData selectLessonForDay({
+  /// حساب مستوى CEFR الفعّال تكيّفياً بناءً على الأداء والأخطاء المتكررة وسرعة الإنجاز
+  static ({CefrLevel level, String noteAr}) adaptDifficultyLevel({
+    required CefrLevel baseLevel,
+    required int dayNumber,
+    int recentMistakesCount = 0,
+    double? pronunciationAvgRatio,
+    int masteredCount = 0,
+  }) {
+    int idx = baseLevel.orderIndex;
+    String noteAr = 'مستوى ملائم لمسارك الحالي (${baseLevel.code})';
+
+    // إذا تكررت الأخطاء كثيراً أو انخفضت نسبة النطق، نخفف الصعوبة مؤقتاً درجة واحدة
+    if (recentMistakesCount >= 4 ||
+        (pronunciationAvgRatio != null && pronunciationAvgRatio < 0.45)) {
+      if (idx > CefrLevel.a1.orderIndex) {
+        idx -= 1;
+        final lowered = CefrLevel.values[idx];
+        return (
+          level: lowered,
+          noteAr:
+              'تم تيسير الصعوبة مؤقتاً إلى ${lowered.code} لتعزيز الأساسيات وتقليل الأخطاء.',
+        );
+      }
+    }
+
+    // إذا كان الأداء مرتفعاً والتقدم مستمراً، نرفع التحدي تدريجياً حتى C1
+    if ((masteredCount >= 24 || dayNumber > 42) &&
+        recentMistakesCount <= 1 &&
+        (pronunciationAvgRatio == null || pronunciationAvgRatio >= 0.78)) {
+      if (idx < CefrLevel.c1.orderIndex) {
+        idx += 1;
+        final raised = CefrLevel.values[idx];
+        return (
+          level: raised,
+          noteAr:
+              'تم ترقية التحدي إلى ${raised.code} بناءً على إتقانك المرتفع واستقرار أدائك.',
+        );
+      }
+    }
+
+    final resolved = CefrLevel.values[idx.clamp(0, CefrLevel.values.length - 1)];
+    return (level: resolved, noteAr: noteAr);
+  }
+
+  /// اختيار حزمة اليوم المتكاملة مع فصل الكلمات الجديدة عن المراجعة والضعيفة والمتقنة
+  static ContentSelectionBundle buildDailyBundle({
     required int dayNumber,
     required String primaryHobbyKey,
     required CefrLevel userLevel,
     required Set<String> encounteredWordIds,
+    Set<String> completedLessonIds = const {},
+    Set<String> weakWordIds = const {},
+    Set<String> masteredWordIds = const {},
+    List<CurriculumLessonData> additionalOfflineLessons = const [],
+    int recentMistakesCount = 0,
+    double? pronunciationAvgRatio,
+    int dailyMinutes = 15,
   }) {
-    // 1. تحديد الموضوع المناسب لليوم:
-    // إذا كان اليوم من أيام الهواية الرئيسية (مثلاً اليوم 1، 5، 10...)، أو التناوب عبر المواضيع العشرة
-    String targetTopic = primaryHobbyKey;
+    final normalizedPrimary =
+        ComprehensiveCurriculumData.normalizeTopicKey(primaryHobbyKey);
+    final adaptation = adaptDifficultyLevel(
+      baseLevel: userLevel,
+      dayNumber: dayNumber,
+      recentMistakesCount: recentMistakesCount,
+      pronunciationAvgRatio: pronunciationAvgRatio,
+      masteredCount: masteredWordIds.length,
+    );
+
+    // 1. تحديد الموضوع اليومي بدون تكرار ممل مع أولوية للمجال المختار
     final int topicIndex = (dayNumber - 1) % topicRotationOrder.length;
-    
-    // الهواية الرئيسية تحصل على أولويات أكبر (اليوم 1 وجميع مضاعفات 3)
-    if (dayNumber % 3 != 0 && topicRotationOrder.contains(primaryHobbyKey)) {
-      targetTopic = primaryHobbyKey;
-    } else {
-      targetTopic = topicRotationOrder[topicIndex];
-    }
+    final String targetTopic = (dayNumber % 3 != 0 &&
+            topicRotationOrder.contains(normalizedPrimary))
+        ? normalizedPrimary
+        : topicRotationOrder[topicIndex];
 
-    final topicLessons = ComprehensiveCurriculumData.getLessonsByTopic(targetTopic);
-    if (topicLessons.isEmpty) {
-      return ComprehensiveCurriculumData.allLessons.first;
-    }
+    final allPool = [
+      ...ComprehensiveCurriculumData.allLessons,
+      ...additionalOfflineLessons,
+    ];
+    final topicLessons =
+        allPool.where((l) => l.topicKey == targetTopic).toList();
+    final candidatePool =
+        topicLessons.isNotEmpty ? topicLessons : allPool;
 
-    // 2. اختيار الدرس الملائم لمستوى CEFR (1=A1, 2=A2, 3=B1)
-    int targetLessonIdx = 0;
-    if (userLevel.orderIndex >= CefrLevel.b1.orderIndex) {
-      targetLessonIdx = 2; // B1 lesson
-    } else if (userLevel.orderIndex >= CefrLevel.a2.orderIndex) {
-      targetLessonIdx = 1; // A2 lesson
-    } else {
-      targetLessonIdx = 0; // A1 lesson
-    }
+    // 2. استبعاد الدروس المكتملة مسبقاً قدر الإمكان واختيار الأقرب لمستوى المتعلم التكيفي
+    final uncompleted = candidatePool
+        .where((l) => !completedLessonIds.contains(l.id))
+        .toList();
+    final effectiveCandidates = uncompleted.isNotEmpty
+        ? uncompleted
+        : allPool.where((l) => !completedLessonIds.contains(l.id)).toList();
+    final finalCandidates =
+        effectiveCandidates.isNotEmpty ? effectiveCandidates : candidatePool;
 
-    // تعديل الفهرس بحسب التقدم الزمني في الخطة (الأيام المتقدمة 30-60 تنتقل للمستويات الأعلى)
-    if (dayNumber > 40 && topicLessons.length > 2) {
-      targetLessonIdx = 2;
-    } else if (dayNumber > 20 && topicLessons.length > 1) {
-      targetLessonIdx = 1;
-    }
-
-    final selectedLesson = topicLessons[targetLessonIdx % topicLessons.length];
-
-    // 3. تصفية المفردات لضمان عدم تكرار الكلمات التي أتقنها أو صادفها المتعلم ككلمات جديدة
-    final List<Map<String, String>> unencounteredVocab = [];
-
-    for (final vocab in selectedLesson.vocabulary) {
-      final vocabId = vocab['id'] ?? vocab['en'] ?? '';
-      if (!encounteredWordIds.contains(vocabId)) {
-        unencounteredVocab.add(vocab);
+    CurriculumLessonData selectedLesson = finalCandidates.first;
+    int bestDistance = 999;
+    for (final lesson in finalCandidates) {
+      final lvl = CefrLevel.fromString(lesson.cefrLevel);
+      final dist = (lvl.orderIndex - adaptation.level.orderIndex).abs();
+      if (dist < bestDistance) {
+        bestDistance = dist;
+        selectedLesson = lesson;
       }
     }
 
-    // إذا كانت جميع كلمات الدرس قد صودفت، نستعير كلمات جديدة غير مصادفة من نفس الموضوع
-    List<Map<String, String>> finalVocabList = List.from(unencounteredVocab);
-    if (finalVocabList.length < 5) {
-      for (final otherLesson in topicLessons) {
-        if (otherLesson.id == selectedLesson.id) continue;
-        for (final v in otherLesson.vocabulary) {
-          final id = v['id'] ?? v['en'] ?? '';
-          if (!encounteredWordIds.contains(id) && !finalVocabList.any((x) => x['id'] == id)) {
-            finalVocabList.add(v);
-            if (finalVocabList.length >= 8) break;
-          }
+    // 3. فصل الكلمات إلى:
+    // - newVocabulary (غير مصادفة وغير متقنة)
+    // - reviewVocabulary (صودفت وليست متقنة بعد)
+    // - weakWordsToPractice (مصنفة ضعيفة)
+    final excludedFromNew = <String>{
+      ...encounteredWordIds,
+      ...masteredWordIds,
+    };
+
+    final List<Map<String, String>> newVocab = [];
+    final List<Map<String, String>> reviewVocab = [];
+    final List<Map<String, String>> weakVocab = [];
+
+    void classifyList(List<Map<String, String>> items) {
+      for (final vocab in items) {
+        final vocabId = vocab['id'] ?? vocab['en'] ?? '';
+        if (vocabId.isEmpty) continue;
+        if (weakWordIds.contains(vocabId) &&
+            !weakVocab.any((w) => w['id'] == vocabId)) {
+          weakVocab.add({...vocab, 'contentCategory': 'weak'});
         }
-        if (finalVocabList.length >= 8) break;
+        if (masteredWordIds.contains(vocabId)) {
+          continue; // المتقنة لا تعود أبداً ككلمات جديدة
+        }
+        if (!excludedFromNew.contains(vocabId)) {
+          if (!newVocab.any((w) => w['id'] == vocabId)) {
+            newVocab.add({...vocab, 'contentCategory': 'new'});
+          }
+        } else if (!reviewVocab.any((w) => w['id'] == vocabId)) {
+          reviewVocab.add({...vocab, 'contentCategory': 'review'});
+        }
       }
     }
 
-    // الحفاظ على 8 إلى 10 كلمات كحد أقصى للدرس اليومي لمنع الإجهاد المعرفي
-    final clampedVocab = finalVocabList.take(8).toList();
+    classifyList(selectedLesson.vocabulary);
 
-    return CurriculumLessonData(
+    // إذا قلّت الكلمات الجديدة في الدرس عن الهدف (5-8 كلمات)، نستعير كلمات جديدة فقط من نفس الموضوع ثم بقية المنهج
+    final int wordCap = dailyMinutes >= 30 ? 10 : 8;
+    if (newVocab.length < 5) {
+      for (final other in candidatePool) {
+        if (other.id == selectedLesson.id) continue;
+        classifyList(other.vocabulary);
+        if (newVocab.length >= wordCap) break;
+      }
+    }
+
+    final limitedNew = newVocab.take(wordCap).toList();
+    final limitedReview = reviewVocab.take(4).toList();
+
+    // استخراج هدف النطق اليومي من عبارات الدرس أو الجملة الأولى
+    final firstPhrase = selectedLesson.phrases.isNotEmpty
+        ? (selectedLesson.phrases.first['en'] ?? '')
+        : 'Could you please help me with this?';
+
+    final builtLesson = CurriculumLessonData(
       id: selectedLesson.id,
       topicKey: selectedLesson.topicKey,
       topicNameAr: selectedLesson.topicNameAr,
@@ -105,11 +217,72 @@ class ContentSelectionService {
       titleAr: 'اليوم $dayNumber: ${selectedLesson.titleAr}',
       titleEn: 'Day $dayNumber: ${selectedLesson.titleEn}',
       summaryAr: selectedLesson.summaryAr,
-      vocabulary: clampedVocab,
+      vocabulary: limitedNew.isNotEmpty
+          ? limitedNew
+          : (limitedReview.isNotEmpty ? limitedReview : selectedLesson.vocabulary),
       phrases: selectedLesson.phrases,
       dialogue: selectedLesson.dialogue,
       exercises: selectedLesson.exercises,
     );
+
+    return ContentSelectionBundle(
+      lesson: builtLesson,
+      newVocabulary: limitedNew,
+      reviewVocabulary: limitedReview,
+      weakWordsToPractice: weakVocab,
+      masteredWordsCount: masteredWordIds.length,
+      effectiveCefrLevel: adaptation.level,
+      adaptationNoteAr: adaptation.noteAr,
+      dailyPronunciationTargetAr:
+          'تدريب نطق سريع (دقيقتان): $firstPhrase',
+      suggestedVoiceScenario: _mapTopicToVoiceScenario(targetTopic),
+    );
+  }
+
+  /// اختيار الدرس اليومي مع الحفاظ على التوافق الكامل مع النداءات الحالية
+  static CurriculumLessonData selectLessonForDay({
+    required int dayNumber,
+    required String primaryHobbyKey,
+    required CefrLevel userLevel,
+    required Set<String> encounteredWordIds,
+    Set<String> completedLessonIds = const {},
+    Set<String> weakWordIds = const {},
+    Set<String> masteredWordIds = const {},
+    List<CurriculumLessonData> additionalOfflineLessons = const [],
+    int recentMistakesCount = 0,
+    double? pronunciationAvgRatio,
+    int dailyMinutes = 15,
+  }) {
+    return buildDailyBundle(
+      dayNumber: dayNumber,
+      primaryHobbyKey: primaryHobbyKey,
+      userLevel: userLevel,
+      encounteredWordIds: encounteredWordIds,
+      completedLessonIds: completedLessonIds,
+      weakWordIds: weakWordIds,
+      masteredWordIds: masteredWordIds,
+      additionalOfflineLessons: additionalOfflineLessons,
+      recentMistakesCount: recentMistakesCount,
+      pronunciationAvgRatio: pronunciationAvgRatio,
+      dailyMinutes: dailyMinutes,
+    ).lesson;
+  }
+
+  static String _mapTopicToVoiceScenario(String topicKey) {
+    switch (topicKey) {
+      case 'travel':
+        return 'airport';
+      case 'work':
+        return 'business';
+      case 'tech':
+        return 'tech_review';
+      case 'football':
+        return 'football_tactics';
+      case 'daily_life':
+        return 'introductions';
+      default:
+        return topicKey;
+    }
   }
 
   /// إحصائيات المنهج المكتمل
