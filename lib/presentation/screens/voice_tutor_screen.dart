@@ -645,6 +645,7 @@ class _VoiceTutorScreenState extends ConsumerState<VoiceTutorScreen> {
           ],
         ),
       ),
+      ),
       bottomNavigationBar: SafeArea(
         top: false,
         child: ConstrainedBox(

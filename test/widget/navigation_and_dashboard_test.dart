@@ -11,6 +11,7 @@ import '../../lib/presentation/screens/main_shell_screen.dart';
 import '../../lib/presentation/screens/plan_dashboard_screen.dart';
 import '../../lib/presentation/screens/welcome_screen.dart';
 import '../../lib/presentation/widgets/connection_status_banner.dart';
+import '../../lib/presentation/widgets/custom_bottom_nav.dart';
 import '../../lib/presentation/widgets/custom_top_bar.dart';
 
 Widget _wrapWithApp(Widget child, {ConnectivityService? connectivity}) {
@@ -69,11 +70,18 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('الخطة'), findsOneWidget);
-      expect(find.text('الدروس'), findsOneWidget);
-      expect(find.text('المراجعة'), findsOneWidget);
-      expect(find.text('المساعد'), findsOneWidget);
-      expect(find.text('التقدم'), findsOneWidget);
+      final bottomNav = find.byType(CustomBottomNav);
+      expect(find.descendant(of: bottomNav, matching: find.text('الخطة')), findsOneWidget);
+      expect(find.descendant(of: bottomNav, matching: find.text('الدروس')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: bottomNav,
+          matching: find.text('المراجعة'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.descendant(of: bottomNav, matching: find.text('المساعد')), findsOneWidget);
+      expect(find.descendant(of: bottomNav, matching: find.text('التقدم')), findsOneWidget);
       final mainShellBrand = find.descendant(
         of: find.byType(CustomTopBar),
         matching: find.text('mh1_learn'),
