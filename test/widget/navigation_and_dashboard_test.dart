@@ -11,6 +11,7 @@ import '../../lib/presentation/screens/main_shell_screen.dart';
 import '../../lib/presentation/screens/plan_dashboard_screen.dart';
 import '../../lib/presentation/screens/welcome_screen.dart';
 import '../../lib/presentation/widgets/connection_status_banner.dart';
+import '../../lib/presentation/widgets/custom_top_bar.dart';
 
 Widget _wrapWithApp(Widget child, {ConnectivityService? connectivity}) {
   return ProviderScope(
@@ -73,7 +74,11 @@ void main() {
       expect(find.text('المراجعة'), findsOneWidget);
       expect(find.text('المساعد'), findsOneWidget);
       expect(find.text('التقدم'), findsOneWidget);
-      expect(find.text('mh1_learn'), findsWidgets);
+      final mainShellBrand = find.descendant(
+        of: find.byType(CustomTopBar),
+        matching: find.text('mh1_learn'),
+      );
+      expect(mainShellBrand, findsOneWidget);
     });
 
     testWidgets('PlanDashboardScreen displays quick actions and offline banner cleanly',

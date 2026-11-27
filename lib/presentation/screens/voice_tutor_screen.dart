@@ -649,9 +649,11 @@ class _VoiceTutorScreenState extends ConsumerState<VoiceTutorScreen> {
         top: false,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxHeight: 220),
-          child: SizedBox(
-            width: double.infinity,
-            child: _buildControlPanel(state, controller),
+          child: SingleChildScrollView(
+            child: SizedBox(
+              width: double.infinity,
+              child: _buildControlPanel(state, controller),
+            ),
           ),
         ),
       ),
