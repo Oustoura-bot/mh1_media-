@@ -167,12 +167,12 @@ class _VoiceTutorScreenState extends ConsumerState<VoiceTutorScreen> {
             controller.initSession(scenarioId: state.scenarioId),
       ),
       body: SafeArea(
-        child: Column(
-          // تمديد الأطفال أفقياً يمنح لوحات التحكم والصفوف قيوداً finite.
-          // بدون ذلك يأخذ Container السفلي عرضاً غير محدود في اختبارات
-          // الواجهات والأجهزة الصغيرة، فتفشل Row/Column في حساب حجمها.
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+        child: SingleChildScrollView(
+          controller: _scrollController,
+          child: Column(
+            // تمديد الأطفال أفقياً يمنح لوحات التحكم والصفوف عرضاً محدوداً.
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
             // الترويسة: المجال، المستوى، شارة الحالة والوقت، وشريط الاتصال
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -430,10 +430,11 @@ class _VoiceTutorScreenState extends ConsumerState<VoiceTutorScreen> {
                 ),
               ),
 
-            // سجل الحوار الصوتي والتصحيحات
-            Expanded(
-              child: ListView.separated(
-                controller: _scrollController,
+            // سجل الحوار الصوتي والتصحيحات؛ يستخدم تمرير الشاشة الرئيسي
+            // حتى لا يعتمد هذا الجزء على ارتفاع Expanded في نافذة صغيرة.
+            ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(16),
                 itemCount: turns.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 10),
@@ -558,7 +559,6 @@ class _VoiceTutorScreenState extends ConsumerState<VoiceTutorScreen> {
                   );
                 },
               ),
-            ),
 
             // عرض النص المباشر أثناء الاستماع أو المراجعة قبل الإرسال
             if (state.liveTranscript.isNotEmpty ||
