@@ -1,4 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
+import 'password_hasher.dart';
 
 /// حساب محلي بسيط يعمل دون إنترنت. لا يرسل أي بيانات إلى خادم خارجي.
 class LocalAuthService {
@@ -21,7 +22,7 @@ class LocalAuthService {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_userNameKey, name.trim());
     await prefs.setString(_emailKey, email.trim().toLowerCase());
-    await prefs.setString(_passwordKey, password);
+    await prefs.setString(_passwordKey, PasswordHasher.hash(password));
     await prefs.setString(_modeKey, 'local');
   }
 
@@ -29,7 +30,14 @@ class LocalAuthService {
     final prefs = await SharedPreferences.getInstance();
     final savedEmail = prefs.getString(_emailKey);
     final savedPassword = prefs.getString(_passwordKey);
-    if (savedEmail != email.trim().toLowerCase() || savedPassword != password) return false;
+    if (savedEmail != email.trim().toLowerCase() || savedPassword == null) return false;
+    if (PasswordHasher.isModern(savedPassword)) {
+      if (!PasswordHasher.verify(password, savedPassword)) return false;
+    } else {
+      // حساب قديم بكلمة مرور نصية: نتحقق ثم نرحّل إلى التجزئة
+      if (savedPassword != password) return false;
+      await prefs.setString(_passwordKey, PasswordHasher.hash(password));
+    }
     await prefs.setString(_modeKey, 'local');
     return true;
   }
