@@ -36,7 +36,7 @@ void main() {
   });
 
   group('VoiceTutorScreen & PronunciationPracticeScreen Widget Tests', () {
-    testWidgets('VoiceTutorScreen renders mh1_learn, RTL/LTR layout, mic button, and consent dialog on first tap',
+    testWidgets('VoiceTutorScreen renders BeFahm, RTL/LTR layout, mic button, and consent dialog on first tap',
         (WidgetTester tester) async {
       await tester.pumpWidget(
         ProviderScope(
@@ -63,7 +63,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
-      expect(find.text('mh1_learn'), findsOneWidget);
+      expect(find.text('BeFahm'), findsOneWidget);
       expect(find.byType(ConnectionStatusBanner), findsOneWidget);
       expect(find.text('ابدأ التحدث'), findsOneWidget);
       expect(find.text('استخدام الكتابة'), findsOneWidget);

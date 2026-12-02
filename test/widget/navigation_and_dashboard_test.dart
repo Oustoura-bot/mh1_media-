@@ -45,8 +45,8 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  group('mh1_learn Widget Smoke & Navigation Tests', () {
-    testWidgets('MainShellScreen renders 5 bottom navigation tabs and mh1_learn brand',
+  group('BeFahm Widget Smoke & Navigation Tests', () {
+    testWidgets('MainShellScreen renders 5 bottom navigation tabs and BeFahm brand',
         (WidgetTester tester) async {
       await tester.pumpWidget(
         ProviderScope(
@@ -85,7 +85,7 @@ void main() {
       expect(find.descendant(of: bottomNav, matching: find.text('التقدم')), findsOneWidget);
       final mainShellBrand = find.descendant(
         of: find.byType(CustomTopBar),
-        matching: find.text('mh1_learn'),
+        matching: find.text('BeFahm'),
       );
       expect(mainShellBrand, findsOneWidget);
     });
@@ -104,7 +104,7 @@ void main() {
       expect(find.textContaining('المساعد المحلي متاح'), findsOneWidget);
     });
 
-    testWidgets('Auth screens render mh1_learn branding cleanly without errors',
+    testWidgets('Auth screens render BeFahm branding cleanly without errors',
         (WidgetTester tester) async {
       await tester.pumpWidget(
         ProviderScope(
@@ -132,7 +132,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('mh1_learn'), findsWidgets);
+      expect(find.text('BeFahm'), findsWidgets);
       expect(find.text('تسجيل الدخول'), findsWidgets);
 
       await tester.pumpWidget(
@@ -147,7 +147,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('mh1_learn'), findsWidgets);
+      expect(find.text('BeFahm'), findsWidgets);
       expect(find.text('إنشاء حساب محلي'), findsWidgets);
       expect(find.text('إنشاء الحساب وبدء الرحلة'), findsOneWidget);
     });

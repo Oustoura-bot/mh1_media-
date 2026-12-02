@@ -5,7 +5,7 @@ import '../providers/navigation_provider.dart';
 /// شريط التنقل السفلي التعليمي:
 /// - 5 تبويبات ثابتة ومتساوية (الخطة، الدروس، المراجعة، المساعد، التقدم)
 /// - الارتفاع 70dp والأيقونة فوق النص
-/// - النشط باللون الفيروزي #46D9BD وغير النشط بالأبيض #FFFFFF
+/// - النشط باللون البرتقالي #F89808 وغير النشط بالأبيض #FFFFFF
 class CustomBottomNav extends StatelessWidget {
   final MainTab currentTab;
   final ValueChanged<MainTab> onTabSelected;

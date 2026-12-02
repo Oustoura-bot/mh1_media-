@@ -54,7 +54,7 @@ class StartupErrorScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     const Text(
-                      'حدث خطأ أثناء بدء mh1_learn. أعد فتح التطبيق أو أرسل هذه الرسالة للدعم.',
+                      'حدث خطأ أثناء بدء BeFahm. أعد فتح التطبيق أو أرسل هذه الرسالة للدعم.',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Colors.white70, fontSize: 14),
                     ),
@@ -81,7 +81,7 @@ class EnglishJourney60App extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'mh1_learn',
+      title: 'BeFahm',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.darkTheme,
       routerConfig: AppRouter.router,

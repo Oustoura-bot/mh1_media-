@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 
-/// شعار mh1·learn: كلمة بلونين مع معين صغير بينهما.
+/// شعار BeFahm: "Be" بالبرتقالي و"Fahm" بالأبيض.
+/// (اسم الكلاس Mh1Wordmark قديم ومحفوظ حتى لا ينكسر الاستيراد في بقية الملفات.)
 class Mh1Wordmark extends StatelessWidget {
   final double fontSize;
   const Mh1Wordmark({super.key, this.fontSize = 48});
-
-  static const Color _teal = Color(0xFF1FA68E);
-  static const Color _gray = Color(0xFF8A8D99);
 
   @override
   Widget build(BuildContext context) {
@@ -18,9 +16,8 @@ class Mh1Wordmark extends StatelessWidget {
       letterSpacing: -0.5,
       height: 1,
     );
-    final diamond = fontSize * 0.2;
     return Semantics(
-      label: 'mh1_learn',
+      label: 'BeFahm',
       child: ExcludeSemantics(
         child: Directionality(
           textDirection: TextDirection.ltr,
@@ -28,22 +25,8 @@ class Mh1Wordmark extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Text('mh1', style: style.copyWith(color: _teal)),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: fontSize * 0.12),
-                child: Transform.rotate(
-                  angle: 0.7853981633974483,
-                  child: Container(
-                    width: diamond,
-                    height: diamond,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-              ),
-              Text('learn', style: style.copyWith(color: _gray)),
+              Text('Be', style: style.copyWith(color: AppColors.primary)),
+              Text('Fahm', style: style.copyWith(color: AppColors.textPrimary)),
             ],
           ),
         ),

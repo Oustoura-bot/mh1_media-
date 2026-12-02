@@ -126,7 +126,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               const SizedBox(height: 14),
               const Center(
                 child: Text(
-                  'mh1_learn',
+                  'BeFahm',
                   style: TextStyle(
                     color: AppColors.primary,
                     fontSize: 16,

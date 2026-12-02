@@ -139,7 +139,7 @@ class _PitchAndFlamesPainter extends CustomPainter {
 
     final pitchPaint = Paint()
       ..shader = const LinearGradient(
-        colors: [Color(0xFF46D9BD), Color(0xFF1E8A74)],
+        colors: [Color(0xFFF89808), Color(0xFFB86E00)],
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
       ).createShader(Rect.fromLTWH(centerX - 85, pitchCenterY - 45, 170, 90));

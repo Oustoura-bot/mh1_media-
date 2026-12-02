@@ -8,8 +8,8 @@
     <color name="surface_card">#222530</color>
 
     <!-- اللون الأساسي الفيروزي -->
-    <color name="color_primary">#46D9BD</color>
-    <color name="color_accent">#46D9BD</color>
+    <color name="color_primary">#F89808</color>
+    <color name="color_accent">#F89808</color>
     <color name="icon_background">#131521</color>
 
     <!-- النصوص -->

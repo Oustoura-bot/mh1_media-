@@ -30,7 +30,7 @@ import '../screens/vocabulary_screen.dart';
 import '../screens/voice_tutor_screen.dart';
 import '../screens/welcome_screen.dart';
 
-/// مسارات GoRouter لجميع شاشات تطبيق mh1_learn
+/// مسارات GoRouter لجميع شاشات تطبيق BeFahm
 class AppRouter {
   static final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
