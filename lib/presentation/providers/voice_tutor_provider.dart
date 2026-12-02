@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../core/services/ai_tutor_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/services/microphone_permission_service.dart';
 import '../../core/services/pronunciation_evaluation_service.dart';
@@ -415,6 +416,15 @@ class VoiceTutorController extends StateNotifier<VoiceTutorState> {
       turnCount: updatedTurns.where((t) => t.speaker == 'user').length,
       onlineAiEnabled: onlineOptIn,
       recentTutorReplies: recentReplies,
+      history: [
+        for (final t in updatedTurns.length > 13
+            ? updatedTurns.sublist(updatedTurns.length - 13, updatedTurns.length - 1)
+            : updatedTurns.sublist(0, updatedTurns.isEmpty ? 0 : updatedTurns.length - 1))
+          TutorHistoryTurn(
+            role: t.speaker == 'user' ? 'user' : 'model',
+            text: t.transcript,
+          ),
+      ],
     );
 
     // تقييم تقريبي إن كان هناك تصحيح

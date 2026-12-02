@@ -26,6 +26,7 @@ class VoiceTutorRepository {
     required int turnCount,
     required bool onlineAiEnabled,
     List<String> recentTutorReplies = const [],
+    List<TutorHistoryTurn> history = const [],
   }) {
     return _aiTutorRepository.getTutorReply(
       userText: userText,
@@ -34,6 +35,7 @@ class VoiceTutorRepository {
       turnCount: turnCount,
       onlineAiEnabled: onlineAiEnabled,
       recentTutorReplies: recentTutorReplies,
+      history: history,
     );
   }
 

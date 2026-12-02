@@ -10,6 +10,18 @@ class AppConfig {
     defaultValue: '',
   );
 
+  /// مفتاح Gemini يُمرَّر عند البناء فقط (--dart-define=MH1_GEMINI_API_KEY=...). لا يُكتب في الكود أبداً.
+  /// تنبيه: المفتاح داخل APK يمكن استخراجه؛ الأفضل وكيل خادم في الإنتاج.
+  static const String geminiApiKey = String.fromEnvironment(
+    'MH1_GEMINI_API_KEY',
+    defaultValue: '',
+  );
+
+  static const String geminiModel = String.fromEnvironment(
+    'MH1_GEMINI_MODEL',
+    defaultValue: 'gemini-2.5-flash',
+  );
+
   /// رابط اختياري لجلب حزم محتوى ودروس إضافية (اختياري)
   static const String remoteContentUrl = String.fromEnvironment(
     'MH1_CONTENT_URL',
@@ -40,7 +52,8 @@ class AppConfig {
     return false;
   }
 
-  static bool get isCloudAiConfigured => isValidSecureEndpoint(aiProxyUrl);
+  static bool get isCloudAiConfigured =>
+      geminiApiKey.trim().isNotEmpty || isValidSecureEndpoint(aiProxyUrl);
   static bool get isRemoteContentConfigured =>
       isValidSecureEndpoint(remoteContentUrl);
   static bool get isCloudSyncConfigured => isValidSecureEndpoint(syncEndpointUrl);
