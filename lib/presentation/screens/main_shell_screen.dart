@@ -693,7 +693,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
     showDialog(
       context: context,
       builder: (ctx) => CustomModalDialog(
-        title: 'mh1_learn',
+        title: 'BeFahm',
         description:
             'تطبيقك الذكي لتعلم اللغة الإنجليزية: يعمل بكفاءة كاملة دون إنترنت مع مزامنة ومساعد ذكي اختياري عند الاتصال.',
         primaryButtonText: 'فتح الإعدادات',

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 
-/// نافذة حوارية موحدة لتطبيق mh1_learn
+/// نافذة حوارية موحدة لتطبيق BeFahm
 class CustomModalDialog extends StatelessWidget {
   final String title;
   final String description;

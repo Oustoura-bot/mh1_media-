@@ -126,7 +126,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               const SizedBox(height: 14),
               const Center(
                 child: Text(
-                  'mh1_learn',
+                  'BeFahm',
                   style: TextStyle(
                     color: AppColors.primary,
                     fontSize: 16,
@@ -169,7 +169,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 controller: _nameController,
                 style: const TextStyle(color: AppColors.textPrimary),
                 decoration: const InputDecoration(
-                  hintText: 'مثال: عمر المنصور',
+                  hintText: 'مثال: موح ايت مبارك',
                   prefixIcon: Icon(Icons.person_outline_rounded, color: AppColors.primary),
                 ),
               ),

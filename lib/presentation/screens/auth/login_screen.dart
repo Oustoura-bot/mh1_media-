@@ -132,7 +132,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Text(
-                'mh1_learn',
+                'BeFahm',
                 style: TextStyle(
                   color: AppColors.primary,
                   fontSize: 15,

@@ -377,18 +377,18 @@ void main() {
   });
 
   group('Branding & Security Integrity Tests', () {
-    test('AppConfig uses mh1_learn branding and zero hardcoded secrets', () {
-      expect(AppConfig.appName, 'mh1_learn');
+    test('AppConfig uses BeFahm branding and zero hardcoded secrets', () {
+      expect(AppConfig.appName, 'BeFahm');
       expect(AppConfig.aiProxyUrl, isEmpty);
       expect(AppConfig.isValidSecureEndpoint('http://insecure.example.com'), isFalse);
       expect(AppConfig.isValidSecureEndpoint('https://secure.example.com/tutor'), isTrue);
     });
 
-    test('AndroidManifest specifies mh1_learn launcher label', () {
+    test('AndroidManifest specifies BeFahm launcher label', () {
       final manifestFile = File('android/app/src/main/AndroidManifest.xml');
       if (manifestFile.existsSync()) {
         final content = manifestFile.readAsStringSync();
-        expect(content.contains('android:label="mh1_learn"'), isTrue);
+        expect(content.contains('android:label="BeFahm"'), isTrue);
       }
     });
   });

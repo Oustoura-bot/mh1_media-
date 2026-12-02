@@ -12,7 +12,7 @@ class CustomTopBar extends StatelessWidget implements PreferredSizeWidget {
     super.key,
     this.onMenuPressed,
     this.onRefreshPressed,
-    this.title = 'mh1_learn',
+    this.title = 'BeFahm',
     this.actionIcon,
   });
 

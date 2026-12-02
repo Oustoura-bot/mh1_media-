@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 /// نظام الألوان المعتمد للتطبيق بالوضع الداكن الاحترافي:
 /// - الخلفية: #131521 لجميع الشاشات وشريط التنقل.
 /// - الأسطح والبطاقات (Surface): #222530.
-/// - اللون الرئيسي (Primary/Accent): #46D9BD للأيقونة والنص النشط، الأزرار، العناصر المحددة، والمؤشرات.
+/// - اللون الرئيسي (Primary/Accent): #F89808 للأيقونة والنص النشط، الأزرار، العناصر المحددة، والمؤشرات.
 /// - النص الأساسي والأيقونات غير النشطة: #FFFFFF.
 /// - النص الثانوي: #9AA0B4.
 /// - التنبيهات والأخطاء: #FF3B3B فقط.
@@ -19,16 +19,16 @@ class AppColors {
   static const Color surfaceModal = Color(0xFF222530);
   static const Color border = Color(0xFF2E3342);
 
-  // اللون الرئيسي واللكنة (#46D9BD)
-  static const Color primary = Color(0xFF46D9BD);
-  static const Color accent = Color(0xFF46D9BD);
-  static const Color primaryTurquoise = Color(0xFF46D9BD);
-  static const Color primaryTurquoiseHover = Color(0xFF39C4AA);
-  static const Color primaryTurquoiseGlow = Color(0x2846D9BD);
-  static const Color borderTurquoise = Color(0x6646D9BD);
-  static const Color accentTeal = Color(0xFF46D9BD);
+  // اللون الرئيسي واللكنة (#F89808)
+  static const Color primary = Color(0xFFF89808);
+  static const Color accent = Color(0xFFF89808);
+  static const Color primaryTurquoise = Color(0xFFF89808);
+  static const Color primaryTurquoiseHover = Color(0xFFE08A00);
+  static const Color primaryTurquoiseGlow = Color(0x28F89808);
+  static const Color borderTurquoise = Color(0x66F89808);
+  static const Color accentTeal = Color(0xFFF89808);
   static const Color accentAmber = Color(0xFFFFB020);
-  static const Color accentBlue = Color(0xFF46D9BD);
+  static const Color accentBlue = Color(0xFFF89808);
 
   // النصوص والأيقونات (#FFFFFF و #9AA0B4)
   static const Color textPrimary = Color(0xFFFFFFFF);
@@ -189,7 +189,7 @@ class AppEmptyState extends StatelessWidget {
   }
 }
 
-/// أيقونة القائمة العلوية المميزة: ثلاث خطوط أفقية مستديرة #46D9BD
+/// أيقونة القائمة العلوية المميزة: ثلاث خطوط أفقية مستديرة #F89808
 class AppMenuIcon extends StatelessWidget {
   final VoidCallback? onTap;
 

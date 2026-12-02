@@ -1,7 +1,7 @@
-/// إعدادات التطبيق العامة لـ mh1_learn
+/// إعدادات التطبيق العامة لـ BeFahm
 /// تخلو تماماً من أي مفاتيح API مدمجة؛ أي روابط اختيارية يتم تمريرها عبر بيئة البناء فقط.
 class AppConfig {
-  static const String appName = 'mh1_learn';
+  static const String appName = 'BeFahm';
   static const String appVersion = '1.0.0';
 
   /// رابط اختياري لوكيل الذكاء الاصطناعي عبر خادم آمن (HTTPS فقط في الإنتاج)
