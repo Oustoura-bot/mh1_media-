@@ -6,6 +6,7 @@ import '../../data/repositories/user_session_repository.dart';
 import '../../domain/models/session_models.dart';
 import '../screens/auth/guest_screen.dart';
 import '../screens/auth/login_screen.dart';
+import '../screens/splash_screen.dart';
 import '../screens/auth/register_screen.dart';
 import '../screens/daily_time_selection_screen.dart';
 import '../screens/duration_selection_screen.dart';
@@ -35,7 +36,7 @@ class AppRouter {
 
   static final GoRouter router = GoRouter(
     navigatorKey: rootNavigatorKey,
-    initialLocation: '/',
+    initialLocation: '/splash',
     redirect: (BuildContext context, GoRouterState state) async {
       final loc = state.matchedLocation;
       final sessionRepo = UserSessionRepository();
@@ -65,6 +66,11 @@ class AppRouter {
       return null;
     },
     routes: [
+      GoRoute(
+        path: '/splash',
+        name: 'splash',
+        builder: (context, state) => const SplashScreen(),
+      ),
       GoRoute(
         path: '/',
         name: 'welcome',

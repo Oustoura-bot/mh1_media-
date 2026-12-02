@@ -13,6 +13,7 @@ import '../../lib/presentation/screens/welcome_screen.dart';
 import '../../lib/presentation/widgets/connection_status_banner.dart';
 import '../../lib/presentation/widgets/custom_bottom_nav.dart';
 import '../../lib/presentation/widgets/custom_top_bar.dart';
+import '../../lib/presentation/widgets/mh1_wordmark.dart';
 
 Widget _wrapWithApp(Widget child, {ConnectivityService? connectivity}) {
   return ProviderScope(
@@ -117,7 +118,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('mh1_learn'), findsWidgets);
+      expect(find.byType(Mh1Wordmark), findsOneWidget);
 
       await tester.pumpWidget(
         ProviderScope(
