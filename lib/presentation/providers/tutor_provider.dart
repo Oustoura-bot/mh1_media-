@@ -246,6 +246,28 @@ const List<ChatScenario> availableScenarios = [
         'المدرب معك! توجيهات بين الشوطين: نحن نسيطر على الاستحواذ لكن نحتاج إنهاءً أدق للهجمات. ما رأيك؟',
   ),
   ChatScenario(
+    id: 'practice',
+    titleAr: 'جلسة تدريب 15 دقيقة (Practice Quiz)',
+    titleEn: '15-Minute Practice Session',
+    icon: 'message-circle',
+    cefrLevel: 'A1 - B2',
+    initialPromptEn:
+        "Let's practice for about 15 minutes! I will ask you short questions. You can also ask me anything. Ready? Question 1: What does 'borrow' mean?",
+    initialPromptAr:
+        'هيا نتدرب حوالي 15 دقيقة! غنسولك أسئلة قصيرة، وتقدر تسولني شنو بغيتي. واجد؟ السؤال 1: شنو كتعني كلمة borrow؟',
+  ),
+  ChatScenario(
+    id: 'writing',
+    titleAr: 'وضع الكتابة (Writing Check)',
+    titleEn: 'Writing Check & Corrections',
+    icon: 'message-circle',
+    cefrLevel: 'A1 - B2',
+    initialPromptEn:
+        'Write one or two sentences in English about your day. I will check them and explain any mistakes.',
+    initialPromptAr:
+        'كتب جملة ولا جملتين بالإنجليزية على نهارك. غنشوفهم ونشرح ليك الأخطاء.',
+  ),
+  ChatScenario(
     id: 'introductions',
     titleAr: 'الحياة اليومية والتعارف (Daily Life)',
     titleEn: 'Daily Life, Introductions & Small Talk',
@@ -392,6 +414,13 @@ class TutorNotifier extends StateNotifier<TutorState> {
       onlineAiEnabled: networkState.onlineAiOptIn,
       forceOffline: forceOffline,
       recentTutorReplies: recentReplies,
+      history: [
+        for (final m in state.messages.where((m) => m.id != userMsg.id).toList().reversed.take(12).toList().reversed)
+          TutorHistoryTurn(
+            role: m.sender == 'user' ? 'user' : 'model',
+            text: m.textEn,
+          ),
+      ],
     );
 
     final tutorMsg = TutorChatMessage(

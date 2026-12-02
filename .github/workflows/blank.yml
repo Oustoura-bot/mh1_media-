@@ -78,7 +78,14 @@ jobs:
           fi
 
       - name: Build Release APK (split per ABI only)
-        run: flutter build apk --release --split-per-abi
+        env:
+          MH1_GEMINI_API_KEY: ${{ secrets.MH1_GEMINI_API_KEY }}
+        run: |
+          if [ -n "$MH1_GEMINI_API_KEY" ]; then
+            flutter build apk --release --split-per-abi --dart-define=MH1_GEMINI_API_KEY="$MH1_GEMINI_API_KEY"
+          else
+            flutter build apk --release --split-per-abi
+          fi
 
       - name: Collect and Rename mh1_learn APKs
         run: |

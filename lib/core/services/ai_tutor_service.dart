@@ -6,6 +6,14 @@ import '../algorithms/offline_nlp_tutor_engine.dart';
 import '../config/app_config.dart';
 import '../../domain/models/ai_tutor_models.dart';
 import 'connectivity_service.dart';
+import 'gemini_tutor_service.dart';
+
+/// رسالة سابقة في المحادثة (role: 'user' أو 'model') لإعطاء Gemini سياق الحوار
+class TutorHistoryTurn {
+  final String role;
+  final String text;
+  const TutorHistoryTurn({required this.role, required this.text});
+}
 
 typedef HttpPostJsonFn = Future<({int statusCode, String body})> Function(
   Uri uri,
@@ -30,6 +38,7 @@ abstract class AiTutorService {
     required String cefrLevel,
     required int turnCount,
     List<String> recentTutorReplies = const [],
+    List<TutorHistoryTurn> history = const [],
   });
 }
 
@@ -42,6 +51,7 @@ class OfflineAiTutorService implements AiTutorService {
     required String cefrLevel,
     required int turnCount,
     List<String> recentTutorReplies = const [],
+    List<TutorHistoryTurn> history = const [],
   }) async {
     final trimmed = userText.trim();
     final nlpResult = OfflineNlpTutorEngine.processUserInput(
@@ -86,6 +96,8 @@ class OfflineAiTutorService implements AiTutorService {
       case 'football':
         return 'football_tactics';
       case 'daily_life':
+      case 'practice':
+      case 'writing':
         return 'introductions';
       default:
         return raw;
@@ -135,6 +147,7 @@ class OnlineAiTutorService implements AiTutorService {
     required String cefrLevel,
     required int turnCount,
     List<String> recentTutorReplies = const [],
+    List<TutorHistoryTurn> history = const [],
   }) async {
     if (!isConfigured) {
       throw const AiTutorUnavailableException(
@@ -183,17 +196,25 @@ class AiTutorRepository {
 
   final ConnectivityService _connectivityService;
   final OnlineAiTutorService _onlineService;
+  final GeminiTutorService _geminiService;
   final OfflineAiTutorService _offlineService;
 
   AiTutorRepository({
     ConnectivityService? connectivityService,
     OnlineAiTutorService? onlineService,
+    GeminiTutorService? geminiService,
     OfflineAiTutorService? offlineService,
   })  : _connectivityService = connectivityService ?? ConnectivityService(),
         _onlineService = onlineService ?? OnlineAiTutorService(),
+        _geminiService = geminiService ?? GeminiTutorService(),
         _offlineService = offlineService ?? OfflineAiTutorService();
 
-  bool get isCloudConfigured => _onlineService.isConfigured;
+  bool get isCloudConfigured =>
+      _geminiService.isConfigured || _onlineService.isConfigured;
+
+  /// Gemini أولاً إن وُجد المفتاح، وإلا الوكيل HTTPS، وإلا المساعد المحلي
+  AiTutorService get _cloud =>
+      _geminiService.isConfigured ? _geminiService : _onlineService;
 
   /// إرسال نص المتعلم واختيار المحرك الأنسب مع Fallback صامت عند أي تعطل
   Future<AiTutorResponse> getTutorReply({
@@ -204,6 +225,7 @@ class AiTutorRepository {
     bool onlineAiEnabled = true,
     bool forceOffline = false,
     List<String> recentTutorReplies = const [],
+    List<TutorHistoryTurn> history = const [],
   }) async {
     if (forceOffline || !onlineAiEnabled) {
       final local = await _offlineService.analyzeAndReply(
@@ -220,7 +242,7 @@ class AiTutorRepository {
       );
     }
 
-    if (!_onlineService.isConfigured) {
+    if (!isCloudConfigured) {
       final isOnline = await _connectivityService.hasInternetConnection();
       final local = await _offlineService.analyzeAndReply(
         userText: userText,
@@ -251,12 +273,13 @@ class AiTutorRepository {
     }
 
     try {
-      return await _onlineService.analyzeAndReply(
+      return await _cloud.analyzeAndReply(
         userText: userText,
         scenarioId: scenarioId,
         cefrLevel: cefrLevel,
         turnCount: turnCount,
         recentTutorReplies: recentTutorReplies,
+        history: history,
       );
     } catch (_) {
       final local = await _offlineService.analyzeAndReply(
