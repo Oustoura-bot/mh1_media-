@@ -78,12 +78,12 @@ class AppDimens {
 }
 
 /// أنماط النصوص الثابتة (Typography)
-/// - العربية: Tajawal
-/// - الإنجليزية: Gilroy
+/// خط واحد للتطبيق كاملاً: Tajawal (يدعم العربية واللاتينية)
 class AppTypography {
   static const String fontArabic = 'Tajawal';
   static const String fontArabicFallback = 'Tajawal';
-  static const String fontLatin = 'Gilroy';
+  /// نفس الخط للاتينية لضمان تناسق الشعار والأزرار والمحادثة
+  static const String fontLatin = fontArabic;
 
   // Title: Bold 20sp
   static const TextStyle title = TextStyle(
@@ -451,7 +451,7 @@ class AppTheme {
         bodySmall: AppTypography.caption,
         labelLarge: AppTypography.button,
         labelSmall: AppTypography.navLabel,
-      ),
+      ).apply(fontFamily: AppTypography.fontArabic),
     );
   }
 }
