@@ -40,6 +40,7 @@ dependencies:
   # Utilities & Formatting
   intl: ^0.19.0
   uuid: ^4.5.1
+  crypto: ^3.0.6
   equatable: ^2.0.7
 
 dev_dependencies:

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 import '../enums/cefr_level.dart';
+import 'password_hasher.dart';
 import '../../domain/models/session_models.dart';
 
 /// استثناء مصادقة محلية واضح باللغة العربية
@@ -35,7 +36,8 @@ class LocalSessionService {
   }
 
   /// دالة تجزئة محلية حتمية لكلمة المرور (بدون تخزين كلمة المرور كنص صريح)
-  static String hashPassword(String password) {
+  /// الدالة القديمة: تُستعمل فقط للتحقق من حسابات قديمة وترحيلها إلى PBKDF2.
+  static String legacyHashPassword(String password) {
     if (password.isEmpty) return '';
     final bytes = utf8.encode('ej60_salt::$password');
     int h1 = 0x811c9dc5;
@@ -141,7 +143,7 @@ class LocalSessionService {
       userId: userId,
       displayName: displayName.trim().isNotEmpty ? displayName.trim() : 'المتعلم',
       email: normalizedEmail,
-      passwordHash: password.isNotEmpty ? hashPassword(password) : '',
+      passwordHash: password.isNotEmpty ? PasswordHasher.hash(password) : '',
       createdAt: now,
       lastActiveAt: now,
       lastOpenedAt: now,
@@ -188,9 +190,20 @@ class LocalSessionService {
     }
 
     final target = matched.first;
-    final incomingHash = hashPassword(password);
-    if (target.passwordHash.isNotEmpty && target.passwordHash != incomingHash) {
-      throw const LocalAuthException('كلمة المرور غير صحيحة، يرجى التحقق والمحاولة مجدداً');
+    if (target.passwordHash.isNotEmpty) {
+      final stored = target.passwordHash;
+      final ok = PasswordHasher.isModern(stored)
+          ? PasswordHasher.verify(password, stored)
+          : stored == legacyHashPassword(password);
+      if (!ok) {
+        throw const LocalAuthException('كلمة المرور غير صحيحة، يرجى التحقق والمحاولة مجدداً');
+      }
+      // ترحيل الحساب القديم إلى التجزئة الجديدة عند أول دخول ناجح
+      if (!PasswordHasher.isModern(stored)) {
+        await saveUserProfile(
+          target.copyWith(passwordHash: PasswordHasher.hash(password)),
+        );
+      }
     }
 
     final session = await loginLocalUser(target.userId);
