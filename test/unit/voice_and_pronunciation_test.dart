@@ -44,6 +44,7 @@ class _FakeSttAdapter implements SpeechRecognizerAdapter {
   bool listening = false;
   void Function(String, bool)? _onResult;
   SpeechErrorCallback? _onError;
+  SpeechStatusCallback? _onStatus;
 
   _FakeSttAdapter({this.shouldInitialize = true});
 
@@ -56,6 +57,7 @@ class _FakeSttAdapter implements SpeechRecognizerAdapter {
     SpeechStatusCallback? onStatus,
   }) async {
     _onError = onError;
+    _onStatus = onStatus;
     return shouldInitialize;
   }
 
@@ -90,6 +92,11 @@ class _FakeSttAdapter implements SpeechRecognizerAdapter {
   void triggerError(String msg) {
     listening = false;
     _onError?.call(msg);
+  }
+
+  void emitStatus(String status) {
+    listening = false;
+    _onStatus?.call(status);
   }
 }
 
@@ -231,6 +238,34 @@ void main() {
       final stoppedText = await sttService.stopListening();
       expect(stoppedText, 'Hello from the airport!');
       expect(sttService.isListening, isFalse);
+    });
+
+    test(
+        'Delivers last transcript as final when engine reports done without finalResult',
+        () async {
+      final sttAdapter = _FakeSttAdapter();
+      final sttService = SpeechRecognitionService.withAdapter(sttAdapter);
+
+      final finals = <String>[];
+
+      final started = await sttService.startListening(
+        localeId: 'en_US',
+        onPartialResult: (_) {},
+        onFinalResult: finals.add,
+        onError: (_) {},
+      );
+      expect(started, isTrue);
+
+      sttAdapter.emitPartial('I want to practice');
+      // يحاكي أجهزة أندرويد التي توقف الاستماع دون إرسال نتيجة نهائية
+      sttAdapter.emitStatus('done');
+
+      expect(finals, ['I want to practice']);
+      expect(sttService.isListening, isFalse);
+
+      // لا تسليم مزدوج إذا وصلت نتيجة نهائية بعد ذلك
+      sttAdapter.emitFinal('I want to practice');
+      expect(finals.length, 1);
     });
 
     test('Handles STT unavailable or initialization failure gracefully without crashing',

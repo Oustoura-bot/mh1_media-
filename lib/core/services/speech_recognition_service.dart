@@ -111,6 +111,7 @@ class SpeechRecognitionService {
   bool _isListening = false;
   String _lastTranscript = '';
   Timer? _silenceTimer;
+  SpeechStatusCallback? _sessionStatusHandler;
 
   static final SpeechRecognitionService _instance =
       SpeechRecognitionService._internal(SpeechToTextPluginAdapter());
@@ -142,6 +143,7 @@ class SpeechRecognitionService {
       _isAvailable = await _adapter.initialize(
         onError: onError,
         onStatus: (status) {
+          _sessionStatusHandler?.call(status);
           if (status == 'done' || status == 'notListening') {
             _isListening = false;
           }
@@ -178,14 +180,39 @@ class SpeechRecognitionService {
 
     _isListening = true;
     _silenceTimer?.cancel();
+
+    // تسليم النتيجة النهائية مرة واحدة فقط (قد تصل من النتيجة النهائية
+    // أو من حالة المحرك done؛ بعض الأجهزة لا ترسل finalResult أبداً)
+    var delivered = false;
+    void deliverFinal() {
+      if (delivered) return;
+      delivered = true;
+      _silenceTimer?.cancel();
+      _sessionStatusHandler = null;
+      _isListening = false;
+      onFinalResult(_lastTranscript);
+    }
+
+    // عند توقف المحرك (done/notListening) مع وجود نص ملتقط ولم يُسلَّم بعد،
+    // سلّمه كنتيجة نهائية حتى لا يضيع كلام المستخدم.
+    _sessionStatusHandler = (status) {
+      if ((status == 'done' || status == 'notListening') &&
+          !delivered &&
+          _lastTranscript.isNotEmpty) {
+        deliverFinal();
+      }
+    };
+
     _silenceTimer = Timer(listenFor, () async {
-      if (_isListening) {
+      if (delivered || !_isListening) return;
+      if (_lastTranscript.isEmpty) {
         await stopListening();
-        if (_lastTranscript.isEmpty) {
-          onError('توقف الاستماع تلقائياً بعد فترة صمت. يمكنك الضغط للتحدث مرة أخرى.');
-        } else {
-          onFinalResult(_lastTranscript);
-        }
+        onError('توقف الاستماع تلقائياً بعد فترة صمت. يمكنك الضغط للتحدث مرة أخرى.');
+      } else {
+        try {
+          await _adapter.stop();
+        } catch (_) {}
+        deliverFinal();
       }
     });
 
@@ -201,15 +228,14 @@ class SpeechRecognitionService {
             onPartialResult(cleaned);
           }
           if (isFinal) {
-            _silenceTimer?.cancel();
-            _isListening = false;
-            onFinalResult(_lastTranscript);
+            deliverFinal();
           }
         },
       );
       return true;
     } catch (_) {
       _silenceTimer?.cancel();
+      _sessionStatusHandler = null;
       _isListening = false;
       onError(unavailableMessageAr);
       return false;
@@ -218,6 +244,7 @@ class SpeechRecognitionService {
 
   Future<String> stopListening() async {
     _silenceTimer?.cancel();
+    _sessionStatusHandler = null;
     _isListening = false;
     try {
       await _adapter.stop();
@@ -227,6 +254,7 @@ class SpeechRecognitionService {
 
   Future<void> cancelListening() async {
     _silenceTimer?.cancel();
+    _sessionStatusHandler = null;
     _isListening = false;
     try {
       await _adapter.cancel();
