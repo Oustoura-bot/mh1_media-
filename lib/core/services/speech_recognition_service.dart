@@ -73,6 +73,9 @@ class SpeechToTextPluginAdapter implements SpeechRecognizerAdapter {
         partialResults: true,
         cancelOnError: false,
         listenMode: ListenMode.confirmation,
+        // يفضّل التعرف على الجهاز حتى يعمل التدريب على النطق بلا إنترنت
+        // (يتطلب حزمة اللغة الإنجليزية المثبتة على الجهاز، وهي افتراضية في معظم أجهزة أندرويد)
+        onDevice: true,
       ),
       onResult: (SpeechRecognitionResult result) {
         onResult(result.recognizedWords, result.finalResult);
