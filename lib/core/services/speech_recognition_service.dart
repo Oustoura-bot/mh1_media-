@@ -33,6 +33,18 @@ class SpeechToTextPluginAdapter implements SpeechRecognizerAdapter {
   final SpeechToText _speech = SpeechToText();
   bool _initialized = false;
 
+  // آخر جلسة استماع، لإعادة المحاولة تلقائياً بالتعرف على الجهاز عند انقطاع الشبكة
+  String? _lastLocale;
+  Duration? _lastListenFor;
+  Duration? _lastPauseFor;
+  void Function(String words, bool isFinal)? _lastOnResult;
+  bool _triedOnDevice = false;
+
+  static bool _isNetworkLikeError(String code) {
+    final lower = code.toLowerCase();
+    return lower.contains('network') || lower.contains('server');
+  }
+
   @override
   bool get isListening => _speech.isListening;
 
@@ -45,6 +57,16 @@ class SpeechToTextPluginAdapter implements SpeechRecognizerAdapter {
     try {
       final available = await _speech.initialize(
         onError: (SpeechRecognitionError error) {
+          // لا إنترنت: أعد المحاولة مرة واحدة بالتعرف على الجهاز (أوفلاين)
+          if (_isNetworkLikeError(error.errorMsg) &&
+              !_triedOnDevice &&
+              _lastOnResult != null) {
+            _triedOnDevice = true;
+            _startListen(onDevice: true).catchError((_) {
+              onError?.call(_mapErrorToAr(error.errorMsg));
+            });
+            return;
+          }
           onError?.call(_mapErrorToAr(error.errorMsg));
         },
         onStatus: (String status) {
@@ -65,17 +87,27 @@ class SpeechToTextPluginAdapter implements SpeechRecognizerAdapter {
     required Duration pauseFor,
     required void Function(String words, bool isFinal) onResult,
   }) async {
-    await _speech.listen(
-      localeId: localeId,
-      listenFor: listenFor,
-      pauseFor: pauseFor,
+    _lastLocale = localeId;
+    _lastListenFor = listenFor;
+    _lastPauseFor = pauseFor;
+    _lastOnResult = onResult;
+    _triedOnDevice = false;
+    await _startListen(onDevice: false);
+  }
+
+  Future<void> _startListen({required bool onDevice}) {
+    final onResult = _lastOnResult!;
+    return _speech.listen(
+      localeId: _lastLocale!,
+      listenFor: _lastListenFor,
+      pauseFor: _lastPauseFor,
       listenOptions: SpeechListenOptions(
         partialResults: true,
         cancelOnError: false,
         listenMode: ListenMode.confirmation,
-        // يفضّل التعرف على الجهاز حتى يعمل التدريب على النطق بلا إنترنت
-        // (يتطلب حزمة اللغة الإنجليزية المثبتة على الجهاز، وهي افتراضية في معظم أجهزة أندرويد)
-        onDevice: true,
+        // أولاً التعرف العادي (يستخدم حزمة الجهاز تلقائياً عند توفرها)،
+        // وعند انقطاع الشبكة نعيد المحاولة بالتعرف على الجهاز بلا إنترنت.
+        onDevice: onDevice,
       ),
       onResult: (SpeechRecognitionResult result) {
         onResult(result.recognizedWords, result.finalResult);

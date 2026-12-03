@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/repositories/user_session_repository.dart';
+import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
 import '../providers/onboarding_provider.dart';
+import '../providers/selected_lesson_provider.dart';
 import '../widgets/custom_top_bar.dart';
 
 /// الشاشة 10: شاشة اختبار إتقان الدرس (Lesson Mastery Quiz)
@@ -20,11 +22,21 @@ class _LessonMasteryQuizScreenState extends ConsumerState<LessonMasteryQuizScree
   bool _isAnswerSubmitted = false;
   int _correctAnswersCount = 0;
 
+  /// أسئلة الدرس المختار من قائمة الدروس، وإلا أسئلة وحدة الهواية الافتراضية
+  List<Map<String, dynamic>> _questions() {
+    final id = ref.read(selectedLessonIdProvider);
+    if (id != null) {
+      final lesson = ComprehensiveCurriculumData.getLessonById(id);
+      if (lesson != null && lesson.exercises.isNotEmpty) {
+        return lesson.exercises;
+      }
+    }
+    return ref.read(onboardingProvider).activeHobbyContent.masteryQuestions;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final onboarding = ref.watch(onboardingProvider);
-    final hobbyContent = onboarding.activeHobbyContent;
-    final questions = hobbyContent.masteryQuestions;
+    final questions = _questions();
 
     final currentQ = questions.isNotEmpty
         ? questions[_currentQuestionIndex.clamp(0, questions.length - 1)]
@@ -126,10 +138,10 @@ class _LessonMasteryQuizScreenState extends ConsumerState<LessonMasteryQuizScree
               // خيارات الإجابة
               Expanded(
                 child: ListView.separated(
-                  itemCount: (currentQ['options'] as List<String>).length,
+                  itemCount: List<String>.from(currentQ['options'] as List).length,
                   separatorBuilder: (_, __) => const SizedBox(height: 10),
                   itemBuilder: (context, index) {
-                    final optionText = (currentQ['options'] as List<String>)[index];
+                    final optionText = List<String>.from(currentQ['options'] as List)[index];
                     final isSelected = _selectedOptionIndex == index;
                     final isCorrect = index == currentQ['correctIndex'];
 
@@ -279,7 +291,7 @@ class _LessonMasteryQuizScreenState extends ConsumerState<LessonMasteryQuizScree
           children: [
             const Icon(Icons.stars_rounded, color: AppColors.primaryTurquoise, size: 54),
             const SizedBox(height: 12),
-            Text('حققت $_correctAnswersCount من ${ref.read(onboardingProvider).activeHobbyContent.masteryQuestions.length} إجابات صحيحة!', style: const TextStyle(color: AppColors.textWhite, fontSize: 14)),
+            Text('حققت $_correctAnswersCount من ${_questions().length} إجابات صحيحة!', style: const TextStyle(color: AppColors.textWhite, fontSize: 14)),
             const SizedBox(height: 6),
             const Text('تم ترحيل الكلمات الجديدة تلقائياً إلى الصندوق 1 في نظام لايتنر للمراجعة المتباعدة، وتحديث تقدم يومك الدراسي.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.textMuted, fontSize: 11)),
           ],
