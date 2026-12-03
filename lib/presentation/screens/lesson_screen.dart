@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/services/offline_tts_service.dart';
 import '../../core/services/curriculum_service.dart';
+import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
 import '../providers/onboarding_provider.dart';
+import '../providers/selected_lesson_provider.dart';
 import '../widgets/custom_top_bar.dart';
 
 /// الشاشة 9: شاشة الدرس التفاعلي (Lesson Screen)
@@ -34,7 +36,21 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
   @override
   Widget build(BuildContext context) {
     final onboarding = ref.watch(onboardingProvider);
-    final hobbyContent = onboarding.activeHobbyContent;
+    // الدرس المختار من قائمة الدروس (إن وُجد) يحدد العنوان والمحتوى معاً؛
+    // وإلا نعرض وحدة الهواية الافتراضية كما كان سابقاً.
+    final selectedLessonId = ref.watch(selectedLessonIdProvider);
+    CurriculumLessonData? selectedLesson;
+    if (selectedLessonId != null) {
+      for (final l in ComprehensiveCurriculumData.allLessons) {
+        if (l.id == selectedLessonId) {
+          selectedLesson = l;
+          break;
+        }
+      }
+    }
+    final hobbyContent = selectedLesson != null
+        ? CurriculumService.contentFromLesson(selectedLesson)
+        : onboarding.activeHobbyContent;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -219,7 +235,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
                       ),
                       Text(
                         item['phonetic']!,
-                        style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontFamily: AppTypography.fontLatin),
+                        style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontFamily: AppTypography.fontIpa),
                       ),
                     ],
                   ),

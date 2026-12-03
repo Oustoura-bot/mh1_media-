@@ -62,3 +62,6 @@ flutter:
         - asset: assets/fonts/Tajawal-Regular.ttf
         - asset: assets/fonts/Tajawal-Bold.ttf
           weight: 700
+    - family: NotoSansIPA
+      fonts:
+        - asset: assets/fonts/NotoSansIPA-Regular.ttf
