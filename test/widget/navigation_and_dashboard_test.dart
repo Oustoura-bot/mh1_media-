@@ -85,7 +85,7 @@ void main() {
       expect(find.descendant(of: bottomNav, matching: find.text('التقدم')), findsOneWidget);
       final mainShellBrand = find.descendant(
         of: find.byType(CustomTopBar),
-        matching: find.text('BeFahm'),
+        matching: find.byWidgetPredicate((w) => w is Image && w.image is AssetImage && (w.image as AssetImage).assetName.contains('befahm_header_logo')),
       );
       expect(mainShellBrand, findsOneWidget);
     });
