@@ -84,6 +84,8 @@ class AppTypography {
   static const String fontArabicFallback = 'Tajawal';
   /// نفس الخط للاتينية لضمان تناسق الشعار والأزرار والمحادثة
   static const String fontLatin = fontArabic;
+  /// خط بديل للنطق الصوتي IPA فقط: Tajawal لا يحتوي رموز IPA
+  static const String fontIpa = 'NotoSansIPA';
 
   // Title: Bold 20sp
   static const TextStyle title = TextStyle(

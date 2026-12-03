@@ -428,7 +428,7 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
                       style: const TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 13,
-                        fontFamily: AppTheme.fontFamilyEn,
+                        fontFamily: AppTypography.fontIpa,
                       ),
                     ),
                   ],

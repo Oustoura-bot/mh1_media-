@@ -6,6 +6,7 @@ import '../../data/datasources/local/content/comprehensive_curriculum_data.dart'
 import '../../data/repositories/user_session_repository.dart';
 import '../../domain/models/progress_models.dart';
 import '../providers/leitner_provider.dart';
+import '../providers/selected_lesson_provider.dart';
 import '../providers/navigation_provider.dart';
 import '../providers/session_provider.dart';
 import '../widgets/connection_status_banner.dart';
@@ -148,7 +149,10 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
               final isCurrent = (_learningState?.currentActiveDay ?? 1) == lesson.lessonNumber;
 
               return InkWell(
-                onTap: () => context.push('/lesson'),
+                onTap: () {
+                  ref.read(selectedLessonIdProvider.notifier).state = lesson.id;
+                  context.push('/lesson');
+                },
                 borderRadius: BorderRadius.circular(AppDimens.radiusCard),
                 child: Container(
                   padding: const EdgeInsets.all(16),

@@ -327,7 +327,7 @@ class _VocabularyScreenState extends ConsumerState<VocabularyScreen> {
                                             style: const TextStyle(
                                               color: AppColors.textSecondary,
                                               fontSize: 12,
-                                              fontFamily: AppTypography.fontLatin,
+                                              fontFamily: AppTypography.fontIpa,
                                             ),
                                           ),
                                         ],

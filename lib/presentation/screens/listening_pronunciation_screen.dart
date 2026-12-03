@@ -248,7 +248,7 @@ class _ListeningPronunciationScreenState
                           style: const TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 12,
-                            fontFamily: AppTheme.fontFamilyEn,
+                            fontFamily: AppTypography.fontIpa,
                           ),
                         ),
                       ],

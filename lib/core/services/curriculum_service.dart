@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
 
 /// نموذج بيانات الدرس المخصص وفق الهواية
 class HobbyLessonContent {
@@ -97,6 +98,61 @@ class CurriculumService {
       'icon': Icons.fitness_center_rounded,
     },
   ];
+
+  /// تحويل درس من المنهج الشامل (ComprehensiveCurriculumData) إلى نموذج
+  /// المحتوى الذي تعرضه شاشة الدرس، حتى يعرض الدرس المختار عنوانه ومحتواه
+  /// الحقيقيين بدل وحدة الهواية الافتراضية.
+  static HobbyLessonContent contentFromLesson(CurriculumLessonData lesson) {
+    const topicIcons = <String, IconData>{
+      'travel': Icons.flight_rounded,
+      'football': Icons.sports_soccer_rounded,
+      'tech': Icons.code_rounded,
+      'work': Icons.business_center_rounded,
+      'study': Icons.school_rounded,
+      'restaurant': Icons.restaurant_rounded,
+      'hotel': Icons.hotel_rounded,
+      'shopping': Icons.shopping_bag_rounded,
+      'health': Icons.fitness_center_rounded,
+      'daily_life': Icons.home_rounded,
+    };
+    return HobbyLessonContent(
+      hobbyKey: lesson.topicKey,
+      hobbyTitleAr: lesson.topicNameAr,
+      hobbyTitleEn: lesson.topicNameEn,
+      hobbyIcon: topicIcons[lesson.topicKey] ?? Icons.menu_book_rounded,
+      unitTitleAr: lesson.titleAr,
+      unitTitleEn: lesson.titleEn,
+      summaryAr: lesson.summaryAr,
+      vocabList: [
+        for (final w in lesson.vocabulary)
+          {
+            'word': w['en'] ?? '',
+            'arabic': w['ar'] ?? '',
+            'phonetic': w['phonetic'] ?? '',
+            'partOfSpeech': w['partOfSpeech'] ?? '',
+            'sentence': w['example'] ?? '',
+            'sentenceAr': w['exampleAr'] ?? '',
+          },
+      ],
+      phrasesList: [
+        for (final p in lesson.phrases)
+          {
+            'phraseEn': p['en'] ?? '',
+            'phraseAr': p['ar'] ?? '',
+            'tip': p['tip'] ?? '',
+          },
+      ],
+      dialogueLines: lesson.dialogue,
+      flashcards: const [],
+      listeningSamples: const [],
+      masteryQuestions: lesson.exercises,
+      tutorScenarioId: lesson.topicKey,
+      tutorScenarioTitleAr: lesson.topicNameAr,
+      tutorGreetingEn: '',
+      tutorGreetingAr: '',
+      tutorSuggestions: const [],
+    );
+  }
 
   /// جلب المحتوى التعليمي الكامل المخصص للهواية المختارة
   static HobbyLessonContent getContentForHobby(String hobbyKey, {String customHobbyText = ''}) {
