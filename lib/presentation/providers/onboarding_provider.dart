@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/enums/cefr_level.dart';
 import '../../core/enums/learning_goal_type.dart';
 import '../../core/algorithms/cefr_prediction_engine.dart';
@@ -54,6 +56,34 @@ class OnboardingState {
     );
   }
 
+  Map<String, dynamic> toMap() => {
+        'days': selectedDays,
+        'minutes': selectedDailyMinutes,
+        'goal': selectedGoal.code,
+        'customGoal': customGoalText,
+        'hobbies': selectedHobbies,
+        'customHobby': customHobbyText,
+        'current': currentLevel.code,
+        'target': targetLevel.code,
+      };
+
+  factory OnboardingState.fromMap(Map<String, dynamic> m) {
+    const d = OnboardingState();
+    final hobbies = (m['hobbies'] is List)
+        ? List<String>.from((m['hobbies'] as List).map((e) => e.toString()))
+        : <String>[];
+    return OnboardingState(
+      selectedDays: (m['days'] as num?)?.toInt() ?? d.selectedDays,
+      selectedDailyMinutes: (m['minutes'] as num?)?.toInt() ?? d.selectedDailyMinutes,
+      selectedGoal: LearningGoalType.fromString((m['goal'] ?? '').toString()),
+      customGoalText: (m['customGoal'] ?? '').toString(),
+      selectedHobbies: hobbies.isEmpty ? d.selectedHobbies : hobbies,
+      customHobbyText: (m['customHobby'] ?? '').toString(),
+      currentLevel: CefrLevel.fromString(m['current']?.toString()),
+      targetLevel: CefrLevel.fromString(m['target']?.toString()),
+    );
+  }
+
   CefrPredictionResult get prediction => CefrPredictionEngine.calculatePrediction(
         currentLevel: currentLevel,
         targetLevel: targetLevel,
@@ -65,10 +95,47 @@ class OnboardingState {
 class OnboardingNotifier extends StateNotifier<OnboardingState> {
   OnboardingNotifier() : super(const OnboardingState());
 
-  void setDays(int days) => state = state.copyWith(selectedDays: days);
-  void setDailyMinutes(int minutes) => state = state.copyWith(selectedDailyMinutes: minutes);
+  static const String _activeUserKey = 'ej60_active_user_id';
+  static const String _prefix = 'ej60_onboarding_';
+
+  /// تحميل اختيارات المستخدم النشط المحفوظة (المدة، الهدف، الهوايات، المستوى)
+  /// أو الرجوع للقيم الافتراضية إذا لم يكن له حفظ سابق.
+  Future<void> load() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final uid = prefs.getString(_activeUserKey);
+      final raw = (uid == null || uid.isEmpty) ? null : prefs.getString('$_prefix$uid');
+      if (raw == null || raw.isEmpty) {
+        state = const OnboardingState();
+        return;
+      }
+      state = OnboardingState.fromMap(jsonDecode(raw) as Map<String, dynamic>);
+    } catch (_) {
+      state = const OnboardingState();
+    }
+  }
+
+  /// بدء حساب جديد: قيم افتراضية نظيفة
+  void reset() => state = const OnboardingState();
+
+  Future<void> _save() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final uid = prefs.getString(_activeUserKey);
+      if (uid == null || uid.isEmpty) return;
+      await prefs.setString('$_prefix$uid', jsonEncode(state.toMap()));
+    } catch (_) {}
+  }
+
+  void _set(OnboardingState s) {
+    state = s;
+    _save();
+  }
+
+  void setDays(int days) => _set(state.copyWith(selectedDays: days));
+  void setDailyMinutes(int minutes) => _set(state.copyWith(selectedDailyMinutes: minutes));
   void setGoal(LearningGoalType goal, {String? customText}) =>
-      state = state.copyWith(selectedGoal: goal, customGoalText: customText);
+      _set(state.copyWith(selectedGoal: goal, customGoalText: customText));
   void toggleHobby(String hobbyKey) {
     final list = List<String>.from(state.selectedHobbies);
     if (list.contains(hobbyKey)) {
@@ -76,11 +143,11 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
     } else {
       list.add(hobbyKey);
     }
-    state = state.copyWith(selectedHobbies: list);
+    _set(state.copyWith(selectedHobbies: list));
   }
-  void setCustomHobby(String text) => state = state.copyWith(customHobbyText: text);
-  void setTargetLevel(CefrLevel level) => state = state.copyWith(targetLevel: level);
-  void setCurrentLevel(CefrLevel level) => state = state.copyWith(currentLevel: level);
+  void setCustomHobby(String text) => _set(state.copyWith(customHobbyText: text));
+  void setTargetLevel(CefrLevel level) => _set(state.copyWith(targetLevel: level));
+  void setCurrentLevel(CefrLevel level) => _set(state.copyWith(currentLevel: level));
 }
 
 final onboardingProvider = StateNotifierProvider<OnboardingNotifier, OnboardingState>((ref) {

@@ -276,13 +276,19 @@ class AdaptiveQuizNotifier extends StateNotifier<AdaptiveQuizSessionState> {
         : 0.0;
 
     // تسجيل الإكمال في المستودع المحلي الدائم + ملف الجلسة المحلي
-    _sessionRepo.recordPlacementCompletion(
-      finalLevel: state.currentLevelEstimate,
-      skillScores: scores,
-      scorePercentage: percentage,
-      customAttemptId: attemptId,
-    );
-    LocalSessionService().markPlacementCompleted(state.currentLevelEstimate);
+    // حفظ النتيجة بالتسلسل (دون تداخل كتابات) حتى لا يُطلب الاختبار مجدداً
+    final finalLevel = state.currentLevelEstimate;
+    () async {
+      try {
+        await _sessionRepo.recordPlacementCompletion(
+          finalLevel: finalLevel,
+          skillScores: scores,
+          scorePercentage: percentage,
+          customAttemptId: attemptId,
+        );
+        await LocalSessionService().markPlacementCompleted(finalLevel);
+      } catch (_) {}
+    }();
 
     state = state.copyWith(
       isCompleted: true,

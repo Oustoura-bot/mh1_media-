@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/enums/placement_status.dart';
 import '../../core/services/local_session_service.dart';
 import '../../data/repositories/user_session_repository.dart';
@@ -48,6 +49,24 @@ class AppRouter {
           (placementStatus == PlacementStatus.completed ||
               session.profile?.placementCompleted == true)) {
         return '/home';
+      }
+
+      // 1.5 مستخدم مسجّل لم يُكمل التهيئة: احفظ آخر خطوة وأعده إليها عند فتح التطبيق
+      const onboardingSteps = {'/duration', '/daily-time', '/goal', '/hobbies', '/placement-test'};
+      final signedIn = session.status == LocalSessionStatus.localUser ||
+          session.status == LocalSessionStatus.guest;
+      final placementDone = placementStatus == PlacementStatus.completed ||
+          session.profile?.placementCompleted == true;
+      if (signedIn && !placementDone) {
+        final prefs = await SharedPreferences.getInstance();
+        final stepKey = 'ej60_onboarding_step_${session.profile?.userId ?? ''}';
+        if (onboardingSteps.contains(loc)) {
+          await prefs.setString(stepKey, loc);
+        } else if (loc == '/') {
+          final step = prefs.getString(stepKey);
+          // لا نعيد شاشة الترحيب لمستخدم مسجّل: نكمل من آخر خطوة أو من البداية
+          return (step != null && onboardingSteps.contains(step)) ? step : '/duration';
+        }
       }
 
       // 2. إذا سجّل الخروج وحاول فتح الجذر /، نوجهه لصفحة تسجيل الدخول

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../providers/onboarding_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../providers/session_provider.dart';
 
@@ -18,6 +19,7 @@ class _GuestScreenState extends ConsumerState<GuestScreen> {
     setState(() => _isLoading = true);
     try {
       await ref.read(sessionProvider.notifier).startGuest();
+      ref.read(onboardingProvider.notifier).reset();
       if (!mounted) return;
       context.go('/duration');
     } catch (_) {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../providers/onboarding_provider.dart';
 import '../../../core/enums/placement_status.dart';
 import '../../../core/services/local_session_service.dart';
 import '../../../core/theme/app_theme.dart';
@@ -31,6 +32,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> _navigateAfterLogin(LocalUserProfile? profile) async {
     final placementStatus = await UserSessionRepository().getPlacementStatus();
+    if (!mounted) return;
+    await ref.read(onboardingProvider.notifier).load();
     if (!mounted) return;
 
     if ((profile?.placementCompleted == true) ||

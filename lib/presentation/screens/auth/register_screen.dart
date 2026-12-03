@@ -64,6 +64,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             dailyMinutes: _selectedMinutes,
             totalDays: _selectedDays,
           );
+      ref.read(onboardingProvider.notifier).reset();
       ref.read(onboardingProvider.notifier).setDays(_selectedDays);
       ref.read(onboardingProvider.notifier).setDailyMinutes(_selectedMinutes);
 

@@ -1,31 +1,32 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../providers/onboarding_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../widgets/mh1_wordmark.dart';
 
 /// شاشة البداية: شعار في المنتصف ثم الانتقال إلى '/' (الذي يطبق قواعد التوجيه).
-class SplashScreen extends StatefulWidget {
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
-  Timer? _timer;
-
+class _SplashScreenState extends ConsumerState<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    _timer = Timer(const Duration(milliseconds: 1400), () {
+    // تحميل اختيارات المستخدم المحفوظة قبل الانتقال حتى لا يبدأ من الصفر
+    final loaded = ref.read(onboardingProvider.notifier).load();
+    final minWait = Future<void>.delayed(const Duration(milliseconds: 1400));
+    Future.wait([loaded, minWait]).then((_) {
       if (mounted) context.go('/');
     });
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
     super.dispose();
   }
 
