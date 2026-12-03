@@ -77,6 +77,13 @@ void main() {
     );
   });
 
+  test('role-play prompt always corrects mistakes and allows off-script topics', () {
+    final prompt = GeminiTutorService.buildSystemPrompt('airport', 'A1', 2);
+    expect(prompt.contains('ALWAYS correct'), isTrue);
+    expect(prompt.contains('Darija'), isTrue);
+    expect(prompt.contains('off-script'), isTrue);
+  });
+
   test('prompts differ per mode and wrap up late in practice', () {
     final practice = GeminiTutorService.buildSystemPrompt('practice', 'A2', 3);
     final late = GeminiTutorService.buildSystemPrompt('practice', 'A2', 13);

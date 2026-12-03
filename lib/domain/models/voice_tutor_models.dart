@@ -261,7 +261,7 @@ class MicrophoneSettings {
 
   const MicrophoneSettings({
     this.localeId = 'en_US',
-    this.autoSendAfterSilence = false,
+    this.autoSendAfterSilence = true,
     this.autoSpeakAiReplies = true,
     this.voiceConsentAccepted = false,
     this.ttsRate = 1.0,
@@ -290,6 +290,7 @@ class MicrophoneSettings {
 
   Map<String, dynamic> toMap() {
     return {
+      'v': 2,
       'localeId': localeId,
       'autoSendAfterSilence': autoSendAfterSilence,
       'autoSpeakAiReplies': autoSpeakAiReplies,
@@ -300,9 +301,15 @@ class MicrophoneSettings {
   }
 
   factory MicrophoneSettings.fromMap(Map<String, dynamic> map) {
+    // ترحيل v1 -> v2: النسخة الأولى كانت تحفظ autoSendAfterSilence=false
+    // تلقائياً عند الموافقة على الميكروفون دون اختيار المستخدم، مما كان
+    // يمنع إرسال الكلام المكتشف تلقائياً. من v2 الافتراضي الإرسال التلقائي
+    // ويبقى التعطيل ممكناً من شاشة الإعدادات.
+    final version = (map['v'] as num?)?.toInt() ?? 1;
     return MicrophoneSettings(
       localeId: map['localeId']?.toString() ?? 'en_US',
-      autoSendAfterSilence: map['autoSendAfterSilence'] == true,
+      autoSendAfterSilence:
+          version < 2 ? true : map['autoSendAfterSilence'] != false,
       autoSpeakAiReplies: map['autoSpeakAiReplies'] != false,
       voiceConsentAccepted: map['voiceConsentAccepted'] == true,
       ttsRate: (map['ttsRate'] as num?)?.toDouble() ?? 1.0,

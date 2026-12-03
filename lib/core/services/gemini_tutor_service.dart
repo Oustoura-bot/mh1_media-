@@ -164,12 +164,13 @@ class GeminiTutorService implements AiTutorService {
       ..writeln('replyEn (your English reply, 1-3 short sentences, ends with one question or task to keep the learner talking),')
       ..writeln('replyAr (short Arabic translation hint of replyEn),')
       ..writeln('correctedSentence (the learner sentence corrected, or null if it was fine),')
-      ..writeln('explanationAr (one or two short simple Arabic sentences explaining the mistake, or null),')
+      ..writeln('explanationAr (one or two short simple Moroccan Darija sentences explaining the mistake, or null),')
       ..writeln('mistakeType ("grammar", "vocabulary", "spelling", "word_order" or "none"),')
       ..writeln('suggestions (array of up to 3 short English answers the learner could say next),')
       ..writeln('encouragementAr (one short encouraging Arabic sentence),')
       ..writeln('bestPhraseEn (one useful phrase from this turn or null), bestPhraseAr (its Arabic meaning or null).')
-      ..writeln('Correct mistakes gently: first say what was good, never mock. Only correct the most important mistake.');
+      ..writeln('Correct mistakes gently: first say what was good, never mock. Focus on the most important mistake.')
+      ..writeln('ALWAYS correct: whenever the learner sentence has a grammar, vocabulary, spelling or word-order mistake (for example "I don\'t traveling"), set correctedSentence to the correct sentence and explanationAr to a short Darija explanation, in EVERY mode including role-play. Set them to null only when the sentence is fully correct.');
 
     switch (scenarioId) {
       case 'practice':
@@ -187,7 +188,9 @@ class GeminiTutorService implements AiTutorService {
           ..writeln('Put the improved version in correctedSentence, explain each main fix in explanationAr, and in replyEn say what was good and give the next small writing task (a topic or a prompt).')
           ..writeln('If the text is already correct, set correctedSentence to null and suggest a more natural alternative in bestPhraseEn.');
       default:
-        b.writeln('MODE: conversation role-play. Scenario id: $scenarioId (for example airport, restaurant, business, shopping, health, tech_review, football_tactics, introductions). Play the other person in that situation naturally and keep the conversation going.');
+        b
+          ..writeln('MODE: conversation role-play. Scenario id: $scenarioId (for example airport, restaurant, business, shopping, health, tech_review, football_tactics, introductions). Play the other person in that situation naturally and keep the conversation going.')
+          ..writeln('If the learner goes off-script, changes topic, or asks about something unrelated to the scenario, follow their lead: answer what they said naturally and keep helping their English. Do NOT drag the conversation back to the scenario; return to it only if the learner does.');
     }
     return b.toString();
   }
