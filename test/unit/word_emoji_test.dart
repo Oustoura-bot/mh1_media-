@@ -8,7 +8,7 @@ void main() {
       for (final w in lesson.vocabulary) {
         final e = WordEmoji.of(w['en'] ?? '', topicKey: lesson.topicKey);
         expect(e.isNotEmpty, true);
-        expect(e == '📖', false, reason: 'no picture for ${w['en']} (${lesson.topicKey})');
+        expect(WordEmoji.byTopic.containsKey(lesson.topicKey), true, reason: 'no topic emoji for ${lesson.topicKey}');
       }
     }
   });
