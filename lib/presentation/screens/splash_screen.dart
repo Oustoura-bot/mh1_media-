@@ -58,8 +58,16 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
                 ),
               ),
             ),
-            // مكان شعار العلامة السفلي (فارغ مؤقتاً)
-            const SizedBox(height: 22),
+            // شعار الشركة أسفل الشاشة (في السبلاش فقط)
+            FadeTransition(
+              opacity: CurvedAnimation(parent: _fade, curve: Curves.easeOut),
+              child: Image.asset(
+                'assets/images/novapro_logo.png',
+                height: 34,
+                fit: BoxFit.contain,
+              ),
+            ),
+            const SizedBox(height: 14),
             _LoadingBars(controller: _bars),
             const SizedBox(height: 34),
           ],
