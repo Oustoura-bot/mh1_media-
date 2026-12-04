@@ -6,7 +6,9 @@ import '../../data/datasources/local/content/comprehensive_curriculum_data.dart'
 import '../../data/repositories/user_session_repository.dart';
 import '../../domain/models/progress_models.dart';
 import '../providers/leitner_provider.dart';
+import '../providers/onboarding_provider.dart';
 import '../providers/selected_lesson_provider.dart';
+import '../providers/tutor_provider.dart';
 import '../providers/navigation_provider.dart';
 import '../providers/session_provider.dart';
 import '../widgets/connection_status_banner.dart';
@@ -442,6 +444,14 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
         'icon': Icons.waving_hand_rounded,
       },
     ];
+
+    // مجال المستخدم المختار يظهر أولاً في قائمة المحادثة
+    final mine = TutorNotifier.scenarioForHobby(ref.watch(onboardingProvider).primaryHobby);
+    scenarios.sort((a, b) {
+      final ai = a['id'] == mine ? 0 : 1;
+      final bi = b['id'] == mine ? 0 : 1;
+      return ai.compareTo(bi);
+    });
 
     return ListView(
       padding: const EdgeInsets.all(18),

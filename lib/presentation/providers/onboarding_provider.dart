@@ -11,7 +11,7 @@ class OnboardingState {
   final int selectedDailyMinutes; // 5, 10, 15, 20, 30, 45, 60
   final LearningGoalType selectedGoal;
   final String customGoalText;
-  final List<String> selectedHobbies; // travel, football, technology, cooking, cinema, gaming, business, fitness
+  final List<String> selectedHobbies; // يبدأ فارغاً: أول اختيار للمستخدم هو المجال الأساسي (كان 'travel' افتراضياً فيبقى الأول دائماً). travel, football, technology, cooking, cinema, gaming, business, fitness
   final String customHobbyText;
   final CefrLevel currentLevel;
   final CefrLevel targetLevel;
@@ -21,7 +21,7 @@ class OnboardingState {
     this.selectedDailyMinutes = 15,
     this.selectedGoal = LearningGoalType.conversation,
     this.customGoalText = '',
-    this.selectedHobbies = const ['travel'],
+    this.selectedHobbies = const [],
     this.customHobbyText = '',
     this.currentLevel = CefrLevel.preA1,
     this.targetLevel = CefrLevel.b1,
@@ -69,9 +69,13 @@ class OnboardingState {
 
   factory OnboardingState.fromMap(Map<String, dynamic> m) {
     const d = OnboardingState();
-    final hobbies = (m['hobbies'] is List)
+    var hobbies = (m['hobbies'] is List)
         ? List<String>.from((m['hobbies'] as List).map((e) => e.toString()))
         : <String>[];
+    // ترحيل: القيمة الافتراضية القديمة 'travel' كانت تبقى أولى القائمة فتتجاهل اختيار المستخدم
+    if (hobbies.length > 1 && hobbies.first == 'travel') {
+      hobbies = hobbies.sublist(1);
+    }
     return OnboardingState(
       selectedDays: (m['days'] as num?)?.toInt() ?? d.selectedDays,
       selectedDailyMinutes: (m['minutes'] as num?)?.toInt() ?? d.selectedDailyMinutes,
@@ -139,7 +143,7 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
   void toggleHobby(String hobbyKey) {
     final list = List<String>.from(state.selectedHobbies);
     if (list.contains(hobbyKey)) {
-      if (list.length > 1) list.remove(hobbyKey);
+      list.remove(hobbyKey);
     } else {
       list.add(hobbyKey);
     }

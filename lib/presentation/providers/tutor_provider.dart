@@ -464,8 +464,19 @@ class TutorNotifier extends StateNotifier<TutorState> {
     }
   }
 
+  /// يحوّل مجال المستخدم (مثل technology) إلى معرّف سيناريو المحادثة المحلية
+  static String scenarioForHobby(String raw) => _normalizeScenario(raw);
+
   static String _normalizeScenario(String raw) {
     switch (raw) {
+      case 'cinema':
+      case 'movies':
+      case 'gaming':
+      case 'custom':
+        return 'introductions';
+      case 'fitness':
+      case 'gym':
+        return 'health';
       case 'travel':
         return 'airport';
       case 'cooking':
