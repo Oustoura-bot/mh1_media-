@@ -1,31 +1,41 @@
-import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
-import '../widgets/mh1_wordmark.dart';
+import '../providers/onboarding_provider.dart';
 
-/// شاشة البداية: شعار في المنتصف ثم الانتقال إلى '/' (الذي يطبق قواعد التوجيه).
-class SplashScreen extends StatefulWidget {
+/// شاشة البداية (~2 ثانية): الشعار يظهر تدريجياً في المنتصف على الخلفية الكحلية،
+/// وفي الأسفل أعمدة تحميل متحركة. أثناء ذلك نحمّل الاختيارات المحفوظة للمستخدم،
+/// ثم ننتقل إلى '/' حيث يطبّق الموجّه القواعد (تخطي التهيئة إن كانت مكتملة).
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
-  Timer? _timer;
+class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProviderStateMixin {
+  late final AnimationController _fade;
+  late final AnimationController _bars;
 
   @override
   void initState() {
     super.initState();
-    _timer = Timer(const Duration(milliseconds: 1400), () {
+    _fade = AnimationController(vsync: this, duration: const Duration(milliseconds: 1000))..forward();
+    _bars = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..repeat();
+
+    final loaded = ref.read(onboardingProvider.notifier).load();
+    final minWait = Future<void>.delayed(const Duration(milliseconds: 2000));
+    Future.wait([loaded, minWait]).then((_) {
       if (mounted) context.go('/');
     });
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _fade.dispose();
+    _bars.dispose();
     super.dispose();
   }
 
@@ -36,19 +46,21 @@ class _SplashScreenState extends State<SplashScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            const Expanded(child: Center(child: Mh1Wordmark(fontSize: 54))),
-            const Text(
-              'ENGLISH JOURNEY 60',
-              style: TextStyle(
-                color: AppColors.primary,
-                fontFamily: AppTypography.fontLatin,
-                fontWeight: FontWeight.w700,
-                fontSize: 15,
-                letterSpacing: 0.5,
+            Expanded(
+              child: Center(
+                child: FadeTransition(
+                  opacity: CurvedAnimation(parent: _fade, curve: Curves.easeOut),
+                  child: Image.asset(
+                    'assets/images/befahm_header_logo.png',
+                    width: MediaQuery.of(context).size.width * 0.6,
+                    fit: BoxFit.contain,
+                  ),
+                ),
               ),
             ),
-            const SizedBox(height: 10),
-            const _BarsMark(),
+            // مكان شعار العلامة السفلي (فارغ مؤقتاً)
+            const SizedBox(height: 22),
+            _LoadingBars(controller: _bars),
             const SizedBox(height: 34),
           ],
         ),
@@ -57,27 +69,35 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 }
 
-class _BarsMark extends StatelessWidget {
-  const _BarsMark();
+class _LoadingBars extends StatelessWidget {
+  final Animation<double> controller;
+  const _LoadingBars({required this.controller});
 
   @override
   Widget build(BuildContext context) {
-    Widget bar(double h) => Container(
-          width: 5,
-          height: h,
-          margin: const EdgeInsets.symmetric(horizontal: 2),
-          decoration: BoxDecoration(
-            color: AppColors.primary,
-            borderRadius: BorderRadius.circular(2),
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, _) {
+        return SizedBox(
+          height: 26,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              for (var i = 0; i < 5; i++)
+                Container(
+                  width: 4,
+                  height: 8 + 18 * (0.5 + 0.5 * math.sin(2 * math.pi * (controller.value + i * 0.18))),
+                  margin: const EdgeInsets.symmetric(horizontal: 2),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+            ],
           ),
         );
-    return SizedBox(
-      height: 26,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [bar(14), bar(24), bar(18), bar(26)],
-      ),
+      },
     );
   }
 }

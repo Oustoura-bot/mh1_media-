@@ -48,18 +48,29 @@ class CustomTopBar extends StatelessWidget implements PreferredSizeWidget {
                 const SizedBox(width: AppDimens.minTouchTarget),
               Expanded(
                 child: Center(
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.primary,
-                      fontFamily: AppTypography.fontLatin,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.2,
-                    ),
-                  ),
+                  child: title == 'BeFahm'
+                      ? Semantics(
+                          label: 'BeFahm',
+                          child: ExcludeSemantics(
+                            child: Image.asset(
+                              'assets/images/befahm_header_logo.png',
+                              height: 26,
+                              fit: BoxFit.contain,
+                            ),
+                          ),
+                        )
+                      : Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.primary,
+                            fontFamily: AppTypography.fontLatin,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.2,
+                          ),
+                        ),
                 ),
               ),
               if (onRefreshPressed != null)

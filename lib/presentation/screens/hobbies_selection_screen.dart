@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../data/repositories/user_session_repository.dart';
+import '../../core/services/local_session_service.dart';
+import '../../core/enums/cefr_level.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
@@ -218,8 +221,19 @@ class _HobbiesSelectionScreenState extends ConsumerState<HobbiesSelectionScreen>
                   ),
                   const SizedBox(height: 10),
                   TextButton(
-                    onPressed: () {
+                    onPressed: () async {
                       ref.read(onboardingStepProvider.notifier).state = OnboardingStep.mainApp;
+                      // احفظ التخطي كإكمال (Pre-A1) حتى لا يُعاد الاختبار والأسئلة عند كل تشغيل
+                      try {
+                        await UserSessionRepository().recordPlacementCompletion(
+                          finalLevel: CefrLevel.preA1,
+                          skillScores: const [],
+                          scorePercentage: 0,
+                        );
+                        await LocalSessionService().markPlacementCompleted(CefrLevel.preA1);
+                        ref.read(onboardingProvider.notifier).setCurrentLevel(CefrLevel.preA1);
+                      } catch (_) {}
+                      if (!context.mounted) return;
                       context.go('/home');
                     },
                     child: const Text(

@@ -63,7 +63,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
-      expect(find.text('BeFahm'), findsOneWidget);
+      expect(find.byWidgetPredicate((w) => w is Image && w.image is AssetImage && (w.image as AssetImage).assetName.contains('befahm_header_logo')), findsOneWidget);
       expect(find.byType(ConnectionStatusBanner), findsOneWidget);
       expect(find.text('ابدأ التحدث'), findsOneWidget);
       expect(find.text('استخدام الكتابة'), findsOneWidget);
