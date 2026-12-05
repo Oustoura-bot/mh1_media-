@@ -117,6 +117,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         ),
         actions: [
           IconButton(
+            icon: const Icon(Icons.info_outline_rounded, color: AppColors.primaryTurquoise),
+            tooltip: 'حول التطبيق',
+            onPressed: () => context.push('/about'),
+          ),
+          IconButton(
             icon: const Icon(Icons.switch_account_rounded, color: AppColors.primaryTurquoise),
             tooltip: 'تبديل الحساب',
             onPressed: () => context.push('/login'),

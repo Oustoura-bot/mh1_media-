@@ -5,6 +5,7 @@ import '../../core/enums/placement_status.dart';
 import '../../core/services/local_session_service.dart';
 import '../../data/repositories/user_session_repository.dart';
 import '../../domain/models/session_models.dart';
+import '../screens/about_screen.dart';
 import '../screens/auth/guest_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/splash_screen.dart';
@@ -188,6 +189,11 @@ class AppRouter {
         path: '/stats',
         name: 'stats',
         builder: (context, state) => const StatsProgressScreen(),
+      ),
+      GoRoute(
+        path: '/about',
+        name: 'about',
+        builder: (context, state) => const AboutScreen(),
       ),
       GoRoute(
         path: '/settings',
