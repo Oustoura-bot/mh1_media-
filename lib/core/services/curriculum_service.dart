@@ -126,6 +126,8 @@ class CurriculumService {
       vocabList: [
         for (final w in lesson.vocabulary)
           {
+            'id': w['id'] ?? '',
+            'topicKey': lesson.topicKey,
             'word': w['en'] ?? '',
             'arabic': w['ar'] ?? '',
             'phonetic': w['phonetic'] ?? '',
