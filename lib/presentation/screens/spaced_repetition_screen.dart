@@ -392,12 +392,20 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
     // صورة حقيقية/مولّدة اختيارية باسم المعرّف: assets/images/words/<id>.png
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
+      // أولاً مقطع متحرك قصير (GIF) إن وُجد، ثم الصورة، ثم الرمز
       child: Image.asset(
-        'assets/images/words/$id.png',
+        'assets/videos/$id.gif',
         width: size + 30,
         height: size + 30,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => fallback,
+        gaplessPlayback: true,
+        errorBuilder: (_, __, ___) => Image.asset(
+          'assets/images/words/$id.png',
+          width: size + 30,
+          height: size + 30,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => fallback,
+        ),
       ),
     );
   }
