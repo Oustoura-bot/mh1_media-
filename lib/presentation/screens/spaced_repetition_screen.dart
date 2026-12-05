@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../core/content/word_emoji.dart';
+import '../widgets/word_picture.dart';
 import '../../core/enums/mastery_status.dart';
 import '../../core/services/speech_service.dart';
 import '../../core/theme/app_theme.dart';
@@ -375,38 +375,11 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
   }
 
   Widget _buildWordPicture(Map<String, String> details, {required double size}) {
-    final emoji = WordEmoji.of(details['word']!, topicKey: details['topicKey'] ?? '');
-    final fallback = Container(
-      width: size + 30,
-      height: size + 30,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Text(emoji, style: TextStyle(fontSize: size * 0.75)),
-    );
-    final id = details['id'] ?? '';
-    if (id.isEmpty) return fallback;
-    // صورة حقيقية/مولّدة اختيارية باسم المعرّف: assets/images/words/<id>.png
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      // أولاً مقطع متحرك قصير (GIF) إن وُجد، ثم الصورة، ثم الرمز
-      child: Image.asset(
-        'assets/videos/$id.gif',
-        width: size + 30,
-        height: size + 30,
-        fit: BoxFit.cover,
-        gaplessPlayback: true,
-        errorBuilder: (_, __, ___) => Image.asset(
-          'assets/images/words/$id.png',
-          width: size + 30,
-          height: size + 30,
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => fallback,
-        ),
-      ),
+    return WordPicture(
+      id: details['id'] ?? '',
+      word: details['word']!,
+      topicKey: details['topicKey'] ?? '',
+      size: size + 30,
     );
   }
 

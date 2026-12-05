@@ -8,6 +8,7 @@ import '../../data/datasources/local/content/comprehensive_curriculum_data.dart'
 import '../providers/onboarding_provider.dart';
 import '../providers/selected_lesson_provider.dart';
 import '../widgets/custom_top_bar.dart';
+import '../widgets/word_picture.dart';
 
 /// الشاشة 9: شاشة الدرس التفاعلي (Lesson Screen)
 /// تعرض المفردات الصوتية، العبارات السياقية، والمحادثة الثنائية وفق الهواية المختارة
@@ -212,7 +213,17 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Column(
+                  Expanded(
+                    child: Row(
+                      children: [
+                        WordPicture(
+                          id: item['id'] ?? '',
+                          word: item['word']!,
+                          topicKey: item['topicKey'] ?? content.hobbyKey,
+                          size: 64,
+                        ),
+                        const SizedBox(width: 12),
+                        Flexible(child:                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
@@ -238,6 +249,9 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
                         style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontFamily: AppTypography.fontIpa),
                       ),
                     ],
+                  )),
+                      ],
+                    ),
                   ),
                   IconButton(
                     onPressed: () {
