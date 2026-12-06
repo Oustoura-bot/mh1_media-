@@ -6,22 +6,81 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/config/about_links.dart';
 import '../../core/theme/app_theme.dart';
 
-/// شاشة "حول التطبيق": الموقع، المطورون، الحسابات، إعادة التشغيل، التواصل، المشاركة، الخروج
+/// شاشة "حول التطبيق": المطورون، إعادة التشغيل، التواصل، المشاركة، الخروج، الإعدادات
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
-
-  Future<void> _open(BuildContext context, String url) async {
-    if (url.isEmpty) {
-      _soon(context);
-      return;
-    }
-    final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-    if (!ok && context.mounted) _soon(context);
-  }
 
   void _soon(BuildContext context) {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('هذا الرابط سيُضاف قريباً')),
+    );
+  }
+
+  Widget _devRow(String name, String role, IconData icon, String handle) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: () => launchUrl(Uri.parse('https://www.instagram.com/$handle'),
+          mode: LaunchMode.externalApplication),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceLight,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          textDirection: TextDirection.ltr,
+          children: [
+            const Icon(Icons.chevron_left, color: AppColors.accent),
+            const Spacer(),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(name,
+                    style: const TextStyle(
+                        color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 16)),
+                const SizedBox(height: 2),
+                Text(role,
+                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+              ],
+            ),
+            const SizedBox(width: 12),
+            Icon(icon, color: AppColors.accent),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _developers(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (ctx) => Dialog(
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 10),
+                decoration: BoxDecoration(
+                  color: AppColors.accent,
+                  borderRadius: BorderRadius.circular(30),
+                ),
+                child: const Text('معلومات المطورين',
+                    style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+              ),
+              const SizedBox(height: 16),
+              _devRow('mouh ait mbark', 'مبرمج التطبيق', Icons.code, 'mh1_media'),
+              const SizedBox(height: 10),
+              _devRow('Abdennacer Chakir', 'مصمم واجهة المستخدم', Icons.brush, 'ab__chakir'),
+              const SizedBox(height: 10),
+              _devRow('Med Amine', 'النشر والتواصل مع المستخدمين', Icons.campaign, 'leosedeas'),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -49,13 +108,12 @@ class AboutScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = <_AboutItem>[
-      _AboutItem(Icons.public_rounded, 'الموقع الرسمي لتطبيق BeFahm', () => _open(context, AboutLinks.website)),
-      _AboutItem(Icons.code_rounded, 'معلومات جميع مطورين التطبيق', () => _open(context, AboutLinks.developers)),
-      _AboutItem(Icons.alternate_email_rounded, 'الحسابات الرسمية للتطبيق', () => _open(context, AboutLinks.accounts)),
+      _AboutItem(Icons.code_rounded, 'معلومات جميع مطورين التطبيق', () => _developers(context)),
       _AboutItem(Icons.refresh_rounded, 'إعادة تشغيل التطبيق', () => context.go('/splash')),
       _AboutItem(Icons.support_agent_rounded, 'للتواصل أو الإبلاغ عن مشكلة', () => _contact(context)),
       _AboutItem(Icons.ios_share_rounded, 'مشاركة التطبيق مع الآخرين', _share),
       _AboutItem(Icons.logout_rounded, 'خروج من التطبيق', () => SystemNavigator.pop()),
+      _AboutItem(Icons.settings_rounded, 'الإعدادات', () => context.push('/settings')),
     ];
 
     return Scaffold(

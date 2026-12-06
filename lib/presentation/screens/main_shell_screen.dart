@@ -13,7 +13,6 @@ import '../providers/navigation_provider.dart';
 import '../providers/session_provider.dart';
 import '../widgets/connection_status_banner.dart';
 import '../widgets/custom_bottom_nav.dart';
-import '../widgets/custom_modal_dialog.dart';
 import '../widgets/custom_top_bar.dart';
 import 'plan_dashboard_screen.dart';
 
@@ -52,7 +51,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: CustomTopBar(
-        onMenuPressed: () => _showQuickMenuDialog(context),
+        onMenuPressed: () => context.push('/about'),
         onRefreshPressed: () async {
           await _refreshLocalStats();
           if (!context.mounted) return;
@@ -734,21 +733,4 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
     );
   }
 
-  void _showQuickMenuDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (ctx) => CustomModalDialog(
-        title: 'BeFahm',
-        description:
-            'تطبيقك الذكي لتعلم اللغة الإنجليزية: يعمل بكفاءة كاملة دون إنترنت مع مزامنة ومساعد ذكي اختياري عند الاتصال.',
-        primaryButtonText: 'فتح الإعدادات',
-        secondaryButtonText: 'إغلاق',
-        onPrimaryPressed: () {
-          Navigator.of(ctx).pop();
-          context.push('/settings');
-        },
-        onSecondaryPressed: () => Navigator.of(ctx).pop(),
-      ),
-    );
-  }
 }
