@@ -19,15 +19,46 @@ class AboutScreen extends StatelessWidget {
   void _developers(BuildContext context) {
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => Dialog(
         backgroundColor: AppColors.surface,
-        title: const Text('مطورو التطبيق', style: TextStyle(color: AppColors.textPrimary)),
-        content: const Directionality(
-          textDirection: TextDirection.ltr,
-          child: Text('BeFahm',
-              style: TextStyle(color: AppColors.textSecondary, height: 1.6)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 10),
+                decoration: BoxDecoration(
+                  color: AppColors.accent,
+                  borderRadius: BorderRadius.circular(30),
+                ),
+                child: const Text('معلومات المطورين',
+                    style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+              ),
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceLight,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: const Row(
+                  textDirection: TextDirection.ltr,
+                  children: [
+                    Icon(Icons.chevron_left, color: AppColors.accent),
+                    Spacer(),
+                    Text('mh1_media',
+                        style: TextStyle(
+                            color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 16)),
+                    SizedBox(width: 12),
+                    Icon(Icons.code, color: AppColors.accent),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
-        actions: [TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('إغلاق'))],
       ),
     );
   }
