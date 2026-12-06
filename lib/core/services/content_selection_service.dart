@@ -118,10 +118,17 @@ class ContentSelectionService {
 
     // 1. تحديد الموضوع اليومي بدون تكرار ممل مع أولوية للمجال المختار
     final int topicIndex = (dayNumber - 1) % topicRotationOrder.length;
-    final String targetTopic = (dayNumber % 3 != 0 &&
-            topicRotationOrder.contains(normalizedPrimary))
-        ? normalizedPrimary
-        : topicRotationOrder[topicIndex];
+    // خطة 60 يوماً: الأيام الفردية حتى اليوم 51 دروس الأساسيات (26 درساً)،
+    // والباقي دروس المواضيع كالمعتاد.
+    final bool basicsDay = dayNumber <= 51 &&
+        dayNumber.isOdd &&
+        adaptation.level.index <= CefrLevel.a2.index;
+    final String targetTopic = basicsDay
+        ? 'basics'
+        : (dayNumber % 3 != 0 &&
+                topicRotationOrder.contains(normalizedPrimary))
+            ? normalizedPrimary
+            : topicRotationOrder[topicIndex];
 
     final allPool = [
       ...ComprehensiveCurriculumData.allLessons,

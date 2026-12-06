@@ -19,6 +19,7 @@ import '../screens/lesson_screen.dart';
 import '../screens/listening_pronunciation_screen.dart';
 import '../screens/main_shell_screen.dart';
 import '../screens/offline_tutor_screen.dart';
+import '../screens/phonics_screen.dart';
 import '../screens/placement_test_screen.dart';
 import '../screens/plan_dashboard_screen.dart';
 import '../screens/post_session_report_screen.dart';
@@ -194,6 +195,11 @@ class AppRouter {
         path: '/about',
         name: 'about',
         builder: (context, state) => const AboutScreen(),
+      ),
+      GoRoute(
+        path: '/phonics',
+        name: 'phonics',
+        builder: (context, state) => const PhonicsScreen(),
       ),
       GoRoute(
         path: '/settings',

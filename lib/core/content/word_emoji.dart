@@ -342,6 +342,7 @@ class WordEmoji {
     'shopping': '🛍️',
     'health': '🩺',
     'daily_life': '🏠',
+    'basics': '📘',
   };
 
   /// صورة الكلمة، وإن لم توجد فصورة موضوعها، وإلا رمز عام

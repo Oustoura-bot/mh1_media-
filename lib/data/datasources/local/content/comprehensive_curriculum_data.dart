@@ -3,6 +3,8 @@
 /// أكثر من 100 عبارة عملية، و 30 حواراً واقعياً كاملاً، تغطي مستويات CEFR من Pre-A1 إلى B2.
 /// تعمل 100% بدون اتصال بالإنترنت (Offline First) ومصممة للتخزين المباشر في Drift SQLite.
 
+import 'basics_curriculum_data.dart';
+
 class CurriculumLessonData {
   final String id;
   final String topicKey;
@@ -47,9 +49,14 @@ class ComprehensiveCurriculumData {
     {'key': 'shopping', 'nameAr': 'التسوق والمتاجر', 'nameEn': 'Shopping & Stores'},
     {'key': 'health', 'nameAr': 'الصحة والعيادة', 'nameEn': 'Health & Fitness'},
     {'key': 'daily_life', 'nameAr': 'الحياة اليومية', 'nameEn': 'Daily Life & Routines'},
+    {'key': 'basics', 'nameAr': 'الأساسيات', 'nameEn': 'Everyday Basics'},
   ];
 
-  static final List<CurriculumLessonData> allLessons = [
+  /// كل الدروس: 34 درس مواضيع + 26 درس أساسيات = 60 درساً (يوم لكل درس)
+  static List<CurriculumLessonData> get allLessons =>
+      [..._topicLessons, ...BasicsCurriculumData.lessons];
+
+  static final List<CurriculumLessonData> _topicLessons = [
     // ==========================================
     // 1. TRAVEL & TOURISM (3 الدروس)
     // ==========================================
