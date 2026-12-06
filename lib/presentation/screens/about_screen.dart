@@ -16,6 +16,41 @@ class AboutScreen extends StatelessWidget {
     );
   }
 
+  Widget _devRow(String name, String role, IconData icon, String handle) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: () => launchUrl(Uri.parse('https://www.instagram.com/$handle'),
+          mode: LaunchMode.externalApplication),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceLight,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          textDirection: TextDirection.ltr,
+          children: [
+            const Icon(Icons.chevron_left, color: AppColors.accent),
+            const Spacer(),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(name,
+                    style: const TextStyle(
+                        color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 16)),
+                const SizedBox(height: 2),
+                Text(role,
+                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+              ],
+            ),
+            const SizedBox(width: 12),
+            Icon(icon, color: AppColors.accent),
+          ],
+        ),
+      ),
+    );
+  }
+
   void _developers(BuildContext context) {
     showDialog(
       context: context,
@@ -37,40 +72,11 @@ class AboutScreen extends StatelessWidget {
                     style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
               ),
               const SizedBox(height: 16),
-              InkWell(
-                borderRadius: BorderRadius.circular(16),
-                onTap: () => launchUrl(Uri.parse('https://www.instagram.com/mh1_media'),
-                    mode: LaunchMode.externalApplication),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceLight,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Row(
-                    textDirection: TextDirection.ltr,
-                    children: const [
-                      Icon(Icons.chevron_left, color: AppColors.accent),
-                      Spacer(),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text('mh1_media',
-                              style: TextStyle(
-                                  color: AppColors.textPrimary,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16)),
-                          SizedBox(height: 2),
-                          Text('صاحب التطبيق والمكلف بالبرمجة والتطوير',
-                              style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
-                        ],
-                      ),
-                      SizedBox(width: 12),
-                      Icon(Icons.code, color: AppColors.accent),
-                    ],
-                  ),
-                ),
-              ),
+              _devRow('mouh ait mbark', 'مبرمج التطبيق', Icons.code, 'mh1_media'),
+              const SizedBox(height: 10),
+              _devRow('Abdennacer Chakir', 'مصمم واجهة المستخدم', Icons.brush, 'ab__chakir'),
+              const SizedBox(height: 10),
+              _devRow('Med Amine', 'النشر والتواصل مع المستخدمين', Icons.campaign, 'leosedeas'),
             ],
           ),
         ),
