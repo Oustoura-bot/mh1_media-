@@ -52,6 +52,7 @@ class AboutScreen extends StatelessWidget {
       _AboutItem(Icons.public_rounded, 'الموقع الرسمي لتطبيق BeFahm', () => _open(context, AboutLinks.website)),
       _AboutItem(Icons.code_rounded, 'معلومات جميع مطورين التطبيق', () => _open(context, AboutLinks.developers)),
       _AboutItem(Icons.alternate_email_rounded, 'الحسابات الرسمية للتطبيق', () => _open(context, AboutLinks.accounts)),
+      _AboutItem(Icons.settings_rounded, 'الإعدادات والخصوصية', () => context.push('/settings')),
       _AboutItem(Icons.refresh_rounded, 'إعادة تشغيل التطبيق', () => context.go('/splash')),
       _AboutItem(Icons.support_agent_rounded, 'للتواصل أو الإبلاغ عن مشكلة', () => _contact(context)),
       _AboutItem(Icons.ios_share_rounded, 'مشاركة التطبيق مع الآخرين', _share),

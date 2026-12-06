@@ -52,7 +52,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: CustomTopBar(
-        onMenuPressed: () => _showQuickMenuDialog(context),
+        onMenuPressed: () => context.push('/about'),
         onRefreshPressed: () async {
           await _refreshLocalStats();
           if (!context.mounted) return;
