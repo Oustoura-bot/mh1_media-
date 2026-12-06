@@ -22,7 +22,7 @@ class AboutScreen extends StatelessWidget {
       onTap: () => launchUrl(Uri.parse('https://www.instagram.com/$handle'),
           mode: LaunchMode.externalApplication),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
         decoration: BoxDecoration(
           color: AppColors.surfaceLight,
           borderRadius: BorderRadius.circular(16),
@@ -30,21 +30,21 @@ class AboutScreen extends StatelessWidget {
         child: Row(
           textDirection: TextDirection.ltr,
           children: [
-            const Icon(Icons.chevron_left, color: AppColors.accent),
+            const Icon(Icons.chevron_left, color: AppColors.accent, size: 18),
             const Spacer(),
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(name,
                     style: const TextStyle(
-                        color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 16)),
+                        color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 13)),
                 const SizedBox(height: 2),
                 Text(role,
-                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 11)),
               ],
             ),
             const SizedBox(width: 12),
-            Icon(icon, color: AppColors.accent),
+            Icon(icon, color: AppColors.accent, size: 20),
           ],
         ),
       ),
@@ -55,23 +55,24 @@ class AboutScreen extends StatelessWidget {
     showDialog(
       context: context,
       builder: (ctx) => Dialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 44, vertical: 24),
         backgroundColor: AppColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(12),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
                 decoration: BoxDecoration(
                   color: AppColors.accent,
                   borderRadius: BorderRadius.circular(30),
                 ),
                 child: const Text('معلومات المطورين',
-                    style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+                    style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 13)),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 6),
               _devRow('mouh ait mbark', 'مبرمج التطبيق', Icons.code, 'mh1_media'),
               const SizedBox(height: 10),
               _devRow('Abdennacer Chakir', 'مصمم واجهة المستخدم', Icons.brush, 'ab__chakir'),
@@ -128,9 +129,9 @@ class AboutScreen extends StatelessWidget {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(24),
             child: Container(
-              padding: const EdgeInsets.fromLTRB(12, 18, 12, 14),
+              padding: const EdgeInsets.fromLTRB(10, 12, 10, 10),
               decoration: BoxDecoration(
                 color: AppColors.surface,
                 borderRadius: BorderRadius.circular(24),
@@ -139,17 +140,17 @@ class AboutScreen extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Image.asset('assets/images/befahm_header_logo.png', height: 40, fit: BoxFit.contain),
-                  const SizedBox(height: 14),
+                  Image.asset('assets/images/befahm_header_logo.png', height: 30, fit: BoxFit.contain),
+                  const SizedBox(height: 10),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 5),
                     decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(20)),
                     child: const Text(
                       'حول التطبيق',
                       style: TextStyle(color: AppColors.background, fontWeight: FontWeight.bold, fontSize: 15),
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 10),
                   for (final it in items) _row(it),
                   const SizedBox(height: 8),
                   const Directionality(
@@ -171,7 +172,7 @@ class AboutScreen extends StatelessWidget {
 
   Widget _row(_AboutItem it) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 6),
       child: Material(
         color: AppColors.surfaceLight,
         borderRadius: BorderRadius.circular(16),
@@ -179,18 +180,18 @@ class AboutScreen extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           onTap: it.onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
             child: Row(
               children: [
-                Icon(it.icon, color: AppColors.primary, size: 28),
-                const SizedBox(width: 14),
+                Icon(it.icon, color: AppColors.primary, size: 22),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     it.title,
-                    style: const TextStyle(color: AppColors.textPrimary, fontSize: 14, fontWeight: FontWeight.w600),
+                    style: const TextStyle(color: AppColors.textPrimary, fontSize: 12.5, fontWeight: FontWeight.w600),
                   ),
                 ),
-                const Icon(Icons.chevron_left_rounded, color: AppColors.primary),
+                const Icon(Icons.chevron_left_rounded, color: AppColors.primary, size: 20),
               ],
             ),
           ),
