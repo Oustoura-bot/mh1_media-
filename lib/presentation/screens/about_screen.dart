@@ -37,23 +37,38 @@ class AboutScreen extends StatelessWidget {
                     style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
               ),
               const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceLight,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: const Row(
-                  textDirection: TextDirection.ltr,
-                  children: [
-                    Icon(Icons.chevron_left, color: AppColors.accent),
-                    Spacer(),
-                    Text('mh1_media',
-                        style: TextStyle(
-                            color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 16)),
-                    SizedBox(width: 12),
-                    Icon(Icons.code, color: AppColors.accent),
-                  ],
+              InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () => launchUrl(Uri.parse('https://www.instagram.com/mh1_media'),
+                    mode: LaunchMode.externalApplication),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceLight,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    textDirection: TextDirection.ltr,
+                    children: const [
+                      Icon(Icons.chevron_left, color: AppColors.accent),
+                      Spacer(),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text('mh1_media',
+                              style: TextStyle(
+                                  color: AppColors.textPrimary,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16)),
+                          SizedBox(height: 2),
+                          Text('صاحب التطبيق والمكلف بالبرمجة والتطوير',
+                              style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                        ],
+                      ),
+                      SizedBox(width: 12),
+                      Icon(Icons.code, color: AppColors.accent),
+                    ],
+                  ),
                 ),
               ),
             ],
