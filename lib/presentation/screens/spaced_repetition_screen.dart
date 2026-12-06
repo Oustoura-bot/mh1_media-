@@ -1,3 +1,4 @@
+import '../../core/content/arabic_pronunciation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -531,11 +532,11 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
                     if (details['phonetic']!.isNotEmpty) ...[
                       const SizedBox(height: 6),
                       Text(
-                        details['phonetic']!,
+                        pronunciationAr(details['phonetic']!),
                         style: const TextStyle(
                           color: AppColors.textSecondary,
-                          fontSize: 13,
-                          fontFamily: AppTypography.fontIpa,
+                          fontSize: 14,
+                          fontFamily: AppTypography.fontArabic,
                         ),
                       ),
                     ],

@@ -1,3 +1,4 @@
+import '../../core/content/arabic_pronunciation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -243,12 +244,12 @@ class _ListeningPronunciationScreenState
                       if ((activeSample['phonetic'] ?? '').isNotEmpty) ...[
                         const SizedBox(height: 6),
                         Text(
-                          activeSample['phonetic']!,
+                          pronunciationAr(activeSample['phonetic']!),
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             color: AppColors.textSecondary,
-                            fontSize: 12,
-                            fontFamily: AppTypography.fontIpa,
+                            fontSize: 13,
+                            fontFamily: AppTypography.fontArabic,
                           ),
                         ),
                       ],
