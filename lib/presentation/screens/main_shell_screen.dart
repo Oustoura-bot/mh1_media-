@@ -140,6 +140,37 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
             ],
           ),
         ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 4, 18, 4),
+          child: Material(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(16),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: () => context.push('/phonics'),
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.borderTurquoise),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.record_voice_over_rounded, color: AppColors.primary),
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'أصوات الإنجليزية (Phonics): تعلّم نطق الحروف والأصوات',
+                        style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 14),
+                      ),
+                    ),
+                    Icon(Icons.chevron_left_rounded, color: AppColors.primary),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
         Expanded(
           child: ListView.separated(
             padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),

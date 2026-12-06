@@ -8,8 +8,8 @@ void main() {
     test('Curriculum library meets minimum 300 words, 100 phrases, 30 dialogues across 10 topics', () {
       final metrics = ContentSelectionService.getCurriculumMetrics();
 
-      expect(metrics['totalTopics'], equals(10), reason: 'Should have exactly 10 distinct topics');
-      expect(metrics['totalLessons'], greaterThanOrEqualTo(30), reason: 'Should have at least 30 lessons');
+      expect(metrics['totalTopics'], equals(11), reason: 'Should have 10 topics plus the basics foundation topic');
+      expect(metrics['totalLessons'], greaterThanOrEqualTo(60), reason: 'Should have 60 lessons for the 60-day plan');
       expect(metrics['totalWords'], greaterThanOrEqualTo(300), reason: 'Should have at least 300 vocabulary items');
       expect(metrics['totalPhrases'], greaterThanOrEqualTo(100), reason: 'Should have at least 100 phrases');
       expect(metrics['totalDialogues'], greaterThanOrEqualTo(30), reason: 'Should have at least 30 dialogues');

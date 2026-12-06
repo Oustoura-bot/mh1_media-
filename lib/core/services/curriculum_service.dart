@@ -114,6 +114,7 @@ class CurriculumService {
       'shopping': Icons.shopping_bag_rounded,
       'health': Icons.fitness_center_rounded,
       'daily_life': Icons.home_rounded,
+      'basics': Icons.auto_stories_rounded,
     };
     return HobbyLessonContent(
       hobbyKey: lesson.topicKey,

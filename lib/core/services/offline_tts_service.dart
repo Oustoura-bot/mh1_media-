@@ -14,7 +14,7 @@ class OfflineTtsService {
   bool _isInitialized = false;
   bool _isPlaying = false;
   bool _isEnglishPackAvailable = true;
-  double _currentRate = 0.45; // معدل نطق هادئ ومناسب للتعلم
+  double _currentRate = 0.4; // معدل نطق هادئ ومناسب للتعلم
   String _currentLocale = 'en-US';
   VoidCallback? _onStartCallback;
   VoidCallback? _onCompleteCallback;
@@ -82,8 +82,59 @@ class OfflineTtsService {
       });
 
       _isInitialized = true;
+      await _applyMaleVoice();
     } catch (e) {
       debugPrint('Failed to initialize Flutter TTS: $e');
+    }
+  }
+
+  /// أصوات Google TTS الرجالية المعروفة (بالترتيب: الأوضح أولاً)
+  static const List<String> _knownMaleVoices = [
+    'en-us-x-iom-local',
+    'en-us-x-iol-local',
+    'en-us-x-tpd-local',
+    'en-us-x-iom-network',
+    'en-us-x-iol-network',
+    'en-us-x-tpd-network',
+    'en-gb-x-rjs-local',
+    'en-gb-x-gbd-local',
+    'en-gb-x-rjs-network',
+    'en-gb-x-gbd-network',
+  ];
+
+  String? selectedVoiceName;
+
+  /// يختار صوت رجل واضح للنطق إن وُجد على الجهاز (الجهاز يحدد المتاح)
+  static String? pickMaleVoiceName(List<Map<String, String>> voices, String locale) {
+    final prefix = locale.toLowerCase().replaceAll('_', '-');
+    final sameLocale = voices
+        .where((v) => (v['locale'] ?? '').toLowerCase().replaceAll('_', '-') == prefix)
+        .toList();
+    for (final pool in [sameLocale, voices]) {
+      for (final known in _knownMaleVoices) {
+        for (final v in pool) {
+          if ((v['name'] ?? '').toLowerCase() == known) return v['name'];
+        }
+      }
+      for (final v in pool) {
+        final n = (v['name'] ?? '').toLowerCase();
+        if (n.contains('male') && !n.contains('female')) return v['name'];
+      }
+    }
+    return null;
+  }
+
+  Future<void> _applyMaleVoice() async {
+    try {
+      final voices = await getAvailableEnglishVoices();
+      final name = pickMaleVoiceName(voices, _currentLocale);
+      if (name == null) return;
+      final locale = voices.firstWhere((v) => v['name'] == name)['locale'] ?? _currentLocale;
+      await _flutterTts?.setVoice({'name': name, 'locale': locale});
+      selectedVoiceName = name;
+      await _flutterTts?.setPitch(0.9);
+    } catch (e) {
+      debugPrint('Male voice selection skipped: $e');
     }
   }
 
@@ -99,6 +150,7 @@ class OfflineTtsService {
         return false;
       }
       await _flutterTts?.setLanguage(normalized);
+      await _applyMaleVoice();
       _isEnglishPackAvailable = true;
       return true;
     } catch (_) {
