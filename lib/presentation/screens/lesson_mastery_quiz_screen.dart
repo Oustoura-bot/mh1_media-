@@ -114,7 +114,7 @@ class _LessonMasteryQuizScreenState extends ConsumerState<LessonMasteryQuizScree
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      currentQ['questionEn'] as String,
+                      (currentQ['questionEn'] ?? currentQ['question'] ?? '').toString(),
                       style: const TextStyle(
                         color: AppColors.textWhite,
                         fontSize: 16,
@@ -124,7 +124,7 @@ class _LessonMasteryQuizScreenState extends ConsumerState<LessonMasteryQuizScree
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      currentQ['questionAr'] as String,
+                      (currentQ['questionAr'] ?? '').toString(),
                       style: const TextStyle(
                         color: AppColors.textMuted,
                         fontSize: 13,
