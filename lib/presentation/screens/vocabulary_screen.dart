@@ -1,3 +1,4 @@
+import '../../core/content/arabic_pronunciation.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -323,11 +324,11 @@ class _VocabularyScreenState extends ConsumerState<VocabularyScreen> {
                                         if (phonetic.isNotEmpty) ...[
                                           const SizedBox(height: 2),
                                           Text(
-                                            phonetic,
+                                            pronunciationAr(phonetic),
                                             style: const TextStyle(
                                               color: AppColors.textSecondary,
-                                              fontSize: 12,
-                                              fontFamily: AppTypography.fontIpa,
+                                              fontSize: 13,
+                                              fontFamily: AppTypography.fontArabic,
                                             ),
                                           ),
                                         ],

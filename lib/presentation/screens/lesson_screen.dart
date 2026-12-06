@@ -1,3 +1,4 @@
+import '../../core/content/arabic_pronunciation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -245,8 +246,8 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
                         ],
                       ),
                       Text(
-                        item['phonetic']!,
-                        style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontFamily: AppTypography.fontIpa),
+                        pronunciationAr(item['phonetic']!),
+                        style: const TextStyle(color: AppColors.textMuted, fontSize: 12, fontFamily: AppTypography.fontArabic),
                       ),
                     ],
                   )),
