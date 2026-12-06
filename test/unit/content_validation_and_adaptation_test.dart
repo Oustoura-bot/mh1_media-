@@ -217,7 +217,7 @@ void main() {
       final weakId = firstLesson.vocabulary[2]['id']!;
 
       final bundle = ContentSelectionService.buildDailyBundle(
-        dayNumber: 1,
+        dayNumber: 2,
         primaryHobbyKey: 'travel',
         userLevel: CefrLevel.a1,
         encounteredWordIds: {masteredId, encounteredReviewId, weakId},

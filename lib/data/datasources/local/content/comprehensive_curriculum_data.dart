@@ -52,7 +52,7 @@ class ComprehensiveCurriculumData {
     {'key': 'basics', 'nameAr': 'الأساسيات', 'nameEn': 'Everyday Basics'},
   ];
 
-  /// كل الدروس: 35 درس مواضيع + 25 درس أساسيات = 60 درساً (يوم لكل درس)
+  /// كل الدروس: 34 درس مواضيع + 26 درس أساسيات = 60 درساً (يوم لكل درس)
   static List<CurriculumLessonData> get allLessons =>
       [..._topicLessons, ...BasicsCurriculumData.lessons];
 
