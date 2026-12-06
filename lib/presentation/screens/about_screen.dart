@@ -6,22 +6,29 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/config/about_links.dart';
 import '../../core/theme/app_theme.dart';
 
-/// شاشة "حول التطبيق": الموقع، المطورون، الحسابات، إعادة التشغيل، التواصل، المشاركة، الخروج
+/// شاشة "حول التطبيق": المطورون، إعادة التشغيل، التواصل، المشاركة، الخروج، الإعدادات
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
-
-  Future<void> _open(BuildContext context, String url) async {
-    if (url.isEmpty) {
-      _soon(context);
-      return;
-    }
-    final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-    if (!ok && context.mounted) _soon(context);
-  }
 
   void _soon(BuildContext context) {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('هذا الرابط سيُضاف قريباً')),
+    );
+  }
+
+  void _developers(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        title: const Text('مطورو التطبيق', style: TextStyle(color: AppColors.textPrimary)),
+        content: const Directionality(
+          textDirection: TextDirection.ltr,
+          child: Text('BeFahm\nDeveloped by novaPro Dev Team',
+              style: TextStyle(color: AppColors.textSecondary, height: 1.6)),
+        ),
+        actions: [TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('إغلاق'))],
+      ),
     );
   }
 
@@ -49,14 +56,12 @@ class AboutScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = <_AboutItem>[
-      _AboutItem(Icons.public_rounded, 'الموقع الرسمي لتطبيق BeFahm', () => _open(context, AboutLinks.website)),
-      _AboutItem(Icons.code_rounded, 'معلومات جميع مطورين التطبيق', () => _open(context, AboutLinks.developers)),
-      _AboutItem(Icons.alternate_email_rounded, 'الحسابات الرسمية للتطبيق', () => _open(context, AboutLinks.accounts)),
-      _AboutItem(Icons.settings_rounded, 'الإعدادات والخصوصية', () => context.push('/settings')),
+      _AboutItem(Icons.code_rounded, 'معلومات جميع مطورين التطبيق', () => _developers(context)),
       _AboutItem(Icons.refresh_rounded, 'إعادة تشغيل التطبيق', () => context.go('/splash')),
       _AboutItem(Icons.support_agent_rounded, 'للتواصل أو الإبلاغ عن مشكلة', () => _contact(context)),
       _AboutItem(Icons.ios_share_rounded, 'مشاركة التطبيق مع الآخرين', _share),
       _AboutItem(Icons.logout_rounded, 'خروج من التطبيق', () => SystemNavigator.pop()),
+      _AboutItem(Icons.settings_rounded, 'الإعدادات', () => context.push('/settings')),
     ];
 
     return Scaffold(
