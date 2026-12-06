@@ -147,7 +147,7 @@ class AboutScreen extends StatelessWidget {
                     decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(20)),
                     child: const Text(
                       'حول التطبيق',
-                      style: TextStyle(color: AppColors.background, fontWeight: FontWeight.bold, fontSize: 15),
+                      style: TextStyle(color: AppColors.background, fontWeight: FontWeight.bold, fontSize: 13),
                     ),
                   ),
                   const SizedBox(height: 10),
