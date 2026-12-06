@@ -24,7 +24,7 @@ class AboutScreen extends StatelessWidget {
         title: const Text('مطورو التطبيق', style: TextStyle(color: AppColors.textPrimary)),
         content: const Directionality(
           textDirection: TextDirection.ltr,
-          child: Text('BeFahm\nDeveloped by novaPro Dev Team',
+          child: Text('BeFahm',
               style: TextStyle(color: AppColors.textSecondary, height: 1.6)),
         ),
         actions: [TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('إغلاق'))],
