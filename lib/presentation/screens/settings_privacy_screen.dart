@@ -9,14 +9,13 @@ import '../../data/repositories/user_session_repository.dart';
 import '../../data/repositories/voice_tutor_repository.dart';
 import '../../domain/models/voice_tutor_models.dart';
 import '../providers/network_status_provider.dart';
-import '../providers/onboarding_provider.dart';
 import '../providers/session_provider.dart';
 import '../widgets/connection_status_banner.dart';
 import '../widgets/custom_modal_dialog.dart';
 import '../widgets/custom_top_bar.dart';
 
 /// شاشة الإعدادات والخصوصية وتخصيص الخطة (Settings & Privacy Screen)
-/// تحفظ الخطة، مدة التعلم اليومي، الهواية، وتفضيلات الصوت وتتيح إعادة اختبار تحديد المستوى أو تسجيل الخروج أو حذف الحساب.
+/// الخطة ثابتة (60 يوماً، 15 دقيقة، هدف المحادثة). تحفظ تفضيلات الصوت وتتيح إعادة اختبار تحديد المستوى أو تسجيل الخروج أو حذف الحساب.
 class SettingsPrivacyScreen extends ConsumerStatefulWidget {
   const SettingsPrivacyScreen({super.key});
 
@@ -31,9 +30,6 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
   final RemoteContentRepository _remoteContentRepo = RemoteContentRepository();
   final VoiceTutorRepository _voiceRepo = VoiceTutorRepository();
 
-  int _selectedDuration = 60;
-  int _dailyMinutes = 15;
-  String _selectedHobby = 'travel';
   bool _autoPlayAudio = true;
   double _speechRate = 1.0;
   bool _darkMode = true;
@@ -61,9 +57,6 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
     final micSettings = await _voiceRepo.getMicrophoneSettings(userId);
     if (!mounted) return;
     setState(() {
-      _selectedDuration = (settings['durationDays'] as int?) ?? 60;
-      _dailyMinutes = (settings['dailyMinutes'] as int?) ?? 15;
-      _selectedHobby = (settings['hobbyKey'] as String?) ?? 'travel';
       _autoPlayAudio = (settings['autoPlayAudio'] as bool?) ?? true;
       _speechRate = ((settings['speechRate'] as num?) ?? 1.0).toDouble();
       _darkMode = (settings['darkMode'] as bool?) ?? true;
@@ -112,28 +105,16 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
   }
 
   Future<void> _persistSettings({
-    int? durationDays,
-    int? dailyMinutes,
-    String? hobbyKey,
     bool? autoPlayAudio,
     double? speechRate,
     bool? darkMode,
   }) async {
     await _sessionRepo.saveUserSettings(
-      durationDays: durationDays,
-      dailyMinutes: dailyMinutes,
-      hobbyKey: hobbyKey,
       autoPlayAudio: autoPlayAudio,
       speechRate: speechRate,
       darkMode: darkMode,
     );
 
-    if (durationDays != null) {
-      ref.read(onboardingProvider.notifier).setDays(durationDays);
-    }
-    if (dailyMinutes != null) {
-      ref.read(onboardingProvider.notifier).setDailyMinutes(dailyMinutes);
-    }
     if (speechRate != null) {
       final rateEnum = SpeechPlaybackRate.values.firstWhere(
         (r) => (r.rate - speechRate).abs() < 0.05,
@@ -185,7 +166,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
                   ),
                   const SizedBox(height: 4),
                   const Text(
-                    'إدارة الخطة التعليمية، تفضيلات النطق، وبياناتك المحلية',
+                    'تفضيلات النطق والميكروفون وبياناتك المحلية',
                     style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
                   ),
                   const SizedBox(height: 18),
@@ -249,7 +230,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
                   ),
                   const SizedBox(height: 16),
 
-                  // تخصيص الخطة التعليمية
+                  // الخطة ثابتة: بلا اختيارات للمدة أو الوقت أو الهواية
                   Container(
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
@@ -257,72 +238,15 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: AppColors.border),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    child: const Row(
                       children: [
-                        const Text(
-                          'تخصيص الخطة اليومية',
-                          style: TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
+                        Icon(Icons.schedule_rounded, color: AppColors.primary, size: 20),
+                        SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'الخطة ثابتة: 60 يوماً • 15 دقيقة يومياً • الهدف: المحادثة والتحدث بطلاقة',
+                            style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
                           ),
-                        ),
-                        const SizedBox(height: 14),
-                        _buildDropdownRow<int>(
-                          label: 'مدة الرحلة التعليمية',
-                          value: _selectedDuration,
-                          items: const [
-                            DropdownMenuItem(value: 14, child: Text('14 يوماً (مكثف)')),
-                            DropdownMenuItem(value: 30, child: Text('30 يوماً (شهر)')),
-                            DropdownMenuItem(value: 60, child: Text('60 يوماً (متوازن)')),
-                            DropdownMenuItem(value: 90, child: Text('90 يوماً (شامل)')),
-                          ],
-                          onChanged: (val) {
-                            if (val != null) {
-                              setState(() => _selectedDuration = val);
-                              _persistSettings(durationDays: val);
-                            }
-                          },
-                        ),
-                        const Divider(color: AppColors.border, height: 24),
-                        _buildDropdownRow<int>(
-                          label: 'وقت الدراسة اليومي',
-                          value: _dailyMinutes,
-                          items: const [
-                            DropdownMenuItem(value: 5, child: Text('5 دقائق')),
-                            DropdownMenuItem(value: 10, child: Text('10 دقائق')),
-                            DropdownMenuItem(value: 15, child: Text('15 دقيقة (موصى به)')),
-                            DropdownMenuItem(value: 20, child: Text('20 دقيقة')),
-                            DropdownMenuItem(value: 30, child: Text('30 دقيقة')),
-                            DropdownMenuItem(value: 45, child: Text('45 دقيقة')),
-                            DropdownMenuItem(value: 60, child: Text('60 دقيقة')),
-                          ],
-                          onChanged: (val) {
-                            if (val != null) {
-                              setState(() => _dailyMinutes = val);
-                              _persistSettings(dailyMinutes: val);
-                            }
-                          },
-                        ),
-                        const Divider(color: AppColors.border, height: 24),
-                        _buildDropdownRow<String>(
-                          label: 'الهواية وسياق الدروس',
-                          value: _selectedHobby,
-                          items: const [
-                            DropdownMenuItem(value: 'travel', child: Text('السفر والسياحة')),
-                            DropdownMenuItem(value: 'football', child: Text('كرة القدم والرياضة')),
-                            DropdownMenuItem(value: 'technology', child: Text('التقنية والبرمجة')),
-                            DropdownMenuItem(value: 'cooking', child: Text('الطبخ والمطاعم')),
-                            DropdownMenuItem(value: 'business', child: Text('العمل والأعمال')),
-                            DropdownMenuItem(value: 'fitness', child: Text('اللياقة والصحة')),
-                          ],
-                          onChanged: (val) {
-                            if (val != null) {
-                              setState(() => _selectedHobby = val);
-                              _persistSettings(hobbyKey: val);
-                            }
-                          },
                         ),
                       ],
                     ),
