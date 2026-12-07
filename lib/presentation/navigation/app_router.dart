@@ -54,7 +54,7 @@ class AppRouter {
       }
 
       // 1.5 مستخدم مسجّل لم يُكمل التهيئة: احفظ آخر خطوة وأعده إليها عند فتح التطبيق
-      const onboardingSteps = {'/duration', '/daily-time', '/goal', '/hobbies', '/placement-test'};
+      const onboardingSteps = {'/placement-test'};
       final signedIn = session.status == LocalSessionStatus.localUser ||
           session.status == LocalSessionStatus.guest;
       final placementDone = placementStatus == PlacementStatus.completed ||
@@ -67,7 +67,7 @@ class AppRouter {
         } else if (loc == '/') {
           final step = prefs.getString(stepKey);
           // لا نعيد شاشة الترحيب لمستخدم مسجّل: نكمل من آخر خطوة أو من البداية
-          return (step != null && onboardingSteps.contains(step)) ? step : '/duration';
+          return (step != null && onboardingSteps.contains(step)) ? step : '/placement-test';
         }
       }
 

@@ -69,7 +69,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       ref.read(onboardingProvider.notifier).setDailyMinutes(_selectedMinutes);
 
       if (!mounted) return;
-      context.go('/duration');
+      context.go('/placement-test');
     } on LocalAuthException catch (e) {
       if (!mounted) return;
       setState(() {
@@ -245,102 +245,26 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               ],
 
               const SizedBox(height: 20),
-              const Text(
-                'وقت التعلم اليومي المستهدف',
-                style: TextStyle(color: AppColors.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [10, 15, 20, 30].map((mins) {
-                  final isSelected = _selectedMinutes == mins;
-                  return Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                      child: InkWell(
-                        onTap: () => setState(() => _selectedMinutes = mins),
-                        borderRadius: BorderRadius.circular(14),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          decoration: BoxDecoration(
-                            color: isSelected ? AppColors.primary : AppColors.surface,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: isSelected ? AppColors.primary : AppColors.border,
-                            ),
-                          ),
-                          child: Column(
-                            children: [
-                              Text(
-                                '$mins',
-                                style: TextStyle(
-                                  color: isSelected ? AppColors.background : AppColors.textPrimary,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
-                                ),
-                              ),
-                              Text(
-                                'دقيقة',
-                                style: TextStyle(
-                                  color: isSelected ? AppColors.background : AppColors.textSecondary,
-                                  fontSize: 11,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+              // خطة ثابتة بلا شاشات اختيار: 60 يوماً، 15 دقيقة يومياً، هدف المحادثة
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.schedule_rounded, color: AppColors.primary, size: 18),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'خطة ثابتة: 60 يوماً • 15 دقيقة يومياً • الهدف: المحادثة والتحدث بطلاقة',
+                        style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
                       ),
                     ),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 20),
-              const Text(
-                'مدة الخطة التعليمية',
-                style: TextStyle(color: AppColors.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [14, 30, 60, 90].map((days) {
-                  final isSelected = _selectedDays == days;
-                  return Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                      child: InkWell(
-                        onTap: () => setState(() => _selectedDays = days),
-                        borderRadius: BorderRadius.circular(14),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          decoration: BoxDecoration(
-                            color: isSelected ? AppColors.primary : AppColors.surface,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: isSelected ? AppColors.primary : AppColors.border,
-                            ),
-                          ),
-                          child: Column(
-                            children: [
-                              Text(
-                                '$days',
-                                style: TextStyle(
-                                  color: isSelected ? AppColors.background : AppColors.textPrimary,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
-                                ),
-                              ),
-                              Text(
-                                'يوماً',
-                                style: TextStyle(
-                                  color: isSelected ? AppColors.background : AppColors.textSecondary,
-                                  fontSize: 11,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                }).toList(),
+                  ],
+                ),
               ),
               const SizedBox(height: 28),
               SizedBox(
