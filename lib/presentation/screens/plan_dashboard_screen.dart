@@ -275,6 +275,15 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
                     '/stats',
                   ),
                 ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _quickAction(
+                    context,
+                    Icons.record_voice_over_rounded,
+                    'الصوتيات',
+                    '/phonics',
+                  ),
+                ),
               ],
             ),
 
