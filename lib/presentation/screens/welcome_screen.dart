@@ -77,9 +77,9 @@ class WelcomeScreen extends ConsumerWidget {
                   onPressed: () async {
                     await ref.read(sessionProvider.notifier).startGuest();
                     ref.read(onboardingStepProvider.notifier).state =
-                        OnboardingStep.duration;
+                        OnboardingStep.placementTestIntro;
                     if (!context.mounted) return;
-                    context.go('/duration');
+                    context.go('/placement-test');
                   },
                   child: const Text(
                     'الدخول كضيف (بدء سريع أوفلاين)',

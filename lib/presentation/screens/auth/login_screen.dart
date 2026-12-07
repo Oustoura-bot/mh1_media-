@@ -40,7 +40,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         placementStatus == PlacementStatus.completed) {
       context.go('/home');
     } else {
-      context.go('/duration');
+      context.go('/placement-test');
     }
   }
 

@@ -27,7 +27,8 @@ class OnboardingState {
     this.targetLevel = CefrLevel.b1,
   });
 
-  String get primaryHobby => selectedHobbies.isNotEmpty ? selectedHobbies.first : 'travel';
+  String get primaryHobby =>
+      selectedHobbies.isNotEmpty ? selectedHobbies.first : 'daily_life';
 
   HobbyLessonContent get activeHobbyContent => CurriculumService.getContentForHobby(
         primaryHobby,

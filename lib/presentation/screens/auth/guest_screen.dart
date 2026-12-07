@@ -21,7 +21,7 @@ class _GuestScreenState extends ConsumerState<GuestScreen> {
       await ref.read(sessionProvider.notifier).startGuest();
       ref.read(onboardingProvider.notifier).reset();
       if (!mounted) return;
-      context.go('/duration');
+      context.go('/placement-test');
     } catch (_) {
       if (!mounted) return;
       setState(() => _isLoading = false);
