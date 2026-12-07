@@ -232,7 +232,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
 
                   // الخطة ثابتة: بلا اختيارات للمدة أو الوقت أو الهواية
                   Container(
-                    padding: const EdgeInsets.all(18),
+                    padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: AppColors.surface,
                       borderRadius: BorderRadius.circular(20),
@@ -255,7 +255,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
 
                   // تفضيلات الصوت والمظهر
                   Container(
-                    padding: const EdgeInsets.all(18),
+                    padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: AppColors.surface,
                       borderRadius: BorderRadius.circular(20),
@@ -264,15 +264,8 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'تفضيلات الصوت والعرض',
-                          style: TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
+                        _sectionHeader(Icons.volume_up_rounded, 'تفضيلات الصوت والعرض'),
+                        const SizedBox(height: 12),
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
                           title: const Text(
@@ -290,7 +283,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
                             _persistSettings(autoPlayAudio: val);
                           },
                         ),
-                        const Divider(color: AppColors.border, height: 18),
+                        const Divider(color: AppColors.border, height: 20),
                         _buildDropdownRow<double>(
                           label: 'سرعة النطق الافتراضية',
                           value: _speechRate,
@@ -306,7 +299,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
                             }
                           },
                         ),
-                        const Divider(color: AppColors.border, height: 18),
+                        const Divider(color: AppColors.border, height: 20),
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
                           title: const Text(
@@ -331,7 +324,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
 
                   // إعادة اختبار تحديد المستوى
                   Container(
-                    padding: const EdgeInsets.all(18),
+                    padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: AppColors.surface,
                       borderRadius: BorderRadius.circular(20),
@@ -341,14 +334,17 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
-                              'اختبار تحديد المستوى التكيفي',
-                              style: TextStyle(
-                                color: AppColors.textPrimary,
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
+                            _sectionHeaderIcon(Icons.quiz_rounded),
+                            const SizedBox(width: 10),
+                            const Expanded(
+                              child: Text(
+                                'اختبار تحديد المستوى التكيفي',
+                                style: TextStyle(
+                                  color: AppColors.textPrimary,
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
                             Container(
@@ -364,7 +360,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
                                     : 'متبقي ${_retakeInfo?['daysRemaining'] ?? 30} يوم',
                                 style: const TextStyle(
                                   color: AppColors.primary,
-                                  fontSize: 10,
+                                  fontSize: 10.5,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -401,7 +397,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
 
                   // الاتصال والمزامنة والذكاء الاصطناعي والخصوصية
                   Container(
-                    padding: const EdgeInsets.all(18),
+                    padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: AppColors.surface,
                       borderRadius: BorderRadius.circular(20),
@@ -410,15 +406,8 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Text(
-                          'الذكاء الاصطناعي والمزامنة والخصوصية',
-                          style: TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
+                        _sectionHeader(Icons.sync_rounded, 'الذكاء الاصطناعي والمزامنة والخصوصية'),
+                        const SizedBox(height: 12),
                         const ConnectionStatusBanner(),
                         const SizedBox(height: 8),
                         SwitchListTile(
@@ -439,7 +428,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
                               .read(networkStatusProvider.notifier)
                               .setOnlineAiOptIn(val),
                         ),
-                        const Divider(color: AppColors.border, height: 18),
+                        const Divider(color: AppColors.border, height: 20),
                         Text(
                           _lastSyncedAt != null
                               ? 'آخر مزامنة: ${_lastSyncedAt!.toLocal().toString().substring(0, 16)} • سجلات قيد الانتظار: $_pendingSyncCount • كلمات إضافية مخزنة: $_cachedRemoteCount'
@@ -449,6 +438,12 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
                         ),
                         const SizedBox(height: 10),
                         ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: AppColors.background,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                          ),
                           onPressed: _isSyncingNow ? null : _handleManualSync,
                           icon: _isSyncingNow
                               ? const SizedBox(
@@ -484,7 +479,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
 
                   // إعدادات الصوت والميكروفون والخصوصية
                   Container(
-                    padding: const EdgeInsets.all(18),
+                    padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: AppColors.surface,
                       borderRadius: BorderRadius.circular(20),
@@ -493,15 +488,8 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Text(
-                          'إعدادات الميكروفون وخصوصية الصوت',
-                          style: TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
+                        _sectionHeader(Icons.mic_rounded, 'إعدادات الميكروفون وخصوصية الصوت'),
+                        const SizedBox(height: 12),
                         _buildDropdownRow<String>(
                           label: 'لهجة النطق والاستماع',
                           value: _micSettings.localeId,
@@ -515,7 +503,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
                             }
                           },
                         ),
-                        const Divider(color: AppColors.border, height: 18),
+                        const Divider(color: AppColors.border, height: 20),
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
                           title: const Text(
@@ -569,7 +557,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
                                     ),
                                   );
                                 },
-                                icon: const Icon(Icons.mic_off_rounded, size: 15, color: AppColors.accentAmber),
+                                icon: const Icon(Icons.mic_off_rounded, size: 18, color: AppColors.accentAmber),
                                 label: const Text(
                                   'حذف جلسات الصوت',
                                   style: TextStyle(fontSize: 11, color: AppColors.accentAmber),
@@ -594,7 +582,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
                                     ),
                                   );
                                 },
-                                icon: const Icon(Icons.record_voice_over_rounded, size: 15, color: AppColors.accentAmber),
+                                icon: const Icon(Icons.record_voice_over_rounded, size: 18, color: AppColors.accentAmber),
                                 label: const Text(
                                   'حذف محاولات النطق',
                                   style: TextStyle(fontSize: 11, color: AppColors.accentAmber),
@@ -614,7 +602,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
 
                   // معلومات التطبيق والحساب
                   Container(
-                    padding: const EdgeInsets.all(18),
+                    padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: AppColors.surface,
                       borderRadius: BorderRadius.circular(20),
@@ -623,15 +611,8 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Text(
-                          'الحساب ومعلومات التطبيق',
-                          style: TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
+                        _sectionHeader(Icons.person_outline_rounded, 'الحساب ومعلومات التطبيق'),
+                        const SizedBox(height: 12),
                         const Text(
                           'BeFahm • الإصدار 1.0.0 • يعمل بكامل وظائفه أوفلاين ويدعم المزامنة أونلاين',
                           style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
@@ -677,6 +658,39 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
                 ],
               ),
       ),
+    );
+  }
+
+  /// ترويسة قسم موحدة: أيقونة صغيرة مربعة + عنوان بنفس الحجم في كل الأقسام
+  Widget _sectionHeaderIcon(IconData icon) {
+    return Container(
+      width: 30,
+      height: 30,
+      decoration: BoxDecoration(
+        color: AppColors.primaryTurquoiseGlow,
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: AppColors.borderTurquoise),
+      ),
+      child: Icon(icon, color: AppColors.primary, size: 16),
+    );
+  }
+
+  Widget _sectionHeader(IconData icon, String title) {
+    return Row(
+      children: [
+        _sectionHeaderIcon(icon),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            title,
+            style: const TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 13.5,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+      ],
     );
   }
 
