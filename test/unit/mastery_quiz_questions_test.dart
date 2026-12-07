@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:english_journey_60/data/datasources/local/content/comprehensive_curriculum_data.dart';
+import 'package:befahm/data/datasources/local/content/comprehensive_curriculum_data.dart';
 
 void main() {
   test('every lesson exercise has a question, options and a valid answer index', () {

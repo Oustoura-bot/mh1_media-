@@ -908,7 +908,7 @@ export function AiSpeakingAgentTab() {
           {/* Micro Footer Guide */}
           <div className="flex items-center justify-between text-[11px] text-[#64748b]">
             <span>💡 نصيحة: تحدث بجمل كاملة لتفعيل مصحح القواعد واكتساب كلمات جديدة.</span>
-            <span>English Journey 60 • by mouh ait mbark</span>
+            <span>BeFahm • by mouh ait mbark</span>
           </div>
         </div>
       </div>

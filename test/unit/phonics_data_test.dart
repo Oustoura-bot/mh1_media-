@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:english_journey_60/core/content/phonics_data.dart';
+import 'package:befahm/core/content/phonics_data.dart';
 
 void main() {
   test('44 sounds: 12 vowels, 8 diphthongs, 24 consonants, each with words and a tip', () {

@@ -1,6 +1,6 @@
 /**
  * محرك معالجة اللغة الطبيعية المحلي القائم على القواعد (Rule-Based Offline NLP Engine)
- * English Journey 60 - المرحلة 11
+ * BeFahm - المرحلة 11
  * المطور: mouh ait mbark
  * 
  * مميزات المحرك:

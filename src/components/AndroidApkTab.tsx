@@ -40,7 +40,7 @@ export const AndroidApkTab: React.FC = () => {
     }
   };
 
-  const githubWorkflowCode = `name: Build English Journey 60 Android APK
+  const githubWorkflowCode = `name: Build BeFahm Android APK
 on:
   push:
     branches: [ "main", "master" ]
@@ -91,7 +91,7 @@ jobs:
               <span>مركز بناء وتثبيت الأندرويد • Android APK & PWA Center</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-white">
-              الحصول على تطبيق <span className="text-[#00e5b0]">English Journey 60</span> للأندرويد (.apk)
+              الحصول على تطبيق <span className="text-[#00e5b0]">BeFahm</span> للأندرويد (.apk)
             </h1>
             <p className="text-xs sm:text-sm text-[#94a3b8] max-w-2xl leading-relaxed">
               لقد جهزنا لك كل ما يلزم لتشغيل وتثبيت التطبيق على هاتفك الأندرويد بصيغة <span className="text-white font-bold font-mono">.apk</span> أو تثبيته الفوري بنقرة واحدة كتطبيق أصلي (PWA WebAPK) يعمل بدون إنترنت 100%!

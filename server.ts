@@ -39,7 +39,7 @@ app.post('/api/ai-tutor/chat', async (req, res) => {
       return res.status(400).json({ success: false, error: 'User message is required.' });
     }
 
-    const systemInstruction = `You are "Aero", an inspiring, supportive, and highly capable English Speaking Coach & Conversational Partner in the "English Journey 60" app (created by mouh ait mbark).
+    const systemInstruction = `You are "Aero", an inspiring, supportive, and highly capable English Speaking Coach & Conversational Partner in the "BeFahm" app (created by mouh ait mbark).
 The learner is practicing their spoken English for real life.
 Current topic/scenario: "${scenario}"
 User's primary hobby/interest: "${hobby}"
@@ -225,7 +225,7 @@ Speak naturally, use realistic idioms, and keep the conversation flowing smoothl
 Keep your response to 2 short natural spoken sentences.`;
     }
 
-    const systemInstruction = `You are "Aero", a top-tier, friendly native English Voice Call Coach in the "English Journey 60" app (by mouh ait mbark).
+    const systemInstruction = `You are "Aero", a top-tier, friendly native English Voice Call Coach in the "BeFahm" app (by mouh ait mbark).
 You are currently on a LIVE VOICE CALL with the user.
 
 ${modeInstruction}
@@ -326,7 +326,7 @@ app.post('/api/ai-tutor/level-assessment', async (req, res) => {
       .map((t: any) => `${t.sender.toUpperCase()}: ${t.textEn}`)
       .join('\n');
 
-    const systemInstruction = `You are the Chief CEFR Examiner for "English Journey 60" app (created by mouh ait mbark).
+    const systemInstruction = `You are the Chief CEFR Examiner for "BeFahm" app (created by mouh ait mbark).
 Analyze this oral conversation transcript of a learner during a live phone call test.
 Assess their exact CEFR level according to Council of Europe guidelines (A1, A2, B1, B2, C1).
 

@@ -515,7 +515,7 @@ export function LeitnerEngine() {
           </div>
 
           <div className="text-[11px] text-center text-[#5a6b85] pt-2 border-t border-[#141c2b]">
-            Leitner Engine • English Journey 60 • <strong className="text-[#00e5b0]">by mouh ait mbark</strong>
+            Leitner Engine • BeFahm • <strong className="text-[#00e5b0]">by mouh ait mbark</strong>
           </div>
         </div>
       </div>

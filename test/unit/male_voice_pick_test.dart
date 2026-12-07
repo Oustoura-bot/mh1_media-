@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:english_journey_60/core/services/offline_tts_service.dart';
+import 'package:befahm/core/services/offline_tts_service.dart';
 
 void main() {
   test('picks a known male voice, avoids female ones, null when none', () {

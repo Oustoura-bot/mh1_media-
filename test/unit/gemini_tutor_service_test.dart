@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:english_journey_60/core/services/ai_tutor_service.dart';
-import 'package:english_journey_60/core/services/gemini_tutor_service.dart';
+import 'package:befahm/core/services/ai_tutor_service.dart';
+import 'package:befahm/core/services/gemini_tutor_service.dart';
 
 void main() {
   String geminiBody(Map<String, dynamic> inner) => jsonEncode({

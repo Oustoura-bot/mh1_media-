@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:english_journey_60/presentation/providers/onboarding_provider.dart';
-import 'package:english_journey_60/presentation/providers/tutor_provider.dart';
+import 'package:befahm/presentation/providers/onboarding_provider.dart';
+import 'package:befahm/presentation/providers/tutor_provider.dart';
 
 void main() {
   test('first chosen hobby becomes the primary topic', () {

@@ -541,7 +541,7 @@ Future<void> seedTravelCurriculum(AppDatabase db) async {
 
       {/* Footer Signature */}
       <div className="text-center text-xs text-[#5a6b85] pt-2">
-        <span>تطبيق English Journey 60 • مصمم ومطور بواسطة </span>
+        <span>تطبيق BeFahm • مصمم ومطور بواسطة </span>
         <strong className="text-[#00e5b0]">mouh ait mbark</strong>
       </div>
     </div>

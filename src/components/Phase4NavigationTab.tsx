@@ -13,7 +13,7 @@ import '../screens/goal_selection_screen.dart';
 import '../screens/hobbies_selection_screen.dart';
 import '../screens/main_shell_screen.dart';
 
-/// هيكل التنقل المعرف بـ GoRouter لتطبيق English Journey 60
+/// هيكل التنقل المعرف بـ GoRouter لتطبيق BeFahm
 /// يربط شاشات الإعداد والشاشة الهيكلية مع تبويبات التعلم الخمسة
 class AppRouter {
   static final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();

@@ -14,7 +14,7 @@ export function MobilePreviewModal() {
             <div className="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-tr from-amber-500 to-emerald-500 flex items-center justify-center shadow-xl shadow-amber-500/20">
               <BookOpen className="w-10 h-10 text-slate-950 font-bold" />
             </div>
-            <h2 className="text-2xl font-black text-white">English Journey 60</h2>
+            <h2 className="text-2xl font-black text-white">BeFahm</h2>
             <p className="text-sm text-amber-400 font-semibold">رحلتك المتقنة لتعلم الإنجليزية</p>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-medium">
               <ShieldCheck className="w-3.5 h-3.5" />

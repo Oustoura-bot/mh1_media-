@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:english_journey_60/core/content/word_emoji.dart';
-import 'package:english_journey_60/data/datasources/local/content/comprehensive_curriculum_data.dart';
+import 'package:befahm/core/content/word_emoji.dart';
+import 'package:befahm/data/datasources/local/content/comprehensive_curriculum_data.dart';
 
 void main() {
   test('every curriculum word gets a picture (own emoji or its topic emoji)', () {

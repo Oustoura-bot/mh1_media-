@@ -24,7 +24,7 @@ export function DatabaseSchemaTab() {
   });
 
   const generateFullDdl = () => {
-    return `-- SQLite DDL Schema for English Journey 60 (رحلة الإنجليزية 60)
+    return `-- SQLite DDL Schema for BeFahm (رحلة الإنجليزية 60)
 -- 21 Tables with Foreign Keys, Cascades & High Performance Indexes
 PRAGMA foreign_keys = ON;
 

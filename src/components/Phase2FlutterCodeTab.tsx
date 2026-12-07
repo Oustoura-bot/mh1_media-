@@ -296,7 +296,7 @@ class EnglishJourney60App extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'English Journey 60 - رحلة الإنجليزية 60',
+      title: 'BeFahm - رحلة الإنجليزية 60',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.darkTheme,
       routerConfig: AppRouter.router,

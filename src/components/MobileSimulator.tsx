@@ -281,7 +281,7 @@ export function MobileSimulator() {
               </span>
             </div>
             <h3 className="text-lg sm:text-xl font-black text-white flex items-center gap-2">
-              <span>English Journey 60</span>
+              <span>BeFahm</span>
               <span className="text-xs text-[#00e5b0] font-mono bg-[#141c2b] px-2.5 py-0.5 rounded-lg border border-[#222d42]">
                 by mouh ait mbark
               </span>
@@ -1879,7 +1879,7 @@ export function MobileSimulator() {
       {/* Signature & Note below mobile chassis */}
       <div className="text-center text-xs text-[#5a6b85] space-y-1">
         <div>
-          تطبيق English Journey 60 • مصمم ومطور بالكامل بنمط BeOut الداكن بواسطة{' '}
+          تطبيق BeFahm • مصمم ومطور بالكامل بنمط BeOut الداكن بواسطة{' '}
           <strong className="text-[#00e5b0]">mouh ait mbark</strong>
         </div>
         <div>

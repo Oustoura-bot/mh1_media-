@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:english_journey_60/data/datasources/local/content/comprehensive_curriculum_data.dart';
+import 'package:befahm/data/datasources/local/content/comprehensive_curriculum_data.dart';
 
 void main() {
   test('every animated clip belongs to a real curriculum word', () {

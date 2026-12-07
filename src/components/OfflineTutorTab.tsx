@@ -462,7 +462,7 @@ export function OfflineTutorTab() {
               </button>
             </div>
             <div className="hidden sm:block font-mono text-[10px] text-[#5a6b85]">
-              English Journey 60 • by mouh ait mbark
+              BeFahm • by mouh ait mbark
             </div>
           </div>
         </div>

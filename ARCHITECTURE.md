@@ -1,11 +1,11 @@
-# وثيقة المعمارية وهندسة النظام - mh1_learn
+# وثيقة المعمارية وهندسة النظام - BeFahm
 ## معمارية Offline-First و Online-Ready لتطبيق تعلم اللغة الإنجليزية
 
 ---
 
 ## 1. الفلسفة المعمارية: Clean Architecture, Offline-First & Cloud-Optional
 
-تم تصميم وهندسة تطبيق **mh1_learn** وفق مبادئ **Clean Architecture** ونهج **Offline-First & Local-First** مع دعم اختياري للخدمات السحابية لضمان:
+تم تصميم وهندسة تطبيق **BeFahm** وفق مبادئ **Clean Architecture** ونهج **Offline-First & Local-First** مع دعم اختياري للخدمات السحابية لضمان:
 - تشغيل كافة وظائف التعلم الأساسية بالكامل دون الحاجة إلى إنترنت دون توقف أو تعليق.
 - دعم الحسابات المحلية المشفرة وحساب الضيف مع حماية خصوصية المستخدم.
 - عزل منطق الأعمال والتخزين المحلي عن خدمات الشبكة (`ConnectivityService`, `AiTutorRepository`, `SyncService`, `RemoteContentRepository`) مع تبديل صامت وآمن للمحرك المحلي عند انقطاع الاتصال.
@@ -64,7 +64,7 @@
 ## 3. شجرة الملفات الكاملة للمشروع (Flutter & Dart Directory Tree)
 
 ```text
-english_journey_60/
+befahm/
 ├── pubspec.yaml                             # تعريف حزم Flutter (Riverpod, SQLite sqflite/drift, audioplayers)
 ├── ARCHITECTURE.md                          # التوثيق المعماري الشامل وقرارات التصميم
 ├── metadata.json                            # بيانات التطبيق وصلاحيات البيئة

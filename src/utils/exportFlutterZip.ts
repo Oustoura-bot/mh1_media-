@@ -7,7 +7,7 @@ export async function downloadFlutterProjectZip(): Promise<void> {
   // Root files
   zip.file(
     'pubspec.yaml',
-    `name: english_journey_60
+    `name: befahm
 description: "تطبيق رحلة الإنجليزية 60 - تطبيق جوال تعليمي يعمل دون اتصال بالكامل لتعلم اللغة الإنجليزية"
 publish_to: "none"
 version: 1.0.0+1
@@ -65,7 +65,7 @@ flutter:
 
   zip.file(
     'README.md',
-    `# English Journey 60 - رحلة الإنجليزية 60 (Flutter & Android)
+    `# BeFahm - رحلة الإنجليزية 60 (Flutter & Android)
 
 تطبيق جوال تعليمي تفاعلي لتعلم اللغة الإنجليزية يعمل بنسبة 100% دون الحاجة إلى إنترنت.
 بواسطة: mouh ait mbark
@@ -194,7 +194,7 @@ flutter {
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <application
-        android:label="English Journey 60"
+        android:label="BeFahm"
         android:name="\${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
@@ -271,7 +271,7 @@ flutter {
   const ghFolder = zip.folder('.github')?.folder('workflows');
   ghFolder?.file(
     'build_apk.yml',
-    `name: Build English Journey 60 Android APK
+    `name: Build BeFahm Android APK
 on: [push, workflow_dispatch]
 jobs:
   build:

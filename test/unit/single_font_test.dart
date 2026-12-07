@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:english_journey_60/core/theme/app_theme.dart';
+import 'package:befahm/core/theme/app_theme.dart';
 
 void main() {
   test('one font for Arabic and Latin across the theme', () {

@@ -1,5 +1,5 @@
 /**
- * Automated Validator for English Journey 60 Question Bank
+ * Automated Validator for BeFahm Question Bank
  * Verifies question count, ID uniqueness, balanced correct indices,
  * plausible non-empty distractors, and CEFR/Skill distributions.
  */

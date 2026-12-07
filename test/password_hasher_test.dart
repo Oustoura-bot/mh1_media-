@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:english_journey_60/core/services/password_hasher.dart';
+import 'package:befahm/core/services/password_hasher.dart';
 
 void main() {
   test('hash then verify succeeds, wrong password fails', () {

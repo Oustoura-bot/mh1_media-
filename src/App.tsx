@@ -56,7 +56,7 @@ export default function App() {
               <div className="flex flex-wrap items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#00e5b0] animate-pulse"></span>
                 <span className="text-xs font-black uppercase tracking-wider text-[#00e5b0] bg-[#00e5b0]/15 border border-[#00e5b0]/30 px-3 py-0.5 rounded-full">
-                  English Journey 60 • by mouh ait mbark
+                  BeFahm • by mouh ait mbark
                 </span>
                 <span className="text-[11px] font-bold text-slate-400 bg-[#141f33] px-2.5 py-0.5 rounded-full border border-[#22334f]">
                   Flutter 3.27.1 • Dart 3 • Gemini 3.8 Flash AI Speaking Agent
@@ -210,7 +210,7 @@ export default function App() {
           <div className="space-y-1">
             <h4 className="text-base font-bold text-white flex items-center gap-2">
               <Zap className="w-5 h-5 text-[#00e5b0]" />
-              <span>English Journey 60 • نظام تعليمي ثوري مدعوم بالذكاء الاصطناعي وهوايات المستخدم</span>
+              <span>BeFahm • نظام تعليمي ثوري مدعوم بالذكاء الاصطناعي وهوايات المستخدم</span>
             </h4>
             <p className="text-xs text-[#8b9bb4]">
               تعمل جميع أجزاء التطبيق أوفلاين 100% دون إنترنت، مع إمكانية التبديل إلى وضع Gemini AI Agent لمحادثات صوتية غير محدودة عند الاتصال بالشبكة.
@@ -227,7 +227,7 @@ export default function App() {
       {/* Footer with credit by mouh ait mbark */}
       <footer className="border-t border-[#192337] bg-[#070a12] py-6 text-center text-xs text-[#5a6b85] space-y-1">
         <div className="text-[#00e5b0] font-bold text-sm tracking-wide">
-          English Journey 60 • by mouh ait mbark
+          BeFahm • by mouh ait mbark
         </div>
         <div className="text-slate-400">
           تطبيق جوال تعليمي يعمل دون إنترنت بنسبة 100% • محادثات صوتية ذكية مع Gemini 3.8 Flash • تصميم BeOut الرياضي الفاخر
