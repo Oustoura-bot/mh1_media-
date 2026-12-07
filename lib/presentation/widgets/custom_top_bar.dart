@@ -54,7 +54,7 @@ class CustomTopBar extends StatelessWidget implements PreferredSizeWidget {
                           child: ExcludeSemantics(
                             child: Image.asset(
                               'assets/images/befahm_header_logo.png',
-                              height: 26,
+                              height: 18,
                               fit: BoxFit.contain,
                             ),
                           ),

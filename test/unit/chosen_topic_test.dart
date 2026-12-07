@@ -5,7 +5,7 @@ import 'package:english_journey_60/presentation/providers/tutor_provider.dart';
 void main() {
   test('first chosen hobby becomes the primary topic', () {
     final n = OnboardingNotifier();
-    expect(n.state.primaryHobby, 'travel'); // fallback only when nothing chosen
+    expect(n.state.primaryHobby, 'daily_life'); // general fallback when nothing chosen (no hobby selection anymore)
     n.toggleHobby('technology');
     expect(n.state.primaryHobby, 'technology');
     expect(n.state.activeHobbyContent.hobbyKey != 'travel', true);
