@@ -7,6 +7,7 @@ import '../../data/repositories/user_session_repository.dart';
 import '../../domain/models/progress_models.dart';
 import '../providers/leitner_provider.dart';
 import '../providers/onboarding_provider.dart';
+import '../providers/selected_lesson_provider.dart';
 import '../providers/session_provider.dart';
 import '../widgets/connection_status_banner.dart';
 
@@ -465,7 +466,13 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
                     width: double.infinity,
                     height: 48,
                     child: ElevatedButton.icon(
-                      onPressed: () => context.push('/lesson'),
+                      onPressed: () {
+                        // نمرّر درس اليوم المعروض في البطاقة حتى تفتح شاشة الدرس
+                        // نفس المحتوى بدل وحدة الهواية الافتراضية
+                        ref.read(selectedLessonIdProvider.notifier).state =
+                            dailyBundle.lesson.id;
+                        context.push('/lesson');
+                      },
                       icon: Icon(
                         isTodayDone ? Icons.replay_rounded : Icons.play_arrow_rounded,
                         size: 20,
