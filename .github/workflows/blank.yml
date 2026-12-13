@@ -65,6 +65,35 @@ jobs:
       - name: Run Test Suite
         run: flutter test
 
+  # 1.b) اختبارات عقد الخادم (Node): المزامنة، المحتوى، المساعد
+  server-tests:
+    name: Server contract tests (Node)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout Code Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Type check (server + web)
+        run: npm run lint
+
+      - name: Server contract tests
+        run: npm run test:contract
+
+      - name: Quiz bank validation
+        run: npm run validate-quiz
+
+      - name: Web build
+        run: npm run build
+
   # 2) نسخة معاينة للاختبار فقط: توقيع debug، واسمها واضح حتى لا تُحسب إصداراً
   preview-apk:
     name: Preview APK (debug-signed, testing only)
