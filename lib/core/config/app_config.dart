@@ -10,12 +10,23 @@ class AppConfig {
     defaultValue: '',
   );
 
-  /// مفتاح Gemini يُمرَّر عند البناء فقط (--dart-define=MH1_GEMINI_API_KEY=...). لا يُكتب في الكود أبداً.
-  /// تنبيه: المفتاح داخل APK يمكن استخراجه؛ الأفضل وكيل خادم في الإنتاج.
-  static const String geminiApiKey = String.fromEnvironment(
+  /// هل يُسمح بتضمين مفتاح Gemini داخل التطبيق؟
+  /// يُفعَّل فقط في نسخ المعاينة (preview) المبنية للاختبار عبر
+  /// --dart-define=MH1_ALLOW_DIRECT_AI_KEY=true، ولا يُفعَّل في أي بناء إنتاجي.
+  /// أي مفتاح داخل APK يمكن استخراجه، لذلك المسار المعتمد في الإنتاج هو الوكيل.
+  static const bool allowDirectAiKey = bool.fromEnvironment(
+    'MH1_ALLOW_DIRECT_AI_KEY',
+    defaultValue: false,
+  );
+
+  static const String _directGeminiApiKey = String.fromEnvironment(
     'MH1_GEMINI_API_KEY',
     defaultValue: '',
   );
+
+  /// مفتاح Gemini الفعّال: فارغ دائماً في نسخ الإنتاج حتى لو مُرِّر عند البناء.
+  static String get geminiApiKey =>
+      allowDirectAiKey ? _directGeminiApiKey.trim() : '';
 
   static const String geminiModel = String.fromEnvironment(
     'MH1_GEMINI_MODEL',
