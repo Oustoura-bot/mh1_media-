@@ -54,3 +54,10 @@ flutter build apk --release \
 - يتم الحفاظ على `applicationId` ومفاتيح التخزين المحلية لحماية بيانات المستخدمين وتقدمهم عند التحديث.
 - لا يحتوي الكود المصدري أو ملف الـ APK على أي مفاتيح API أو كلمات سر.
 - لا تُغادر محادثات المتعلم الجهاز إلا إذا فعّل المستخدم وضع المساعد الذكي عبر الإنترنت وأرسل رسالة يدوياً.
+
+## عقد المساعد الذكي (Tutor API)
+- المسار المعتمد للتطبيق: `POST /api/tutor` بحمولة `{ text, scenario, cefrLevel, turnCount, history }`
+  ورد مطابق لحقول `AiTutorResponse` في Flutter (`replyEn`, `replyAr`, `correctedSentence`, `explanationAr`,
+  `mistakeType`, `level`, `suggestions`, `encouragementAr`, `bestPhraseEn`, `bestPhraseAr`).
+- الأخطاء ترجع `success:false` مع رمز HTTP حقيقي (400 / 502 / 503)، بلا نجاح زائف.
+- التفاصيل الكاملة والأمثلة: `ARCHITECTURE.md` (القسم 8)، والاختبارات: `npm run test:contract`.

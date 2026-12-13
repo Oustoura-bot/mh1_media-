@@ -10,6 +10,8 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "validate-quiz": "node scripts/validate_quiz_bank.cjs",
+    "test:contract": "tsx --test test/server/*.test.ts",
+    "test": "npm run test:contract",
     "lint": "tsc --noEmit"
   },
   "dependencies": {

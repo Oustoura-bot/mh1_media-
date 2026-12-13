@@ -210,3 +210,59 @@ befahm/
 - **صفر مفاتيح API في العميل**: لا يحتوي تطبيق الهاتف على أي مفاتيح API مدفوعة أو سرية.
 - **تخزين محلي 100%**: جميع البيانات مخزنة في قاعدة بيانات SQLite المحلية على جهاز المستخدم، وتظل ملكاً له دائماً.
 - **أمان الصوت**: لا يتم تسجيل أو إرسال صوت المستخدم إلى أي خادم خارجي دون موافقة صريحة مسبقة.
+
+## 8. عقد المساعد الذكي بين Flutter والخادم (Tutor JSON Contract)
+
+المرجع التنفيذي: `shared/tutor_contract.ts`، والاختبارات: `test/server/tutor_contract.test.ts` (`npm run test:contract`).
+
+### المسار المعتمد: `POST /api/tutor`
+يُمرَّر رابط الخادم للتطبيق عند البناء عبر `--dart-define=MH1_AI_PROXY_URL=https://<host>/api/tutor`.
+
+الطلب (نفس ما يرسله `OnlineAiTutorService` في التطبيق):
+```json
+{
+  "text": "I go to school yesterday",
+  "scenario": "school",
+  "cefrLevel": "A2",
+  "turnCount": 3,
+  "recentRepliesCount": 2,
+  "history": [{ "sender": "user", "textEn": "Hello teacher" }]
+}
+```
+
+الرد الناجح `200` — الحقول مطابقة تماماً لـ `AiTutorResponse` في `lib/domain/models/ai_tutor_models.dart`:
+```json
+{
+  "success": true,
+  "replyEn": "Almost! You should say: I went to school yesterday. What did you study?",
+  "replyAr": "تقريباً! يجب أن تقول: I went to school yesterday.",
+  "originalSentence": "I go to school yesterday",
+  "correctedSentence": "I went to school yesterday",
+  "explanationAr": "الفعل go في الماضي يصبح went.",
+  "mistakeType": "grammar",
+  "level": "A2",
+  "suggestions": ["I studied English.", "I went by bus."],
+  "encouragementAr": "أحسنت! استمر.",
+  "bestPhraseEn": "went to school",
+  "bestPhraseAr": "ذهبت إلى المدرسة"
+}
+```
+- `correctedSentence` و`explanationAr` يكونان `null` عندما لا يوجد خطأ، و`mistakeType` يساوي `"none"`.
+- `originalSentence` يعود دائماً (يُؤخذ من الطلب إن لم يرجعه النموذج).
+
+### أخطاء العقد (لا نجاح زائف)
+| الحالة | الرمز | الجسم |
+| --- | --- | --- |
+| جسم غير صالح أو نص فارغ أو أطول من 800 حرف | `400` | `{"success":false,"error":"..."}` |
+| مفتاح Gemini غير مضبوط على الخادم | `503` | `{"success":false,"error":"AI service is not configured on the server."}` |
+| رد النموذج غير قابل للتحليل أو بلا محتوى | `502` | `{"success":false,"error":"The AI service returned an unusable response."}` |
+
+### توافق واجهة الويب: `POST /api/ai-tutor/chat`
+يقبل نفس الحمولة (`text`/`cefrLevel`) أو الحمولة القديمة (`userMessage`/`targetLevel`)، ويعيد صيغة الويب
+`{"success":true,"data":{"responseEn":...}}` مع إضافة حقول عقد Flutter في نفس المستوى، حتى يصلح هذا المسار
+كـ proxy للتطبيق أيضاً. الأولوية دائماً لعقد `/api/tutor`.
+
+### الحدود والتحقق
+- حد جسم الطلب: `64kb` (middleware).
+- حد نص المتعلم: 800 حرف، وحد سجل المحادثة: آخر 8 أدوار، وحد الاقتراحات: 5.
+- لا تُسجَّل نصوص المتعلمين ولا المفاتيح في الـ logs.

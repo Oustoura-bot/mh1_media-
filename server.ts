@@ -2,6 +2,12 @@ import express from 'express';
 import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI } from '@google/genai';
 import dotenv from 'dotenv';
+import {
+  buildTutorSystemInstruction,
+  normalizeTutorRequest,
+  parseAiJson,
+  toTutorResponse,
+} from './shared/tutor_contract';
 
 dotenv.config();
 
@@ -34,20 +40,85 @@ const requireAi = () => {
   return ai;
 };
 
+// عقد المساعد الذكي الموحّد (المسار المعتمد لتطبيق Flutter عبر MH1_AI_PROXY_URL)
+// الحقول المرجعة مطابقة تماماً لـ AiTutorResponse في التطبيق.
+app.post('/api/tutor', async (req, res) => {
+  const normalized = normalizeTutorRequest(req.body);
+  if (!normalized.ok) {
+    return res.status(400).json({ success: false, error: normalized.error });
+  }
+  const request = normalized.request;
+
+  try {
+    const ai = requireAi();
+    const contents = [
+      ...request.history.map((turn) => ({ role: turn.role, parts: [{ text: turn.text }] })),
+      { role: 'user', parts: [{ text: request.userMessage }] },
+    ];
+    const config = {
+      systemInstruction: buildTutorSystemInstruction(request),
+      responseMimeType: 'application/json',
+      temperature: 0.7,
+    };
+
+    let response;
+    try {
+      response = await ai.models.generateContent({
+        model: 'gemini-3.8-flash',
+        contents,
+        config,
+      });
+    } catch (e: any) {
+      console.warn('gemini-3.8-flash spike, trying gemini-flash-latest:', e?.message);
+      response = await ai.models.generateContent({
+        model: 'gemini-flash-latest',
+        contents,
+        config,
+      });
+    }
+
+    const tutor = toTutorResponse(parseAiJson(response?.text || ''), {
+      originalSentence: request.userMessage,
+      defaultLevel: request.cefrLevel,
+    });
+    if (!tutor) {
+      return res.status(502).json({
+        success: false,
+        error: 'The AI service returned an unusable response.',
+      });
+    }
+    return res.json({ success: true, ...tutor });
+  } catch (err: any) {
+    const status = (err as { statusCode?: number })?.statusCode ?? 500;
+    console.error('Tutor endpoint error:', err?.message || err);
+    return res.status(status).json({
+      success: false,
+      error: status === 503
+        ? 'AI service is not configured on the server.'
+        : 'Failed to generate a tutor response.',
+    });
+  }
+});
+
 // Gemini AI Speaking & Conversation Partner Endpoint
 app.post('/api/ai-tutor/chat', async (req, res) => {
   try {
-    const {
-      userMessage,
-      history = [],
-      scenario = 'airport',
-      targetLevel = 'B1',
-      hobby = 'football',
-    } = req.body;
-
-    if (!userMessage || typeof userMessage !== 'string') {
-      return res.status(400).json({ success: false, error: 'User message is required.' });
+    // يقبل حمولة التطبيق (text/cefrLevel) أو حمولة الويب القديمة (userMessage/targetLevel)
+    const normalized = normalizeTutorRequest(req.body);
+    if (!normalized.ok) {
+      return res.status(400).json({ success: false, error: normalized.error });
     }
+    const tutorRequest = normalized.request;
+    const { userMessage, scenario, targetLevel, hobby, history } = {
+      userMessage: tutorRequest.userMessage,
+      scenario: tutorRequest.scenario,
+      targetLevel: tutorRequest.cefrLevel,
+      hobby: tutorRequest.hobby,
+      history: tutorRequest.history.map((turn) => ({
+        sender: turn.role === 'user' ? 'user' : 'ai',
+        textEn: turn.text,
+      })),
+    };
 
     const systemInstruction = `You are "Aero", an inspiring, supportive, and highly capable English Speaking Coach & Conversational Partner in the "BeFahm" app (created by mouh ait mbark).
 The learner is practicing their spoken English for real life.
@@ -144,7 +215,12 @@ CRITICAL: Return ONLY a valid JSON object with NO markdown formatting, NO \`\`\`
       };
     }
 
-    res.json({ success: true, data });
+    // نفس الرد متاح بصيغة عقد Flutter (AiTutorResponse) حتى يصلح هذا المسار كـ proxy للتطبيق أيضاً
+    const tutorFields = toTutorResponse(data, {
+      originalSentence: userMessage,
+      defaultLevel: targetLevel,
+    });
+    res.json({ success: true, data, ...(tutorFields ?? {}) });
   } catch (err: any) {
     console.error('Gemini AI Tutor Error:', err);
     res.status((err as { statusCode?: number })?.statusCode ?? 500).json({
