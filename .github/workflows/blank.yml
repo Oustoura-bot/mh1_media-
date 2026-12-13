@@ -106,8 +106,10 @@ jobs:
           if [ -n "$MH1_GEMINI_API_KEY" ]; then
             DART_DEFINES+=("--dart-define=MH1_GEMINI_API_KEY=$MH1_GEMINI_API_KEY")
           fi
-          # نسخة معاينة واحدة تعمل على أي هاتف (بلا تقسيم حسب المعمارية)
-          flutter build apk --release "${DART_DEFINES[@]}"
+          # نسخة معاينة واحدة تعمل على أي هاتف (بلا تقسيم حسب المعمارية).
+          # build-number عالٍ حتى تُثبَّت فوق نسخ التقسيم القديمة (كانت versionCode 1001/2001/4001)،
+          # لأن APK العام بلا تقسيم يأخذ رقم الإصدار الأساسي فقط من pubspec.
+          flutter build apk --release --build-number=9000 "${DART_DEFINES[@]}"
 
       - name: Collect the universal preview APK
         run: |
