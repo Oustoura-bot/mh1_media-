@@ -1,21 +1,55 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { Header } from './components/Header';
-import { ArchitectureTab } from './components/ArchitectureTab';
-import { DatabaseSchemaTab } from './components/DatabaseSchemaTab';
-import { DartModelsTab } from './components/DartModelsTab';
-import { MobileSimulator } from './components/MobileSimulator';
-import { AndroidApkTab } from './components/AndroidApkTab';
-import { PlanningAlgorithmTab } from './components/PlanningAlgorithmTab';
-import { OfflineTutorTab } from './components/OfflineTutorTab';
-import { LeitnerEngine } from './components/LeitnerEngine';
-import { AdaptiveQuizTab } from './components/AdaptiveQuizTab';
-import { DriftDatabaseTab } from './components/DriftDatabaseTab';
-import { ContentPreviewTab } from './components/ContentPreviewTab';
-import { Phase4NavigationTab } from './components/Phase4NavigationTab';
-import { Phase2FlutterCodeTab } from './components/Phase2FlutterCodeTab';
-import { AiSpeakingAgentTab } from './components/AiSpeakingAgentTab';
-import { AiLiveCallTab } from './components/AiLiveCallTab';
-import { ProgressDashboardTab } from './components/ProgressDashboardTab';
+
+/**
+ * كل تبويبات اللوحة تُحمَّل عند الطلب (lazy) بدل تحميلها كلها مع الصفحة الأولى.
+ * هذا يفصل الحزم الثقيلة (MobileSimulator، Recharts، محركات AI) عن الحزمة الأساسية،
+ * فلا يدفعها من لا يفتح تلك التبويبات.
+ */
+const TAB_LOADERS = {
+  progress_dashboard: () =>
+    import('./components/ProgressDashboardTab').then((m) => ({ default: m.ProgressDashboardTab })),
+  ai_live_call: () =>
+    import('./components/AiLiveCallTab').then((m) => ({ default: m.AiLiveCallTab })),
+  ai_speaking_agent: () =>
+    import('./components/AiSpeakingAgentTab').then((m) => ({ default: m.AiSpeakingAgentTab })),
+  simulator: () => import('./components/MobileSimulator').then((m) => ({ default: m.MobileSimulator })),
+  phase2_flutter: () =>
+    import('./components/Phase2FlutterCodeTab').then((m) => ({ default: m.Phase2FlutterCodeTab })),
+  android_apk: () =>
+    import('./components/AndroidApkTab').then((m) => ({ default: m.AndroidApkTab })),
+  architecture: () =>
+    import('./components/ArchitectureTab').then((m) => ({ default: m.ArchitectureTab })),
+  database_schema: () =>
+    import('./components/DatabaseSchemaTab').then((m) => ({ default: m.DatabaseSchemaTab })),
+  dart_models: () => import('./components/DartModelsTab').then((m) => ({ default: m.DartModelsTab })),
+  planning_algo: () =>
+    import('./components/PlanningAlgorithmTab').then((m) => ({ default: m.PlanningAlgorithmTab })),
+  offline_tutor: () =>
+    import('./components/OfflineTutorTab').then((m) => ({ default: m.OfflineTutorTab })),
+  leitner_engine: () => import('./components/LeitnerEngine').then((m) => ({ default: m.LeitnerEngine })),
+  adaptive_quiz: () =>
+    import('./components/AdaptiveQuizTab').then((m) => ({ default: m.AdaptiveQuizTab })),
+  content: () => import('./components/ContentPreviewTab').then((m) => ({ default: m.ContentPreviewTab })),
+  drift_db: () => import('./components/DriftDatabaseTab').then((m) => ({ default: m.DriftDatabaseTab })),
+  phase4_nav: () =>
+    import('./components/Phase4NavigationTab').then((m) => ({ default: m.Phase4NavigationTab })),
+};
+
+type TabKey = keyof typeof TAB_LOADERS;
+
+const TAB_COMPONENTS = Object.fromEntries(
+  Object.entries(TAB_LOADERS).map(([key, loader]) => [key, lazy(loader as () => Promise<{ default: React.ComponentType }>)]),
+) as Record<TabKey, React.LazyExoticComponent<React.ComponentType>>;
+
+function TabFallback() {
+  return (
+    <div className="bg-[#0b101d] border border-[#1f2b42] rounded-3xl p-10 flex flex-col items-center justify-center gap-3 min-h-[240px]">
+      <div className="w-9 h-9 rounded-full border-2 border-[#00e5b0]/30 border-t-[#00e5b0] animate-spin" />
+      <p className="text-xs font-bold text-[#8b9bb4]">جارٍ تحميل هذا التبويب…</p>
+    </div>
+  );
+}
 import {
   CheckCircle2,
   ShieldCheck,
@@ -37,6 +71,8 @@ import {
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<string>('ai_live_call');
+
+  const ActiveTab = TAB_COMPONENTS[activeTab as TabKey] ?? TAB_COMPONENTS.ai_live_call;
 
   return (
     <div className="min-h-screen bg-[#070a12] text-[#f1f5f9] flex flex-col font-['Cairo',sans-serif]">
@@ -187,22 +223,9 @@ export default function App() {
 
         {/* Dynamic Tab Content */}
         <div>
-          {activeTab === 'progress_dashboard' && <ProgressDashboardTab />}
-          {activeTab === 'ai_live_call' && <AiLiveCallTab />}
-          {activeTab === 'ai_speaking_agent' && <AiSpeakingAgentTab />}
-          {activeTab === 'simulator' && <MobileSimulator />}
-          {activeTab === 'phase2_flutter' && <Phase2FlutterCodeTab />}
-          {activeTab === 'android_apk' && <AndroidApkTab />}
-          {activeTab === 'architecture' && <ArchitectureTab />}
-          {activeTab === 'database_schema' && <DatabaseSchemaTab />}
-          {activeTab === 'dart_models' && <DartModelsTab />}
-          {activeTab === 'planning_algo' && <PlanningAlgorithmTab />}
-          {activeTab === 'offline_tutor' && <OfflineTutorTab />}
-          {activeTab === 'leitner_engine' && <LeitnerEngine />}
-          {activeTab === 'adaptive_quiz' && <AdaptiveQuizTab />}
-          {activeTab === 'content' && <ContentPreviewTab />}
-          {activeTab === 'drift_db' && <DriftDatabaseTab />}
-          {activeTab === 'phase4_nav' && <Phase4NavigationTab />}
+          <Suspense fallback={<TabFallback />}>
+            <ActiveTab />
+          </Suspense>
         </div>
 
         {/* Bottom Feature Highlights Bar */}
