@@ -8,7 +8,7 @@ dotenv.config();
 const app = express();
 const PORT = 3000;
 
-app.use(express.json());
+app.use(express.json({ limit: '64kb' }));
 
 // Initialize Google Gemini SDK safely
 const getAi = () => {
@@ -22,6 +22,16 @@ const getAi = () => {
       },
     },
   });
+};
+
+const requireAi = () => {
+  const ai = getAi();
+  if (!ai) {
+    const error = new Error('AI service is not configured on the server.') as Error & { statusCode?: number };
+    error.statusCode = 503;
+    throw error;
+  }
+  return ai;
 };
 
 // Gemini AI Speaking & Conversation Partner Endpoint
@@ -91,7 +101,7 @@ CRITICAL: Return ONLY a valid JSON object with NO markdown formatting, NO \`\`\`
       },
     ];
 
-    const ai = getAi();
+    const ai = requireAi();
     let response;
     if (ai) {
       try {
@@ -137,7 +147,7 @@ CRITICAL: Return ONLY a valid JSON object with NO markdown formatting, NO \`\`\`
     res.json({ success: true, data });
   } catch (err: any) {
     console.error('Gemini AI Tutor Error:', err);
-    res.status(500).json({
+    res.status((err as { statusCode?: number })?.statusCode ?? 500).json({
       success: false,
       error: err?.message || 'Failed to generate response from Gemini AI',
     });
@@ -161,7 +171,7 @@ Return ONLY a valid JSON object:
   ]
 }`;
 
-    const ai = getAi();
+    const ai = requireAi();
     let response;
     if (ai) {
       response = await ai.models.generateContent({
@@ -190,7 +200,7 @@ Return ONLY a valid JSON object:
     res.json({ success: true, data });
   } catch (err: any) {
     console.error('Starter generation error:', err);
-    res.status(500).json({ success: false, error: err?.message });
+    res.status((err as { statusCode?: number })?.statusCode ?? 500).json({ success: false, error: err?.message });
   }
 });
 
@@ -268,7 +278,7 @@ Return STRICTLY a JSON object without markdown formatting:
       },
     ];
 
-    const ai = getAi();
+    const ai = requireAi();
     let response;
     if (ai) {
       try {
@@ -313,7 +323,7 @@ Return STRICTLY a JSON object without markdown formatting:
     res.json({ success: true, data });
   } catch (err: any) {
     console.error('Call turn error:', err);
-    res.status(500).json({ success: false, error: err?.message || 'Error processing call turn' });
+    res.status((err as { statusCode?: number })?.statusCode ?? 500).json({ success: false, error: err?.message || 'Error processing call turn' });
   }
 });
 
@@ -358,7 +368,7 @@ Return STRICTLY a JSON object without markdown formatting:
   "recommendedStudyTrackAr": "الخطة المقترحة للأيام الـ 60 القادمة بناءً على هذا المستوى واهتماماته في ${targetHobby}"
 }`;
 
-    const ai = getAi();
+    const ai = requireAi();
     let response;
     if (ai) {
       try {
@@ -409,7 +419,7 @@ Return STRICTLY a JSON object without markdown formatting:
     res.json({ success: true, data });
   } catch (err: any) {
     console.error('Level assessment error:', err);
-    res.status(500).json({ success: false, error: err?.message });
+    res.status((err as { statusCode?: number })?.statusCode ?? 500).json({ success: false, error: err?.message });
   }
 });
 

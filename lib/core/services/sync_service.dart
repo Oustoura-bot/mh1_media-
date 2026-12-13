@@ -210,14 +210,12 @@ class SyncService {
     }
 
     if (!AppConfig.isValidSecureEndpoint(_syncUrl)) {
-      final now = DateTime.now();
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_keyLastSyncedAt, now.toIso8601String());
       return SyncResult(
-        syncedToCloud: true,
+        // No endpoint means no cloud upload happened; keep the queue pending.
+        syncedToCloud: false,
         pendingCount: pending.length,
-        lastSyncedAt: now,
-        messageAr: 'جميع بياناتك محفوظة ومحدّثة محلياً على جهازك بأمان.',
+        lastSyncedAt: lastSynced,
+        messageAr: 'المزامنة السحابية غير مفعّلة — تقدمك محفوظ محلياً (${pending.length} سجل بانتظار المزامنة).',
       );
     }
 
