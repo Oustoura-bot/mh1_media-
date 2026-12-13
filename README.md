@@ -83,3 +83,12 @@ flutter build apk --release \
   `mistakeType`, `level`, `suggestions`, `encouragementAr`, `bestPhraseEn`, `bestPhraseAr`).
 - الأخطاء ترجع `success:false` مع رمز HTTP حقيقي (400 / 502 / 503)، بلا نجاح زائف.
 - التفاصيل الكاملة والأمثلة: `ARCHITECTURE.md` (القسم 8)، والاختبارات: `npm run test:contract`.
+
+## خادم المزامنة والمحتوى (محلي، بلا نشر)
+- `POST /api/device/register` يعيد رمز جهاز يُحفظ على الهاتف؛ الخادم يحفظ بصمته فقط.
+- `POST /api/sync` يزامن التقدم بهوية الجهاز (`Authorization: Bearer <deviceToken>`) ويحل التعارضات
+  دون حذف أي تقدم؛ الحقول التراكمية لا تنقص أبداً.
+- `GET /api/content` يعيد حزم الدروس (مطابقة لـ `RemoteLessonModel`)، و`POST /api/content` ينشرها
+  ويتطلب `CONTENT_ADMIN_TOKEN`.
+- التخزين دائم في `./data` (SQLite عبر `node:sqlite`، وبديل JSON تلقائي). لا يوجد أي نشر سحابي.
+- التفاصيل الكاملة: `ARCHITECTURE.md` القسم 9. الاختبارات: `npm run test:contract`.

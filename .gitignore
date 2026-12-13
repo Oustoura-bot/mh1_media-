@@ -25,3 +25,10 @@ android/app/build/
 *.jks
 *.keystore
 output_apks/
+
+# Local server storage (sync + content database)
+data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+befahm-store.json

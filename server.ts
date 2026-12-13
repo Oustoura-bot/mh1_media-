@@ -8,6 +8,11 @@ import {
   parseAiJson,
   toTutorResponse,
 } from './shared/tutor_contract';
+import { openStorage } from './server/storage';
+import { createDeviceRouter } from './server/routes_device';
+import { createSyncRouter } from './server/routes_sync';
+import { createContentRouter } from './server/routes_content';
+import { createHealthRouter } from './server/routes_health';
 
 dotenv.config();
 
@@ -15,6 +20,15 @@ const app = express();
 const PORT = 3000;
 
 app.use(express.json({ limit: '64kb' }));
+
+// التخزين الدائم للمزامنة والمحتوى: SQLite عبر node:sqlite، وبديل ملف JSON عند عدم توفره.
+// البيانات تُخزَّن محلياً في مجلد BEFAHM_DATA_DIR (افتراضياً ./data)؛ لا نشر ولا خدمة خارجية.
+const storage = await openStorage();
+
+app.use(createDeviceRouter(storage));
+app.use(createSyncRouter(storage));
+app.use(createContentRouter(storage));
+app.use(createHealthRouter(storage));
 
 // Initialize Google Gemini SDK safely
 const getAi = () => {
@@ -513,6 +527,13 @@ if (process.env.NODE_ENV === 'production') {
   app.use(vite.middlewares);
 }
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Server listening on http://0.0.0.0:${PORT}`);
+const server = app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Server listening on http://0.0.0.0:${PORT} (storage: ${storage.kind})`);
 });
+
+const shutdown = () => {
+  storage.close();
+  server.close(() => process.exit(0));
+};
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);

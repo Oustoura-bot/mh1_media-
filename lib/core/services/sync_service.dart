@@ -8,8 +8,9 @@ import 'connectivity_service.dart';
 typedef SyncPostFn = Future<({int statusCode, String body})> Function(
   Uri uri,
   Map<String, dynamic> payload,
-  Duration timeout,
-);
+  Duration timeout, {
+  Map<String, String>? headers,
+});
 
 /// سجل تغيير محلي مؤقت للمزامنة وفق نهج Local-First
 class SyncRecord {
@@ -62,12 +63,15 @@ class SyncResult {
   final int pendingCount;
   final DateTime? lastSyncedAt;
   final String messageAr;
+  /// عدد السجلات التي كانت أحدث على الخادم (تبقى محفوظة ولا تُحذف محلياً)
+  final int conflictCount;
 
   const SyncResult({
     required this.syncedToCloud,
     required this.pendingCount,
     this.lastSyncedAt,
     required this.messageAr,
+    this.conflictCount = 0,
   });
 }
 
@@ -77,29 +81,37 @@ class SyncResult {
 class SyncService {
   static const String _keyPendingQueue = 'ej60_sync_pending_queue';
   static const String _keyLastSyncedAt = 'ej60_sync_last_synced_at';
+  static const String _keyDeviceId = 'ej60_sync_device_id';
+  static const String _keyDeviceToken = 'ej60_sync_device_token';
+  static const String _keyServerRecords = 'ej60_sync_server_records';
 
   final ConnectivityService _connectivityService;
   final String _syncUrl;
   final SyncPostFn _syncPost;
+  final SyncPostFn _deviceRegister;
 
   SyncService({
     ConnectivityService? connectivityService,
     String? syncUrl,
     SyncPostFn? syncPost,
+    SyncPostFn? deviceRegister,
   })  : _connectivityService = connectivityService ?? ConnectivityService(),
         _syncUrl = (syncUrl ?? AppConfig.syncEndpointUrl).trim(),
-        _syncPost = syncPost ?? _defaultSyncPost;
+        _syncPost = syncPost ?? _defaultSyncPost,
+        _deviceRegister = deviceRegister ?? _defaultSyncPost;
 
   static Future<({int statusCode, String body})> _defaultSyncPost(
     Uri uri,
     Map<String, dynamic> payload,
-    Duration timeout,
-  ) async {
+    Duration timeout, {
+    Map<String, String>? headers,
+  }) async {
     final client = HttpClient()..connectionTimeout = timeout;
     try {
       final request = await client.postUrl(uri).timeout(timeout);
       request.headers
           .set(HttpHeaders.contentTypeHeader, 'application/json; charset=utf-8');
+      headers?.forEach((name, value) => request.headers.set(name, value));
       request.add(utf8.encode(jsonEncode(payload)));
       final response = await request.close().timeout(timeout);
       final body = await response.transform(utf8.decoder).join().timeout(timeout);
@@ -193,6 +205,65 @@ class SyncService {
     return raw != null ? DateTime.tryParse(raw) : null;
   }
 
+  /// يفك ترميز رد الخادم ويعيده فقط إذا كان نجاحاً حقيقياً (success == true).
+  static Map<String, dynamic>? _decodeSyncResponse(String body) {
+    try {
+      final decoded = jsonDecode(body);
+      if (decoded is! Map<String, dynamic>) return null;
+      if (decoded['success'] != true) return null;
+      return decoded;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// عنوان تسجيل الجهاز مشتق من عنوان المزامنة نفسه (نفس الخادم، بلا أي query).
+  String? _deviceRegisterUrl() {
+    final base = Uri.tryParse(_syncUrl);
+    if (base == null || !base.hasScheme || base.host.isEmpty) return null;
+    return Uri(
+      scheme: base.scheme,
+      userInfo: base.userInfo.isEmpty ? null : base.userInfo,
+      host: base.host,
+      port: base.hasPort ? base.port : null,
+      path: '/api/device/register',
+    ).toString();
+  }
+
+  /// رمز الجهاز: يُطلب مرة واحدة ويُخزَّن محلياً، ويُستعمل كهوية للمزامنة.
+  Future<({String deviceId, String token})?> _ensureDeviceCredentials() async {
+    final prefs = await SharedPreferences.getInstance();
+    final existingId = prefs.getString(_keyDeviceId) ?? '';
+    final existingToken = prefs.getString(_keyDeviceToken) ?? '';
+    if (existingId.isNotEmpty && existingToken.isNotEmpty) {
+      return (deviceId: existingId, token: existingToken);
+    }
+
+    final registerUrl = _deviceRegisterUrl();
+    if (registerUrl == null) return null;
+
+    try {
+      final res = await _deviceRegister(
+        Uri.parse(registerUrl),
+        const <String, dynamic>{},
+        AppConfig.networkTimeout,
+      ).timeout(AppConfig.networkTimeout);
+      if (res.statusCode < 200 || res.statusCode >= 300) return null;
+
+      final decoded = jsonDecode(res.body);
+      if (decoded is! Map<String, dynamic> || decoded['success'] != true) return null;
+      final deviceId = decoded['deviceId']?.toString() ?? '';
+      final deviceToken = decoded['deviceToken']?.toString() ?? '';
+      if (deviceId.isEmpty || deviceToken.isEmpty) return null;
+
+      await prefs.setString(_keyDeviceId, deviceId);
+      await prefs.setString(_keyDeviceToken, deviceToken);
+      return (deviceId: deviceId, token: deviceToken);
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// مزامنة يدوية أو خلفية آمنة: تحفظ التقدم محلياً دائماً ولا تحذف بيانات المستخدم عند الفشل
   Future<SyncResult> syncNow() async {
     final pending = await getPendingRecords();
@@ -220,6 +291,17 @@ class SyncService {
     }
 
     try {
+      final credentials = await _ensureDeviceCredentials();
+      if (credentials == null) {
+        return SyncResult(
+          syncedToCloud: false,
+          pendingCount: pending.length,
+          lastSyncedAt: lastSynced,
+          messageAr:
+              'تعذر تسجيل هذا الجهاز في خادم المزامنة، وتقدمك محفوظ محلياً بالكامل.',
+        );
+      }
+
       final res = await _syncPost(
         Uri.parse(_syncUrl),
         {
@@ -227,6 +309,7 @@ class SyncService {
           'clientTime': DateTime.now().toIso8601String(),
         },
         AppConfig.networkTimeout,
+        headers: {'Authorization': 'Bearer ${credentials.token}'},
       ).timeout(AppConfig.networkTimeout);
 
       if (res.statusCode < 200 || res.statusCode >= 300) {
@@ -239,8 +322,36 @@ class SyncService {
         );
       }
 
+      // لا نمسح الطابور إلا بعد تأكيد نجاح حقيقي من الخادم (success: true)
+      final decoded = _decodeSyncResponse(res.body);
+      if (decoded == null) {
+        return SyncResult(
+          syncedToCloud: false,
+          pendingCount: pending.length,
+          lastSyncedAt: lastSynced,
+          messageAr:
+              'لم يتأكد نجاح المزامنة من الخادم، وبقيت جميع بياناتك محفوظة محلياً.',
+        );
+      }
+
       final now = DateTime.now();
       final prefs = await SharedPreferences.getInstance();
+      final serverRecords = decoded['records'];
+
+      if (serverRecords is List && serverRecords.isNotEmpty) {
+        // الخادم يملك نسخاً أحدث: نحفظها للمراجعة ولا نحذف الطابور المحلي
+        await prefs.setString(_keyServerRecords, jsonEncode(serverRecords));
+        await prefs.setString(_keyLastSyncedAt, now.toIso8601String());
+        return SyncResult(
+          syncedToCloud: true,
+          pendingCount: pending.length,
+          lastSyncedAt: now,
+          conflictCount: serverRecords.length,
+          messageAr:
+              'تمت المزامنة، و${serverRecords.length} سجل أحدث على الخادم. تقدمك المحلي محفوظ كما هو.',
+        );
+      }
+
       await prefs.setString(_keyPendingQueue, jsonEncode([]));
       await prefs.setString(_keyLastSyncedAt, now.toIso8601String());
 

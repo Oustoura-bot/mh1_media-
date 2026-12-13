@@ -314,7 +314,18 @@ void main() {
           ({required timeout}) async => true,
         ),
         syncUrl: 'https://example.com/api/sync',
-        syncPost: (uri, payload, timeout) async => (statusCode: 200, body: '{"ok":true}'),
+        deviceRegister: (uri, payload, timeout, {headers}) async => (
+          statusCode: 201,
+          body: jsonEncode({
+            'success': true,
+            'deviceId': 'dev-1',
+            'deviceToken': 'token-0123456789abcdef',
+          }),
+        ),
+        syncPost: (uri, payload, timeout, {headers}) async => (
+          statusCode: 200,
+          body: jsonEncode({'success': true, 'applied': 1, 'records': <dynamic>[], 'conflicts': <dynamic>[]}),
+        ),
       );
       final onlineResult = await onlineSync.syncNow();
       expect(onlineResult.syncedToCloud, isTrue);
