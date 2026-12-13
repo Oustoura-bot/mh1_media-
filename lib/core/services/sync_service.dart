@@ -217,11 +217,17 @@ class SyncService {
     }
   }
 
-  /// عنوان تسجيل الجهاز مشتق من عنوان المزامنة نفسه (نفس الخادم).
+  /// عنوان تسجيل الجهاز مشتق من عنوان المزامنة نفسه (نفس الخادم، بلا أي query).
   String? _deviceRegisterUrl() {
-    final uri = Uri.tryParse(_syncUrl);
-    if (uri == null || !uri.hasScheme || uri.host.isEmpty) return null;
-    return uri.replace(path: '/api/device/register', query: '').toString();
+    final base = Uri.tryParse(_syncUrl);
+    if (base == null || !base.hasScheme || base.host.isEmpty) return null;
+    return Uri(
+      scheme: base.scheme,
+      userInfo: base.userInfo.isEmpty ? null : base.userInfo,
+      host: base.host,
+      port: base.hasPort ? base.port : null,
+      path: '/api/device/register',
+    ).toString();
   }
 
   /// رمز الجهاز: يُطلب مرة واحدة ويُخزَّن محلياً، ويُستعمل كهوية للمزامنة.

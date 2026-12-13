@@ -25,6 +25,7 @@ void main() {
 
   test('registers a device once and sends its token on every sync', () async {
     var registerCalls = 0;
+    String? registerUrl;
     final authHeaders = <String?>[];
 
     final service = SyncService(
@@ -32,7 +33,7 @@ void main() {
       syncUrl: 'https://example.com/api/sync',
       deviceRegister: (uri, payload, timeout, {headers}) async {
         registerCalls += 1;
-        expect(uri.toString(), 'https://example.com/api/device/register');
+        registerUrl = uri.toString();
         return (
           statusCode: 201,
           body: jsonEncode({
@@ -53,7 +54,8 @@ void main() {
 
     await service.enqueueMutation(sampleRecord());
     final first = await service.syncNow();
-    expect(first.syncedToCloud, isTrue);
+    expect(registerUrl, 'https://example.com/api/device/register');
+    expect(first.syncedToCloud, isTrue, reason: first.messageAr);
     expect(first.pendingCount, 0);
     expect(authHeaders.single, 'Bearer token-0123456789abcdef');
 
