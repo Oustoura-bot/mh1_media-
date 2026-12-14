@@ -127,7 +127,7 @@ jobs:
       - name: Generate Drift & Model Code
         run: dart run build_runner build --delete-conflicting-outputs
 
-      - name: Build preview APK (debug signing, no production signing secrets)
+      - name: Build universal preview APK (debug signing, all ABIs in one file)
         env:
           MH1_GEMINI_API_KEY: ${{ secrets.MH1_GEMINI_API_KEY }}
         run: |
@@ -135,17 +135,19 @@ jobs:
           if [ -n "$MH1_GEMINI_API_KEY" ]; then
             DART_DEFINES+=("--dart-define=MH1_GEMINI_API_KEY=$MH1_GEMINI_API_KEY")
           fi
-          flutter build apk --release --split-per-abi "${DART_DEFINES[@]}"
+          # نسخة معاينة واحدة تعمل على أي هاتف (بلا تقسيم حسب المعمارية).
+          # build-number عالٍ حتى تُثبَّت فوق نسخ التقسيم القديمة (كانت versionCode 1001/2001/4001)،
+          # لأن APK العام بلا تقسيم يأخذ رقم الإصدار الأساسي فقط من pubspec.
+          flutter build apk --release --build-number=9000 "${DART_DEFINES[@]}"
 
-      - name: Collect preview APKs
+      - name: Collect the universal preview APK
         run: |
           mkdir -p output_apks
-          for apk in build/app/outputs/flutter-apk/app-*-release.apk; do
-            if [ -f "$apk" ]; then
-              base=$(basename "$apk")
-              cp "$apk" "output_apks/befahm-preview-${base#app-}"
-            fi
-          done
+          if [ ! -f build/app/outputs/flutter-apk/app-release.apk ]; then
+            echo "::error::The universal preview APK was not produced."
+            exit 1
+          fi
+          cp build/app/outputs/flutter-apk/app-release.apk output_apks/befahm-preview-universal-release.apk
           ls -la output_apks/
 
       - name: Upload preview APK
