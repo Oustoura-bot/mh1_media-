@@ -305,6 +305,7 @@ POST /api/device/register   (بلا مصادقة، محدود بـ20 طلباً/
   "success": true,
   "serverTime": "2026-12-13T10:00:06.000Z",
   "applied": 1,
+  "duplicates": 0,
   "conflicts": [],
   "records": [],
   "storedRecords": 1
@@ -316,7 +317,13 @@ POST /api/device/register   (بلا مصادقة، محدود بـ20 طلباً/
 | لا يوجد سجل على الخادم | إدراج (`applied`) |
 | نسخة العميل أكبر | تحديث مع دمج الحقول التراكمية |
 | نسخة الخادم أكبر | يفوز الخادم، ويُعاد السجل في `records` و`conflicts` (`server-newer`) |
-| نفس النسخة | الأحدث `updatedAt` يفوز، وإلا يفوز الخادم (`server-newer-or-equal`) |
+| نفس النسخة ونفس `updatedAt` | إعادة إرسال: تُقبل كـ`duplicates` بلا تعارض وبلا تغيير |
+| نفس النسخة و`updatedAt` أحدث من الخادم | يُحدَّث السجل وترتفع النسخة |
+| نفس النسخة و`updatedAt` أقدم من الخادم | يفوز الخادم (`server-newer-or-equal`) |
+
+إعادة الإرسال ليست تعارضاً: إلا ضاع رد الخادم بعد ما قبل السجل، العميل كيعاود يبعثو بنفس النسخة ونفس
+`updatedAt`، والخادم كيرجع `success: true` مع `duplicates: 1`، والعميل كيمسح السجل من الطابور.
+الطابور كيتفرّغ دائماً إلا من السجلات اللي رجّعها الخادم كتعارض.
 
 الحقول التراكمية (`xpPoints`, `completedDaysCount`, `wordsMasteredCount`, `totalStudyMinutes`, `streakDays`)
 تأخذ **الأكبر** دائماً ولا تنقص أبداً. الحذف غير مدعوم: السجل يُعلَّم داخل `payload`.

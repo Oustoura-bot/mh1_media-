@@ -338,22 +338,40 @@ class SyncService {
       final prefs = await SharedPreferences.getInstance();
       final serverRecords = decoded['records'];
 
-      if (serverRecords is List && serverRecords.isNotEmpty) {
-        // الخادم يملك نسخاً أحدث: نحفظها للمراجعة ولا نحذف الطابور المحلي
+      // الخادم أكّد كل السجلات إلا اللي رجّعها كتعارض (نسخته أحدث أو مساوية).
+      // نمسح من الطابور كل اللي تأكد — وإلا بقى كيعاود يبعثو للأبد ويشوف تعارض دائم —
+      // ونخلي غير اللي عند الخادم نسخة أحدث منه، محفوظة للمراجعة.
+      final conflictedKeys = <String>{};
+      if (serverRecords is List) {
+        for (final entry in serverRecords) {
+          if (entry is Map && entry['id'] is String && entry['entityType'] is String) {
+            conflictedKeys.add('${entry['entityType']}:${entry['id']}');
+          }
+        }
+      }
+      final remaining = pending
+          .where((r) => conflictedKeys.contains('${r.entityType}:${r.id}'))
+          .toList();
+
+      await prefs.setString(
+        _keyPendingQueue,
+        jsonEncode(remaining.map((r) => r.toMap()).toList()),
+      );
+      await prefs.setString(_keyLastSyncedAt, now.toIso8601String());
+
+      if (remaining.isNotEmpty) {
         await prefs.setString(_keyServerRecords, jsonEncode(serverRecords));
-        await prefs.setString(_keyLastSyncedAt, now.toIso8601String());
         return SyncResult(
           syncedToCloud: true,
-          pendingCount: pending.length,
+          pendingCount: remaining.length,
           lastSyncedAt: now,
-          conflictCount: serverRecords.length,
+          conflictCount: remaining.length,
           messageAr:
-              'تمت المزامنة، و${serverRecords.length} سجل أحدث على الخادم. تقدمك المحلي محفوظ كما هو.',
+              'تمت المزامنة، و${remaining.length} سجل أحدث على الخادم. تقدمك المحلي محفوظ كما هو.',
         );
       }
 
-      await prefs.setString(_keyPendingQueue, jsonEncode([]));
-      await prefs.setString(_keyLastSyncedAt, now.toIso8601String());
+      await prefs.remove(_keyServerRecords);
 
       return SyncResult(
         syncedToCloud: true,

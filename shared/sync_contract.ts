@@ -145,6 +145,8 @@ export function mergePayload(
 
 export type ReconcileOutcome =
   | { action: 'insert' | 'update'; record: StoredSyncRecord }
+  /** نفس النسخة ونفس التوقيت: إعادة إرسال، الخادم عنده السجل أصلاً. ليست تعارضاً. */
+  | { action: 'duplicate'; record: StoredSyncRecord }
   | {
       action: 'conflict';
       record: StoredSyncRecord;
@@ -191,6 +193,11 @@ export function reconcileRecord(
   if (incoming.version === existing.version) {
     const incomingTime = Date.parse(incoming.updatedAt);
     const existingTime = Date.parse(existing.updatedAt);
+    // إعادة إرسال نفس السجل (نفس النسخة ونفس updatedAt) بعد رد ضاع في الطريق:
+    // نعتبرها مقبولة مسبقاً، وإلا بقي العميل يعيدها للأبد ويراها تعارضاً دائماً.
+    if (incomingTime === existingTime) {
+      return { action: 'duplicate', record: existing };
+    }
     if (incomingTime > existingTime) {
       return {
         action: 'update',
