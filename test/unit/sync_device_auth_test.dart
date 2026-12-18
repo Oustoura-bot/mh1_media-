@@ -132,6 +132,65 @@ void main() {
         reason: 'local queue is preserved until the conflict is reviewed');
   });
 
+  test('drains the queue once the server accepts the records', () async {
+    var syncCall = 0;
+
+    final service = SyncService(
+      connectivityService: online(),
+      syncUrl: 'https://example.com/api/sync',
+      deviceRegister: (uri, payload, timeout, {headers}) async => (
+        statusCode: 201,
+        body: jsonEncode({
+          'success': true,
+          'deviceId': 'dev-1',
+          'deviceToken': 'token-0123456789abcdef',
+        }),
+      ),
+      syncPost: (uri, payload, timeout, {headers}) async {
+        syncCall += 1;
+        if (syncCall == 1) {
+          // الخادم عندو نسخة أحدث: كيرجعها وكيطلب من العميل يحتفظ بيها.
+          return (
+            statusCode: 200,
+            body: jsonEncode({
+              'success': true,
+              'applied': 0,
+              'conflicts': [
+                {'id': 'progress-1', 'entityType': 'progress', 'reason': 'server-newer'},
+              ],
+              'records': [
+                {
+                  'id': 'progress-1',
+                  'entityType': 'progress',
+                  'version': 9,
+                  'updatedAt': '2026-12-13T11:00:00.000Z',
+                  'payload': {'xpPoints': 900, 'completedDaysCount': 20},
+                },
+              ],
+            }),
+          );
+        }
+        // المرة الثانية: الخادم قبل السجل، ما كاين حتى تعارض.
+        return (
+          statusCode: 200,
+          body: jsonEncode({'success': true, 'applied': 1, 'records': <dynamic>[]}),
+        );
+      },
+    );
+
+    await service.enqueueMutation(sampleRecord());
+    final conflicted = await service.syncNow();
+    expect(conflicted.conflictCount, 1);
+    expect(await service.getPendingRecords(), hasLength(1));
+
+    final drained = await service.syncNow();
+    expect(drained.syncedToCloud, isTrue);
+    expect(drained.pendingCount, 0);
+    expect(drained.conflictCount, 0);
+    expect(await service.getPendingRecords(), isEmpty,
+        reason: 'the acknowledged record is not retried forever');
+  });
+
   test('fails safely when the device cannot be registered', () async {
     final service = SyncService(
       connectivityService: online(),

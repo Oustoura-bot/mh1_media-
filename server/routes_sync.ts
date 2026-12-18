@@ -40,12 +40,18 @@ export function createSyncRouter(storage: Storage, options: { now?: () => Date }
 
     const serverTime = now().toISOString();
     let applied = 0;
+    let duplicates = 0;
     const conflicts: Array<{ id: string; entityType: string; reason: string; serverRecord: unknown }> = [];
     const serverRecords: unknown[] = [];
 
     for (const incoming of validated.records) {
       const existing = storage.getRecord(device.id, incoming.entityType, incoming.id);
       const outcome = reconcileRecord(existing, incoming);
+      if (outcome.action === 'duplicate') {
+        // إعادة إرسال سجل موجود بنفس النسخة والتوقيت: تأكيد بلا تغيير وبلا تعارض.
+        duplicates += 1;
+        continue;
+      }
       if (outcome.action === 'conflict') {
         conflicts.push({
           id: outcome.record.id,
@@ -66,6 +72,7 @@ export function createSyncRouter(storage: Storage, options: { now?: () => Date }
       success: true,
       serverTime,
       applied,
+      duplicates,
       conflicts,
       records: serverRecords,
       storedRecords: storage.countRecords(device.id),

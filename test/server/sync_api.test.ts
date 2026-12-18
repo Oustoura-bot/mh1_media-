@@ -93,6 +93,27 @@ for (const driver of ['sqlite', 'json'] as const) {
     });
   });
 
+  test(`[${driver}] treats a retried record as accepted, not as a conflict`, async () => {
+    await withServer(driver, async ({ base }) => {
+      const device = await postJson(`${base}/api/device/register`, {});
+      const auth = { Authorization: `Bearer ${device.json.deviceToken}` };
+      const record = makeRecord({ version: 2, payload: { xpPoints: 30, completedDaysCount: 2 } });
+
+      const first = await postJson(`${base}/api/sync`, { records: [record] }, auth);
+      assert.equal(first.json.applied, 1);
+
+      // نفس السجل بالضبط: رد الخادم الأول ضاع قبل ما يوصل للعميل، فكيعاود يبعثو.
+      const retry = await postJson(`${base}/api/sync`, { records: [record] }, auth);
+      assert.equal(retry.status, 200);
+      assert.equal(retry.json.success, true);
+      assert.equal(retry.json.applied, 0);
+      assert.equal(retry.json.duplicates, 1);
+      assert.deepEqual(retry.json.conflicts, []);
+      assert.deepEqual(retry.json.records, []);
+      assert.equal(retry.json.storedRecords, 1);
+    });
+  });
+
   test(`[${driver}] never lowers cumulative progress when accepting a newer version`, async () => {
     await withServer(driver, async ({ base }) => {
       const device = await postJson(`${base}/api/device/register`, {});
