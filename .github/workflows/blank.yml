@@ -146,9 +146,20 @@ jobs:
             -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US"
 
+      - name: Show the preview signing key in use
+        run: |
+          echo "ANDROID_PREFS_ROOT=${ANDROID_PREFS_ROOT:-<unset>} ANDROID_SDK_HOME=${ANDROID_SDK_HOME:-<unset>} HOME=$HOME"
+          ls -l "$HOME/.android/debug.keystore"
+          sha256sum "$HOME/.android/debug.keystore"
+          keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android \
+            | grep -E "Alias name|SHA256:"
+
       - name: Build universal preview APK (debug signing, all ABIs in one file)
         env:
           MH1_GEMINI_API_KEY: ${{ secrets.MH1_GEMINI_API_KEY }}
+          # AGP كيقلب على debug keystore فـ$ANDROID_PREFS_ROOT/.android (ولا $ANDROID_SDK_HOME).
+          # بلا هاد السطر كان كل runner كيولّد مفتاح جديد فبلاصة أخرى، والـcache ما كانش كيتستعمل.
+          ANDROID_PREFS_ROOT: ${{ env.HOME }}
         run: |
           DART_DEFINES=(--dart-define=MH1_ALLOW_DIRECT_AI_KEY=true)
           if [ -n "$MH1_GEMINI_API_KEY" ]; then
