@@ -127,6 +127,33 @@ jobs:
       - name: Generate Drift & Model Code
         run: dart run build_runner build --delete-conflicting-outputs
 
+      # مفتاح توقيع واحد لنسخ المعاينة: بلا هادشي كل build كياخد debug key جديد،
+      # فالتطبيق اللي منصّب كيرفض التحديث (توقيع مختلف) وخاص المستخدم يحيدو ويعاود.
+      - name: Restore the preview signing key
+        id: previewkey
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: befahm-preview-debug-keystore-v1
+
+      - name: Create the preview signing key when it is missing
+        if: steps.previewkey.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "$HOME/.android"
+          keytool -genkeypair \
+            -keystore "$HOME/.android/debug.keystore" \
+            -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: Show the preview signing key in use
+        run: |
+          echo "ANDROID_PREFS_ROOT=${ANDROID_PREFS_ROOT:-<unset>} ANDROID_SDK_HOME=${ANDROID_SDK_HOME:-<unset>} HOME=$HOME"
+          ls -l "$HOME/.android/debug.keystore"
+          sha256sum "$HOME/.android/debug.keystore"
+          keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android \
+            | grep -E "Alias name|SHA256:"
+
       - name: Build universal preview APK (debug signing, all ABIs in one file)
         env:
           MH1_GEMINI_API_KEY: ${{ secrets.MH1_GEMINI_API_KEY }}
@@ -137,18 +164,58 @@ jobs:
           fi
           # نسخة معاينة واحدة تعمل على أي هاتف (بلا تقسيم حسب المعمارية).
           # build-number عالٍ حتى تُثبَّت فوق نسخ التقسيم القديمة (كانت versionCode 1001/2001/4001)،
-          # لأن APK العام بلا تقسيم يأخذ رقم الإصدار الأساسي فقط من pubspec.
-          flutter build apk --release --build-number=9000 "${DART_DEFINES[@]}"
+          # ويتزايد مع كل build حتى تكون كل نسخة أحدث من اللي قبلها.
+          flutter build apk --release --build-number=$((9000 + GITHUB_RUN_NUMBER)) "${DART_DEFINES[@]}"
+
+      # Gradle كيوقّع بـdebug key ديالو هو، وماشي بالملف اللي كنحفظو فـ$HOME/.android.
+      # هنا كنوقّعو الـAPK بأنفسنا بالمفتاح المحفوظ، حتى كل نسخ المعاينة يكون عندها نفس التوقيع.
+      - name: Sign the preview APK with the cached key
+        run: |
+          APKSIGNER="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)"
+          ZIPALIGN="$(ls "$ANDROID_HOME"/build-tools/*/zipalign | tail -1)"
+          KS="$HOME/.android/debug.keystore"
+          mkdir -p signed
+          rm -f signed/*.apk
+          cp build/app/outputs/flutter-apk/app-release.apk signed/unsigned.apk
+          zip -q -d signed/unsigned.apk "META-INF/*.SF" "META-INF/*.RSA" "META-INF/*.MF" || true
+          "$ZIPALIGN" -f 4 signed/unsigned.apk signed/aligned.apk
+          "$APKSIGNER" sign --ks "$KS" --ks-pass pass:android --key-pass pass:android \
+            --ks-key-alias androiddebugkey --v4-signing-enabled false \
+            --out signed/befahm-preview-universal-release.apk signed/aligned.apk
+          rm -f signed/unsigned.apk signed/aligned.apk
+          "$ZIPALIGN" -c -p 4 signed/befahm-preview-universal-release.apk
+          "$APKSIGNER" verify --print-certs signed/befahm-preview-universal-release.apk
+          ls -l signed/
+
+      - name: Keep the preview signing key for the next build
+        if: steps.previewkey.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: befahm-preview-debug-keystore-v1
 
       - name: Collect the universal preview APK
         run: |
           mkdir -p output_apks
-          if [ ! -f build/app/outputs/flutter-apk/app-release.apk ]; then
-            echo "::error::The universal preview APK was not produced."
+          if [ ! -f signed/befahm-preview-universal-release.apk ]; then
+            echo "::error::The signed universal preview APK was not produced."
             exit 1
           fi
-          cp build/app/outputs/flutter-apk/app-release.apk output_apks/befahm-preview-universal-release.apk
+          cp signed/befahm-preview-universal-release.apk output_apks/befahm-preview-universal-release.apk
           ls -la output_apks/
+          # بصمة الشهادة ورقم الإصدار: كايبانو فالصفحة ديال الـrun باش نعرفو إلا تبدل المفتاح
+          APKSIGNER="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)"
+          CERT="$("$APKSIGNER" verify --print-certs output_apks/befahm-preview-universal-release.apk | grep -m1 'SHA-256 digest')"
+          AAPT="$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | tail -1)"
+          VERSION="$("$AAPT" dump badging output_apks/befahm-preview-universal-release.apk | head -1)"
+          {
+            echo "### Preview APK"
+            echo ""
+            echo '```'
+            echo "$VERSION"
+            echo "$CERT"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload preview APK
         uses: actions/upload-artifact@v4
