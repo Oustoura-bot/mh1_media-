@@ -21,6 +21,8 @@ abstract class SpeechRecognizerAdapter {
     required Duration listenFor,
     required Duration pauseFor,
     required void Function(String words, bool isFinal) onResult,
+    /// عند الطلب: ابدأ مباشرة بالتعرف على الجهاز (بلا إنترنت) بدل التعرف السحابي.
+    bool preferOnDevice = false,
   });
 
   Future<void> stop();
@@ -38,7 +40,8 @@ class SpeechToTextPluginAdapter implements SpeechRecognizerAdapter {
   Duration? _lastListenFor;
   Duration? _lastPauseFor;
   void Function(String words, bool isFinal)? _lastOnResult;
-  bool _triedOnDevice = false;
+  bool _triedFallback = false;
+  bool _currentOnDevice = false;
 
   static bool _isNetworkLikeError(String code) {
     final lower = code.toLowerCase();
@@ -57,15 +60,20 @@ class SpeechToTextPluginAdapter implements SpeechRecognizerAdapter {
     try {
       final available = await _speech.initialize(
         onError: (SpeechRecognitionError error) {
-          // لا إنترنت: أعد المحاولة مرة واحدة بالتعرف على الجهاز (أوفلاين)
-          if (_isNetworkLikeError(error.errorMsg) &&
-              !_triedOnDevice &&
-              _lastOnResult != null) {
-            _triedOnDevice = true;
-            _startListen(onDevice: true).catchError((_) {
-              onError?.call(_mapErrorToAr(error.errorMsg));
-            });
-            return;
+          // محاولة واحدة بالوضع الآخر قبل إعلان الفشل:
+          // - التعرف السحابي فشل بسبب الشبكة ← جرّب التعرف على الجهاز.
+          // - التعرف على الجهاز غير متوفر/فشل ← جرّب السحابي.
+          if (!_triedFallback && _lastOnResult != null) {
+            final shouldRetryOnDevice = !_currentOnDevice &&
+                _isNetworkLikeError(error.errorMsg);
+            final shouldRetryOnNetwork = _currentOnDevice;
+            if (shouldRetryOnDevice || shouldRetryOnNetwork) {
+              _triedFallback = true;
+              _startListen(onDevice: shouldRetryOnDevice).catchError((_) {
+                onError?.call(_mapErrorToAr(error.errorMsg));
+              });
+              return;
+            }
           }
           onError?.call(_mapErrorToAr(error.errorMsg));
         },
@@ -86,17 +94,19 @@ class SpeechToTextPluginAdapter implements SpeechRecognizerAdapter {
     required Duration listenFor,
     required Duration pauseFor,
     required void Function(String words, bool isFinal) onResult,
+    bool preferOnDevice = false,
   }) async {
     _lastLocale = localeId;
     _lastListenFor = listenFor;
     _lastPauseFor = pauseFor;
     _lastOnResult = onResult;
-    _triedOnDevice = false;
-    await _startListen(onDevice: false);
+    _triedFallback = false;
+    await _startListen(onDevice: preferOnDevice);
   }
 
   Future<void> _startListen({required bool onDevice}) {
     final onResult = _lastOnResult!;
+    _currentOnDevice = onDevice;
     return _speech.listen(
       localeId: _lastLocale!,
       listenFor: _lastListenFor,
@@ -105,8 +115,8 @@ class SpeechToTextPluginAdapter implements SpeechRecognizerAdapter {
         partialResults: true,
         cancelOnError: false,
         listenMode: ListenMode.confirmation,
-        // أولاً التعرف العادي (يستخدم حزمة الجهاز تلقائياً عند توفرها)،
-        // وعند انقطاع الشبكة نعيد المحاولة بالتعرف على الجهاز بلا إنترنت.
+        // عند توفر الإنترنت: التعرف العادي (والذي يستخدم حزمة الجهاز إن وجدت).
+        // بلا إنترنت: نبدأ مباشرة بالتعرف على الجهاز، وإلا فشل التعرف كلياً.
         onDevice: onDevice,
       ),
       onResult: (SpeechRecognitionResult result) {
@@ -132,12 +142,24 @@ class SpeechToTextPluginAdapter implements SpeechRecognizerAdapter {
     if (lower.contains('permission')) {
       return 'صلاحية الميكروفون غير مفعلة على هذا الجهاز.';
     }
+    if (lower.contains('language_unavailable') ||
+        lower.contains('language_not_supported') ||
+        lower.contains('on_device')) {
+      return SpeechRecognitionService.offlinePackMissingMessageAr;
+    }
     return 'تعذر التعرف على الصوت مؤقتاً، يمكنك المحاولة مجدداً أو استخدام الكتابة.';
   }
 }
 
 /// خدمة تحويل كلام المتعلم الإنجليزي إلى نص نظيف (en_US أو en_GB)
 class SpeechRecognitionService {
+  /// رسالة صريحة ملي ما تكونش حزمة التعرف الصوتي المحلي منصبة فالهاتف.
+  static const String offlinePackMissingMessageAr =
+      'ما كاينش حزمة تعرف صوتي محلية (Offline speech) لهذه اللغة فالهاتف. '
+      'زيدها من: الإعدادات ← الإدارة العامة ← اللغة والإدخال ← التعرف الصوتي على الجهاز، '
+      'ولا من إعدادات Google ← الصوت ← التنزيل بلا إنترنت. '
+      'التدريب مازال شغال: غادي تحصل على تقييم تقريبي بلا إنترنت.';
+
   static const String unavailableMessageAr =
       'التعرف الصوتي غير متاح على هذا الجهاز حاليًا. يمكنك استخدام الكتابة أو تفعيل خدمات التعرف الصوتي.';
 
@@ -198,6 +220,8 @@ class SpeechRecognitionService {
     String localeId = 'en_US',
     Duration listenFor = const Duration(seconds: 30),
     Duration pauseFor = const Duration(seconds: 4),
+    /// بلا إنترنت: نطلب من المحرك التعرف على الجهاز مباشرة.
+    bool preferOnDevice = false,
     required PartialTranscriptCallback onPartialResult,
     required FinalTranscriptCallback onFinalResult,
     required SpeechErrorCallback onError,
@@ -256,6 +280,7 @@ class SpeechRecognitionService {
         localeId: normalizedLocale,
         listenFor: listenFor,
         pauseFor: pauseFor,
+        preferOnDevice: preferOnDevice,
         onResult: (words, isFinal) {
           final cleaned = sanitizeTranscript(words);
           if (cleaned.isNotEmpty) {

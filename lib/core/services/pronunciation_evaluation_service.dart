@@ -91,6 +91,62 @@ class PronunciationEvaluationService {
     );
   }
 
+  /// تقييم تقريبي بلا إنترنت: ما كاينش محرك تعرف صوتي محلي، فكنقيسو مدة النطق
+  /// ونقارنوها بالمدة المتوقعة للجملة. هادشي ما كيقولش واش الحروف صحيحة،
+  /// ولذلك كيتكتب صراحة «تقييم تقريبي بلا إنترنت» وماشي «تعذر التعرف».
+  static const String offlineDisclaimerAr =
+      'تقييم تقريبي بلا إنترنت: لم يتوفر محرك تعرف صوتي محلي، فالتقييم مبني على مدة نطقك فقط وليس على دقة الحروف.';
+
+  /// متوسط سرعة نطق معقول للمتعلم: حوالي 0.42 ثانية للكلمة.
+  static const double _secondsPerWord = 0.42;
+
+  static PronunciationFeedback evaluateOfflineAttempt({
+    required String targetSentence,
+    required Duration attemptDuration,
+    String focusPhoneme = '',
+    String cefrLevel = 'A1',
+  }) {
+    final targetWords = _tokenize(targetSentence);
+    final expectedSeconds =
+        (targetWords.length * _secondsPerWord).clamp(1.2, 30.0);
+    final spokenSeconds = attemptDuration.inMilliseconds / 1000.0;
+    final ratio = (1.0 -
+            ((spokenSeconds - expectedSeconds).abs() / expectedSeconds))
+        .clamp(0.0, 1.0);
+
+    final String ratingAr;
+    if (spokenSeconds < 0.7) {
+      ratingAr =
+          'لم نسمع نطقاً كافياً. اضغط «ابدأ التحدث» وانطق الجملة كاملة بصوت واضح.';
+    } else if (spokenSeconds < expectedSeconds * 0.6) {
+      ratingAr =
+          'نطقت أسرع من اللازم (${spokenSeconds.toStringAsFixed(1)} ثانية مقابل حوالي ${expectedSeconds.toStringAsFixed(1)} ثانية). انطق كل كلمة بوضوح وخذ وقتك.';
+    } else if (spokenSeconds > expectedSeconds * 1.8) {
+      ratingAr =
+          'نطقت أبطأ بكثير من اللازم (${spokenSeconds.toStringAsFixed(1)} ثانية مقابل حوالي ${expectedSeconds.toStringAsFixed(1)} ثانية). جرّب إيقاعاً طبيعياً متصلاً.';
+    } else {
+      ratingAr =
+          'إيقاع النطق قريب من الطبيعي (${spokenSeconds.toStringAsFixed(1)} ثانية مقابل حوالي ${expectedSeconds.toStringAsFixed(1)} ثانية). أعد المحاولة مع الاستماع للنموذج وقارن بنفسك.';
+    }
+
+    return PronunciationFeedback(
+      id: 'pron_offline_${DateTime.now().millisecondsSinceEpoch}',
+      targetSentence: targetSentence.trim(),
+      spokenTranscript: '',
+      missingWords: const [],
+      extraWords: const [],
+      matchedWordsCount: 0,
+      totalTargetWords: targetWords.length,
+      honestRatingAr: ratingAr,
+      phonemeTipAr: _phonemeGuidanceAr(focusPhoneme, cefrLevel),
+      disclaimerAr: offlineDisclaimerAr,
+      approximateRatio: ratio,
+      focusPhoneme: focusPhoneme,
+      isOfflineApproximation: true,
+      createdAt: DateTime.now(),
+    );
+  }
+
   static List<String> _tokenize(String input) {
     return input
         .toLowerCase()

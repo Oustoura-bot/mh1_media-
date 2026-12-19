@@ -42,6 +42,7 @@ class _FakeMicPermissionAdapter implements MicPermissionAdapter {
 class _FakeSttAdapter implements SpeechRecognizerAdapter {
   bool shouldInitialize;
   bool listening = false;
+  bool lastPreferOnDevice = false;
   void Function(String, bool)? _onResult;
   SpeechErrorCallback? _onError;
   SpeechStatusCallback? _onStatus;
@@ -67,8 +68,10 @@ class _FakeSttAdapter implements SpeechRecognizerAdapter {
     required Duration listenFor,
     required Duration pauseFor,
     required void Function(String words, bool isFinal) onResult,
+    bool preferOnDevice = false,
   }) async {
     listening = true;
+    lastPreferOnDevice = preferOnDevice;
     _onResult = onResult;
   }
 

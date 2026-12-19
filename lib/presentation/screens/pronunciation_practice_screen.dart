@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/services/connectivity_service.dart';
 import '../../core/services/microphone_permission_service.dart';
 import '../../core/services/pronunciation_evaluation_service.dart';
 import '../../core/services/speech_recognition_service.dart';
@@ -47,6 +48,7 @@ class _PronunciationPracticeScreenState
   final MicrophonePermissionService _permissionService =
       MicrophonePermissionService();
   final SpeechRecognitionService _sttService = SpeechRecognitionService();
+  final ConnectivityService _connectivityService = ConnectivityService();
   final TextToSpeechService _ttsService = TextToSpeechService();
   final TextEditingController _manualController = TextEditingController();
 
@@ -61,6 +63,7 @@ class _PronunciationPracticeScreenState
   String? _statusMessageAr;
   bool _permissionDenied = false;
   PronunciationFeedback? _lastFeedback;
+  DateTime? _attemptStartedAt;
 
   static const List<String> _phonemeFilters = [
     'all',
@@ -206,15 +209,23 @@ class _PronunciationPracticeScreenState
       return;
     }
 
+    // بلا إنترنت: نطلب التعرف على الجهاز مباشرة بدل التعرف السحابي.
+    final online = await _connectivityService.hasInternetConnection();
+    if (!mounted) return;
+
     setState(() {
       _permissionDenied = false;
       _isListening = true;
       _liveTranscript = '';
-      _statusMessageAr = 'أنا أستمع لنطقك... انطق الجملة بوضوح.';
+      _attemptStartedAt = DateTime.now();
+      _statusMessageAr = online
+          ? 'أنا أستمع لنطقك... انطق الجملة بوضوح.'
+          : 'أنا أستمع لنطقك بلا إنترنت... انطق الجملة كاملة بوضوح.';
     });
 
     final ok = await _sttService.startListening(
       localeId: _localeId.replaceAll('-', '_'),
+      preferOnDevice: !online,
       onPartialResult: (partial) {
         if (mounted) setState(() => _liveTranscript = partial);
       },
@@ -223,13 +234,19 @@ class _PronunciationPracticeScreenState
         setState(() => _isListening = false);
         await _evaluateAndSave(prompt, finalText);
       },
-      onError: (err) {
+      onError: (err) async {
         if (!mounted) return;
         setState(() {
           _isListening = false;
           _showManualFallback = true;
           _statusMessageAr = err;
         });
+        // ما كنوقّفوش التدريب: بلا محرك تعرف محلي كنعطي تقييماً تقريبياً
+        // مبني على مدة النطق، ومكتوب صراحة أنه بلا إنترنت.
+        // إلا كان المشكل فالميكروفون، التقييم التقريبي ما عندو معنى.
+        if (!_isMicrophoneIssue(err)) {
+          await _evaluateOfflineAttempt(prompt);
+        }
       },
     );
 
@@ -237,9 +254,50 @@ class _PronunciationPracticeScreenState
       setState(() {
         _isListening = false;
         _showManualFallback = true;
-        _statusMessageAr = SpeechRecognitionService.unavailableMessageAr;
+        // بلا إنترنت: السبب الغالب هو ما كاينش حزمة تعرف محلية منصبة،
+        // فنقولوها صراحة مع الخطوات بدل رسالة عامة.
+        _statusMessageAr = online
+            ? SpeechRecognitionService.unavailableMessageAr
+            : SpeechRecognitionService.offlinePackMissingMessageAr;
       });
+      if (!_isMicrophoneIssue(
+          SpeechRecognitionService.unavailableMessageAr)) {
+        await _evaluateOfflineAttempt(prompt);
+      }
     }
+  }
+
+  static bool _isMicrophoneIssue(String messageAr) {
+    return messageAr.contains('صلاحية') || messageAr.contains('الميكروفون');
+  }
+
+  /// تقييم تقريبي بلا إنترنت عندما يتعذر التعرف الصوتي: كيقيس مدة النطق
+  /// وكيعطي نتيجة واضحة بدل رسالة «تعذر التعرف» اللي كانت كتوقف التدريب.
+  Future<void> _evaluateOfflineAttempt(_PronunciationPromptItem prompt) async {
+    final startedAt = _attemptStartedAt;
+    if (startedAt == null) return;
+    final elapsed = DateTime.now().difference(startedAt);
+    if (elapsed < const Duration(milliseconds: 700)) return;
+
+    final cefr = ref.read(sessionProvider).profile?.currentCefrLevel.code ?? 'A1';
+    final feedback = PronunciationEvaluationService.evaluateOfflineAttempt(
+      targetSentence: prompt.sentenceEn,
+      attemptDuration: elapsed,
+      cefrLevel: cefr,
+      focusPhoneme: prompt.phonemeKey,
+    );
+
+    final userId = ref.read(sessionProvider).profile?.userId ?? 'user_guest_01';
+    await ref.read(voiceTutorRepositoryProvider).savePronunciationAttempt(
+          userId: userId,
+          feedback: feedback,
+        );
+
+    if (!mounted) return;
+    setState(() {
+      _lastFeedback = feedback;
+      _statusMessageAr = 'تقييم تقريبي بلا إنترنت — التدريب ما توقفش.';
+    });
   }
 
   Future<void> _evaluateAndSave(
@@ -775,7 +833,81 @@ class _PronunciationPracticeScreenState
     );
   }
 
+  /// نتيجة بلا إنترنت: ما كاينش نص مكتشف، فكنعرضو المدة والإيقاع بوضوح
+  /// مع تنبيه أن التقييم تقريبي وماشي تصحيح حروف.
+  Widget _buildOfflineFeedbackCard(PronunciationFeedback fb) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.primaryTurquoiseGlow),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.wifi_off_rounded,
+                  color: AppColors.primary, size: 18),
+              const SizedBox(width: 8),
+              const Text(
+                'تقييم تقريبي بلا إنترنت',
+                style: TextStyle(
+                  color: AppColors.primary,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                '${(fb.approximateRatio * 100).round()}%',
+                style: const TextStyle(
+                  color: AppColors.primary,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                  fontFamily: AppTheme.fontFamilyEn,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            fb.honestRatingAr,
+            style: const TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            fb.phonemeTipAr,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 11.5,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            fb.disclaimerAr,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 11,
+              height: 1.4,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildFeedbackCard(PronunciationFeedback fb) {
+    if (fb.isOfflineApproximation) {
+      return _buildOfflineFeedbackCard(fb);
+    }
     final targetWords = fb.targetSentence
         .split(RegExp(r'\s+'))
         .where((w) => w.isNotEmpty)
