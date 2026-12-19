@@ -5,7 +5,12 @@
 /// (اللي فيها "You") كيف ما هي. بلا سيرفر وبلا شبكة: تبديل نصي محلي.
 class DialoguePersonalizer {
   /// السمية اللي كتستعمل إلا ما كانش للمستخدم اسم.
-  static const String fallbackName = 'Omar';
+  /// ماشي سمية شخص آخر: "Learner" بالإنجليزية و"المتعلم" بالعربية.
+  static const String fallbackNameEn = 'Learner';
+  static const String fallbackNameAr = 'المتعلم';
+
+  /// متوافق مع الاستعمال القديم (اختبارات وباقي الكود).
+  static const String fallbackName = fallbackNameEn;
 
   /// سميات المتعلم فالمحتوى. غير هادو كيتبدلو؛ الأدوار (Coach، Waiter…)
   /// ما كيتمسوش.
@@ -15,7 +20,10 @@ class DialoguePersonalizer {
   static const Map<String, String> _arabicPersona = {'Omar': 'عمر'};
 
   /// السمية العامة اللي كتستعمل ملي ما كاينش اسم حقيقي.
-  static const String _genericName = 'المتعلم';
+  static const String _genericName = fallbackNameAr;
+
+  static bool _isArabic(String value) =>
+      RegExp(r'[\u0600-\u06FF]').hasMatch(value);
 
   /// كترجع نسخة جديدة من السطور بسمية المتعلم مبدلة.
   ///
@@ -35,12 +43,7 @@ class DialoguePersonalizer {
     }
 
     final trimmed = (displayName ?? '').trim();
-    final name = (trimmed.isEmpty || trimmed == _genericName)
-        ? fallbackName
-        : trimmed;
-    if (name == persona) {
-      return lines;
-    }
+    final hasName = trimmed.isNotEmpty && trimmed != _genericName;
 
     final personaAr = _arabicPersona[persona];
 
@@ -48,14 +51,20 @@ class DialoguePersonalizer {
       final personalized = <String, String>{};
       line.forEach((key, value) {
         if (key == 'speaker') {
-          personalized[key] = value.trim() == persona ? name : value;
-        } else {
-          var text = value.replaceAll(persona, name);
-          if (personaAr != null) {
-            text = text.replaceAll(personaAr, name);
+          if (value.trim() != persona) {
+            personalized[key] = value;
+          } else {
+            personalized[key] = hasName ? trimmed : fallbackNameEn;
           }
-          personalized[key] = text;
+          return;
         }
+        final replacement =
+            hasName ? trimmed : (_isArabic(value) ? fallbackNameAr : fallbackNameEn);
+        var text = value.replaceAll(persona, replacement);
+        if (personaAr != null) {
+          text = text.replaceAll(personaAr, replacement);
+        }
+        personalized[key] = text;
       });
       return personalized;
     }).toList();

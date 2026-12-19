@@ -33,11 +33,14 @@ void main() {
     expect(lines.first['en'], 'Hello! My name is Sara.');
   });
 
-  test('with no name the fallback character stays', () {
+  test('with no name the learner is called Learner, never another person', () {
     final lines =
         DialoguePersonalizer.personalize(omarDialogue(), displayName: '  ');
-    expect(lines.first['speaker'], DialoguePersonalizer.fallbackName);
-    expect(lines.first['en'], 'Hello! My name is Omar.');
+    expect(lines.first['speaker'], DialoguePersonalizer.fallbackNameEn);
+    expect(lines.first['en'], 'Hello! My name is Learner.');
+    expect(lines.first['en'], isNot(contains('Omar')));
+    expect(lines.first['ar'], contains(DialoguePersonalizer.fallbackNameAr));
+    expect(lines.first['ar'], isNot(contains('عمر')));
   });
 
   test('the generic profile label is not used as a name', () {
