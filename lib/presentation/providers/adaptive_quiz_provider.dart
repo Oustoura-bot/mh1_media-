@@ -337,7 +337,7 @@ class AdaptiveQuizNotifier extends StateNotifier<AdaptiveQuizSessionState> {
         id: 'q_voc_03',
         skillType: SkillType.vocabulary,
         cefrLevel: CefrLevel.a1,
-        questionTextEn: "At the hotel reception: 'I have a ________ under the name of Omar for two nights.'",
+        questionTextEn: "At the hotel reception: 'I have a ________ under my name for two nights.'",
         optionsEn: ["reservation", "prescription", "device", "penalty"],
         correctOptionIndex: 0,
         explanationAr: "في الفندق، نستخدم كلمة reservation (حجز مسبق).",

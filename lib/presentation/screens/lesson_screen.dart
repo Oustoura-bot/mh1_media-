@@ -52,9 +52,15 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
         }
       }
     }
-    final hobbyContent = selectedLesson != null
-        ? CurriculumService.contentFromLesson(selectedLesson)
-        : onboarding.activeHobbyContent;
+    // سمية المتعلم فالمحتوى (الحوار، المفردات، العبارات) كتجي من الحساب
+    // المسجل؛ إلا ما كانش كتعرض "المتعلم" وماشي سمية شخص آخر.
+    final displayName = ref.watch(sessionProvider).profile?.displayName;
+    final hobbyContent = DialoguePersonalizer.personalizeLesson(
+      selectedLesson != null
+          ? CurriculumService.contentFromLesson(selectedLesson)
+          : onboarding.activeHobbyContent,
+      displayName: displayName,
+    );
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -489,12 +495,8 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
   }
 
   Widget _buildDialogueTab(HobbyLessonContent content) {
-    // سمية المتعلم فالحوار كتجي من الپروفايل اللي سجل بيه المستخدم.
-    final displayName = ref.watch(sessionProvider).profile?.displayName;
-    final dialogLines = DialoguePersonalizer.personalize(
-      content.dialogueLines,
-      displayName: displayName,
-    );
+    // الحوار وصل هنا بسمية المتعلم مبدلة من personalizeLesson فـbuild.
+    final dialogLines = content.dialogueLines;
 
     return ListView(
       padding: const EdgeInsets.all(16),
