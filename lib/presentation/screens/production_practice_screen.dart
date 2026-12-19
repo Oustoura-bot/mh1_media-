@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/services/lesson_lookup.dart';
 
 import '../../core/services/production_exercise_service.dart';
 import '../../core/theme/app_theme.dart';
@@ -39,7 +40,7 @@ class _ProductionPracticeScreenState
     super.initState();
     final id = ref.read(selectedLessonIdProvider);
     final lesson = (id != null
-            ? ComprehensiveCurriculumData.getLessonById(id)
+            ? LessonLookup.findById(id)
             : null) ??
         ComprehensiveCurriculumData.allLessons.first;
     _lessonId = lesson.id;

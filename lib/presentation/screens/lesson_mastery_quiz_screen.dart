@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/services/lesson_exercise_builder.dart';
+import '../../core/services/lesson_lookup.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/services/study_reminder_coordinator.dart';
 import '../../data/repositories/user_session_repository.dart';
@@ -42,7 +43,8 @@ class _LessonMasteryQuizScreenState extends ConsumerState<LessonMasteryQuizScree
   List<Map<String, dynamic>> _buildSessionQuestions() {
     final id = ref.read(selectedLessonIdProvider);
     if (id != null) {
-      final lesson = ComprehensiveCurriculumData.getLessonById(id);
+      // LessonLookup كيبحث بالـid بالضبط (دروس الخطة + دروس تدريب زايد).
+      final lesson = LessonLookup.findById(id);
       if (lesson != null) {
         // سمية المتعلم فتمارين الحوار كتجي من الحساب المسجل.
         final selected = LessonExerciseBuilder.selectForAttempt(
