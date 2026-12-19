@@ -190,6 +190,10 @@ class PronunciationFeedback {
   final String focusPhoneme;
   final DateTime createdAt;
 
+  /// تقييم تقريبي بلا إنترنت: لم يتوفر محرك تعرف صوتي، فالتقييم مبني على مدة النطق
+  /// وليس على مقارنة الكلمات. الواجهة كتعرضو بلون ولافتة مختلفين.
+  final bool isOfflineApproximation;
+
   const PronunciationFeedback({
     required this.id,
     required this.targetSentence,
@@ -203,6 +207,7 @@ class PronunciationFeedback {
     required this.disclaimerAr,
     required this.approximateRatio,
     this.focusPhoneme = '',
+    this.isOfflineApproximation = false,
     required this.createdAt,
   });
 
@@ -220,6 +225,7 @@ class PronunciationFeedback {
       'disclaimerAr': disclaimerAr,
       'approximateRatio': approximateRatio,
       'focusPhoneme': focusPhoneme,
+      'isOfflineApproximation': isOfflineApproximation,
       'createdAt': createdAt.toIso8601String(),
     };
   }
@@ -244,6 +250,7 @@ class PronunciationFeedback {
       approximateRatio:
           (map['approximateRatio'] as num?)?.toDouble() ?? 0.0,
       focusPhoneme: map['focusPhoneme']?.toString() ?? '',
+      isOfflineApproximation: map['isOfflineApproximation'] == true,
       createdAt:
           DateTime.tryParse(map['createdAt']?.toString() ?? '') ?? DateTime.now(),
     );
