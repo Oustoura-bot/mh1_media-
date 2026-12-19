@@ -4,11 +4,14 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/theme/app_theme.dart';
 import 'core/services/offline_tts_service.dart';
+import 'core/services/study_reminder_coordinator.dart';
 import 'presentation/navigation/app_router.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   OfflineTtsService().init();
+  // إعادة برمجة إشعارات التذكير عند فتح التطبيق (محلية، بلا سيرفر).
+  StudyReminderCoordinator.refresh();
   ErrorWidget.builder = (FlutterErrorDetails details) {
     return StartupErrorScreen(message: details.exceptionAsString());
   };

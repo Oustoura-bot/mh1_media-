@@ -6,6 +6,7 @@ import '../../core/services/local_session_service.dart';
 import '../../data/repositories/user_session_repository.dart';
 import '../../domain/models/session_models.dart';
 import '../screens/about_screen.dart';
+import '../screens/achievements_screen.dart';
 import '../screens/auth/guest_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/splash_screen.dart';
@@ -31,6 +32,7 @@ import '../screens/quiz_result_screen.dart';
 import '../screens/settings_privacy_screen.dart';
 import '../screens/spaced_repetition_screen.dart';
 import '../screens/stats_progress_screen.dart';
+import '../screens/study_time_screen.dart';
 import '../screens/vocabulary_screen.dart';
 import '../screens/voice_tutor_screen.dart';
 import '../screens/welcome_screen.dart';
@@ -197,6 +199,18 @@ class AppRouter {
         path: '/stats',
         name: 'stats',
         builder: (context, state) => const StatsProgressScreen(),
+      ),
+      GoRoute(
+        path: '/achievements',
+        name: 'achievements',
+        builder: (context, state) => const AchievementsScreen(),
+      ),
+      GoRoute(
+        path: '/study-time',
+        name: 'study-time',
+        builder: (context, state) => StudyTimeScreen(
+          fromOnboarding: state.uri.queryParameters['from'] == 'onboarding',
+        ),
       ),
       GoRoute(
         path: '/about',
