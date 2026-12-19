@@ -49,7 +49,12 @@ class AchievementShareCard extends StatelessWidget {
             children: [
               RichText(
                 text: const TextSpan(
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: AppTypography.fontArabic,
+                    fontFamilyFallback: [AppTypography.fontLatin],
+                  ),
                   children: [
                     TextSpan(text: 'Be', style: TextStyle(color: AppColors.textWhite)),
                     TextSpan(text: 'Fahm', style: TextStyle(color: AppColors.primary)),
