@@ -11,8 +11,18 @@ class LessonLookup {
     if (id == null || id.isEmpty) {
       return null;
     }
-    return ComprehensiveCurriculumData.getLessonById(id) ??
-        ExtraPracticeData.findById(id);
+    // ملاحظة: ComprehensiveCurriculumData.getLessonById() كيرجع أول درس إلا ما
+    // لقاش الـid، إذن كنقلبو حنا بالضبط باش ما نخلطوش درس بآخر.
+    final extra = ExtraPracticeData.findById(id);
+    if (extra != null) {
+      return extra;
+    }
+    for (final lesson in ComprehensiveCurriculumData.allLessons) {
+      if (lesson.id == id) {
+        return lesson;
+      }
+    }
+    return null;
   }
 
   /// دروس التدريب الزايد (اختيارية، ما كايناش فمسار الأيام).
