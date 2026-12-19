@@ -141,3 +141,12 @@ drop trigger if exists sync_records_touch_updated_at on public.sync_records;
 create trigger sync_records_touch_updated_at
   before update on public.sync_records
   for each row execute function public.touch_updated_at();
+
+-- 7) الصلاحيات: RLS وحدها ما كافيةش — خاص الجداول تكون ممنوحة للدور الصحيح.
+--    anon (بلا تسجيل دخول) ما كيوصلش للبيانات نهائياً.
+--    authenticated (المستخدم المسجل) كيوصل، وRLS كتحدد صفوفو.
+grant usage on schema public to anon, authenticated;
+revoke all on public.profiles, public.progress, public.sync_records from anon;
+grant select, insert, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.progress to authenticated;
+grant select, insert, update, delete on public.sync_records to authenticated;
