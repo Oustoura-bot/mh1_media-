@@ -395,6 +395,28 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
                       height: 1.45,
                     ),
                   ),
+                  if (todayLesson.objectiveAr.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(Icons.flag_rounded,
+                            color: AppColors.primary, size: 15),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            todayLesson.objectiveAr,
+                            style: const TextStyle(
+                              color: AppColors.primary,
+                              fontSize: 12,
+                              height: 1.45,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                   const SizedBox(height: 14),
 
                   // شريط إنجاز جلسة اليوم
