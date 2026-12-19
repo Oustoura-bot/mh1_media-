@@ -216,7 +216,7 @@ class _StoryCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${story.level} • ${story.wordCount} كلمة • ~${story.minutes} دقيقة',
+                    '${story.level} • ${story.wordCount} كلمة • ${story.minutes} دقيقة',
                     style: const TextStyle(color: AppColors.textSecondary, fontSize: 10.5),
                   ),
                 ],

@@ -158,7 +158,7 @@ class _StoryReadingScreenState extends ConsumerState<StoryReadingScreen> {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        '~${story.minutes} دقيقة • ${story.wordCount} كلمة',
+                        '${story.minutes} دقيقة • ${story.wordCount} كلمة',
                         style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
                       ),
                       const Spacer(),
@@ -290,6 +290,9 @@ class _TappableSentence extends StatelessWidget {
         Wrap(
           spacing: 0,
           runSpacing: 2,
+          // النص الإنجليزي كيتقرا من اليسار لليمين واخا الصفحة RTL.
+          textDirection: TextDirection.ltr,
+          alignment: WrapAlignment.start,
           children: [
             for (final word in words)
               InkWell(
