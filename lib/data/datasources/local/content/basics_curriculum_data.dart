@@ -33,10 +33,23 @@ class BasicsCurriculumData {
         {'speaker': 'Sara', 'en': 'Nice to meet you, Omar. I am Sara.', 'ar': 'تشرفت بمعرفتك يا عمر. أنا سارة.'},
         {'speaker': 'Omar', 'en': 'How are you today?', 'ar': 'كيف حالك اليوم؟'},
         {'speaker': 'Sara', 'en': 'I am fine, thank you.', 'ar': 'أنا بخير، شكراً.'},
+        {'speaker': 'Omar', 'en': 'Where are you from, Sara?', 'ar': 'من فين نتيا، سارة؟'},
+        {'speaker': 'Sara', 'en': 'I am from Rabat, but I live in Casablanca now.', 'ar': 'أنا من الرباط، ولكن كنعيش فكازا دابا.'},
+        {'speaker': 'Omar', 'en': 'What do you do?', 'ar': 'شنو كتديري فالخدمة؟'},
+        {'speaker': 'Sara', 'en': 'I am a nurse. I work at a small clinic.', 'ar': 'أنا ممرضة. كنخدم فعيادة صغيرة.'},
+        {'speaker': 'Omar', 'en': 'Nice. See you tomorrow at the English class.', 'ar': 'مزيان. نتلاقاو غدا فحصة الإنجليزية.'},
+        {'speaker': 'Sara', 'en': 'See you! Have a good evening.', 'ar': 'نتلاقاو! مسا مزيانة.'},
       ],
       exercises: [
         {'question': 'How do you say goodbye?', 'options': ['Goodbye', 'Please', 'Sorry', 'Yes'], 'correctIndex': 0, 'explanation': 'Goodbye تعني وداعاً.'},
         {'question': 'Which phrase means تشرفت بمعرفتك؟', 'options': ['Nice to meet you', 'Thank you', 'No', 'Please'], 'correctIndex': 0, 'explanation': 'Nice to meet you للتعارف.'},
+      ],
+      usageNotesAr: [
+        '"Nice to meet you" كتبقى كتستعمل غير فأول لقاء.',
+        '"How are you?" هي التحية، والجواب "I am fine, thank you".',
+      ],
+      commonMistakes: [
+        {'wrong': 'I am fine, thanks you.', 'right': 'I am fine, thank you.', 'whyAr': 'الصيغة الثابتة "thank you".'},
       ],
     ),
     const CurriculumLessonData(
@@ -69,10 +82,23 @@ class BasicsCurriculumData {
         {'speaker': 'Student', 'en': 'I have five books.', 'ar': 'لدي خمسة كتب.'},
         {'speaker': 'Teacher', 'en': 'And how old are you?', 'ar': 'وكم عمرك؟'},
         {'speaker': 'Student', 'en': 'I am fifteen.', 'ar': 'عمري خمسة عشر.'},
+        {'speaker': 'Student', 'en': 'How many pens are in the bag?', 'ar': 'شحال من ستيلو فالشكارة؟'},
+        {'speaker': 'Teacher', 'en': 'There are twelve pens and three notebooks.', 'ar': 'كاين اثناش ستيلو وثلاثة دفاتر.'},
+        {'speaker': 'Student', 'en': 'My brother is eighteen and my sister is eleven.', 'ar': 'خويا عندو ثمانطاش وأختي عندها حداش.'},
+        {'speaker': 'Teacher', 'en': 'Good. Now count from ten to twenty.', 'ar': 'مزيان. دابا عد من عشرة لعشرين.'},
+        {'speaker': 'Student', 'en': 'Ten, eleven, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen, twenty.', 'ar': 'عشرة، حداش، اثناش، تلطاش، ربعطاش، خمستاش، سطاش، سبعطاش، ثمنطاش، تسعطاش، عشرين.'},
+        {'speaker': 'Teacher', 'en': 'Perfect. No mistakes.', 'ar': 'ممتاز. بلا حتى غلطة.'},
       ],
       exercises: [
         {'question': 'Which number is 10?', 'options': ['ten', 'two', 'five', 'zero'], 'correctIndex': 0, 'explanation': 'Ten هي عشرة.'},
         {'question': 'What is 15 in English?', 'options': ['fifteen', 'fifty', 'five', 'fourteen'], 'correctIndex': 0, 'explanation': 'Fifteen هي خمسة عشر، وFifty هي خمسون.'},
+      ],
+      usageNotesAr: [
+        'الأرقام من 13 لـ19 كتاخد "-teen"، والعشرات "-ty".',
+        '"fifteen" و"fifty" كيتخلطو فالنطق: الأول فيه "teen".',
+      ],
+      commonMistakes: [
+        {'wrong': 'I have fifteen years.', 'right': 'I am fifteen years old.', 'whyAr': 'العمر كيتقال بـ"be" ماشي "have".'},
       ],
     ),
     const CurriculumLessonData(
@@ -105,10 +131,23 @@ class BasicsCurriculumData {
         {'speaker': 'Seller', 'en': 'It is fifty dirhams.', 'ar': 'خمسون درهماً.'},
         {'speaker': 'Buyer', 'en': 'That is expensive. Do you have a cheaper one?', 'ar': 'هذا غالٍ. هل عندك أرخص؟'},
         {'speaker': 'Seller', 'en': 'Yes, this one is thirty.', 'ar': 'نعم، هذه بثلاثين.'},
+        {'speaker': 'Buyer', 'en': 'And how much is the red bag?', 'ar': 'وشحال الشكارة الحمرا؟'},
+        {'speaker': 'Seller', 'en': 'The red one is forty dirhams, and the black one is fifty.', 'ar': 'الحمرا بأربعين درهم، والكحلة بخمسين.'},
+        {'speaker': 'Buyer', 'en': 'I have only thirty five dirhams today.', 'ar': 'عندي غير خمسة وثلاثين درهم اليوم.'},
+        {'speaker': 'Seller', 'en': 'Then take this small bag for thirty five.', 'ar': 'إذن خود هاد الشكارة الصغيرة بخمسة وثلاثين.'},
+        {'speaker': 'Buyer', 'en': 'Thank you. Here is forty.', 'ar': 'شكراً. ها أربعين.'},
+        {'speaker': 'Seller', 'en': 'And here is your change, five dirhams.', 'ar': 'وها الصرف ديالك، خمسة درهم.'},
       ],
       exercises: [
         {'question': 'What does expensive mean?', 'options': ['غالٍ', 'رخيص', 'كبير', 'جديد'], 'correctIndex': 0, 'explanation': 'Expensive تعني غالٍ.'},
         {'question': 'How do you ask the price?', 'options': ['How much is this?', 'How old is this?', 'Who is this?', 'Where is this?'], 'correctIndex': 0, 'explanation': 'How much للسؤال عن السعر.'},
+      ],
+      usageNotesAr: [
+        '"How much" للسعر، و"How many" للعدد.',
+        '"expensive" غالي، "cheap" رخيص.',
+      ],
+      commonMistakes: [
+        {'wrong': 'How many is this bag?', 'right': 'How much is this bag?', 'whyAr': 'السعر كيتسول بـ"How much".'},
       ],
     ),
     const CurriculumLessonData(
@@ -141,10 +180,23 @@ class BasicsCurriculumData {
         {'speaker': 'Nora', 'en': 'It is Friday.', 'ar': 'إنه الجمعة.'},
         {'speaker': 'Ali', 'en': 'And tomorrow?', 'ar': 'وغداً؟'},
         {'speaker': 'Nora', 'en': 'Tomorrow is Saturday.', 'ar': 'غداً السبت.'},
+        {'speaker': 'Ali', 'en': 'Which days do you work?', 'ar': 'أشمن أيام كتخدمي؟'},
+        {'speaker': 'Nora', 'en': 'I work from Monday to Friday, and I rest on the weekend.', 'ar': 'كنخدم من الاثنين للجمعة، وكنرتاح فآخر الأسبوع.'},
+        {'speaker': 'Ali', 'en': 'My birthday is in March, on the tenth.', 'ar': 'عيد ميلادي فمارس، فالعاشر.'},
+        {'speaker': 'Nora', 'en': 'Mine is in July. The weather is very hot then.', 'ar': 'ديالي فيوليوز. الجو كيكون سخون بزاف ديك الساعة.'},
+        {'speaker': 'Ali', 'en': 'What is your favourite month?', 'ar': 'أشمن شهر كتفضلي؟'},
+        {'speaker': 'Nora', 'en': 'April, because the days are long and warm.', 'ar': 'أبريل، حيت الأيام كتطول وكتدفى.'},
       ],
       exercises: [
         {'question': 'How many days are in a week?', 'options': ['seven', 'five', 'ten', 'twelve'], 'correctIndex': 0, 'explanation': 'الأسبوع سبعة أيام.'},
         {'question': 'Tomorrow means:', 'options': ['غداً', 'اليوم', 'أمس', 'الآن'], 'correctIndex': 0, 'explanation': 'Tomorrow تعني غداً.'},
+      ],
+      usageNotesAr: [
+        'أيام الأسبوع بحرف كبير فالأول: Monday.',
+        '"on Monday" ماشي "in Monday".',
+      ],
+      commonMistakes: [
+        {'wrong': 'I work in Friday.', 'right': 'I work on Friday.', 'whyAr': 'مع الأيام "on".'},
       ],
     ),
     const CurriculumLessonData(
@@ -177,10 +229,23 @@ class BasicsCurriculumData {
         {'speaker': 'Lina', 'en': 'It is half past six.', 'ar': 'الساعة السادسة والنصف.'},
         {'speaker': 'Sam', 'en': 'Oh no, I am late!', 'ar': 'يا إلهي، أنا متأخر!'},
         {'speaker': 'Lina', 'en': 'Don\'t worry. The bus is at seven.', 'ar': 'لا تقلق. الحافلة عند السابعة.'},
+        {'speaker': 'Sam', 'en': 'The class starts at seven, right?', 'ar': 'الحصة كتبدا فالسبعة، صحيح؟'},
+        {'speaker': 'Lina', 'en': 'Yes, at seven o clock. We have ten minutes.', 'ar': 'إيه، فالسبعة. عندنا عشر دقايق.'},
+        {'speaker': 'Sam', 'en': 'What time does the bus come?', 'ar': 'إمتى كيجي الطوبيس؟'},
+        {'speaker': 'Lina', 'en': 'Every fifteen minutes, so one is coming now.', 'ar': 'كل خمسطاش دقيقة، وها واحد جاي دابا.'},
+        {'speaker': 'Sam', 'en': 'Good. I finish work at four thirty today.', 'ar': 'مزيان. كنسالي الخدمة فالربعة والنص اليوم.'},
+        {'speaker': 'Lina', 'en': 'Then we can walk together at five.', 'ar': 'إذن نقدرو نمشيو مع بعضنا فالخمسة.'},
       ],
       exercises: [
         {'question': 'How do you ask the time?', 'options': ['What time is it?', 'Who are you?', 'How old are you?', 'Where is it?'], 'correctIndex': 0, 'explanation': 'What time is it? لسؤال الوقت.'},
         {'question': 'Early means:', 'options': ['مبكراً', 'متأخراً', 'سريعاً', 'بطيئاً'], 'correctIndex': 0, 'explanation': 'Early تعني مبكراً.'},
+      ],
+      usageNotesAr: [
+        '"half past six" = 6:30، و"quarter past" = وربع.',
+        '"at" مع الساعة: at seven.',
+      ],
+      commonMistakes: [
+        {'wrong': 'It is seven hours.', 'right': 'It is seven o clock.', 'whyAr': 'الساعة ماشي "hours".'},
       ],
     ),
     const CurriculumLessonData(
@@ -213,10 +278,23 @@ class BasicsCurriculumData {
         {'speaker': 'Customer', 'en': 'I like the blue one.', 'ar': 'أحب الأزرق.'},
         {'speaker': 'Clerk', 'en': 'Do you want a square bag or a round bag?', 'ar': 'هل تريد حقيبة مربعة أم مستديرة؟'},
         {'speaker': 'Customer', 'en': 'A square bag, please.', 'ar': 'حقيبة مربعة من فضلك.'},
+        {'speaker': 'Clerk', 'en': 'We have this bag in black, green and white too.', 'ar': 'عندنا هاد الشكارة بالكحل والأخضر والأبيض حتى هو.'},
+        {'speaker': 'Customer', 'en': 'I like the green one. Is it the same price?', 'ar': 'عجباني اللي خضرا. بنفس الثمن؟'},
+        {'speaker': 'Clerk', 'en': 'Yes, all three are ninety dirhams.', 'ar': 'إيه، التلاتة بتسعين درهم.'},
+        {'speaker': 'Customer', 'en': 'Do you have a round table, not square?', 'ar': 'واش عندكم طاولة مدورة، ماشي مربعة؟'},
+        {'speaker': 'Clerk', 'en': 'Only round ones in wood, and they are on the left.', 'ar': 'غير المدورة فالخشب، وكاينين فاليسار.'},
+        {'speaker': 'Customer', 'en': 'Thank you, I will look at them.', 'ar': 'شكراً، غادي نشوفهم.'},
       ],
       exercises: [
         {'question': 'What color is the sky?', 'options': ['blue', 'black', 'green', 'red'], 'correctIndex': 0, 'explanation': 'السماء زرقاء: blue.'},
         {'question': 'Square means:', 'options': ['مربع', 'دائرة', 'مثلث', 'خط'], 'correctIndex': 0, 'explanation': 'Square تعني مربع.'},
+      ],
+      usageNotesAr: [
+        '"Which" للاختيار من مجموعة، و"What colour" للسؤال المباشر.',
+        'الألوان صفة قبل الاسم: a blue bag.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I like the color blue one.', 'right': 'I like the blue one.', 'whyAr': 'الصفة قبل الاسم بلا "color".'},
       ],
     ),
     const CurriculumLessonData(
@@ -249,10 +327,23 @@ class BasicsCurriculumData {
         {'speaker': 'Yusuf', 'en': 'Yes. I have two brothers and one sister.', 'ar': 'نعم. عندي أخوان وأخت.'},
         {'speaker': 'Hana', 'en': 'What does your father do?', 'ar': 'ماذا يعمل أبوك؟'},
         {'speaker': 'Yusuf', 'en': 'He is a teacher.', 'ar': 'هو معلم.'},
+        {'speaker': 'Yusuf', 'en': 'My father is a teacher and my mother is a doctor.', 'ar': 'بابا أستاذ وأمي طبيبة.'},
+        {'speaker': 'Hana', 'en': 'Do you have cousins in Marrakesh?', 'ar': 'واش عندك ولاد عمومة فمراكش؟'},
+        {'speaker': 'Yusuf', 'en': 'Yes, two cousins. They are students.', 'ar': 'إيه، جوج. هما طلبة.'},
+        {'speaker': 'Hana', 'en': 'My family is small: only my parents and me.', 'ar': 'عائلتي صغيرة: غير الوالدين وأنا.'},
+        {'speaker': 'Yusuf', 'en': 'Do you see your grandmother often?', 'ar': 'كتشوفي جدتك بزاف؟'},
+        {'speaker': 'Hana', 'en': 'Every Sunday for lunch.', 'ar': 'كل أحد فالغدا.'},
       ],
       exercises: [
         {'question': 'Mother means:', 'options': ['أم', 'أب', 'أخت', 'جدة'], 'correctIndex': 0, 'explanation': 'Mother هي أم.'},
         {'question': 'Which word means ابنة؟', 'options': ['daughter', 'son', 'sister', 'brother'], 'correctIndex': 0, 'explanation': 'Daughter هي ابنة.'},
+      ],
+      usageNotesAr: [
+        '"brother" و"sister" مع "have"، و"be" مع الصفة.',
+        'الملكية: my father, your mother.',
+      ],
+      commonMistakes: [
+        {'wrong': 'He have two brothers.', 'right': 'He has two brothers.', 'whyAr': 'مع "he" كنستعملو "has".'},
       ],
     ),
     const CurriculumLessonData(
@@ -285,10 +376,23 @@ class BasicsCurriculumData {
         {'speaker': 'Adam', 'en': 'My name is Adam.', 'ar': 'اسمي آدم.'},
         {'speaker': 'Officer', 'en': 'Where are you from?', 'ar': 'من أين أنت؟'},
         {'speaker': 'Adam', 'en': 'I am from Marrakesh, Morocco.', 'ar': 'أنا من مراكش، المغرب.'},
+        {'speaker': 'Officer', 'en': 'How old are you?', 'ar': 'شحال فالعمر؟'},
+        {'speaker': 'Adam', 'en': 'I am twenty four years old.', 'ar': 'عندي ربعة وعشرين عام.'},
+        {'speaker': 'Officer', 'en': 'What is your job?', 'ar': 'شنو خدمتك؟'},
+        {'speaker': 'Adam', 'en': 'I am a cook in a small restaurant.', 'ar': 'أنا طابخ فمطعم صغير.'},
+        {'speaker': 'Officer', 'en': 'And your address in the city?', 'ar': 'وعنوانك فالمدينة؟'},
+        {'speaker': 'Adam', 'en': 'Number twelve, Olive Street, near the market.', 'ar': 'رقم اثناش، زنقة الزيتون، حدا السوق.'},
       ],
       exercises: [
         {'question': 'How do you ask the country?', 'options': ['Where are you from?', 'How old are you?', 'What time is it?', 'Who is she?'], 'correctIndex': 0, 'explanation': 'Where are you from?'},
         {'question': 'Student means:', 'options': ['طالب', 'معلم', 'طبيب', 'سائق'], 'correctIndex': 0, 'explanation': 'Student تعني طالب.'},
+      ],
+      usageNotesAr: [
+        '"I am from" للمدينة ولا البلاد.',
+        '"What is your name?" و"My name is...".',
+      ],
+      commonMistakes: [
+        {'wrong': 'I am from Morocco country.', 'right': 'I am from Morocco.', 'whyAr': 'البلاد كافية بلا "country".'},
       ],
     ),
     const CurriculumLessonData(
@@ -321,10 +425,23 @@ class BasicsCurriculumData {
         {'speaker': 'Ben', 'en': 'Yes, please. I like tea.', 'ar': 'نعم من فضلك. أحب الشاي.'},
         {'speaker': 'Mia', 'en': 'Do you need sugar?', 'ar': 'هل تحتاج سكراً؟'},
         {'speaker': 'Ben', 'en': 'No, thank you.', 'ar': 'لا، شكراً.'},
+        {'speaker': 'Mia', 'en': 'Do you want milk with your tea?', 'ar': 'كتقدر الحليب مع أتاي؟'},
+        {'speaker': 'Ben', 'en': 'A little milk, please. No sugar.', 'ar': 'شوية حليب عافاك. بلا سكر.'},
+        {'speaker': 'Mia', 'en': 'Do you like coffee too?', 'ar': 'كتقدر القهوة حتى هي؟'},
+        {'speaker': 'Ben', 'en': 'I like it, but I drink tea in the evening.', 'ar': 'كنقدرها، ولكن كنشرب أتاي فالعشية.'},
+        {'speaker': 'Mia', 'en': 'Here is your cup. Do you need a spoon?', 'ar': 'ها الكاس ديالك. واش محتاج معلقة؟'},
+        {'speaker': 'Ben', 'en': 'No, I am fine, thank you.', 'ar': 'لا، أنا مزيان، شكراً.'},
       ],
       exercises: [
         {'question': 'Which verb means يحتاج؟', 'options': ['need', 'go', 'come', 'have'], 'correctIndex': 0, 'explanation': 'Need تعني يحتاج.'},
         {'question': 'I ___ a car.', 'options': ['have', 'has', 'am', 'is'], 'correctIndex': 0, 'explanation': 'مع I نقول have.'},
+      ],
+      usageNotesAr: [
+        '"some" فالسؤال المهذب، و"any" فالنفي.',
+        '"a little" مع غير المعدود.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I want any tea.', 'right': 'I would like some tea.', 'whyAr': 'فالعرض كنستعملو "some".'},
       ],
     ),
     const CurriculumLessonData(
@@ -357,10 +474,23 @@ class BasicsCurriculumData {
         {'speaker': 'Rana', 'en': 'I read and study English.', 'ar': 'أقرأ وأدرس الإنجليزية.'},
         {'speaker': 'Zaid', 'en': 'Do you sleep early?', 'ar': 'هل تنام مبكراً؟'},
         {'speaker': 'Rana', 'en': 'Yes, at ten.', 'ar': 'نعم، عند العاشرة.'},
+        {'speaker': 'Zaid', 'en': 'Do you watch television in the evening?', 'ar': 'كتشوفي التلفازة فالعشية؟'},
+        {'speaker': 'Rana', 'en': 'Only for thirty minutes, after dinner.', 'ar': 'غير ثلاثين دقيقة، من بعد العشا.'},
+        {'speaker': 'Zaid', 'en': 'What time do you have dinner?', 'ar': 'إمتى كتتعشاي؟'},
+        {'speaker': 'Rana', 'en': 'At eight, and I study from nine to ten.', 'ar': 'فالثمنية، وكنقرا من التسعة للعشرة.'},
+        {'speaker': 'Zaid', 'en': 'You sleep at ten every night?', 'ar': 'كتنعسي فالعشرة كل ليلة؟'},
+        {'speaker': 'Rana', 'en': 'Yes, because I wake up at five thirty.', 'ar': 'إيه، حيت كنفيق فالخمسة والنص.'},
       ],
       exercises: [
         {'question': 'Which verb means يشرب؟', 'options': ['drink', 'eat', 'read', 'buy'], 'correctIndex': 0, 'explanation': 'Drink تعني يشرب.'},
         {'question': 'She ___ in a shop.', 'options': ['works', 'work', 'working', 'worked'], 'correctIndex': 0, 'explanation': 'مع she نضيف s: works.'},
+      ],
+      usageNotesAr: [
+        '"in the evening" ماشي "in evening".',
+        '"at ten" مع الساعة.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I sleep in the night at ten.', 'right': 'I go to bed at ten at night.', 'whyAr': 'التعبير الطبيعي "go to bed".'},
       ],
     ),
     const CurriculumLessonData(
@@ -393,10 +523,23 @@ class BasicsCurriculumData {
         {'speaker': 'Dina', 'en': 'Because I want to travel.', 'ar': 'لأني أريد أن أسافر.'},
         {'speaker': 'Tom', 'en': 'Where do you want to go?', 'ar': 'أين تريد أن تذهب؟'},
         {'speaker': 'Dina', 'en': 'To London.', 'ar': 'إلى لندن.'},
+        {'speaker': 'Tom', 'en': 'Who teaches you English?', 'ar': 'شكون كيقرّيك الإنجليزية؟'},
+        {'speaker': 'Dina', 'en': 'A teacher online, twice a week.', 'ar': 'أستاذ أونلاين، جوج مرات فالأسبوع.'},
+        {'speaker': 'Tom', 'en': 'How long is each lesson?', 'ar': 'شحال كتدوم كل حصة؟'},
+        {'speaker': 'Dina', 'en': 'Forty minutes, and I practise twenty minutes a day.', 'ar': 'أربعين دقيقة، وكنتدرب عشرين دقيقة فالنهار.'},
+        {'speaker': 'Tom', 'en': 'When do you study?', 'ar': 'إمتى كتقراي؟'},
+        {'speaker': 'Dina', 'en': 'In the morning, before work.', 'ar': 'فالصباح، قبل الخدمة.'},
       ],
       exercises: [
         {'question': 'Which word asks about place?', 'options': ['where', 'who', 'why', 'when'], 'correctIndex': 0, 'explanation': 'Where للمكان.'},
         {'question': 'Because means:', 'options': ['لأن', 'لماذا', 'متى', 'كيف'], 'correctIndex': 0, 'explanation': 'Because تعني لأن.'},
+      ],
+      usageNotesAr: [
+        '"Why" كتجاوب بـ"Because".',
+        '"Where" للمكان، "When" للوقت.',
+      ],
+      commonMistakes: [
+        {'wrong': 'Why you learn English?', 'right': 'Why do you learn English?', 'whyAr': 'السؤال كيحتاج "do".'},
       ],
     ),
     const CurriculumLessonData(
@@ -429,10 +572,23 @@ class BasicsCurriculumData {
         {'speaker': 'Guest', 'en': 'Tea, please.', 'ar': 'شاي من فضلك.'},
         {'speaker': 'Waiter', 'en': 'And to eat?', 'ar': 'وللأكل؟'},
         {'speaker': 'Guest', 'en': 'Chicken and rice. I am very hungry.', 'ar': 'دجاج وأرز. أنا جائع جداً.'},
+        {'speaker': 'Waiter', 'en': 'Would you like soup first?', 'ar': 'كتقدر شوربة قبل؟'},
+        {'speaker': 'Guest', 'en': 'Yes, tomato soup, please.', 'ar': 'إيه، شوربة طماطم عافاك.'},
+        {'speaker': 'Waiter', 'en': 'And something cold to drink?', 'ar': 'وشي حاجة باردة للشرب؟'},
+        {'speaker': 'Guest', 'en': 'Water with lemon, no ice.', 'ar': 'ما بليمون، بلا تلج.'},
+        {'speaker': 'Waiter', 'en': 'The chicken takes fifteen minutes.', 'ar': 'الدجاج كياخد خمسطاش دقيقة.'},
+        {'speaker': 'Guest', 'en': 'That is fine, thank you.', 'ar': 'هادا مزيان، شكراً.'},
       ],
       exercises: [
         {'question': 'Hungry means:', 'options': ['جائع', 'عطشان', 'تعبان', 'سعيد'], 'correctIndex': 0, 'explanation': 'Hungry تعني جائع.'},
         {'question': 'Which one is a drink?', 'options': ['milk', 'bread', 'rice', 'egg'], 'correctIndex': 0, 'explanation': 'Milk مشروب.'},
+      ],
+      usageNotesAr: [
+        '"I would like" أأدب من "I want".',
+        '"something to drink" و"something to eat".',
+      ],
+      commonMistakes: [
+        {'wrong': 'I want eat chicken.', 'right': 'I want to eat chicken.', 'whyAr': 'بعد "want" كتجيب "to".'},
       ],
     ),
     const CurriculumLessonData(
@@ -465,10 +621,23 @@ class BasicsCurriculumData {
         {'speaker': 'Host', 'en': 'It is next to the kitchen.', 'ar': 'بجانب المطبخ.'},
         {'speaker': 'Guest', 'en': 'Your house is beautiful.', 'ar': 'بيتك جميل.'},
         {'speaker': 'Host', 'en': 'Thank you. Please sit at the table.', 'ar': 'شكراً. تفضل اجلس إلى الطاولة.'},
+        {'speaker': 'Guest', 'en': 'How many rooms are in the house?', 'ar': 'شحال من بيت فالدار؟'},
+        {'speaker': 'Host', 'en': 'Three bedrooms, a kitchen and a small garden.', 'ar': 'ثلاثة بيوت ديال النعاس، كوزينة وجردة صغيرة.'},
+        {'speaker': 'Guest', 'en': 'Where can I put my bag?', 'ar': 'فين نقدر نحط الشكارة ديالي؟'},
+        {'speaker': 'Host', 'en': 'In the bedroom on the left, next to the window.', 'ar': 'فالبيت اللي فاليسار، حدا الشرجم.'},
+        {'speaker': 'Guest', 'en': 'Do you have wifi here?', 'ar': 'واش عندكم واي فاي هنا؟'},
+        {'speaker': 'Host', 'en': 'Yes, the password is on the table.', 'ar': 'إيه، كلمة السر فوق الطاولة.'},
       ],
       exercises: [
         {'question': 'Which room is for cooking?', 'options': ['kitchen', 'bedroom', 'bathroom', 'door'], 'correctIndex': 0, 'explanation': 'المطبخ: kitchen.'},
         {'question': 'Window means:', 'options': ['نافذة', 'باب', 'طاولة', 'غرفة'], 'correctIndex': 0, 'explanation': 'Window هي نافذة.'},
+      ],
+      usageNotesAr: [
+        '"next to" = حدا، "behind" = مورا، "under" = تحت.',
+        '"There is" للمفرد و"There are" للجمع.',
+      ],
+      commonMistakes: [
+        {'wrong': 'There is three rooms.', 'right': 'There are three rooms.', 'whyAr': 'مع الجمع "There are".'},
       ],
     ),
     const CurriculumLessonData(
@@ -501,10 +670,23 @@ class BasicsCurriculumData {
         {'speaker': 'Patient', 'en': 'My back hurts.', 'ar': 'ظهري يؤلمني.'},
         {'speaker': 'Doctor', 'en': 'Since when?', 'ar': 'منذ متى؟'},
         {'speaker': 'Patient', 'en': 'Since two days.', 'ar': 'منذ يومين.'},
+        {'speaker': 'Doctor', 'en': 'Does your head hurt too?', 'ar': 'وراسك كيوجعك حتى هو؟'},
+        {'speaker': 'Patient', 'en': 'A little, and my legs are tired.', 'ar': 'شوية، ورجليا تعبانين.'},
+        {'speaker': 'Doctor', 'en': 'Do you sleep well at night?', 'ar': 'كتنعس مزيان فالليل؟'},
+        {'speaker': 'Patient', 'en': 'No, only four or five hours.', 'ar': 'لا، غير ربعة ولا خمسة سوايع.'},
+        {'speaker': 'Doctor', 'en': 'Take this medicine after dinner and rest.', 'ar': 'خد هاد الدوا من بعد العشا وارتاح.'},
+        {'speaker': 'Patient', 'en': 'Thank you, doctor.', 'ar': 'شكراً دكتور.'},
       ],
       exercises: [
         {'question': 'Which word means رأس؟', 'options': ['head', 'hand', 'heart', 'leg'], 'correctIndex': 0, 'explanation': 'Head هي رأس.'},
         {'question': 'Heart means:', 'options': ['قلب', 'يد', 'فم', 'ظهر'], 'correctIndex': 0, 'explanation': 'Heart هي قلب.'},
+      ],
+      usageNotesAr: [
+        '"My back hurts" = ظهري كيوجعني.',
+        '"since" مع البداية، و"for" مع المدة.',
+      ],
+      commonMistakes: [
+        {'wrong': 'My back is hurting me since two days.', 'right': 'My back has hurt for two days.', 'whyAr': 'المدة بـ"for".'},
       ],
     ),
     const CurriculumLessonData(
@@ -537,10 +719,23 @@ class BasicsCurriculumData {
         {'speaker': 'Clerk', 'en': 'Of course. What size are you?', 'ar': 'بالطبع. ما مقاسك؟'},
         {'speaker': 'Customer', 'en': 'Medium. It is too big.', 'ar': 'متوسط. إنها كبيرة جداً.'},
         {'speaker': 'Clerk', 'en': 'Here is a smaller size.', 'ar': 'تفضل مقاساً أصغر.'},
+        {'speaker': 'Customer', 'en': 'Do you have this jacket in black?', 'ar': 'واش عندكم هاد الجاكيط بالكحل؟'},
+        {'speaker': 'Clerk', 'en': 'Yes, in medium and large.', 'ar': 'إيه، فالمقاس المتوسط والكبير.'},
+        {'speaker': 'Customer', 'en': 'How much is it?', 'ar': 'شحال كيدير؟'},
+        {'speaker': 'Clerk', 'en': 'Two hundred dirhams, and today there is ten percent off.', 'ar': 'ميتين درهم، واليوم كاين تخفيض عشرة بالمئة.'},
+        {'speaker': 'Customer', 'en': 'I will take the black one in medium.', 'ar': 'غادي ناخد الكحل فالمتوسط.'},
+        {'speaker': 'Clerk', 'en': 'The fitting room is behind you.', 'ar': 'بيت القياس من وراك.'},
       ],
       exercises: [
         {'question': 'Which word means حذاء؟', 'options': ['shoes', 'shirt', 'hat', 'dress'], 'correctIndex': 0, 'explanation': 'Shoes هي حذاء.'},
         {'question': 'Size means:', 'options': ['مقاس', 'لون', 'سعر', 'نوع'], 'correctIndex': 0, 'explanation': 'Size هي مقاس.'},
+      ],
+      usageNotesAr: [
+        '"try on" للحوايج.',
+        '"too big" = كبيرة بزاف، "very big" = كبيرة.',
+      ],
+      commonMistakes: [
+        {'wrong': 'It is too much big.', 'right': 'It is too big.', 'whyAr': '"too" كافية بلا "much".'},
       ],
     ),
     const CurriculumLessonData(
@@ -573,10 +768,23 @@ class BasicsCurriculumData {
         {'speaker': 'Ali', 'en': 'It is cold and windy.', 'ar': 'بارد وفيه رياح.'},
         {'speaker': 'Sara', 'en': 'I like summer more.', 'ar': 'أحب الصيف أكثر.'},
         {'speaker': 'Ali', 'en': 'Me too. I don\'t like winter.', 'ar': 'وأنا أيضاً. لا أحب الشتاء.'},
+        {'speaker': 'Sara', 'en': 'What is the weather like in winter here?', 'ar': 'كيفاش الجو فالشتا هنا؟'},
+        {'speaker': 'Ali', 'en': 'Cold and rainy, about ten degrees.', 'ar': 'بارد ومطر، حوالي عشرة درجات.'},
+        {'speaker': 'Sara', 'en': 'And in summer?', 'ar': 'وفالصيف؟'},
+        {'speaker': 'Ali', 'en': 'Very hot, sometimes forty degrees in the afternoon.', 'ar': 'سخون بزاف، بعض المرات أربعين درجة فالعشية.'},
+        {'speaker': 'Sara', 'en': 'So spring is the best season.', 'ar': 'إذن الربيع أحسن فصل.'},
+        {'speaker': 'Ali', 'en': 'Yes, and autumn is nice too.', 'ar': 'إيه، والخريف حتى هو مزيان.'},
       ],
       exercises: [
         {'question': 'Hot means:', 'options': ['حار', 'بارد', 'ماطر', 'مشمس'], 'correctIndex': 0, 'explanation': 'Hot هي حار.'},
         {'question': 'Which is a season?', 'options': ['winter', 'wind', 'rain', 'snow'], 'correctIndex': 0, 'explanation': 'Winter فصل.'},
+      ],
+      usageNotesAr: [
+        '"What is the weather like?" هي الصيغة الصحيحة.',
+        '"It is cold" بلا فاعل حقيقي (it).',
+      ],
+      commonMistakes: [
+        {'wrong': 'How is the weather like?', 'right': 'What is the weather like?', 'whyAr': 'ماشي "How ... like".'},
       ],
     ),
     const CurriculumLessonData(
@@ -609,10 +817,23 @@ class BasicsCurriculumData {
         {'speaker': 'Local', 'en': 'Go straight, then turn right.', 'ar': 'امش مستقيماً ثم انعطف يميناً.'},
         {'speaker': 'Tourist', 'en': 'Is it far?', 'ar': 'هل هي بعيدة؟'},
         {'speaker': 'Local', 'en': 'No, it is near.', 'ar': 'لا، هي قريبة.'},
+        {'speaker': 'Tourist', 'en': 'How long does it take to walk there?', 'ar': 'شحال كتاخد باش نمشي مشي تما؟'},
+        {'speaker': 'Local', 'en': 'About ten minutes, or three minutes by taxi.', 'ar': 'حوالي عشر دقايق، ولا ثلاث دقايق بالطاكسي.'},
+        {'speaker': 'Tourist', 'en': 'Is there a bank near the station?', 'ar': 'واش كاين بنك حدا المحطة؟'},
+        {'speaker': 'Local', 'en': 'Yes, next to the pharmacy, on your right.', 'ar': 'إيه، حدا الفرماسيان، فاليمين ديالك.'},
+        {'speaker': 'Tourist', 'en': 'Thank you very much.', 'ar': 'شكراً بزاف.'},
+        {'speaker': 'Local', 'en': 'You are welcome. Have a good day.', 'ar': 'بلا جميل. نهار مزيان.'},
       ],
       exercises: [
         {'question': 'Left means:', 'options': ['يسار', 'يمين', 'مستقيم', 'قريب'], 'correctIndex': 0, 'explanation': 'Left هي يسار.'},
         {'question': 'Which phrase asks for a place?', 'options': ['Where is the bank?', 'What is the bank?', 'Who is the bank?', 'Why the bank?'], 'correctIndex': 0, 'explanation': 'Where is ...? للمكان.'},
+      ],
+      usageNotesAr: [
+        '"Go straight" و"turn right".',
+        '"Is it far?" والجواب "No, it is near".',
+      ],
+      commonMistakes: [
+        {'wrong': 'Turn in the right.', 'right': 'Turn right.', 'whyAr': 'بلا "in".'},
       ],
     ),
     const CurriculumLessonData(
@@ -645,10 +866,23 @@ class BasicsCurriculumData {
         {'speaker': 'Teacher', 'en': 'No, it is easy.', 'ar': 'لا، إنه سهل.'},
         {'speaker': 'Student', 'en': 'Good. My old book is enough.', 'ar': 'جيد. كتابي القديم يكفي.'},
         {'speaker': 'Teacher', 'en': 'Yes, you are ready.', 'ar': 'نعم، أنت جاهز.'},
+        {'speaker': 'Student', 'en': 'Is the room big or small?', 'ar': 'البيت كبير ولا صغير؟'},
+        {'speaker': 'Teacher', 'en': 'It is small but very quiet.', 'ar': 'صغير ولكن هادي بزاف.'},
+        {'speaker': 'Student', 'en': 'Is the new book better than the old one?', 'ar': 'واش الكتاب الجديد أحسن من القديم؟'},
+        {'speaker': 'Teacher', 'en': 'Yes, and it is cheaper.', 'ar': 'إيه، ورخيص كثر.'},
+        {'speaker': 'Student', 'en': 'Then I will buy it today.', 'ar': 'إذن غادي نشريه اليوم.'},
+        {'speaker': 'Teacher', 'en': 'Good idea. The shop closes at six.', 'ar': 'فكرة مزيانة. الحانوت كيسد فالستة.'},
       ],
       exercises: [
         {'question': 'Opposite of big:', 'options': ['small', 'new', 'fast', 'easy'], 'correctIndex': 0, 'explanation': 'ضد big هو small.'},
         {'question': 'Difficult means:', 'options': ['صعب', 'سهل', 'قديم', 'بطيء'], 'correctIndex': 0, 'explanation': 'Difficult هي صعب.'},
+      ],
+      usageNotesAr: [
+        'المقارنة: easy / easier / the easiest.',
+        '"enough" كتجي بعد الصفة.',
+      ],
+      commonMistakes: [
+        {'wrong': 'The exam is more easy.', 'right': 'The exam is easier.', 'whyAr': 'الصفة القصيرة كتاخد "er".'},
       ],
     ),
     const CurriculumLessonData(
@@ -681,10 +915,23 @@ class BasicsCurriculumData {
         {'speaker': 'Son', 'en': 'They are on the table.', 'ar': 'هي على الطاولة.'},
         {'speaker': 'Mum', 'en': 'Where is my phone?', 'ar': 'وأين هاتفي؟'},
         {'speaker': 'Son', 'en': 'It is under the newspaper.', 'ar': 'تحت الجريدة.'},
+        {'speaker': 'Mum', 'en': 'Is my bag on the chair?', 'ar': 'واش الشكارة ديالي على الكرسي؟'},
+        {'speaker': 'Son', 'en': 'No, it is behind the door.', 'ar': 'لا، هي من ورا الباب.'},
+        {'speaker': 'Mum', 'en': 'And the keys, are they in the kitchen?', 'ar': 'والمفاتيح، واش فالكوزينة؟'},
+        {'speaker': 'Son', 'en': 'They are between the cups and the plates.', 'ar': 'كاينين بين الكيسان والطباسي.'},
+        {'speaker': 'Mum', 'en': 'Thank you. Put the milk in the fridge, please.', 'ar': 'شكراً. حط الحليب فالفرّيجيدير عافاك.'},
+        {'speaker': 'Son', 'en': 'I will do it now.', 'ar': 'غادي نديرها دابا.'},
       ],
       exercises: [
         {'question': 'Under means:', 'options': ['تحت', 'فوق', 'بين', 'بجانب'], 'correctIndex': 0, 'explanation': 'Under هي تحت.'},
         {'question': 'The book is ___ the table.', 'options': ['on', 'at', 'from', 'to'], 'correctIndex': 0, 'explanation': 'On للشيء فوق السطح.'},
+      ],
+      usageNotesAr: [
+        '"on the table"، "under the newspaper"، "behind the door".',
+        'حروف الجر كتتبدل حسب المكان.',
+      ],
+      commonMistakes: [
+        {'wrong': 'The keys are in the table.', 'right': 'The keys are on the table.', 'whyAr': 'فوق السطح "on".'},
       ],
     ),
     const CurriculumLessonData(
@@ -717,10 +964,23 @@ class BasicsCurriculumData {
         {'speaker': 'Omar', 'en': 'I went to the market and bought fish.', 'ar': 'ذهبت إلى السوق واشتريت سمكاً.'},
         {'speaker': 'Ali', 'en': 'I watched a film.', 'ar': 'وأنا شاهدت فيلماً.'},
         {'speaker': 'Omar', 'en': 'Was it good?', 'ar': 'هل كان جيداً؟'},
+        {'speaker': 'Ali', 'en': 'Did you buy anything else at the market?', 'ar': 'شريتي شي حاجة أخرى فالسوق؟'},
+        {'speaker': 'Omar', 'en': 'I bought vegetables and some bread.', 'ar': 'شريت خضرة وشوية خبز.'},
+        {'speaker': 'Ali', 'en': 'I did not go out. I stayed at home.', 'ar': 'أنا ما خرجتش. بقيت فالدار.'},
+        {'speaker': 'Omar', 'en': 'What did you watch?', 'ar': 'شنو شفتي؟'},
+        {'speaker': 'Ali', 'en': 'An old film about the sea. It was very good.', 'ar': 'فيلم قديم على البحر. كان مزيان بزاف.'},
+        {'speaker': 'Omar', 'en': 'Next time we can watch it together.', 'ar': 'المرة الجاية نقدرو نتفرجو فيه مع بعضنا.'},
       ],
       exercises: [
         {'question': 'Past of go:', 'options': ['went', 'goed', 'gone', 'going'], 'correctIndex': 0, 'explanation': 'Went هو ماضي go.'},
         {'question': 'Yesterday means:', 'options': ['أمس', 'غداً', 'اليوم', 'الآن'], 'correctIndex': 0, 'explanation': 'Yesterday هي أمس.'},
+      ],
+      usageNotesAr: [
+        'الماضي: go → went، buy → bought.',
+        'السؤال فالماضي كيبدا بـ"Did".',
+      ],
+      commonMistakes: [
+        {'wrong': 'Did you went to the market?', 'right': 'Did you go to the market?', 'whyAr': 'بعد "Did" الفعل فالمصدر.'},
       ],
     ),
     const CurriculumLessonData(
@@ -753,10 +1013,23 @@ class BasicsCurriculumData {
         {'speaker': 'Sam', 'en': 'I am going to study English.', 'ar': 'سأدرس الإنجليزية.'},
         {'speaker': 'Lina', 'en': 'Can I call you later?', 'ar': 'هل أتصل بك لاحقاً؟'},
         {'speaker': 'Sam', 'en': 'Sure. I will answer.', 'ar': 'طبعاً. سأرد.'},
+        {'speaker': 'Lina', 'en': 'What are you going to do on Saturday?', 'ar': 'شنو غادي تدير نهار السبت؟'},
+        {'speaker': 'Sam', 'en': 'I am going to visit my family in the morning.', 'ar': 'غادي نزور العائلة ديالي فالصباح.'},
+        {'speaker': 'Lina', 'en': 'Are you free in the evening?', 'ar': 'واش نتا خالي فالعشية؟'},
+        {'speaker': 'Sam', 'en': 'Yes, after seven. Why?', 'ar': 'إيه، بعد السبعة. علاش؟'},
+        {'speaker': 'Lina', 'en': 'We are going to watch a match with friends.', 'ar': 'غادي نتفرجو فماتش مع صحابنا.'},
+        {'speaker': 'Sam', 'en': 'Great, I will come at eight.', 'ar': 'مزيان، غادي نجي فالتمنية.'},
       ],
       exercises: [
         {'question': 'Tonight means:', 'options': ['الليلة', 'غداً', 'أمس', 'لاحقاً'], 'correctIndex': 0, 'explanation': 'Tonight هي الليلة.'},
         {'question': 'I ___ call you later.', 'options': ['will', 'did', 'am', 'has'], 'correctIndex': 0, 'explanation': 'Will للمستقبل.'},
+      ],
+      usageNotesAr: [
+        '"going to" للخطط، و"will" للقرار فالحين.',
+        'السؤال: What are you going to do tonight? والجواب: I am going to study.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I will going to study.', 'right': 'I am going to study.', 'whyAr': 'ماشي "will" و"going to" مع بعضهم.'},
       ],
     ),
     const CurriculumLessonData(
@@ -789,10 +1062,23 @@ class BasicsCurriculumData {
         {'speaker': 'Ben', 'en': 'I feel tired and a little sad.', 'ar': 'أشعر بالتعب والحزن قليلاً.'},
         {'speaker': 'Mia', 'en': 'Why?', 'ar': 'لماذا؟'},
         {'speaker': 'Ben', 'en': 'I am worried about my exam.', 'ar': 'أنا قلق بسبب امتحاني.'},
+        {'speaker': 'Mia', 'en': 'Do you sleep enough before an exam?', 'ar': 'كتنعس بزاف قبل الامتحان؟'},
+        {'speaker': 'Ben', 'en': 'Not really. I study until midnight.', 'ar': 'ماشي بالزاف. كنقرا حتى منتصف الليل.'},
+        {'speaker': 'Mia', 'en': 'That makes you tired and worried.', 'ar': 'هادشي كيخليك تعبان وقلقان.'},
+        {'speaker': 'Ben', 'en': 'Yes, and I forget the words.', 'ar': 'إيه، وكننسى الكلمات.'},
+        {'speaker': 'Mia', 'en': 'Try twenty minutes in the morning and sleep early.', 'ar': 'جرب عشرين دقيقة فالصباح ونعس بكري.'},
+        {'speaker': 'Ben', 'en': 'I will try that this week.', 'ar': 'غادي نجرب هادشي هاد الأسبوع.'},
       ],
       exercises: [
         {'question': 'Tired means:', 'options': ['متعب', 'سعيد', 'غاضب', 'خائف'], 'correctIndex': 0, 'explanation': 'Tired هي متعب.'},
         {'question': 'Which word means حزين؟', 'options': ['sad', 'happy', 'bored', 'excited'], 'correctIndex': 0, 'explanation': 'Sad هي حزين.'},
+      ],
+      usageNotesAr: [
+        '"I feel tired" بلا "am" زايدة.',
+        '"worried about" ماشي "worried of".',
+      ],
+      commonMistakes: [
+        {'wrong': 'I am feel tired.', 'right': 'I feel tired.', 'whyAr': 'الفعل "feel" بلا "am".'},
       ],
     ),
     const CurriculumLessonData(
@@ -825,10 +1111,23 @@ class BasicsCurriculumData {
         {'speaker': 'Officer', 'en': 'Where did you lose it?', 'ar': 'أين أضعتها؟'},
         {'speaker': 'Tourist', 'en': 'I don\'t know. Maybe in the taxi.', 'ar': 'لا أعرف. ربما في سيارة الأجرة.'},
         {'speaker': 'Officer', 'en': 'Please give me your phone number.', 'ar': 'أعطني رقم هاتفك من فضلك.'},
+        {'speaker': 'Officer', 'en': 'When did you lose the wallet?', 'ar': 'إمتى ضيعتي المحفظة؟'},
+        {'speaker': 'Tourist', 'en': 'About one hour ago, near the bus stop.', 'ar': 'حوالي ساعة، حدا محطة الطوبيس.'},
+        {'speaker': 'Officer', 'en': 'What was inside?', 'ar': 'شنو كان فيها؟'},
+        {'speaker': 'Tourist', 'en': 'My card, one hundred euros and my hotel key.', 'ar': 'الكارت ديالي، مية يورو، ومفتاح الفندق.'},
+        {'speaker': 'Officer', 'en': 'We will call the hotel and write a report now.', 'ar': 'غادي نعيطو للفندق ونكتبو تقرير دابا.'},
+        {'speaker': 'Tourist', 'en': 'Thank you. My number is on this paper.', 'ar': 'شكراً. الرقم ديالي فهاد الورقة.'},
       ],
       exercises: [
         {'question': 'Which word means إسعاف؟', 'options': ['ambulance', 'police', 'wallet', 'phone'], 'correctIndex': 0, 'explanation': 'Ambulance هي إسعاف.'},
         {'question': 'Lost means:', 'options': ['ضائع', 'مريض', 'متعب', 'بعيد'], 'correctIndex': 0, 'explanation': 'Lost هي ضائع.'},
+      ],
+      usageNotesAr: [
+        '"I lost my wallet" فالماضي.',
+        '"Where did you lose it?" للسؤال.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I have losted my wallet.', 'right': 'I have lost my wallet.', 'whyAr': 'اسم المفعول: lost.'},
       ],
     ),
     const CurriculumLessonData(
@@ -861,10 +1160,23 @@ class BasicsCurriculumData {
         {'speaker': 'Adam', 'en': 'I think it is great.', 'ar': 'أعتقد أنه رائع.'},
         {'speaker': 'Nora', 'en': 'I disagree. It is too long.', 'ar': 'أنا أخالفك. هو طويل جداً.'},
         {'speaker': 'Adam', 'en': 'Maybe you are right.', 'ar': 'ربما أنت محقة.'},
+        {'speaker': 'Nora', 'en': 'What did you like in the film?', 'ar': 'شنو عجبك فالفيلم؟'},
+        {'speaker': 'Adam', 'en': 'The music and the last scene.', 'ar': 'الموسيقى والمشهد الأخير.'},
+        {'speaker': 'Nora', 'en': 'I think the story was slow.', 'ar': 'أنا كنشوف القصة كانت بطيئة.'},
+        {'speaker': 'Adam', 'en': 'Maybe, but the actors were very good.', 'ar': 'يمكن، ولكن الممثلين كانو مزيانين بزاف.'},
+        {'speaker': 'Nora', 'en': 'Shall we watch another one tomorrow?', 'ar': 'نتفرجو فشي واحد آخر غدا؟'},
+        {'speaker': 'Adam', 'en': 'Yes, if it is shorter.', 'ar': 'إيه، إلا كان أقصر.'},
       ],
       exercises: [
         {'question': 'Agree means:', 'options': ['يوافق', 'يرفض', 'يظن', 'يعرف'], 'correctIndex': 0, 'explanation': 'Agree هي يوافق.'},
         {'question': 'How do you ask for an opinion?', 'options': ['What do you think?', 'Where are you?', 'Who are you?', 'How old?'], 'correctIndex': 0, 'explanation': 'What do you think?'},
+      ],
+      usageNotesAr: [
+        '"I think" للرأي، و"I disagree" للمعارضة المهذبة.',
+        '"What do you think about...?" للسؤال.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I am agree with you.', 'right': 'I agree with you.', 'whyAr': '"agree" فعل.'},
       ],
     ),
     const CurriculumLessonData(
@@ -897,10 +1209,23 @@ class BasicsCurriculumData {
         {'speaker': 'Sam', 'en': 'I wake up at six and have breakfast.', 'ar': 'أستيقظ في السادسة وأتناول الفطور.'},
         {'speaker': 'Lina', 'en': 'When do you come home?', 'ar': 'متى تعود إلى البيت؟'},
         {'speaker': 'Sam', 'en': 'At five. I go to bed at eleven.', 'ar': 'في الخامسة. وأنام عند الحادية عشرة.'},
+        {'speaker': 'Lina', 'en': 'Do you have breakfast at home?', 'ar': 'كتفطر فالدار؟'},
+        {'speaker': 'Sam', 'en': 'Yes, bread, eggs and tea at seven.', 'ar': 'إيه، خبز وبيض وأتاي فالسبعة.'},
+        {'speaker': 'Lina', 'en': 'How do you go to work?', 'ar': 'كيفاش كتمشي للخدمة؟'},
+        {'speaker': 'Sam', 'en': 'By bus, and it takes twenty minutes.', 'ar': 'بالطوبيس، وكياخد عشرين دقيقة.'},
+        {'speaker': 'Lina', 'en': 'Do you study English every day?', 'ar': 'كتقرا الإنجليزية كل نهار؟'},
+        {'speaker': 'Sam', 'en': 'Twenty minutes after dinner, every evening.', 'ar': 'عشرين دقيقة بعد العشا، كل عشية.'},
       ],
       exercises: [
         {'question': 'Which word means غداء؟', 'options': ['lunch', 'dinner', 'breakfast', 'bed'], 'correctIndex': 0, 'explanation': 'Lunch هي غداء.'},
         {'question': 'I ___ up at six.', 'options': ['wake', 'wakes', 'waking', 'woke up'], 'correctIndex': 0, 'explanation': 'مع I نقول wake.'},
+      ],
+      usageNotesAr: [
+        'الروتين كيتقال فالمضارع البسيط.',
+        '"at six" للساعة، "on Monday" لليوم.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I wake up at six hours.', 'right': 'I wake up at six.', 'whyAr': 'بلا "hours".'},
       ],
     ),
     const CurriculumLessonData(
@@ -933,10 +1258,23 @@ class BasicsCurriculumData {
         {'speaker': 'You', 'en': 'I play football and practice English.', 'ar': 'ألعب كرة القدم وأتدرب على الإنجليزية.'},
         {'speaker': 'Friend', 'en': 'Your English is improving!', 'ar': 'إنجليزيتك تتحسن!'},
         {'speaker': 'You', 'en': 'Thank you. I am proud of my progress.', 'ar': 'شكراً. أنا فخور بتقدمي.'},
+        {'speaker': 'Friend', 'en': 'How many days have you finished?', 'ar': 'شحال من نهار ساليتي؟'},
+        {'speaker': 'You', 'en': 'Sixty days today. I started in October.', 'ar': 'ستين نهار اليوم. بديت فأكتوبر.'},
+        {'speaker': 'Friend', 'en': 'What will you do next?', 'ar': 'شنو غادي تدير من بعد؟'},
+        {'speaker': 'You', 'en': 'I will keep reading and speaking every week.', 'ar': 'غادي نبقى نقرا ونهدر كل أسبوع.'},
+        {'speaker': 'Friend', 'en': 'Your accent is better than before.', 'ar': 'اللكنة ديالك أحسن من قبل.'},
+        {'speaker': 'You', 'en': 'Thank you. I practise with short audio clips.', 'ar': 'شكراً. كنتدرب بمقاطع صوتية قصيرة.'},
       ],
       exercises: [
         {'question': 'Hobby means:', 'options': ['هواية', 'هدف', 'عمل', 'سفر'], 'correctIndex': 0, 'explanation': 'Hobby هي هواية.'},
         {'question': 'Improve means:', 'options': ['يتحسن', 'يتعب', 'يغادر', 'يشتري'], 'correctIndex': 0, 'explanation': 'Improve هي يتحسن.'},
+      ],
+      usageNotesAr: [
+        '"practice" فعل (أمريكي) و"practise" (بريطاني).',
+        '"proud of" ماشي "proud about".',
+      ],
+      commonMistakes: [
+        {'wrong': 'I am proud about my progress.', 'right': 'I am proud of my progress.', 'whyAr': '"proud of".'},
       ],
     ),
   ];

@@ -5,9 +5,11 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/services/offline_tts_service.dart';
 import '../../core/services/curriculum_service.dart';
+import '../../core/services/dialogue_personalizer.dart';
 import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
 import '../providers/onboarding_provider.dart';
 import '../providers/selected_lesson_provider.dart';
+import '../providers/session_provider.dart';
 import '../widgets/custom_top_bar.dart';
 import '../widgets/word_picture.dart';
 
@@ -303,8 +305,103 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
     );
   }
 
+  /// الدرس المختار حالياً (ولا null إلا كنّا فمحتوى الهواية الافتراضي).
+  CurriculumLessonData? _selectedLesson() {
+    final id = ref.watch(selectedLessonIdProvider);
+    if (id == null) return null;
+    for (final l in ComprehensiveCurriculumData.allLessons) {
+      if (l.id == id) return l;
+    }
+    return null;
+  }
+
+  /// ملاحظات الاستعمال والأخطاء الشائعة ديال الدرس (إلا كانو).
+  Widget? _buildLessonNotes() {
+    final lesson = _selectedLesson();
+    final notes = lesson?.usageNotesAr ?? const <String>[];
+    final mistakes = lesson?.commonMistakes ?? const <Map<String, String>>[];
+    if (notes.isEmpty && mistakes.isEmpty) {
+      return null;
+    }
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (notes.isNotEmpty) ...[
+            const Text(
+              'ملاحظات على الاستعمال',
+              style: TextStyle(
+                color: AppColors.primaryTurquoise,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 6),
+            for (final note in notes)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  '• $note',
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 11,
+                    height: 1.45,
+                  ),
+                ),
+              ),
+          ],
+          if (mistakes.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            const Text(
+              'أخطاء شائعة',
+              style: TextStyle(
+                color: AppColors.primaryTurquoise,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 6),
+            for (final mistake in mistakes)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '✗ ${mistake['wrong'] ?? ''}  →  ✓ ${mistake['right'] ?? ''}',
+                      style: const TextStyle(
+                        color: AppColors.textWhite,
+                        fontSize: 11,
+                        height: 1.4,
+                      ),
+                    ),
+                    if ((mistake['whyAr'] ?? '').isNotEmpty)
+                      Text(
+                        mistake['whyAr']!,
+                        style: const TextStyle(
+                          color: AppColors.textMuted,
+                          fontSize: 10,
+                          height: 1.4,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+
   Widget _buildPhrasesTab(HobbyLessonContent content) {
-    return ListView.separated(
+    final list = ListView.separated(
       padding: const EdgeInsets.all(16),
       itemCount: content.phrasesList.length,
       separatorBuilder: (_, __) => const SizedBox(height: 12),
@@ -375,10 +472,29 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
         );
       },
     );
+
+    final notes = _buildLessonNotes();
+    if (notes == null) {
+      return list;
+    }
+    return Column(
+      children: [
+        Expanded(child: list),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          child: notes,
+        ),
+      ],
+    );
   }
 
   Widget _buildDialogueTab(HobbyLessonContent content) {
-    final dialogLines = content.dialogueLines;
+    // سمية المتعلم فالحوار كتجي من الپروفايل اللي سجل بيه المستخدم.
+    final displayName = ref.watch(sessionProvider).profile?.displayName;
+    final dialogLines = DialoguePersonalizer.personalize(
+      content.dialogueLines,
+      displayName: displayName,
+    );
 
     return ListView(
       padding: const EdgeInsets.all(16),

@@ -4,7 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/services/production_exercise_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
+import '../../domain/models/session_models.dart';
+import '../../core/services/supabase_account_store.dart';
+import '../../core/services/supabase_auth_client.dart';
+import '../../data/providers/database_provider.dart';
+import '../../data/providers/production_progress_provider.dart';
+import '../../data/repositories/supabase_progress_sync.dart';
 import '../providers/selected_lesson_provider.dart';
+import '../providers/session_provider.dart';
 import '../widgets/custom_top_bar.dart';
 
 /// تدريب الإنتاج: المتعلم كيكتب جملة من عندو (ماشي كيختار من خيارات)،
@@ -24,6 +31,8 @@ class _ProductionPracticeScreenState
   List<ProductionPrompt> _prompts = const [];
   int _promptIndex = 0;
   ProductionFeedback? _feedback;
+  String _lessonId = '';
+  bool _saved = false;
 
   @override
   void initState() {
@@ -33,6 +42,7 @@ class _ProductionPracticeScreenState
             ? ComprehensiveCurriculumData.getLessonById(id)
             : null) ??
         ComprehensiveCurriculumData.allLessons.first;
+    _lessonId = lesson.id;
     _prompts = ProductionExerciseService.promptsForLesson(lesson);
   }
 
@@ -42,13 +52,65 @@ class _ProductionPracticeScreenState
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     if (_prompts.isEmpty) return;
     final feedback = ProductionExerciseService.evaluate(
       prompt: _prompts[_promptIndex],
       answer: _controller.text,
     );
-    setState(() => _feedback = feedback);
+    setState(() {
+      _feedback = feedback;
+      _saved = false;
+    });
+    await _saveAttempt(feedback);
+  }
+
+  /// كنسجلو المحاولة فقاعدة البيانات المحلية باش النتيجة ما تضيعش.
+  Future<void> _saveAttempt(ProductionFeedback feedback) async {
+    final profile = ref.read(sessionProvider).profile;
+    if (profile == null || _lessonId.isEmpty) {
+      return;
+    }
+    try {
+      await ref.read(productionProgressRepositoryProvider).recordAttempt(
+            userId: profile.userId,
+            lessonId: _lessonId,
+            dayNumber: _dayNumber(profile),
+            score: feedback.score,
+          );
+      if (mounted) {
+        setState(() => _saved = true);
+      }
+      await _pushToAccount(profile.userId);
+    } catch (_) {
+      // الحفظ المحلي ما كيمنعش التصحيح يبان على الشاشة.
+    }
+  }
+
+  /// إلا كان المستخدم داخل بحساب سحابي، كنرفعو التقدم دغيا.
+  /// بلا إنترنت ولا بلا حساب، كل شي كيبقى محلي وما كيتوقفش.
+  Future<void> _pushToAccount(String userId) async {
+    final account = await SupabaseAccountStore.load();
+    final client = SupabaseAuthClient.instance;
+    if (account == null || !client.isEnabled) {
+      return;
+    }
+    try {
+      final db = await DatabaseManager.instance.databaseAsync;
+      await SupabaseProgressSync(db, client: client)
+          .push(account: account, userId: userId);
+    } catch (_) {
+      // كيبقى فقاعدة البيانات المحلية، والمزامنة كتعاود فالدخول الجاي.
+    }
+  }
+
+  int _dayNumber(LocalUserProfile profile) {
+    final start = profile.planStartedAt;
+    if (start == null) {
+      return 1;
+    }
+    final days = DateTime.now().difference(start).inDays + 1;
+    return days < 1 ? 1 : days;
   }
 
   void _nextPrompt() {
@@ -56,6 +118,7 @@ class _ProductionPracticeScreenState
     setState(() {
       _promptIndex = (_promptIndex + 1) % _prompts.length;
       _feedback = null;
+      _saved = false;
       _controller.clear();
     });
   }
@@ -209,6 +272,18 @@ class _ProductionPracticeScreenState
                   ),
                   if (_feedback != null) ...[
                     const SizedBox(height: 14),
+                    if (_saved)
+                      const Padding(
+                        padding: EdgeInsets.only(bottom: 8),
+                        child: Text(
+                          'تحفظت النتيجة فالتقدم ديالك.',
+                          style: TextStyle(
+                            color: AppColors.primaryTurquoise,
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
                     _buildFeedback(_feedback!),
                   ],
                   const SizedBox(height: 12),

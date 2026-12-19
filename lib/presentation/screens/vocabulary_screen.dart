@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/services/speech_service.dart';
+import '../../core/services/word_audio_assets.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
 import '../providers/leitner_provider.dart';
@@ -71,8 +72,15 @@ class _VocabularyScreenState extends ConsumerState<VocabularyScreen> {
     } catch (_) {}
   }
 
-  Future<void> _speakWord(String word) async {
-    final ok = await _speechService.playOrSpeak(word);
+  Future<void> _speakWord(String word, {String? wordId}) async {
+    // 1. التسجيل المخزن فالتطبيق (بلا إنترنت) إلا كان موجود،
+    // 2. وإلا محرك النطق المدمج كـfallback.
+    String? assetPath;
+    if (wordId != null && wordId.isNotEmpty) {
+      final slow = _speechService.currentRate.rate <= 0.75;
+      assetPath = await WordAudioAssets.resolveWithFallback(wordId, slow: slow);
+    }
+    final ok = await _speechService.playOrSpeak(word, audioAssetPath: assetPath);
     if (!mounted) return;
     if (!ok) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -343,7 +351,7 @@ class _VocabularyScreenState extends ConsumerState<VocabularyScreen> {
                                     ),
                                   ),
                                   IconButton(
-                                    onPressed: () => _speakWord(en),
+                                    onPressed: () => _speakWord(en, wordId: id),
                                     icon: const Icon(Icons.volume_up_rounded, color: AppColors.primary),
                                     style: IconButton.styleFrom(backgroundColor: AppColors.background),
                                   ),
