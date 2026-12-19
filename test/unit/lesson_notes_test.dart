@@ -17,7 +17,7 @@ void main() {
     final withNotes = ComprehensiveCurriculumData.allLessons
         .where((l) => l.usageNotesAr.isNotEmpty)
         .toList();
-    expect(withNotes.length, greaterThanOrEqualTo(10));
+    expect(withNotes.length, ComprehensiveCurriculumData.allLessons.length);
     for (final lesson in withNotes) {
       expect(lesson.usageNotesAr.length, greaterThanOrEqualTo(2),
           reason: lesson.id);
