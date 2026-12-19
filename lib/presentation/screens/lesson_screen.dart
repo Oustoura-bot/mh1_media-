@@ -5,9 +5,11 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/services/offline_tts_service.dart';
 import '../../core/services/curriculum_service.dart';
+import '../../core/services/dialogue_personalizer.dart';
 import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
 import '../providers/onboarding_provider.dart';
 import '../providers/selected_lesson_provider.dart';
+import '../providers/session_provider.dart';
 import '../widgets/custom_top_bar.dart';
 import '../widgets/word_picture.dart';
 
@@ -378,7 +380,12 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
   }
 
   Widget _buildDialogueTab(HobbyLessonContent content) {
-    final dialogLines = content.dialogueLines;
+    // سمية المتعلم فالحوار كتجي من الپروفايل اللي سجل بيه المستخدم.
+    final displayName = ref.watch(sessionProvider).profile?.displayName;
+    final dialogLines = DialoguePersonalizer.personalize(
+      content.dialogueLines,
+      displayName: displayName,
+    );
 
     return ListView(
       padding: const EdgeInsets.all(16),
