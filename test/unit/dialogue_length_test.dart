@@ -15,12 +15,8 @@ void main() {
     }
   });
 
-  test('every topic lesson dialogue carries ten to twelve lines', () {
+  test('every lesson dialogue carries ten to twelve lines', () {
     for (final lesson in ComprehensiveCurriculumData.allLessons) {
-      if (lesson.id.startsWith('lsn_bs_')) {
-        // دروس الأساس مازال كيتوسعو فالدفعة الجاية.
-        continue;
-      }
       final lines = lesson.dialogue;
       expect(lines.length, greaterThanOrEqualTo(10), reason: lesson.id);
       expect(lines.length, lessThanOrEqualTo(12), reason: lesson.id);
