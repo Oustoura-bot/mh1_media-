@@ -25,6 +25,16 @@ void main() {
     'lsn_sh_02',
     'lsn_hl_02',
     'lsn_dl_02',
+    'lsn_tr_03',
+    'lsn_fb_03',
+    'lsn_tc_03',
+    'lsn_wk_03',
+    'lsn_st_03',
+    'lsn_res_03',
+    'lsn_ht_03',
+    'lsn_sh_03',
+    'lsn_hl_03',
+    'lsn_dl_03',
   ];
 
   test('every dialogue line has a speaker, English and Arabic', () {

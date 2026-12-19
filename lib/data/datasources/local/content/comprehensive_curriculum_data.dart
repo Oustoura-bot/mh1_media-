@@ -203,6 +203,12 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Guide', 'en': 'Yes, everything is included in your booking voucher.', 'ar': 'نعم، كل شيء مشمول في قسيمة حجزكم.'},
         {'speaker': 'Visitor', 'en': 'Are headsets provided so we can hear clearly?', 'ar': 'هل تُقدم سماعات رأس لكي نسمع بوضوح؟'},
         {'speaker': 'Guide', 'en': 'Of course, here are two sanitized wireless receivers.', 'ar': 'بالتأكيد، تفضلا جهازي استقبال لاسلكيين معقمين.'},
+        {'speaker': 'Visitor', 'en': 'How many people are on this tour today?', 'ar': 'شحال من واحد فهاد الجولة اليوم؟'},
+        {'speaker': 'Guide', 'en': 'Fourteen, and we walk about two kilometres at a slow pace.', 'ar': 'أربعتاش، وكنمشيو حوالي جوج كيلومترات بخطوة هادية.'},
+        {'speaker': 'Visitor', 'en': 'Is there a break in the middle?', 'ar': 'واش كاين استراحة فالنص؟'},
+        {'speaker': 'Guide', 'en': 'We stop for twenty minutes at the cathedral square for coffee and photos.', 'ar': 'كنتوقفوا عشرين دقيقة فساحة الكاتدرائية للقهوة والتصاور.'},
+        {'speaker': 'Visitor', 'en': 'What happens if it starts raining?', 'ar': 'شنو كيوقع إلا بدات الشتا؟'},
+        {'speaker': 'Guide', 'en': 'The tour runs in light rain, and we refund the full price if we cancel.', 'ar': 'الجولة كتمشي فشتا خفيفة، وكنرجعو الثمن كامل إلا لغيناها.'},
       ],
       exercises: [
         {
@@ -356,6 +362,12 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Manager', 'en': 'Exactly. That created two-on-one overloads in the half-spaces.', 'ar': 'تماماً. مما خلق زيادة عددية في المساحات النصفية.'},
         {'speaker': 'Analyst', 'en': 'Are you confident ahead of next week’s championship final?', 'ar': 'هل أنت واثق قبل نهائي البطولة الأسبوع المقبل؟'},
         {'speaker': 'Manager', 'en': 'We respect our opponents, but our preparation is complete.', 'ar': 'نحترم خصمنا، لكن تحضيراتنا مكتملة تماماً.'},
+        {'speaker': 'Analyst', 'en': 'What did you change at half time?', 'ar': 'شنو بدلتي فما بين الشوطين؟'},
+        {'speaker': 'Manager', 'en': 'We moved the holding midfielder five metres higher to press their playmaker.', 'ar': 'حركنا لاعب الارتكاز خمسة أمتار للقدام باش يضغط على صانع ألعابهم.'},
+        {'speaker': 'Analyst', 'en': 'And the substitution in the seventieth minute?', 'ar': 'والتبديل فالدقيقة السبعين؟'},
+        {'speaker': 'Manager', 'en': 'Fresh legs on the left, because their right back was already on a yellow card.', 'ar': 'رجلين جديدين فاليسار، حيت الظهير الأيمن ديالهم كان عندو كارتة صفرا.'},
+        {'speaker': 'Analyst', 'en': 'How do you prepare for the final?', 'ar': 'كيفاش كتحضرو للنهائي؟'},
+        {'speaker': 'Manager', 'en': 'Two recovery days, then set pieces and penalties for the rest of the week.', 'ar': 'جوج نهار ديال الاسترجاع، ومن بعد الكرات الثابتة والضربات الترجيحية باقي الأسبوع.'},
       ],
       exercises: [
         {
@@ -509,6 +521,12 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Engineer', 'en': 'What about the sync conflict resolution logic?', 'ar': 'وماذا عن منطق حل تضارب المزامنة عند عودة الاتصال؟'},
         {'speaker': 'Lead Architect', 'en': 'The timestamp-based reconciliation worked without data loss.', 'ar': 'عملت المطابقة المعتمدة على الطوابع الزمنية دون أي فقدان بيانات.'},
         {'speaker': 'Engineer', 'en': 'That proves our offline-first architecture is truly robust.', 'ar': 'هذا يثبت أن بنيتنا العاملة دون اتصال قوية وموثوقة حقاً.'},
+        {'speaker': 'Engineer', 'en': 'How long does a full sync take on a slow connection?', 'ar': 'شحال كتاخد مزامنة كاملة على اتصال بطيء؟'},
+        {'speaker': 'Lead Architect', 'en': 'About forty seconds for two hundred records, and it resumes if the connection drops.', 'ar': 'حوالي أربعين ثانية لميتين سجل، وكتكمل من فين وقفت إلا تقطع الاتصال.'},
+        {'speaker': 'Engineer', 'en': 'Do we retry failed records automatically?', 'ar': 'واش كنعاودو السجلات اللي فشلت أوتوماتيكياً؟'},
+        {'speaker': 'Lead Architect', 'en': 'Yes, three times with backoff, then the record waits in the outbox for the next run.', 'ar': 'إيه، ثلاث مرات مع تأخير متزايد، ومن بعد السجل كيبقى فالـoutbox للدورة الجاية.'},
+        {'speaker': 'Engineer', 'en': 'What is the plan if the database grows past ten gigabytes?', 'ar': 'شنو الخطة إلا كبرات قاعدة البيانات فوق عشرة غيغا؟'},
+        {'speaker': 'Lead Architect', 'en': 'We archive records older than a year into cold storage and keep the index small.', 'ar': 'كنأرشفو السجلات اللي قدم من عام فتخزين بارد وكنخليو الفهرس صغير.'},
       ],
       exercises: [
         {
@@ -662,6 +680,12 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Vendor', 'en': 'Tier-1 round-the-clock technical support is included.', 'ar': 'الدعم الفني المتقدم على مدار الساعة مشمول مجاناً.'},
         {'speaker': 'Buyer', 'en': 'That sounds fair. Send over the revised agreement.', 'ar': 'يبدو ذلك عادلاً. أرسلوا لنا الاتفاقية المعدلة.'},
         {'speaker': 'Vendor', 'en': 'We will have the contracts ready for signature tomorrow.', 'ar': 'ستكون العقود جاهزة للتوقيع غداً.'},
+        {'speaker': 'Buyer', 'en': 'Can the price stay fixed for the whole two years?', 'ar': 'واش الثمن يقدر يبقى ثابت لمدة سنتين كاملين؟'},
+        {'speaker': 'Vendor', 'en': 'We can hold it for the first year, and cap any increase at three percent in the second.', 'ar': 'نقدرو نثبتوه فالعام الأول، ونحدو أي زيادة فثلاثة بالمئة فالعام الثاني.'},
+        {'speaker': 'Buyer', 'en': 'What is the notice period if we end the contract early?', 'ar': 'شنو مدة الإشعار إلا بغينا نفسخو العقد بكري؟'},
+        {'speaker': 'Vendor', 'en': 'Sixty days in writing, and the licence stays valid until the end of that period.', 'ar': 'ستين نهار كتابةً، والترخيص كيبقى صالح حتى نهاية ديك المدة.'},
+        {'speaker': 'Buyer', 'en': 'Who handles the data migration?', 'ar': 'شكون كيتكلف بنقل البيانات؟'},
+        {'speaker': 'Vendor', 'en': 'Our team does it in two weeks, and we train your staff in the third week.', 'ar': 'الفريق ديالنا كيديرها فجوج أسابيع، وكنكوّنو الموظفين ديالك فالأسبوع الثالث.'},
       ],
       exercises: [
         {
@@ -815,6 +839,12 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Candidate', 'en': 'I will discuss traveling through the Atlas Mountains last summer.', 'ar': 'سأتحدث عن رحلتي عبر جبال الأطلس الصيف الماضي.'},
         {'speaker': 'Instructor', 'en': 'Excellent topic. Focus on varied descriptive adjectives and natural rhythm.', 'ar': 'موضوع ممتاز. ركز على الصفات الوصفية المتنوعة والإيقاع الطبيعي.'},
         {'speaker': 'Candidate', 'en': 'Understood. Time to begin speaking.', 'ar': 'مفهوم. حان وقت البدء في الحديث.'},
+        {'speaker': 'Candidate', 'en': 'Should I write notes during the one minute?', 'ar': 'واش نكتب ملاحظات فديك الدقيقة؟'},
+        {'speaker': 'Instructor', 'en': 'Yes, key words only, and never full sentences, so you keep eye contact.', 'ar': 'إيه، غير كلمات مفتاحية، وعمرك ما تكتب جمل كاملة، باش تحافظ على التواصل بالعين.'},
+        {'speaker': 'Candidate', 'en': 'What if I cannot think of a word during the answer?', 'ar': 'وإلا ما لقيتش الكلمة فوسط الجواب؟'},
+        {'speaker': 'Instructor', 'en': 'Paraphrase it and keep talking. Fluency scores higher than a perfect word.', 'ar': 'قولها بطريقة أخرى وكمل الهدرة. الطلاقة كتنقط أعلى من كلمة مثالية.'},
+        {'speaker': 'Candidate', 'en': 'How long should Part 2 last?', 'ar': 'شحال خاص المرحلة الثانية تدوم؟'},
+        {'speaker': 'Instructor', 'en': 'Between one and two minutes. Aim for one minute forty and stop cleanly.', 'ar': 'ما بين دقيقة ودقيقتين. خلي الهدف دقيقة وأربعين وسالي بوضوح.'},
       ],
       exercises: [
         {
@@ -968,6 +998,12 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Server', 'en': 'Here is the bill. Would you like to pay together or separate?', 'ar': 'تفضل الفاتورة. هل تودان الدفع معاً أم منفصلين؟'},
         {'speaker': 'Guest', 'en': 'We will split it equally on two cards, please.', 'ar': 'سنقسمها بالتساوي على بطاقتين من فضلك.'},
         {'speaker': 'Server', 'en': 'Of course. I will bring the card terminal over to your table.', 'ar': 'بالتأكيد. سأحضر جهاز الدفع الإلكتروني إلى طاولتكم.'},
+        {'speaker': 'Guest', 'en': 'Is the service charge already on the bill?', 'ar': 'واش رسوم الخدمة ديجا فالفاكتورة؟'},
+        {'speaker': 'Server', 'en': 'Yes, twelve and a half percent, and you can remove it if you prefer.', 'ar': 'إيه، اثنا عشر ونصف بالمئة، ويمكن تحيدها إلا بغيتي.'},
+        {'speaker': 'Guest', 'en': 'We will keep it, the service was excellent. Can we pay by card?', 'ar': 'غادي نخليوها، الخدمة كانت ممتازة. واش نقدرو نخلصو بالكارت؟'},
+        {'speaker': 'Server', 'en': 'Of course. Do you need a printed receipt for expenses?', 'ar': 'بالتأكيد. واش محتاجين فاكتورة مطبوعة للمصاريف؟'},
+        {'speaker': 'Guest', 'en': 'Yes please, one receipt for each card.', 'ar': 'إيه من فضلك، فاكتورة لكل كارت.'},
+        {'speaker': 'Server', 'en': 'I will bring both copies with the terminal in a moment.', 'ar': 'غادي نجيب الجوج نسخ مع الجهاز فدقيقة.'},
       ],
       exercises: [
         {
@@ -1121,6 +1157,12 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Clerk', 'en': 'Here is your final zero-balance statement. Any luggage to hold?', 'ar': 'ها هو كشف حسابك النهائي بخلو طرف. هل لديكم حقائب لتخزينها؟'},
         {'speaker': 'Guest', 'en': 'Yes, two bags. Our flight is not until eight o’clock tonight.', 'ar': 'نعم، حقيبتان. رحلتنا لن تنطلق إلا في الثامنة مساءً.'},
         {'speaker': 'Clerk', 'en': 'Here are your baggage claim tags. Have a pleasant journey home!', 'ar': 'تفضل بطاقتي استلام الأمتعة. رحلة عودة ميمونة وسعيدة!'},
+        {'speaker': 'Guest', 'en': 'Could we leave the bags until six this evening?', 'ar': 'واش نقدرو نخليو الحقائب حتى الستة فالعشية؟'},
+        {'speaker': 'Clerk', 'en': 'Certainly, the luggage room is free and it is open until ten.', 'ar': 'بالتأكيد، غرفة الأمتعة مجانية وكتفتح حتى العشرة.'},
+        {'speaker': 'Guest', 'en': 'Is there a shuttle to the airport?', 'ar': 'واش كاين نقل للمطار؟'},
+        {'speaker': 'Clerk', 'en': 'It leaves every thirty minutes from the side entrance and costs nine euros.', 'ar': 'كيدوز كل ثلاثين دقيقة من الباب الجانبي وكيدير تسعة يورو.'},
+        {'speaker': 'Guest', 'en': 'And can we keep the room key as a souvenir?', 'ar': 'وواش نقدرو نخليو مفتاح الغرفة كتذكار؟'},
+        {'speaker': 'Clerk', 'en': 'You may, we only deactivate the card. The deposit returns to your card in three days.', 'ar': 'يمكن، حنا غير كنوقفوا الكارت. الضمانة كترجع للكارت ديالك فثلاثة أيام.'},
       ],
       exercises: [
         {
@@ -1274,6 +1316,12 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Service Agent', 'en': 'Would you prefer a brand new replacement or a full refund?', 'ar': 'هل تفضل استبدالها بقطعة جديدة تماماً أم استرداد المبلغ كاملاً؟'},
         {'speaker': 'Customer', 'en': 'A replacement unit would be great if you have one in stock.', 'ar': 'استبدالها بقطعة جديدة سيكون رائعاً إذا توفرت في المخزن.'},
         {'speaker': 'Service Agent', 'en': 'We have plenty. Here is your new tested unit. Enjoy!', 'ar': 'لدينا الكثير منها. تفضل قطعتك الجديدة التي تم فحصها. استمتع بها!'},
+        {'speaker': 'Customer', 'en': 'How long does the replacement take to activate?', 'ar': 'شحال كتاخد القطعة الجديدة باش تخدم؟'},
+        {'speaker': 'Service Agent', 'en': 'It is ready now, and the warranty restarts today for another two years.', 'ar': 'واجدة دابا، والضمانة كتبدا اليوم من جديد لعام آخرين.'},
+        {'speaker': 'Customer', 'en': 'Do I need the old receipt for a future claim?', 'ar': 'واش خاصني الفاكتورة القديمة لأي مطالبة مستقبلة؟'},
+        {'speaker': 'Service Agent', 'en': 'Keep this new receipt, it replaces the old one.', 'ar': 'خلي هاد الفاكتورة الجديدة، هي كتعوض القديمة.'},
+        {'speaker': 'Customer', 'en': 'Is the same model still in production?', 'ar': 'واش نفس الموديل مازال كيتصنع؟'},
+        {'speaker': 'Service Agent', 'en': 'Yes, and if it is discontinued we offer the next model at the same price.', 'ar': 'إيه، وإلا توقف كنا نعرضو الموديل اللي بعدو بنفس الثمن.'},
       ],
       exercises: [
         {
@@ -1427,6 +1475,12 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Client', 'en': 'Usually white rice and soda from the cafeteria.', 'ar': 'عادة أتناول أرزاً أبيض ومشروباً غازياً من الكافتيريا.'},
         {'speaker': 'Dietitian', 'en': 'Try swapping that for grilled poultry, quinoa, and infused water.', 'ar': 'جرب استبدال ذلك بدجاج مشوي وكينوا وماء بنكهة الليمون.'},
         {'speaker': 'Client', 'en': 'I will prepare that meal box tonight. Thank you for the advice!', 'ar': 'سأجهز وجبة الغداء الصحية الليلة. شكراً على النصيحة!'},
+        {'speaker': 'Client', 'en': 'How much water should I drink in a day?', 'ar': 'شحال من ما خاصني نشرب فالنهار؟'},
+        {'speaker': 'Dietitian', 'en': 'About two litres, more on the days you exercise or when it is hot.', 'ar': 'حوالي جوج ليترات، كثر فالنهار اللي كتمارس فيه الرياضة ولا ملي كيكون السخان.'},
+        {'speaker': 'Client', 'en': 'Is coffee counted?', 'ar': 'واش القهوة كتحسب؟'},
+        {'speaker': 'Dietitian', 'en': 'One or two cups are fine, but they do not replace water.', 'ar': 'كاس ولا جوج مزيانين، ولكن ما كيعوضوش الماء.'},
+        {'speaker': 'Client', 'en': 'When should I eat dinner if I sleep at eleven?', 'ar': 'إمتى خاصني نتعشى إلا كنعس فالحادية عشرة؟'},
+        {'speaker': 'Dietitian', 'en': 'Finish eating by eight, so your body has three hours before sleep.', 'ar': 'سالي الماكلة حتى الثمانية، باش يبقى للجسم ثلاث ساعات قبل النعاس.'},
       ],
       exercises: [
         {
@@ -1580,6 +1634,12 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Learner', 'en': 'Reviewing previous flashcards in Leitner boxes really locked the words in.', 'ar': 'مراجعة البطاقات السابقة في صناديق لايتنر ثبتت الكلمات في ذهني حقاً.'},
         {'speaker': 'Mentor', 'en': 'Now you are ready for the remaining thirty days towards full confidence.', 'ar': 'أنت الآن مستعد للثلاثين يوماً المتبقية نحو الثقة الكاملة.'},
         {'speaker': 'Learner', 'en': 'I am excited and ready to reach the sixty-day milestone!', 'ar': 'أنا متحمس ومستعد للوصول إلى محطة الستين يوماً!'},
+        {'speaker': 'Learner', 'en': 'Which skill improved the most in these thirty days?', 'ar': 'أشمن مهارة تحسنت كثر فهاد الثلاثين يوم؟'},
+        {'speaker': 'Mentor', 'en': 'Your listening, because you trained it every day with short clips.', 'ar': 'الاستماع ديالك، حيت تدربت عليه كل نهار بمقاطع قصيرة.'},
+        {'speaker': 'Learner', 'en': 'What should I change in the next thirty days?', 'ar': 'شنو خاصني نبدل فالثلاثين يوم الجايين؟'},
+        {'speaker': 'Mentor', 'en': 'Add two minutes of speaking out loud and one written paragraph a week.', 'ar': 'زيد جوج دقايق هدرة بصوت عالي وفقرة مكتوبة فالأسبوع.'},
+        {'speaker': 'Learner', 'en': 'How will I know I am ready for the next level?', 'ar': 'كيفاش نعرف بلي وليت واجد للمستوى اللي بعدو؟'},
+        {'speaker': 'Mentor', 'en': 'When you finish the review tests above eighty percent without help.', 'ar': 'ملي تسالي اختبارات المراجعة فوق ثمانين بالمئة بلا مساعدة.'},
       ],
       exercises: [
         {
