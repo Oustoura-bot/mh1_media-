@@ -145,7 +145,7 @@ class SpeechToTextPluginAdapter implements SpeechRecognizerAdapter {
     if (lower.contains('language_unavailable') ||
         lower.contains('language_not_supported') ||
         lower.contains('on_device')) {
-      return offlinePackMissingMessageAr;
+      return SpeechRecognitionService.offlinePackMissingMessageAr;
     }
     return 'تعذر التعرف على الصوت مؤقتاً، يمكنك المحاولة مجدداً أو استخدام الكتابة.';
   }
