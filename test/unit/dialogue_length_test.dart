@@ -20,9 +20,12 @@ void main() {
       final lines = lesson.dialogue;
       expect(lines.length, greaterThanOrEqualTo(10), reason: lesson.id);
       expect(lines.length, lessThanOrEqualTo(12), reason: lesson.id);
+      // دروس الأساس جملها قصيرة بطبيعتها (مستوى pre-A1)، فالمطلوب فيها أقل.
+      final minLongLines = lesson.id.startsWith('lsn_bs_') ? 4 : 8;
       final fullSentences =
           lines.where((l) => (l['en'] ?? '').length >= 25).toList();
-      expect(fullSentences.length, greaterThanOrEqualTo(8), reason: lesson.id);
+      expect(fullSentences.length, greaterThanOrEqualTo(minLongLines),
+          reason: lesson.id);
       final questions = lines.where((l) => (l['en'] ?? '').contains('?'));
       expect(questions.length, greaterThanOrEqualTo(2), reason: lesson.id);
     }
