@@ -57,10 +57,11 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
     final remoteCached = await _remoteContentRepo.getCachedRemoteVocabulary();
     final userId = await _sessionRepo.getActiveUserId();
     final micSettings = await _voiceRepo.getMicrophoneSettings(userId);
+    final offlineOnly = await PrivacySettings.offlineOnly();
     if (!mounted) return;
     setState(() {
       _autoPlayAudio = (settings['autoPlayAudio'] as bool?) ?? true;
-      _offlineOnly = await PrivacySettings.offlineOnly();
+      _offlineOnly = offlineOnly;
       _speechRate = ((settings['speechRate'] as num?) ?? 1.0).toDouble();
       _darkMode = (settings['darkMode'] as bool?) ?? true;
       _micSettings = micSettings;
