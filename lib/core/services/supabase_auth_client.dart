@@ -36,7 +36,7 @@ typedef SupabaseHttpFn = Future<({int statusCode, String body})> Function(
   Uri uri,
   String method,
   Map<String, String> headers,
-  Map<String, dynamic>? body,
+  Object? body,
   Duration timeout,
 );
 
@@ -228,7 +228,7 @@ class SupabaseAuthClient {
     Uri uri,
     String method,
     Map<String, String> headers,
-    Map<String, dynamic>? body,
+    Object? body,
     Duration timeout,
   ) async {
     final client = HttpClient()..connectionTimeout = timeout;
