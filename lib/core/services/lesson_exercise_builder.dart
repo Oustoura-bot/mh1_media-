@@ -18,14 +18,6 @@ import '../../data/datasources/local/content/comprehensive_curriculum_data.dart'
 class LessonExerciseBuilder {
   static const int defaultAttemptSize = 6;
 
-  static const List<String> _types = [
-    'mcq',
-    'fill',
-    'order',
-    'translate',
-    'dialogue',
-  ];
-
   /// كل التمارين الممكنة للدرس: تمارين المؤلف الأصلية + المولّدة من محتواه.
   static List<Map<String, dynamic>> buildPool(CurriculumLessonData lesson) {
     final pool = <Map<String, dynamic>>[];
