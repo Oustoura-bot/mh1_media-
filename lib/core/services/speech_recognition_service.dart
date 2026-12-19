@@ -143,8 +143,9 @@ class SpeechToTextPluginAdapter implements SpeechRecognizerAdapter {
       return 'صلاحية الميكروفون غير مفعلة على هذا الجهاز.';
     }
     if (lower.contains('language_unavailable') ||
-        lower.contains('language_not_supported')) {
-      return 'لا يوجد محرك تعرف صوتي محلي لهذه اللغة على هذا الجهاز.';
+        lower.contains('language_not_supported') ||
+        lower.contains('on_device')) {
+      return offlinePackMissingMessageAr;
     }
     return 'تعذر التعرف على الصوت مؤقتاً، يمكنك المحاولة مجدداً أو استخدام الكتابة.';
   }
@@ -152,6 +153,13 @@ class SpeechToTextPluginAdapter implements SpeechRecognizerAdapter {
 
 /// خدمة تحويل كلام المتعلم الإنجليزي إلى نص نظيف (en_US أو en_GB)
 class SpeechRecognitionService {
+  /// رسالة صريحة ملي ما تكونش حزمة التعرف الصوتي المحلي منصبة فالهاتف.
+  static const String offlinePackMissingMessageAr =
+      'ما كاينش حزمة تعرف صوتي محلية (Offline speech) لهذه اللغة فالهاتف. '
+      'زيدها من: الإعدادات ← الإدارة العامة ← اللغة والإدخال ← التعرف الصوتي على الجهاز، '
+      'ولا من إعدادات Google ← الصوت ← التنزيل بلا إنترنت. '
+      'التدريب مازال شغال: غادي تحصل على تقييم تقريبي بلا إنترنت.';
+
   static const String unavailableMessageAr =
       'التعرف الصوتي غير متاح على هذا الجهاز حاليًا. يمكنك استخدام الكتابة أو تفعيل خدمات التعرف الصوتي.';
 

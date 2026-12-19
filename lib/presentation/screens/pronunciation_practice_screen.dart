@@ -254,7 +254,11 @@ class _PronunciationPracticeScreenState
       setState(() {
         _isListening = false;
         _showManualFallback = true;
-        _statusMessageAr = SpeechRecognitionService.unavailableMessageAr;
+        // بلا إنترنت: السبب الغالب هو ما كاينش حزمة تعرف محلية منصبة،
+        // فنقولوها صراحة مع الخطوات بدل رسالة عامة.
+        _statusMessageAr = online
+            ? SpeechRecognitionService.unavailableMessageAr
+            : SpeechRecognitionService.offlinePackMissingMessageAr;
       });
       if (!_isMicrophoneIssue(
           SpeechRecognitionService.unavailableMessageAr)) {
