@@ -46,7 +46,8 @@ void main() {
   test('the generic profile label is not used as a name', () {
     final lines =
         DialoguePersonalizer.personalize(omarDialogue(), displayName: 'المتعلم');
-    expect(lines.first['speaker'], 'Omar');
+    expect(lines.first['speaker'], DialoguePersonalizer.fallbackNameEn);
+    expect(lines.first['en'], isNot(contains('Omar')));
   });
 
   test('a name mentioned inside another speaker line is swapped too', () {
