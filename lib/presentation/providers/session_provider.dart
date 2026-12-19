@@ -105,6 +105,7 @@ class SessionNotifier extends StateNotifier<ActiveUserSession> {
     try {
       final account = await client.signIn(email: email, password: password);
       await SupabaseAccountStore.save(account);
+      await _adoptAccountName(client, account, userId);
       final AppDatabase db = await DatabaseManager.instance.databaseAsync;
       final sync = SupabaseProgressSync(db, client: client);
       // أولاً كنجيبو اللي فالسيرفر، ومن بعد كنرفعو اللي عندنا محلياً،
@@ -114,6 +115,30 @@ class SessionNotifier extends StateNotifier<ActiveUserSession> {
     } catch (_) {
       // بلا إنترنت: كنكملو محلياً والتزامن كيعاود من بعد.
     }
+  }
+
+  /// الاسم كيتاخد من الحساب المسجل إلا كان مختلف على المحلي،
+  /// باش الحوارات كتعرض الاسم الصحيح حتى على جهاز جديد.
+  Future<void> _adoptAccountName(
+    SupabaseAuthClient client,
+    SupabaseAccount account,
+    String userId,
+  ) async {
+    final accountName = await client.fetchDisplayName(account: account);
+    final profile = state.profile;
+    if (accountName.isEmpty || profile == null) {
+      return;
+    }
+    if (profile.displayName.trim() == accountName) {
+      return;
+    }
+    final updated = profile.copyWith(displayName: accountName);
+    await _service.saveUserProfile(updated);
+    state = ActiveUserSession(
+      status: state.status,
+      profile: updated,
+      activeSessionToken: state.activeSessionToken,
+    );
   }
 
   Future<bool> login(String userId) async {
