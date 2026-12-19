@@ -47,44 +47,42 @@ void main() {
 
     final boundaryKey = GlobalKey();
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          connectivityServiceProvider.overrideWithValue(
-            ConnectivityService.withProbe(({required timeout}) async => true),
-          ),
-          networkStatusProvider.overrideWith(
-            (ref) => NetworkStatusNotifier(
-              connectivityService:
-                  ConnectivityService.withProbe(({required timeout}) async => true),
-              autoCheck: false,
+    // runAsync: خلّي الـI/O الحقيقي (prefs + drift) يكمل بلا fake-async.
+    await tester.runAsync(() async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            connectivityServiceProvider.overrideWithValue(
+              ConnectivityService.withProbe(({required timeout}) async => true),
             ),
-          ),
-        ],
-        child: RepaintBoundary(
-          key: boundaryKey,
-          child: MaterialApp(
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.darkTheme,
-            home: const Directionality(
-              textDirection: TextDirection.rtl,
-              child: SettingsPrivacyScreen(),
+            networkStatusProvider.overrideWith(
+              (ref) => NetworkStatusNotifier(
+                connectivityService:
+                    ConnectivityService.withProbe(({required timeout}) async => true),
+                autoCheck: false,
+              ),
+            ),
+          ],
+          child: RepaintBoundary(
+            key: boundaryKey,
+            child: MaterialApp(
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.darkTheme,
+              home: const Directionality(
+                textDirection: TextDirection.rtl,
+                child: SettingsPrivacyScreen(),
+              ),
             ),
           ),
         ),
-      ),
-    );
+      );
 
-    // نخليو الشاشة تحمل الإعدادات من التخزين المحلي (prefs + DB فالميموري).
-    await tester.pump(const Duration(milliseconds: 100));
-    await tester.pump(const Duration(seconds: 1));
-    await tester.pump(const Duration(seconds: 1));
-
-    final boundary =
-        boundaryKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
-    final image = await boundary.toImage(pixelRatio: 2.0);
-    final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    final bytes = Uint8List.view(data!.buffer);
+      // نخليو الشاشة تحمل الإعدادات من التخزين المحلي (prefs + DB فالميموري).
+      await Future<void>.delayed(const Duration(milliseconds: 1200));
+      await tester.pump();
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+      await tester.pump();
+    });
 
     final dir = Directory('build/screenshots')..createSync(recursive: true);
     File('${dir.path}/settings_screen.png').writeAsBytesSync(bytes);
