@@ -24,6 +24,13 @@ class CurriculumLessonData {
   final List<Map<String, String>> dialogue;   // 6 lines
   final List<Map<String, dynamic>> exercises; // Mastery quiz questions
 
+  /// ملاحظات استعمال: متى كنستعملو هاد التعبيرات، وشنو الفرق بيناتهم.
+  /// اختيارية باش الدروس القديمة ما تتبدلش.
+  final List<String> usageNotesAr;
+
+  /// أخطاء شائعة: الغلط، الصح، وعلاش.
+  final List<Map<String, String>> commonMistakes;
+
   const CurriculumLessonData({
     required this.id,
     required this.topicKey,
@@ -39,6 +46,8 @@ class CurriculumLessonData {
     required this.phrases,
     required this.dialogue,
     required this.exercises,
+    this.usageNotesAr = const [],
+    this.commonMistakes = const [],
   });
 }
 
@@ -108,6 +117,15 @@ class ComprehensiveCurriculumData {
           'correctIndex': 0,
           'explanation': 'Boarding pass هي بطاقة صعود الطائرة المطلوبة للدخول.'
         },
+      ],
+      usageNotesAr: [
+        '"May I see..." هي الصيغة المهذبة فالمطار، و"Can I see..." مقبولة ولكن أقل رسمية.',
+        '"aisle seat" = مقعد على الممر، "window seat" = حدا الشرجم، و"middle seat" = فالنص.',
+        'الوزن كيتقال "twenty kilograms" بلا "of"؛ و"two kilograms over the limit" = زايد جوج كيلو.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I have 20 kilograms luggage.', 'right': 'My luggage is 20 kilograms.', 'whyAr': 'الوزن كيتعطى كصفة للوزن نفسو، ماشي مفعول.'},
+        {'wrong': 'I want a seat near window.', 'right': 'I want a window seat.', 'whyAr': 'التعبير الثابت هو "window seat" بلا "near".'},
       ],
     ),
 
@@ -250,6 +268,15 @@ class ComprehensiveCurriculumData {
           'explanation': 'Goalkeeper (حارس المرمى) هو اللاعب الوحيد المسموح له بلمس الكرة بيده داخل منطقته.'
         },
       ],
+      usageNotesAr: [
+        '"press" فالكرة = يضغط على الخصم، و"drop back" = يتراجعو للدفاع.',
+        '"set pieces" كتجمع الركنيات والركلات الحرة والرميات الجانبية.',
+        'اللاعب كيتسمى بـ"centre back" (قلب الدفاع) و"holding midfielder" (لاعب الارتكاز).',
+      ],
+      commonMistakes: [
+        {'wrong': 'He plays in the middle back.', 'right': 'He plays as a centre back.', 'whyAr': 'المركز عندو سمية ثابتة فالكرة.'},
+        {'wrong': 'We made a pressure high.', 'right': 'We pressed high.', 'whyAr': 'الضغط فعل، ماشي اسم هكا.'},
+      ],
     ),
 
     const CurriculumLessonData(
@@ -390,6 +417,15 @@ class ComprehensiveCurriculumData {
           'correctIndex': 0,
           'explanation': 'Web browser (متصفح الويب) هو البرنامج المخصص لعرض مواقع الإنترنت.'
         },
+      ],
+      usageNotesAr: [
+        '"clear the cache" = تمسح الذاكرة المؤقتة، و"refresh" = تعاود تحمّل الصفحة.',
+        '"log in" = تدخل، و"log out" = تخرج. الجوج بجوج أفعال مركبة.',
+        '"intranet" هي شبكة داخلية ديال الشركة، ماشي الإنترنت.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I logged in out.', 'right': 'I logged out.', 'whyAr': '"log out" فعل واحد، ما كيتفصلش.'},
+        {'wrong': 'The page not load up.', 'right': 'The page does not load.', 'whyAr': '"load" وحدها كافية هنا.'},
       ],
     ),
 
@@ -532,6 +568,15 @@ class ComprehensiveCurriculumData {
           'explanation': 'Deadline هو الموعد النهائي المحدد لإنجاز العمل.'
         },
       ],
+      usageNotesAr: [
+        '"move the meeting to Thursday" = تبدل الموعد؛ "bring forward" = تقربو، "push back" = تبعدو.',
+        '"draft" = مسودة، و"final version" = النسخة النهائية.',
+        '"copy someone in" = تصيفط ليهم نسخة من البريد.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I will send to you the draft.', 'right': 'I will send you the draft.', 'whyAr': 'الفعل "send" كياخد المفعول بلا "to" هنا.'},
+        {'wrong': 'The meeting is moved in Thursday.', 'right': 'The meeting is moved to Thursday.', 'whyAr': 'مع الأيام كنستعملو "to".'},
+      ],
     ),
 
     const CurriculumLessonData(
@@ -672,6 +717,15 @@ class ComprehensiveCurriculumData {
           'correctIndex': 0,
           'explanation': 'Scholarship هي المنحة الدراسية المقدمة لدعم الطالب المتفوق.'
         },
+      ],
+      usageNotesAr: [
+        '"revise" (بريطاني) و"review" (أمريكي) بجوج بمعنى تراجع.',
+        '"quiz" قصير، "exam" رسمي، و"test" بيناتهم.',
+        '"hand in" = تسلّم الخدمة، و"deadline" = آخر أجل.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I will pass the exam tomorrow.', 'right': 'I will take the exam tomorrow.', 'whyAr': '"pass" = تنجح، "take" = تجتاز.'},
+        {'wrong': 'I studied for the quiz yesterday night.', 'right': 'I studied for the quiz last night.', 'whyAr': 'كنقولو "last night" ماشي "yesterday night".'},
       ],
     ),
 
@@ -814,6 +868,15 @@ class ComprehensiveCurriculumData {
           'explanation': 'Main course هو الطبق الرئيسي للوجبة.'
         },
       ],
+      usageNotesAr: [
+        '"starter" = المقبلات، "main course" = الطبق الرئيسي، "dessert" = التحلية.',
+        '"still water" = ماء بلا غاز، "sparkling water" = ماء غازي.',
+        '"the bill" (بريطاني) و"the check" (أمريكي) بجوج بمعنى الحساب.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I want the menu for to see.', 'right': 'I would like to see the menu.', 'whyAr': 'الصيغة المهذبة "I would like" ماشي "I want".'},
+        {'wrong': 'Can I have a water?', 'right': 'Can I have some water?', 'whyAr': '"water" غير معدود، فكنستعملو "some".'},
+      ],
     ),
 
     const CurriculumLessonData(
@@ -954,6 +1017,15 @@ class ComprehensiveCurriculumData {
           'correctIndex': 0,
           'explanation': 'Keycard هي البطاقة الذكية المستخدمة لفتح أبواب الفنادق.'
         },
+      ],
+      usageNotesAr: [
+        '"check in" = تسجل الوصول، "check out" = تسجل المغادرة.',
+        '"room rate" = ثمن الغرفة فالليلة، و"city tax" = ضريبة المدينة.',
+        '"included" = مشمول، "extra" = بزيادة.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I have a reservation for three night.', 'right': 'I have a reservation for three nights.', 'whyAr': 'الجمع خاصو "nights".'},
+        {'wrong': 'The breakfast is include.', 'right': 'Breakfast is included.', 'whyAr': 'الصفة "included" ماشي الفعل.'},
       ],
     ),
 
@@ -1096,6 +1168,15 @@ class ComprehensiveCurriculumData {
           'explanation': 'Fitting room هي غرفة القياس وتجربة الملابس داخل المتجر.'
         },
       ],
+      usageNotesAr: [
+        '"try on" = تقيس الحوايج؛ "try" وحدها ماشي كافية.',
+        '"size" = المقاس، "fit" = يناسب فالمقاس، "suit" = يناسب فالستيل.',
+        '"refund" = يرجعو ليك الفلوس، "exchange" = تبدل القطعة.',
+      ],
+      commonMistakes: [
+        {'wrong': 'Can I try this jacket on me?', 'right': 'Can I try this jacket on?', 'whyAr': '"try on" ما كتحتاجش "on me".'},
+        {'wrong': 'It not fit to me.', 'right': 'It does not fit me.', 'whyAr': '"fit" كتاخد المفعول بلا "to".'},
+      ],
     ),
 
     const CurriculumLessonData(
@@ -1237,6 +1318,15 @@ class ComprehensiveCurriculumData {
           'explanation': 'Prescription هي الوصفة الطبية الرسمية من الطبيب لشراء الدواء.'
         },
       ],
+      usageNotesAr: [
+        '"symptom" = العرض، "prescription" = الوصفة، "pharmacy" = الفرماسيان.',
+        '"take medicine" = تاخد الدوا، ماشي "eat medicine".',
+        '"every four hours" = كل أربع سوايع.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I have fever since two days.', 'right': 'I have had a fever for two days.', 'whyAr': 'مع المدة كنستعملو "for" والزمن التام.'},
+        {'wrong': 'The doctor gave me a recipe.', 'right': 'The doctor gave me a prescription.', 'whyAr': '"recipe" هي وصفة الماكلة.'},
+      ],
     ),
 
     const CurriculumLessonData(
@@ -1377,6 +1467,15 @@ class ComprehensiveCurriculumData {
           'correctIndex': 0,
           'explanation': 'Breakfast هي وجبة الإفطار الصباحية الأولى في اليوم.'
         },
+      ],
+      usageNotesAr: [
+        '"wake up" = تفيق، "get up" = تنوض من السرير.',
+        '"have breakfast" ماشي "eat breakfast" فالاستعمال العادي.',
+        '"on time" = فالوقت، "in time" = قبل ما يفوت الوقت.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I wake up at six and get up at six.', 'right': 'I wake up at six and get up at six fifteen.', 'whyAr': 'الجوج ماشي نفس الحاجة؛ "wake up" غير تفتح عينيك.'},
+        {'wrong': 'I go to bed at the night.', 'right': 'I go to bed at night.', 'whyAr': 'بلا "the" فهاد التعبير.'},
       ],
     ),
 
