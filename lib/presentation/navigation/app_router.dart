@@ -24,6 +24,7 @@ import '../screens/placement_test_screen.dart';
 import '../screens/plan_dashboard_screen.dart';
 import '../screens/post_session_report_screen.dart';
 import '../screens/profile_screen.dart';
+import '../screens/production_practice_screen.dart';
 import '../screens/pronunciation_practice_screen.dart';
 import '../screens/quiz_result_screen.dart';
 import '../screens/settings_privacy_screen.dart';
@@ -195,6 +196,11 @@ class AppRouter {
         path: '/about',
         name: 'about',
         builder: (context, state) => const AboutScreen(),
+      ),
+      GoRoute(
+        path: '/production-practice',
+        name: 'production-practice',
+        builder: (context, state) => const ProductionPracticeScreen(),
       ),
       GoRoute(
         path: '/phonics',
