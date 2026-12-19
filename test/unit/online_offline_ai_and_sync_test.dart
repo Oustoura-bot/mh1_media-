@@ -36,6 +36,9 @@ void main() {
 
       expect(notifier.state.isOffline, isTrue);
 
+      // المساعد السحابي مطفي افتراضياً: المستخدم كيمفعّلو بنفسو.
+      notifier.setOnlineAiOptIn(true);
+
       isOnline = true;
       final status1 = await notifier.checkConnectivity();
       expect(status1, AppConnectionStatus.online);
