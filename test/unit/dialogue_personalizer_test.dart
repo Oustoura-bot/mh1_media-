@@ -54,7 +54,9 @@ void main() {
     final out = DialoguePersonalizer.personalize(lines, displayName: 'Mouh');
     expect(out.first['speaker'], 'Dietitian');
     expect(out.first['en'], 'Good morning Mouh. How is your energy?');
-    expect(out.first['ar'], contains('موح'));
+    // الاسم كيتكتب كيف ما سجل بيه المستخدم، فالترجمة حتى هي.
+    expect(out.first['ar'], contains('Mouh'));
+    expect(out.first['ar'], isNot(contains('عمر')));
   });
 
   test('a dialogue with no learner name in it is left alone', () {
