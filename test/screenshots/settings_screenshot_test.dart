@@ -84,6 +84,15 @@ void main() {
       await tester.pump();
     });
 
+    late Uint8List bytes;
+    await tester.runAsync(() async {
+      final boundary =
+          boundaryKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
+      final image = await boundary.toImage(pixelRatio: 2.0);
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      bytes = Uint8List.view(data!.buffer);
+    });
+
     final dir = Directory('build/screenshots')..createSync(recursive: true);
     File('${dir.path}/settings_screen.png').writeAsBytesSync(bytes);
     // ignore: avoid_print
