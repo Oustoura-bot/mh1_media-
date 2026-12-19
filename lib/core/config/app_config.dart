@@ -45,6 +45,19 @@ class AppConfig {
     defaultValue: '',
   );
 
+  /// Supabase: رابط المشروع والمفتاح العام (anon). كيتعطاو وقت البناء فقط:
+  /// --dart-define=MH1_SUPABASE_URL=... --dart-define=MH1_SUPABASE_ANON_KEY=...
+  /// الـservice_role عمره ما كيدخل هنا.
+  static const String supabaseUrl = String.fromEnvironment(
+    'MH1_SUPABASE_URL',
+    defaultValue: '',
+  );
+
+  static const String supabaseAnonKey = String.fromEnvironment(
+    'MH1_SUPABASE_ANON_KEY',
+    defaultValue: '',
+  );
+
   static const Duration networkTimeout = Duration(seconds: 8);
   static const Duration connectivityCheckTimeout = Duration(seconds: 3);
 
@@ -68,4 +81,8 @@ class AppConfig {
   static bool get isRemoteContentConfigured =>
       isValidSecureEndpoint(remoteContentUrl);
   static bool get isCloudSyncConfigured => isValidSecureEndpoint(syncEndpointUrl);
+
+  /// واش الحساب السحابي (Supabase) مضبوط؟ خاصو رابط https ومفتاح anon.
+  static bool get isSupabaseConfigured =>
+      isValidSecureEndpoint(supabaseUrl) && supabaseAnonKey.trim().isNotEmpty;
 }
