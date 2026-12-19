@@ -575,20 +575,8 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: const [
-                    Text(
-                      'الملف الشخصي',
-                      style: TextStyle(
-                        color: AppColors.primary,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Icon(Icons.chevron_left_rounded, color: AppColors.primary, size: 18),
-                  ],
-                ),
+                // chevron وحدو: الكارت كامل كيتفتح، والإيميل كياخد بلاصة كافية.
+                const Icon(Icons.chevron_left_rounded, color: AppColors.primary, size: 22),
               ],
             ),
             const SizedBox(height: 14),
