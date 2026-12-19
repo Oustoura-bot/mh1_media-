@@ -171,6 +171,56 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
                 ),
               ),
               const SizedBox(height: 10),
+              // تحدي مع صاحب: كود 6 حروف ولوحة أسبوعية
+              InkWell(
+                borderRadius: BorderRadius.circular(18),
+                onTap: () => context.push('/challenge'),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 30,
+                        height: 30,
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryTurquoiseGlow,
+                          borderRadius: BorderRadius.circular(9),
+                          border: Border.all(color: AppColors.borderTurquoise),
+                        ),
+                        child: const Icon(Icons.people_alt_rounded, color: AppColors.primary, size: 16),
+                      ),
+                      const SizedBox(width: 10),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'تحدي مع صاحب',
+                              style: TextStyle(
+                                color: AppColors.textPrimary,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            SizedBox(height: 3),
+                            Text(
+                              'كود 6 حروف + لوحة أسبوعية بالدقائق',
+                              style: TextStyle(color: AppColors.textSecondary, fontSize: 10.5),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_left_rounded, color: AppColors.primary, size: 18),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
               // كلماتي الصعيبة: قاموس شخصي من غلطات المستخدم
               InkWell(
                 borderRadius: BorderRadius.circular(18),
