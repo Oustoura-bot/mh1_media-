@@ -172,7 +172,6 @@ class _LessonMasteryQuizScreenState extends ConsumerState<LessonMasteryQuizScree
                     ? _buildOrderExercise(currentQ)
                     : _buildOptionsList(currentQ),
               ),
-              ),
 
               // تفسير الإجابة عند التأكيد
               if (_isAnswerSubmitted) ...[
