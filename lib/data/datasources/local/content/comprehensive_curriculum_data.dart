@@ -151,6 +151,12 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Attendant', 'en': 'At the green automated kiosk over there.', 'ar': 'عند الكشك الأخضر الآلي هناك.'},
         {'speaker': 'Passenger', 'en': 'Does it accept contactless bank cards?', 'ar': 'هل تقبل البطاقات البنكية اللاسلكية؟'},
         {'speaker': 'Attendant', 'en': 'Yes, or you can just tap your phone at the turnstile.', 'ar': 'نعم، أو يمكنك تمرير هاتفك عند البوابة الدوارة.'},
+        {'speaker': 'Passenger', 'en': 'How often does line 4 run at this hour?', 'ar': 'كل شحال كيدوز الخط الرابع فهاد الساعة؟'},
+        {'speaker': 'Attendant', 'en': 'Every six to eight minutes until midnight, then every twenty minutes.', 'ar': 'كل ست إلى ثماني دقائق حتى منتصف الليل، ومن بعد كل عشرين دقيقة.'},
+        {'speaker': 'Passenger', 'en': 'Does the day pass cover buses and the tram as well?', 'ar': 'هل تذكرة اليوم كتشمل الطوبيسات والطرامواي حتى هما؟'},
+        {'speaker': 'Attendant', 'en': 'It covers buses, trams and the metro inside zones one and two.', 'ar': 'كتشمل الطوبيسات والطرامواي والمترو داخل المنطقتين واحدة واثنين.'},
+        {'speaker': 'Passenger', 'en': 'How much is it for a student?', 'ar': 'شحال كتدير للطالب؟'},
+        {'speaker': 'Attendant', 'en': 'Four euros fifty with a student card, and children under six travel free.', 'ar': 'أربعة يورو ونصف ببطاقة الطالب، والأطفال أقل من ستة سنين كيسافرو بالمجان.'},
       ],
       exercises: [
         {
@@ -298,6 +304,12 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Commentator 2', 'en': 'Wait, the linesman has raised his yellow flag.', 'ar': 'لحظة، حكم الراية رفع رايته الصفراء.'},
         {'speaker': 'Commentator 1', 'en': 'Is he offside? Let’s look at the slow-motion replay.', 'ar': 'هل كان متسللاً؟ دعونا نشاهد الإعادة بالحركة البطيئة.'},
         {'speaker': 'Commentator 2', 'en': 'No, he timed his run perfectly. The goal stands!', 'ar': 'لا، لقد وقت انطلاقته ببراعة. الهدف محتسب شرعياً!'},
+        {'speaker': 'Commentator 2', 'en': 'The referee is checking with the video assistant before he decides.', 'ar': 'الحكم كيراجع مع المساعد بالفيديو قبل ما يقرر.'},
+        {'speaker': 'Commentator 1', 'en': 'The replay shows his shoulder was level with the last defender.', 'ar': 'الإعادة كتبين بلي كتفو كان فمحاذاة آخر مدافع.'},
+        {'speaker': 'Commentator 2', 'en': 'So the goal stands, and the score is two one.', 'ar': 'إذن الهدف محتسب، والنتيجة جوج لواحد.'},
+        {'speaker': 'Commentator 1', 'en': 'That is his ninth league goal of the season.', 'ar': 'هادا هو الهدف التاسع ديالو فالدوري هاد الموسم.'},
+        {'speaker': 'Commentator 2', 'en': 'And the fourth official signals four minutes of added time.', 'ar': 'والحكم الرابع كيشير لأربع دقائق وقت بدل ضائع.'},
+        {'speaker': 'Commentator 1', 'en': 'Can they find one last attack in these four minutes?', 'ar': 'واش يقدرو يلقاو هجمة أخيرة فهاد الأربع دقائق؟'},
       ],
       exercises: [
         {
@@ -445,6 +457,12 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Dev 2', 'en': 'A null reference exception when the user token expired.', 'ar': 'خطأ مرجعي فارغ (Null reference) عند انتهاء صلاحية الرمز.'},
         {'speaker': 'Dev 1', 'en': 'I’ll push a patch to handle nullable responses safely.', 'ar': 'سأرفع تصحيحاً لمعالجة الردود القابلة للقيمة الفارغة بأمان.'},
         {'speaker': 'Dev 2', 'en': 'Perfect. Once it passes CI, I will approve the merge.', 'ar': 'ممتاز. بمجرد اجتيازه للفحص الآلي سأعتمد الدمج.'},
+        {'speaker': 'Dev 1', 'en': 'Which branch should I open the patch against?', 'ar': 'أشمن فرع نفتح فيه التصحيح؟'},
+        {'speaker': 'Dev 2', 'en': 'Against the release branch, not main. Main is frozen until Friday.', 'ar': 'على فرع الإصدار، ماشي main. main مجمد حتى الجمعة.'},
+        {'speaker': 'Dev 1', 'en': 'Do I need to bump the version number as well?', 'ar': 'واش خاصني نزيد رقم النسخة حتى هو؟'},
+        {'speaker': 'Dev 2', 'en': 'Yes, a patch bump, and add a line to the changelog.', 'ar': 'إيه، زيادة رقم صغير، وزيد سطر فسجل التغييرات.'},
+        {'speaker': 'Dev 1', 'en': 'The build is green now, and the coverage rose to eighty two percent.', 'ar': 'البناء خضر دابا، والتغطية طلعت لاثنين وثمانين بالمئة.'},
+        {'speaker': 'Dev 2', 'en': 'Then I will review it today and we ship tomorrow morning.', 'ar': 'إذن غادي نراجعو اليوم وننشرو غدا الصباح.'},
       ],
       exercises: [
         {
@@ -592,6 +610,12 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Candidate', 'en': 'Last year, we delivered an enterprise app ahead of schedule.', 'ar': 'العام الماضي، سلمنا تطبيقاً مؤسسياً قبل الموعد المحدد.'},
         {'speaker': 'Interviewer', 'en': 'Impressive. Do you have any questions for us?', 'ar': 'مبهر. هل لديك أي أسئلة تودين طرحها علينا؟'},
         {'speaker': 'Candidate', 'en': 'Yes, what opportunities exist for continuous professional learning?', 'ar': 'نعم، ما هي فرص التطوير والتعلم المهني المستمر المتوفرة؟'},
+        {'speaker': 'Candidate', 'en': 'How is the team organised, and who would I report to?', 'ar': 'كيفاش منظمة الفريق، وشمندير ليه تقرير؟'},
+        {'speaker': 'Interviewer', 'en': 'You would join a team of six and report to the engineering manager.', 'ar': 'غادي تلتحق بفريق ديال ستة وتدير التقرير لمدير الهندسة.'},
+        {'speaker': 'Candidate', 'en': 'Is the role hybrid, and how many days in the office?', 'ar': 'واش المنصب هجين، وشحال من نهار فالمكتب؟'},
+        {'speaker': 'Interviewer', 'en': 'Two days a week, usually Tuesday and Thursday.', 'ar': 'جوج نهار فالأسبوع، عادة الثلاثاء والخميس.'},
+        {'speaker': 'Candidate', 'en': 'What do the first three months look like?', 'ar': 'كيفاش غادي يكونو أول ثلاثة شهور؟'},
+        {'speaker': 'Interviewer', 'en': 'You would own one service, pair with a mentor, and set your goals in week two.', 'ar': 'غادي تكون مسؤول على خدمة وحدة، تخدم مع مرشد، وتحدد أهدافك فالأسبوع الثاني.'},
       ],
       exercises: [
         {
@@ -739,6 +763,12 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Student', 'en': 'Should I use MLA or Harvard citation style?', 'ar': 'هل يجب استخدام أسلوب MLA أم أسلوب هارفارد؟'},
         {'speaker': 'Professor', 'en': 'Our department uses Harvard citation conventions.', 'ar': 'قسمنا يتبع قواعد توثيق أسلوب هارفارد.'},
         {'speaker': 'Student', 'en': 'Understood. I will update the bibliography today.', 'ar': 'مفهوم. سأقوم بتحديث قائمة المراجع اليوم.'},
+        {'speaker': 'Student', 'en': 'How many sources does the essay need?', 'ar': 'شحال من مصدر خاص المقال؟'},
+        {'speaker': 'Professor', 'en': 'At least eight academic sources, and no more than two websites.', 'ar': 'ثمانية مصادر أكاديمية على الأقل، وما يزيدش على جوج مواقع.'},
+        {'speaker': 'Student', 'en': 'Is there a word limit?', 'ar': 'واش كاين حد للكلمات؟'},
+        {'speaker': 'Professor', 'en': 'Two thousand words, plus or minus ten percent.', 'ar': 'ألفين كلمة، بزيادة ولا نقصان عشرة بالمئة.'},
+        {'speaker': 'Student', 'en': 'When is the final deadline?', 'ar': 'إمتى آخر أجل؟'},
+        {'speaker': 'Professor', 'en': 'Friday at noon, uploaded to the course page as a PDF.', 'ar': 'الجمعة فالنص نهار، مرفوع فصفحة الدرس بصيغة PDF.'},
       ],
       exercises: [
         {
@@ -886,6 +916,12 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Guest', 'en': 'Is the grilled seabass safe for me to have?', 'ar': 'هل سمك القاروص المشوي آمن بالنسبة لي؟'},
         {'speaker': 'Server', 'en': 'Yes, with olive oil and roasted potatoes, completely gluten-free.', 'ar': 'نعم، مع زيت الزيتون والبطاطس المحمصة، وخالٍ تماماً من الجلوتين.'},
         {'speaker': 'Guest', 'en': 'Wonderful, I will have that please.', 'ar': 'رائع، سآخذ ذلك من فضلك.'},
+        {'speaker': 'Guest', 'en': 'Could the sauce be served on the side?', 'ar': 'واش يمكن الصلصة تجي فجنب؟'},
+        {'speaker': 'Server', 'en': 'Of course. I will also ask the kitchen to avoid cross contact with flour.', 'ar': 'بالتأكيد. وغادي نطلب من المطبخ يتجنب أي تلامس مع الطحين.'},
+        {'speaker': 'Guest', 'en': 'Thank you. Does the dessert menu have a gluten-free option?', 'ar': 'شكراً. واش فقائمة التحلية كاين خيار بلا جلوتين؟'},
+        {'speaker': 'Server', 'en': 'The chocolate mousse is gluten-free, and the fruit salad as well.', 'ar': 'موس الشوكولا بلا جلوتين، وسلطة الفواكه حتى هي.'},
+        {'speaker': 'Guest', 'en': 'Perfect, we will take two mousses.', 'ar': 'ممتاز، غادي ناخدو جوج موس.'},
+        {'speaker': 'Server', 'en': 'I will place the order now and bring a gluten-free bread basket.', 'ar': 'غادي نسجل الطلب دابا ونجيب سلة خبز بلا جلوتين.'},
       ],
       exercises: [
         {
@@ -1033,6 +1069,12 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Operator', 'en': 'I apologize for the inconvenience. I will dispatch maintenance right now.', 'ar': 'أعتذر عن هذا الإزعاج. سأرسل فني الصيانة فوراً.'},
         {'speaker': 'Guest', 'en': 'Could they also bring two extra bath towels?', 'ar': 'هل يمكنهم أيضاً إحضار منشفتي استحمام إضافيتين؟'},
         {'speaker': 'Operator', 'en': 'Certainly, our staff will be at your door within five minutes.', 'ar': 'بالتأكيد، سيكون موظفنا عند باب غرفتك خلال خمس دقائق.'},
+        {'speaker': 'Guest', 'en': 'Also, the air conditioning is making a loud noise.', 'ar': 'حتى المكيف كيدير صداع قوي.'},
+        {'speaker': 'Operator', 'en': 'I will add that to the maintenance ticket, and I can move you to another room if you prefer.', 'ar': 'غادي نزيدها فتذكرة الصيانة، ويمكن ننقلك لغرفة أخرى إلا بغيتي.'},
+        {'speaker': 'Guest', 'en': 'A quiet room would be better. Is there one available tonight?', 'ar': 'غرفة هادية غادي تكون أحسن. واش كاينة وحدة متوفرة الليلة؟'},
+        {'speaker': 'Operator', 'en': 'Room 508 is free, the same size on a quiet side. I will send the key up.', 'ar': 'الغرفة 508 خاوية، بنفس الحجم فجهة هادية. غادي نصيفط ليك المفتاح.'},
+        {'speaker': 'Guest', 'en': 'Thank you. What time does the restaurant stop serving?', 'ar': 'شكراً. إمتى كيتوقف المطعم على الخدمة؟'},
+        {'speaker': 'Operator', 'en': 'Last orders at ten thirty, and room service runs until midnight.', 'ar': 'آخر طلب فالعشرة والنص، وخدمة الغرف حتى منتصف الليل.'},
       ],
       exercises: [
         {
@@ -1180,6 +1222,12 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Staff', 'en': 'Yes, warm sourdough batches arrive at seven and eleven AM.', 'ar': 'نعم، تصل دفعات الخبز الساخن في السابعة والحادية عشرة صباحاً.'},
         {'speaker': 'Customer', 'en': 'Wonderful, I will grab a warm loaf now.', 'ar': 'ممتاز، سآخذ رغيفاً ساخناً الآن.'},
         {'speaker': 'Staff', 'en': 'Enjoy your shopping!', 'ar': 'تسوقاً ممتعاً لك!'},
+        {'speaker': 'Customer', 'en': 'Do you have a loyalty card that gives discounts?', 'ar': 'واش عندكم بطاقة ولاء كتعطي تخفيضات؟'},
+        {'speaker': 'Staff', 'en': 'Yes, it is free. You collect one point per euro and get five euros back at two hundred points.', 'ar': 'إيه، وهي مجانية. كتجمع نقطة على كل يورو وكتاخد خمسة يورو ملي توصل لميتين نقطة.'},
+        {'speaker': 'Customer', 'en': 'Where can I sign up?', 'ar': 'فين نقدر نسجل؟'},
+        {'speaker': 'Staff', 'en': 'At the counter by the entrance, or in the app in two minutes.', 'ar': 'فالكاونتر اللي حد الباب، ولا فالتطبيق فجوج دقايق.'},
+        {'speaker': 'Customer', 'en': 'And do you take bottles back for the deposit?', 'ar': 'وواش كتقبلو القنينات ترجع للضمان؟'},
+        {'speaker': 'Staff', 'en': 'The machine near the exit returns ten cents per bottle on your receipt.', 'ar': 'الماكينة اللي حد الخروج كترجع عشرة سنتيم لكل قنينة فالفاكتورة.'},
       ],
       exercises: [
         {
@@ -1327,6 +1375,12 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Member', 'en': 'Should I do cardio before or after resistance training?', 'ar': 'هل أمارس الكارديو قبل أم بعد تدريبات المقاومة؟'},
         {'speaker': 'Trainer', 'en': 'A light warm-up before, and your main cardio at the end.', 'ar': 'إحماء خفيف قبل، والكارديو الرئيسي في نهاية الحصة.'},
         {'speaker': 'Member', 'en': 'Makes total sense. Let’s get started!', 'ar': 'هذا منطقي تماماً. لنبدأ!'},
+        {'speaker': 'Member', 'en': 'How many sessions a week do you recommend?', 'ar': 'شحال من حصة فالأسبوع كتنصح؟'},
+        {'speaker': 'Trainer', 'en': 'Three sessions a week with one rest day between them.', 'ar': 'ثلاث حصص فالأسبوع مع نهار راحة بيناتهم.'},
+        {'speaker': 'Member', 'en': 'Should I stretch after every session?', 'ar': 'واش ندير التمدد بعد كل حصة؟'},
+        {'speaker': 'Trainer', 'en': 'Yes, five minutes of stretching, and hold each position for thirty seconds.', 'ar': 'إيه، خمس دقايق تمدد، وثبت فكل وضعية ثلاثين ثانية.'},
+        {'speaker': 'Member', 'en': 'Is there a monthly membership or do I pay per visit?', 'ar': 'واش كاين اشتراك شهري ولا كنخلص فكل زيارة؟'},
+        {'speaker': 'Trainer', 'en': 'A monthly membership is thirty five euros, and the first session is free.', 'ar': 'الاشتراك الشهري خمسة وثلاثين يورو، والحصة الأولى مجانية.'},
       ],
       exercises: [
         {
@@ -1474,6 +1528,12 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Neighbor 2', 'en': 'Yes, they have fresh strawberries and raw honey today.', 'ar': 'نعم، لديهم فراولة طازجة وعسل طبيعي اليوم.'},
         {'speaker': 'Neighbor 1', 'en': 'Enjoy your walk! Give my regards to your brother.', 'ar': 'استمتع بنزهتك! وأبلغ تحياتي لأخيك.'},
         {'speaker': 'Neighbor 2', 'en': 'Will do. Have a relaxing weekend!', 'ar': 'سأفعل. عطلة نهاية أسبوع مريحة لك!'},
+        {'speaker': 'Neighbor 1', 'en': 'What is the forecast for tomorrow?', 'ar': 'شنو هي توقعات الجو لغدا؟'},
+        {'speaker': 'Neighbor 2', 'en': 'Cloudy in the morning, and rain after four in the afternoon.', 'ar': 'غيم فالصباح، وشتا بعد الرابعة فالعشية.'},
+        {'speaker': 'Neighbor 1', 'en': 'Then I will hang the washing today.', 'ar': 'إذن غادي ننشر الحوايج اليوم.'},
+        {'speaker': 'Neighbor 2', 'en': 'Good idea. The market closes at two, so go early.', 'ar': 'فكرة مزيانة. السوق كيسد فالجوج، سير بكري.'},
+        {'speaker': 'Neighbor 1', 'en': 'I will take the short way past the school.', 'ar': 'غادي ندوز بالطريق القصير حدا المدرسة.'},
+        {'speaker': 'Neighbor 2', 'en': 'See you on Sunday at the community clean-up.', 'ar': 'نتلاقاو نهار الأحد فحملة تنظيف الحي.'},
       ],
       exercises: [
         {
