@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/services/connectivity_service.dart';
 import '../../core/services/microphone_permission_service.dart';
 import '../../core/services/pronunciation_evaluation_service.dart';
+import '../../core/services/pronunciation_scorer.dart';
 import '../../core/services/speech_recognition_service.dart';
 import '../../core/services/text_to_speech_service.dart';
 import '../../core/theme/app_theme.dart';
@@ -63,6 +64,7 @@ class _PronunciationPracticeScreenState
   String? _statusMessageAr;
   bool _permissionDenied = false;
   PronunciationFeedback? _lastFeedback;
+  PronunciationScore? _lastScore;
   DateTime? _attemptStartedAt;
 
   static const List<String> _phonemeFilters = [
@@ -327,9 +329,15 @@ class _PronunciationPracticeScreenState
           feedback: feedback,
         );
 
+    final score = PronunciationScorer.score(
+      target: prompt.sentenceEn,
+      spoken: cleaned,
+    );
+
     if (!mounted) return;
     setState(() {
       _lastFeedback = feedback;
+      _lastScore = score;
       _statusMessageAr = null;
     });
   }
@@ -871,6 +879,31 @@ class _PronunciationPracticeScreenState
               ),
             ],
           ),
+          if (_lastScore != null && _lastScore!.problems.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            const Text(
+              'فين غلطت:',
+              style: TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 6),
+            for (final problem in _lastScore!.problems.take(4))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  '• ${problem.targetWord}: ${problem.detailAr}',
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 11,
+                    height: 1.5,
+                  ),
+                ),
+              ),
+            const SizedBox(height: 8),
+          ],
           const SizedBox(height: 10),
           Text(
             fb.honestRatingAr,
@@ -986,6 +1019,31 @@ class _PronunciationPracticeScreenState
               }).toList(),
             ),
           ),
+          if (_lastScore != null && _lastScore!.problems.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            const Text(
+              'فين غلطت:',
+              style: TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 6),
+            for (final problem in _lastScore!.problems.take(4))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  '• ${problem.targetWord}: ${problem.detailAr}',
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 11,
+                    height: 1.5,
+                  ),
+                ),
+              ),
+            const SizedBox(height: 8),
+          ],
           const SizedBox(height: 10),
           Text(
             fb.honestRatingAr,
