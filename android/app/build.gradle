@@ -38,6 +38,9 @@ android {
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // مطلوب من flutter_local_notifications: desugaring باش الإشعارات المجدولة
+        // تخدم على النسخ القديمة من أندرويد (java.time وغيرو).
+        coreLibraryDesugaringEnabled true
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
@@ -92,4 +95,5 @@ flutter {
 
 dependencies {
     implementation "org.jetbrains.kotlin:kotlin-stdlib"
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'
 }

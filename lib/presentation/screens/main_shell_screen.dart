@@ -697,6 +697,20 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
                 borderRadius: BorderRadius.circular(AppDimens.radiusButton),
               ),
             ),
+            onPressed: () => context.push('/achievements'),
+            icon: const Icon(Icons.emoji_events_rounded, size: 19),
+            label: const Text('الإنجازات والانتظام'),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.primary,
+              side: const BorderSide(color: AppColors.borderTurquoise),
+              minimumSize: const Size.fromHeight(48),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppDimens.radiusButton),
+              ),
+            ),
             onPressed: () => context.push('/settings'),
             icon: const Icon(Icons.settings_rounded, size: 19),
             label: const Text('الإعدادات وإدارة الحساب'),
