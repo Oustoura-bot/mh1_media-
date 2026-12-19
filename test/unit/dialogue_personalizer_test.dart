@@ -46,24 +46,24 @@ void main() {
     expect(lines.first['speaker'], 'Omar');
   });
 
-  test('dialogues that already say "You" are left alone', () {
+  test('a name mentioned inside another speaker line is swapped too', () {
     final lines = [
-      {'speaker': 'Coach', 'en': 'Omar takes the corner.', 'ar': 'عمر ينفذ الركنية.'},
-      {'speaker': 'You', 'en': 'I am ready.', 'ar': 'أنا جاهز.'},
+      {'speaker': 'Dietitian', 'en': 'Good morning Omar. How is your energy?', 'ar': 'صباح الخير عمر. كيف طاقتك؟'},
+      {'speaker': 'Client', 'en': 'I feel tired after lunch.', 'ar': 'كنحس بالتعب بعد الغدا.'},
     ];
-    final out =
-        DialoguePersonalizer.personalize(lines, displayName: 'Mouh');
-    expect(identical(out, lines), isTrue);
+    final out = DialoguePersonalizer.personalize(lines, displayName: 'Mouh');
+    expect(out.first['speaker'], 'Dietitian');
+    expect(out.first['en'], 'Good morning Mouh. How is your energy?');
+    expect(out.first['ar'], contains('موح'));
   });
 
-  test('a dialogue that does not start with the learner is left alone', () {
+  test('a dialogue with no learner name in it is left alone', () {
     final lines = [
       {'speaker': 'Waiter', 'en': 'Good evening.', 'ar': 'مساء الخير.'},
-      {'speaker': 'Omar', 'en': 'A table for two.', 'ar': 'طاولة لشخصين.'},
+      {'speaker': 'You', 'en': 'A table for two.', 'ar': 'طاولة لشخصين.'},
     ];
-    final out =
-        DialoguePersonalizer.personalize(lines, displayName: 'Mouh');
-    expect(out[1]['speaker'], 'Omar');
+    final out = DialoguePersonalizer.personalize(lines, displayName: 'Mouh');
+    expect(identical(out, lines), isTrue);
   });
 
   test('every lesson that names the learner is personalised, at every level',

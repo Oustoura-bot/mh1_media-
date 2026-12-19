@@ -17,10 +17,10 @@ class DialoguePersonalizer {
   /// السمية العامة اللي كتستعمل ملي ما كاينش اسم حقيقي.
   static const String _genericName = 'المتعلم';
 
-  static bool _isGenericLearner(String speaker) =>
-      speaker == 'You' || speaker == 'أنت';
-
   /// كترجع نسخة جديدة من السطور بسمية المتعلم مبدلة.
+  ///
+  /// كنبدلو السمية فين ما كانت فالحوار: فخانة المتكلم، وداخل الجمل
+  /// الإنجليزية والعربية (مثلاً الطبيب كيقول "Good morning Omar").
   static List<Map<String, String>> personalize(
     List<Map<String, String>> lines, {
     String? displayName,
@@ -29,12 +29,8 @@ class DialoguePersonalizer {
       return lines;
     }
 
-    final persona = (lines.first['speaker'] ?? '').trim();
-    if (!learnerPersonas.contains(persona)) {
-      return lines;
-    }
-    // إلا كان المتعلم كيتسمى "You" فالحوار، ما كاين ما نبدلو.
-    if (lines.any((l) => _isGenericLearner((l['speaker'] ?? '').trim()))) {
+    final persona = _personaIn(lines);
+    if (persona == null) {
       return lines;
     }
 
@@ -46,6 +42,8 @@ class DialoguePersonalizer {
       return lines;
     }
 
+    final personaAr = _arabicPersona[persona];
+
     return lines.map((line) {
       final personalized = <String, String>{};
       line.forEach((key, value) {
@@ -53,7 +51,6 @@ class DialoguePersonalizer {
           personalized[key] = value.trim() == persona ? name : value;
         } else {
           var text = value.replaceAll(persona, name);
-          final personaAr = _arabicPersona[persona];
           if (personaAr != null) {
             text = text.replaceAll(personaAr, name);
           }
@@ -62,5 +59,26 @@ class DialoguePersonalizer {
       });
       return personalized;
     }).toList();
+  }
+
+  /// أشمن سمية ديال المتعلم كاينة فهاد الحوار (فالسميات ولا فالنص)؟
+  static String? _personaIn(List<Map<String, String>> lines) {
+    for (final persona in learnerPersonas) {
+      final personaAr = _arabicPersona[persona];
+      for (final line in lines) {
+        for (final entry in line.entries) {
+          final value = entry.value;
+          if (entry.key == 'speaker') {
+            if (value.trim() == persona) {
+              return persona;
+            }
+          } else if (value.contains(persona) ||
+              (personaAr != null && value.contains(personaAr))) {
+            return persona;
+          }
+        }
+      }
+    }
+    return null;
   }
 }
