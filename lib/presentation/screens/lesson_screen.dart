@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/services/offline_tts_service.dart';
 import '../../core/services/curriculum_service.dart';
+import '../../core/services/lesson_lookup.dart';
 import '../../core/services/dialogue_personalizer.dart';
 import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
 import '../providers/onboarding_provider.dart';
@@ -43,15 +44,8 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
     // الدرس المختار من قائمة الدروس (إن وُجد) يحدد العنوان والمحتوى معاً؛
     // وإلا نعرض وحدة الهواية الافتراضية كما كان سابقاً.
     final selectedLessonId = ref.watch(selectedLessonIdProvider);
-    CurriculumLessonData? selectedLesson;
-    if (selectedLessonId != null) {
-      for (final l in ComprehensiveCurriculumData.allLessons) {
-        if (l.id == selectedLessonId) {
-          selectedLesson = l;
-          break;
-        }
-      }
-    }
+    // البحث كيشمل دروس الخطة ودروس «تدريب زايد» اللي برا الخطة.
+    final selectedLesson = LessonLookup.findById(selectedLessonId);
     // سمية المتعلم فالمحتوى (الحوار، المفردات، العبارات) كتجي من الحساب
     // المسجل؛ إلا ما كانش كتعرض "المتعلم" وماشي سمية شخص آخر.
     final displayName = ref.watch(sessionProvider).profile?.displayName;

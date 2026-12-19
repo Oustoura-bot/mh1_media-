@@ -15,6 +15,7 @@ import '../screens/duration_selection_screen.dart';
 import '../screens/goal_selection_screen.dart';
 import '../screens/hobbies_selection_screen.dart';
 import '../screens/lesson_mastery_quiz_screen.dart';
+import '../screens/extra_practice_screen.dart';
 import '../screens/lesson_screen.dart';
 import '../screens/listening_pronunciation_screen.dart';
 import '../screens/main_shell_screen.dart';
@@ -142,6 +143,11 @@ class AppRouter {
         path: '/lesson',
         name: 'lesson',
         builder: (context, state) => const LessonScreen(),
+      ),
+      GoRoute(
+        path: '/extra-practice',
+        name: 'extra-practice',
+        builder: (context, state) => const ExtraPracticeScreen(),
       ),
       GoRoute(
         path: '/vocabulary',
