@@ -1802,6 +1802,15 @@ class ComprehensiveCurriculumData {
           'explanation': 'layover هي التوقف بين رحلتين.'
         },
       ],
+      usageNotesAr: [
+        '"non-refundable" = ما كترجعش الفلوس، "refundable" = قابلة للاسترجاع.',
+        '"layover" = توقف بين رحلتين، "connection" = الرحلة الموصلة.',
+        '"insurance" كتغطي أسباب محددة فقط، فقرا الشروط.',
+      ],
+      commonMistakes: [
+        {'wrong': 'The flight is more cheap.', 'right': 'The flight is cheaper.', 'whyAr': 'الصفة القصيرة كتاخد "er".'},
+        {'wrong': 'I prefer the refundable fare than the other.', 'right': 'I prefer the refundable fare to the other.', 'whyAr': 'مع "prefer" كنستعملو "to".'},
+      ],
     ),
 
     const CurriculumLessonData(
@@ -1852,6 +1861,14 @@ class ComprehensiveCurriculumData {
           'correctIndex': 0,
           'explanation': 'counterattack هي هجمة مرتدة بعد الدفاع.'
         },
+      ],
+      usageNotesAr: [
+        '"dive" = يتظاهر بالسقوط، "appeal" = استئناف القرار.',
+        '"momentum" = الزخم، "consistency" = ثبات القرارات.',
+      ],
+      commonMistakes: [
+        {'wrong': 'The referee gived a penalty.', 'right': 'The referee gave a penalty.', 'whyAr': '"give" فعل شاذ.'},
+        {'wrong': 'I am agree with you.', 'right': 'I agree with you.', 'whyAr': '"agree" فعل، ماشي صفة.'},
       ],
     ),
 
@@ -1904,6 +1921,14 @@ class ComprehensiveCurriculumData {
           'explanation': 'rollback = الرجوع للإصدار السابق.'
         },
       ],
+      usageNotesAr: [
+        '"feature flag" = مفتاح كيفعّل/كيطفي ميزة بلا إصدار جديد.',
+        '"rollback" = رجوع للنسخة السابقة، "technical debt" = الدين التقني.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I suggest to add a flag.', 'right': 'I suggest adding a flag.', 'whyAr': 'بعد "suggest" كيتعطى الفعل بـing.'},
+        {'wrong': 'It depends of the release.', 'right': 'It depends on the release.', 'whyAr': '"depend on".'},
+      ],
     ),
 
     const CurriculumLessonData(
@@ -1954,6 +1979,14 @@ class ComprehensiveCurriculumData {
           'correctIndex': 0,
           'explanation': 'milestone = مرحلة إنجاز.'
         },
+      ],
+      usageNotesAr: [
+        '"non-negotiable" = ما كيتفاوضش عليه.',
+        '"milestone" = محطة، "sprint" = دورة عمل قصيرة.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I look forward to hear from you.', 'right': 'I look forward to hearing from you.', 'whyAr': 'بعد "look forward to" الفعل بـing.'},
+        {'wrong': 'We discussed about the plan.', 'right': 'We discussed the plan.', 'whyAr': '"discuss" بلا "about".'},
       ],
     ),
 
@@ -2006,6 +2039,14 @@ class ComprehensiveCurriculumData {
           'explanation': 'paraphrase = إعادة صياغة الفكرة بكلماتك.'
         },
       ],
+      usageNotesAr: [
+        '"peer-reviewed" = مراجع من مختصين.',
+        '"statistical power" = القوة الإحصائية ديال الدراسة.',
+      ],
+      commonMistakes: [
+        {'wrong': 'The study results shows a difference.', 'right': 'The study results show a difference.', 'whyAr': 'الجمع كياخد فعل بلا "s".'},
+        {'wrong': 'I have wrote the outline.', 'right': 'I have written the outline.', 'whyAr': 'اسم المفعول: written.'},
+      ],
     ),
 
     const CurriculumLessonData(
@@ -2056,6 +2097,14 @@ class ComprehensiveCurriculumData {
           'correctIndex': 0,
           'explanation': 'complimentary = مجاني من المطعم.'
         },
+      ],
+      usageNotesAr: [
+        '"complimentary" = مجاني من المطعم، "compulsory" = إجباري.',
+        '"undercooked" = ماشي مطهو مزيان، "overcooked" = مطهو بزاف.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I want that you change the soup.', 'right': 'I would like you to change the soup.', 'whyAr': 'البنية: would like + someone + to.'},
+        {'wrong': 'The bread is not enough cooked.', 'right': 'The bread is undercooked.', 'whyAr': 'الكلمة الوحدة كافية.'},
       ],
     ),
 
@@ -2108,6 +2157,14 @@ class ComprehensiveCurriculumData {
           'explanation': 'late checkout = مغادرة متأخرة.'
         },
       ],
+      usageNotesAr: [
+        '"partial refund" = استرجاع جزئي.',
+        '"housekeeping" = التنظيف والخدمات الداخلية.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I would like a room more quiet.', 'right': 'I would like a quieter room.', 'whyAr': 'الصفة قبل الاسم.'},
+        {'wrong': 'The noise is from the street constantly.', 'right': 'The noise from the street is constant.', 'whyAr': 'ترتيب الجملة.'},
+      ],
     ),
 
     const CurriculumLessonData(
@@ -2158,6 +2215,14 @@ class ComprehensiveCurriculumData {
           'correctIndex': 0,
           'explanation': 'defective = معيب ولا يعمل جيداً.'
         },
+      ],
+      usageNotesAr: [
+        '"proof of purchase" = إثبات الشراء.',
+        '"working days" = أيام العمل (بلا السبت والأحد).',
+      ],
+      commonMistakes: [
+        {'wrong': 'It stopped to work.', 'right': 'It stopped working.', 'whyAr': 'بعد "stop" الفعل بـing.'},
+        {'wrong': 'I will return it back.', 'right': 'I will return it.', 'whyAr': '"return" كافية بلا "back".'},
       ],
     ),
 
@@ -2210,6 +2275,14 @@ class ComprehensiveCurriculumData {
           'explanation': 'allergy = حساسية.'
         },
       ],
+      usageNotesAr: [
+        '"side effects" = الآثار الجانبية.',
+        '"leave two hours between them" = خلي ساعتين بين الدوا والدوا.',
+      ],
+      commonMistakes: [
+        {'wrong': 'You must to take it three times a day.', 'right': 'You must take it three times a day.', 'whyAr': 'بعد "must" الفعل بلا "to".'},
+        {'wrong': 'I have pain in my throat since three days.', 'right': 'I have had a sore throat for three days.', 'whyAr': 'المدة مع "for" والزمن التام.'},
+      ],
     ),
 
     const CurriculumLessonData(
@@ -2261,6 +2334,14 @@ class ComprehensiveCurriculumData {
           'explanation': 'landlord = صاحب الملك.'
         },
       ],
+      usageNotesAr: [
+        '"split fifty fifty" = تقاسمو نصف بنصف.',
+        '"deposit" فالدار = الضمانة اللي كترجع.',
+      ],
+      commonMistakes: [
+        {'wrong': 'We should share the bill between us two.', 'right': 'We should split the bill between us.', 'whyAr': '"split" هي الطبيعية.'},
+        {'wrong': 'I will pay the bill until Friday.', 'right': 'I will pay the bill by Friday.', 'whyAr': '"by" = قبل ولا فهاد النهار.'},
+      ],
     ),
 
     // ==========================================
@@ -2308,6 +2389,14 @@ class ComprehensiveCurriculumData {
           'explanation': 'Reimbursement تعني استرداد النفقات التي دفعها المسافر مسبقاً.'
         },
       ],
+      usageNotesAr: [
+        '"connecting flight" = رحلة موصلة، "re-route" = تبديل المسار.',
+        '"compensation" = تعويض قانوني، "voucher" = قسيمة.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I am entitled of compensation.', 'right': 'I am entitled to compensation.', 'whyAr': '"entitled to".'},
+        {'wrong': 'The flight was cancelled because of technical maintenance due to.', 'right': 'The flight was cancelled due to technical maintenance.', 'whyAr': 'صياغة واحدة كافية.'},
+      ],
     ),
 
     const CurriculumLessonData(
@@ -2351,6 +2440,14 @@ class ComprehensiveCurriculumData {
           'correctIndex': 0,
           'explanation': 'Mitigate تعني التخفيف من حدة المخاطر أو آثارها المحتملة.'
         },
+      ],
+      usageNotesAr: [
+        '"bottleneck" = نقطة اختناق، "contingency plan" = خطة طوارئ.',
+        '"stakeholder" = جهة معنية، "sign off" = تعتمد رسمياً.',
+      ],
+      commonMistakes: [
+        {'wrong': 'We must to mitigate the risk.', 'right': 'We must mitigate the risk.', 'whyAr': 'بعد "must" بلا "to".'},
+        {'wrong': 'The plan needs an approval from legal.', 'right': 'The plan needs approval from legal.', 'whyAr': 'بلا "an".'},
       ],
     ),
 
@@ -2396,6 +2493,14 @@ class ComprehensiveCurriculumData {
           'explanation': 'Idempotent تعني أن تكرار الطلب الشبكي نفسه لا يسبب تكراراً أو تلفاً في البيانات.'
         },
       ],
+      usageNotesAr: [
+        '"intermittent connectivity" = اتصال كيتقطع.',
+        '"deterministic" = نفس المدخل كيعطي نفس النتيجة.',
+      ],
+      commonMistakes: [
+        {'wrong': 'The system is dependant of the network.', 'right': 'The system depends on the network.', 'whyAr': 'الفعل "depend on".'},
+        {'wrong': 'We tested the migration, it works fine.', 'right': 'We tested the migration and it worked fine.', 'whyAr': 'ربط الجملتين بـ"and".'},
+      ],
     ),
 
     const CurriculumLessonData(
@@ -2439,6 +2544,14 @@ class ComprehensiveCurriculumData {
           'correctIndex': 0,
           'explanation': 'Empirical يعني تجريبي مبني على الملاحظة والبيانات القابلة للتحقق.'
         },
+      ],
+      usageNotesAr: [
+        '"synthesis" = تركيب النتائج، "corroborate" = تأكد بمصدر آخر.',
+        '"limitations" = حدود الدراسة.',
+      ],
+      commonMistakes: [
+        {'wrong': 'The data corroborates with the theory.', 'right': 'The data corroborates the theory.', 'whyAr': '"corroborate" بلا "with".'},
+        {'wrong': 'I will submit until Thursday.', 'right': 'I will submit by Thursday.', 'whyAr': '"by" للأجل.'},
       ],
     ),
   ];
