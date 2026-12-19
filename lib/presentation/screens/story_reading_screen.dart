@@ -299,6 +299,7 @@ class _TappableSentence extends StatelessWidget {
                 onTap: () => onWordTap(word),
                 child: Text(
                   '$word ',
+                  textDirection: TextDirection.ltr,
                   style: const TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 14.5,
