@@ -65,7 +65,7 @@ void main() {
     expect((decoded['profile'] as Map)['displayName'], 'Mouh');
     expect((decoded['lessonProgress'] as List).length, 1);
     expect((decoded['dailyProgress'] as List).length, 1);
-    expect(BackupService.validate(raw), isNull);
+    expect(BackupService.validate(raw) == null, isTrue);
   });
 
   test('a file from another app is refused with a clear message', () {
