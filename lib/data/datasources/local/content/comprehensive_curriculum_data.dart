@@ -15,6 +15,10 @@ class CurriculumLessonData {
   final String titleAr;
   final String titleEn;
   final String summaryAr;
+
+  /// هدف تعليمي واضح للدرس: شنو خاص المتعلم يعرف يدير من بعد الدرس.
+  /// اختياري حتى لا نغيّر الدروس الموجودة؛ إلا كان خاوي كيتعرض summaryAr.
+  final String objectiveAr;
   final List<Map<String, String>> vocabulary; // 10+ words
   final List<Map<String, String>> phrases;    // 4+ phrases
   final List<Map<String, String>> dialogue;   // 6 lines
@@ -30,6 +34,7 @@ class CurriculumLessonData {
     required this.titleAr,
     required this.titleEn,
     required this.summaryAr,
+    this.objectiveAr = '',
     required this.vocabulary,
     required this.phrases,
     required this.dialogue,
@@ -1463,6 +1468,519 @@ class ComprehensiveCurriculumData {
           'options': ['Consistency', 'Procrastination', 'Overeating', 'Sleeping in'],
           'correctIndex': 0,
           'explanation': 'Consistency هي المواظبة والاستمرارية اليومية المنتظمة لتحقيق النجاح.'
+        },
+      ],
+    ),
+
+    // ==========================================
+    // 10.b B2 LESSONS (بين B1 و C1) — هدف تعليمي واضح لكل درس
+    // ==========================================
+    const CurriculumLessonData(
+      id: 'lsn_tr_b2',
+      topicKey: 'travel',
+      topicNameAr: 'السفر والسياحة',
+      topicNameEn: 'Travel & Tourism',
+      lessonNumber: 4,
+      cefrLevel: 'B2',
+      titleAr: 'السفر المستقل: المقارنة والتفاوض',
+      titleEn: 'Independent Travel: Comparing Options and Negotiating',
+      summaryAr: 'مقارنة خيارات السفر (السعر، الإلغاء، الأمتعة)، التفاوض على الغرفة أو التذكرة، والتعامل مع التأخير والتعويض.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تقارن بين خيارين للسفر وتتفاوض على السعر وشروط الإلغاء بالإنجليزية.',
+      vocabulary: [
+        {'id': 'w_tr_b2_01', 'en': 'itinerary', 'ar': 'خطة الرحلة / مسار السفر', 'phonetic': '/aɪˈtɪn.ər.ər.i/', 'example': 'Send me the itinerary before we book.'},
+        {'id': 'w_tr_b2_02', 'en': 'layover', 'ar': 'توقف بين رحلتين', 'phonetic': '/ˈleɪˌəʊ.vər/', 'example': 'We have a four-hour layover in Doha.'},
+        {'id': 'w_tr_b2_03', 'en': 'refundable', 'ar': 'قابل للاسترجاع', 'phonetic': '/rɪˈfʌn.də.bəl/', 'example': 'Is this fare refundable if plans change?'},
+        {'id': 'w_tr_b2_04', 'en': 'travel insurance', 'ar': 'تأمين السفر', 'phonetic': '/ˈtræv.əl ɪnˈʃɔː.rəns/', 'example': 'Travel insurance covers lost luggage.'},
+        {'id': 'w_tr_b2_05', 'en': 'compensation', 'ar': 'تعويض', 'phonetic': '/ˌkɒm.penˈseɪ.ʃən/', 'example': 'The airline offered compensation for the delay.'},
+        {'id': 'w_tr_b2_06', 'en': 'rebook', 'ar': 'إعادة الحجز', 'phonetic': '/ˌriːˈbʊk/', 'example': 'They rebooked us on the evening flight.'},
+        {'id': 'w_tr_b2_07', 'en': 'cancellation policy', 'ar': 'سياسة الإلغاء', 'phonetic': '/ˌkæn.səlˈeɪ.ʃən ˈpɒl.ə.si/', 'example': 'Read the cancellation policy before paying.'},
+        {'id': 'w_tr_b2_08', 'en': 'accommodation', 'ar': 'مكان الإقامة', 'phonetic': '/əˌkɒm.əˈdeɪ.ʃən/', 'example': 'Accommodation is included in the package.'},
+      ],
+      phrases: [
+        {'en': 'Would you consider a lower rate for a longer stay?', 'ar': 'هل تدرس سعراً أقل لإقامة أطول؟'},
+        {'en': 'What does the cancellation policy actually cover?', 'ar': 'ماذا تغطي سياسة الإلغاء بالضبط؟'},
+        {'en': 'I would rather pay a little more for a refundable fare.', 'ar': 'أفضل أن أدفع أكثر قليلاً مقابل تذكرة قابلة للاسترجاع.'},
+        {'en': 'Can you put that in writing for me?', 'ar': 'هل يمكنك كتابة ذلك لي؟'},
+      ],
+      dialogue: [
+        {'speaker': 'Traveler', 'en': 'I am comparing two flights. What is the difference in price?', 'ar': 'أقارن بين رحلتين. ما الفرق في السعر؟'},
+        {'speaker': 'Agent', 'en': 'The cheaper one is non-refundable and has a short layover.', 'ar': 'الأرخص غير قابل للاسترجاع وفيه توقف قصير.'},
+        {'speaker': 'Traveler', 'en': 'If my plans change, how much would I lose?', 'ar': 'إذا تغيرت خططي، كم سأخسر؟'},
+        {'speaker': 'Agent', 'en': 'You would lose the full fare, unless you add insurance.', 'ar': 'ستخسر كامل السعر، إلا إذا أضفت التأمين.'},
+        {'speaker': 'Traveler', 'en': 'Then I would rather book the refundable fare.', 'ar': 'إذن أفضل حجز التذكرة القابلة للاسترجاع.'},
+        {'speaker': 'Agent', 'en': 'Good choice. I will email you the itinerary today.', 'ar': 'اختيار جيد. سأرسل لك خطة الرحلة اليوم.'},
+      ],
+      exercises: [
+        {
+          'question': 'What does a refundable fare let you do?',
+          'options': ['Cancel and get your money back', 'Board the plane first', 'Carry more luggage', 'Skip security'],
+          'correctIndex': 0,
+          'explanation': 'refundable = قابل للاسترجاع، يعني تقدر تلغي وترجع فلوسك.'
+        },
+        {
+          'question': 'Which word means a stop between two flights?',
+          'options': ['Layover', 'Itinerary', 'Compensation', 'Accommodation'],
+          'correctIndex': 0,
+          'explanation': 'layover هي التوقف بين رحلتين.'
+        },
+      ],
+    ),
+
+    const CurriculumLessonData(
+      id: 'lsn_fb_b2',
+      topicKey: 'football',
+      topicNameAr: 'كرة القدم والرياضة',
+      topicNameEn: 'Football & Sports',
+      lessonNumber: 4,
+      cefrLevel: 'B2',
+      titleAr: 'تحليل المباراة: التكتيك والتحكيم والنقاش',
+      titleEn: 'Match Analysis: Tactics, Refereeing and Debate',
+      summaryAr: 'وصف أسلوب الفريق، مناقشة قرارات الحكم بموضوعية، والتعبير عن رأي مخالف في النقاش.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تحلل مباراة وتناقش قرار حكم بالإنجليزية مع احترام رأي مخالف.',
+      vocabulary: [
+        {'id': 'w_fb_b2_01', 'en': 'possession', 'ar': 'الاستحواذ على الكرة', 'phonetic': '/pəˈzeʃ.ən/', 'example': 'They had sixty percent possession.'},
+        {'id': 'w_fb_b2_02', 'en': 'formation', 'ar': 'خطة اللعب / التشكيلة', 'phonetic': '/fɔːˈmeɪ.ʃən/', 'example': 'The coach changed the formation at half-time.'},
+        {'id': 'w_fb_b2_03', 'en': 'counterattack', 'ar': 'هجمة مرتدة', 'phonetic': '/ˈkaʊn.tər.əˌtæk/', 'example': 'Their counterattack won the game.'},
+        {'id': 'w_fb_b2_04', 'en': 'booking', 'ar': 'إنذار للاعب', 'phonetic': '/ˈbʊk.ɪŋ/', 'example': 'He got a booking for a late tackle.'},
+        {'id': 'w_fb_b2_05', 'en': 'substitute', 'ar': 'لاعب بديل', 'phonetic': '/ˈsʌb.stɪ.tʃuːt/', 'example': 'The substitute scored in the last minute.'},
+        {'id': 'w_fb_b2_06', 'en': 'momentum', 'ar': 'الزخم / الأفضلية النفسية', 'phonetic': '/məˈmen.təm/', 'example': 'We lost momentum after the goal.'},
+        {'id': 'w_fb_b2_07', 'en': 'controversial', 'ar': 'مثير للجدل', 'phonetic': '/ˌkɒn.trəˈvɜː.ʃəl/', 'example': 'It was a controversial penalty decision.'},
+        {'id': 'w_fb_b2_08', 'en': 'tactical', 'ar': 'تكتيكي', 'phonetic': '/ˈtæk.tɪ.kəl/', 'example': 'That was a smart tactical foul.'},
+      ],
+      phrases: [
+        {'en': 'In my view, the referee got that wrong.', 'ar': 'في رأيي، الحكم أخطأ في ذلك.'},
+        {'en': 'I see your point, but the replay shows otherwise.', 'ar': 'أفهم وجهة نظرك، لكن الإعادة تظهر العكس.'},
+        {'en': 'They sat deep and waited for a counterattack.', 'ar': 'لعبوا متأخرين وانتظروا هجمة مرتدة.'},
+        {'en': 'That decision changed the momentum of the match.', 'ar': 'ذلك القرار غيّر زخم المباراة.'},
+      ],
+      dialogue: [
+        {'speaker': 'Fan A', 'en': 'Did you see the penalty? I think he dived.', 'ar': 'هل رأيت ضربة الجزاء؟ أظن أنه تظاهر بالسقوط.'},
+        {'speaker': 'Fan B', 'en': 'I see your point, but the defender touched his leg.', 'ar': 'أفهم وجهة نظرك، لكن المدافع لمس ساقه.'},
+        {'speaker': 'Fan A', 'en': 'Still, it was a controversial decision.', 'ar': 'مع ذلك، كان قراراً مثيراً للجدل.'},
+        {'speaker': 'Fan B', 'en': 'True. After that, our team lost momentum.', 'ar': 'صحيح. بعد ذلك فقد فريقنا الزخم.'},
+        {'speaker': 'Fan A', 'en': 'They should have changed the formation earlier.', 'ar': 'كان يجب تغيير الخطة أبكر.'},
+        {'speaker': 'Fan B', 'en': 'Agreed. The substitute made a real difference.', 'ar': 'أوافق. البديل أحدث فرقاً حقيقياً.'},
+      ],
+      exercises: [
+        {
+          'question': 'Which word describes a decision people argue about?',
+          'options': ['Controversial', 'Formation', 'Momentum', 'Substitute'],
+          'correctIndex': 0,
+          'explanation': 'controversial = مثير للجدل.'
+        },
+        {
+          'question': 'What is a counterattack?',
+          'options': ['An attack launched right after defending', 'A training session', 'A referee decision', 'A type of formation'],
+          'correctIndex': 0,
+          'explanation': 'counterattack هي هجمة مرتدة بعد الدفاع.'
+        },
+      ],
+    ),
+
+    const CurriculumLessonData(
+      id: 'lsn_tc_b2',
+      topicKey: 'tech',
+      topicNameAr: 'التقنية والبرمجة',
+      topicNameEn: 'Technology & Coding',
+      lessonNumber: 4,
+      cefrLevel: 'B2',
+      titleAr: 'مراجعة الكود والمقايضات التقنية',
+      titleEn: 'Code Review and Technical Trade-offs',
+      summaryAr: 'طلب مراجعة كود، وصف خطر التغيير، ومناقشة المقايضات بين السرعة والجودة.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تطلب مراجعة كود وتشرح مقايضة تقنية وتأثيرها على المنتج.',
+      vocabulary: [
+        {'id': 'w_tc_b2_01', 'en': 'refactor', 'ar': 'إعادة هيكلة الكود', 'phonetic': '/ˌriːˈfæk.tər/', 'example': 'We should refactor this module next sprint.'},
+        {'id': 'w_tc_b2_02', 'en': 'regression', 'ar': 'خلل رجعي بعد تغيير', 'phonetic': '/rɪˈɡreʃ.ən/', 'example': 'The release caused a login regression.'},
+        {'id': 'w_tc_b2_03', 'en': 'edge case', 'ar': 'حالة نادرة/طرفية', 'phonetic': '/edʒ keɪs/', 'example': 'The test misses one edge case.'},
+        {'id': 'w_tc_b2_04', 'en': 'rollback', 'ar': 'التراجع عن إصدار', 'phonetic': '/ˈrəʊl.bæk/', 'example': 'We did a rollback within ten minutes.'},
+        {'id': 'w_tc_b2_05', 'en': 'technical debt', 'ar': 'دين تقني', 'phonetic': '/ˈtek.nɪ.kəl det/', 'example': 'Technical debt slows every new feature.'},
+        {'id': 'w_tc_b2_06', 'en': 'trade-off', 'ar': 'مقايضة بين خيارين', 'phonetic': '/ˈtreɪd.ɒf/', 'example': 'There is a trade-off between speed and accuracy.'},
+        {'id': 'w_tc_b2_07', 'en': 'scalability', 'ar': 'قابلية التوسع', 'phonetic': '/ˌskeɪ.ləˈbɪl.ə.ti/', 'example': 'Scalability matters more than micro-optimisations.'},
+        {'id': 'w_tc_b2_08', 'en': 'root cause', 'ar': 'السبب الجذري', 'phonetic': '/ruːt kɔːz/', 'example': 'We found the root cause in the cache layer.'},
+      ],
+      phrases: [
+        {'en': 'Could you review this pull request when you have a moment?', 'ar': 'هل يمكنك مراجعة طلب الدمج هذا عندما تجد وقتاً؟'},
+        {'en': 'This change carries a small regression risk.', 'ar': 'هذا التغيير يحمل خطراً بسيطاً لخلل رجعي.'},
+        {'en': 'I would accept the trade-off for now.', 'ar': 'أقبل هذه المقايضة في الوقت الحالي.'},
+        {'en': 'Let us fix the root cause instead of the symptom.', 'ar': 'لنصلح السبب الجذري بدل الأعراض.'},
+      ],
+      dialogue: [
+        {'speaker': 'Dev', 'en': 'Could you review my pull request? It refactors the sync layer.', 'ar': 'هل يمكنك مراجعة طلب الدمج؟ إنه يعيد هيكلة طبقة المزامنة.'},
+        {'speaker': 'Lead', 'en': 'Sure. What is the regression risk?', 'ar': 'بالتأكيد. ما خطر الخلل الرجعي؟'},
+        {'speaker': 'Dev', 'en': 'Low, but there is one edge case with offline retries.', 'ar': 'منخفض، لكن توجد حالة طرفية مع إعادة المحاولة بلا إنترنت.'},
+        {'speaker': 'Lead', 'en': 'Then add a test before we merge.', 'ar': 'إذن أضف اختباراً قبل الدمج.'},
+        {'speaker': 'Dev', 'en': 'Agreed. That also reduces the technical debt there.', 'ar': 'أوافق. ذلك يقلل الدين التقني هناك أيضاً.'},
+        {'speaker': 'Lead', 'en': 'Good. Keep the rollback plan ready just in case.', 'ar': 'جيد. جهّز خطة التراجع تحسباً.'},
+      ],
+      exercises: [
+        {
+          'question': 'What is a regression?',
+          'options': ['A bug that appears after a change', 'A new feature', 'A code comment', 'A build tool'],
+          'correctIndex': 0,
+          'explanation': 'regression = خلل يظهر بعد تغيير في الكود.'
+        },
+        {
+          'question': 'What does rollback mean?',
+          'options': ['Reverting to the previous version', 'Deleting the database', 'Renaming a branch', 'Adding tests'],
+          'correctIndex': 0,
+          'explanation': 'rollback = الرجوع للإصدار السابق.'
+        },
+      ],
+    ),
+
+    const CurriculumLessonData(
+      id: 'lsn_wk_b2',
+      topicKey: 'work',
+      topicNameAr: 'العمل والوظيفة',
+      topicNameEn: 'Work & Business',
+      lessonNumber: 4,
+      cefrLevel: 'B2',
+      titleAr: 'الاجتماعات والمقترحات والتفاوض',
+      titleEn: 'Meetings, Proposals and Negotiation',
+      summaryAr: 'تقديم مقترح، الرد على اعتراض، طلب تمديد مهلة، والوصول إلى اتفاق مكتوب.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تقدم مقترحاً في اجتماع وترد على اعتراض وتطلب تمديد مهلة بلغة مهنية.',
+      vocabulary: [
+        {'id': 'w_wk_b2_01', 'en': 'stakeholder', 'ar': 'صاحب مصلحة', 'phonetic': '/ˈsteɪk.həʊl.dər/', 'example': 'We need sign-off from every stakeholder.'},
+        {'id': 'w_wk_b2_02', 'en': 'milestone', 'ar': 'مرحلة إنجاز', 'phonetic': '/ˈmaɪl.stəʊn/', 'example': 'The first milestone is due next week.'},
+        {'id': 'w_wk_b2_03', 'en': 'objection', 'ar': 'اعتراض', 'phonetic': '/əbˈdʒek.ʃən/', 'example': 'She raised a fair objection about the cost.'},
+        {'id': 'w_wk_b2_04', 'en': 'consensus', 'ar': 'توافق', 'phonetic': '/kənˈsen.səs/', 'example': 'We reached a consensus after ten minutes.'},
+        {'id': 'w_wk_b2_05', 'en': 'budget', 'ar': 'الميزانية', 'phonetic': '/ˈbʌdʒ.ɪt/', 'example': 'The budget does not cover an extra hire.'},
+        {'id': 'w_wk_b2_06', 'en': 'escalate', 'ar': 'تصعيد الموضوع', 'phonetic': '/ˈes.kə.leɪt/', 'example': 'Let us escalate this to the manager.'},
+        {'id': 'w_wk_b2_07', 'en': 'extension', 'ar': 'تمديد', 'phonetic': '/ɪkˈsten.ʃən/', 'example': 'Can we ask for a two-day extension?'},
+        {'id': 'w_wk_b2_08', 'en': 'sign-off', 'ar': 'موافقة نهائية', 'phonetic': '/ˈsaɪn.ɒf/', 'example': 'We are waiting for final sign-off.'},
+      ],
+      phrases: [
+        {'en': 'May I propose a different approach?', 'ar': 'هل يمكنني اقتراح مقاربة مختلفة؟'},
+        {'en': 'That is a fair objection, and here is how I would address it.', 'ar': 'هذا اعتراض منطقي، وهذه طريقة معالجته.'},
+        {'en': 'Could we agree on a two-week milestone?', 'ar': 'هل يمكننا الاتفاق على مرحلة إنجاز بعد أسبوعين؟'},
+        {'en': 'Let us confirm that in writing.', 'ar': 'لنؤكد ذلك كتابةً.'},
+      ],
+      dialogue: [
+        {'speaker': 'Manager', 'en': 'We need this feature before the launch.', 'ar': 'نحتاج هذه الميزة قبل الإطلاق.'},
+        {'speaker': 'You', 'en': 'May I propose a different approach? A smaller scope first.', 'ar': 'هل يمكنني اقتراح مقاربة مختلفة؟ نطاق أصغر أولاً.'},
+        {'speaker': 'Manager', 'en': 'That is a fair objection to my plan. What is the risk?', 'ar': 'هذا اعتراض منطقي على خطتي. ما الخطر؟'},
+        {'speaker': 'You', 'en': 'Low, if we keep the first milestone simple.', 'ar': 'منخفض، إذا أبقينا مرحلة الإنجاز الأولى بسيطة.'},
+        {'speaker': 'Manager', 'en': 'Then we have consensus. I will confirm it in writing.', 'ar': 'إذن لدينا توافق. سأؤكد ذلك كتابةً.'},
+        {'speaker': 'You', 'en': 'Thank you. I will share the updated plan today.', 'ar': 'شكراً. سأشارك الخطة المحدثة اليوم.'},
+      ],
+      exercises: [
+        {
+          'question': 'What is an objection in a meeting?',
+          'options': ['A reason someone disagrees', 'A meeting room', 'A written contract', 'A deadline'],
+          'correctIndex': 0,
+          'explanation': 'objection = اعتراض أو سبب للاختلاف.'
+        },
+        {
+          'question': 'Which word means a stage of progress?',
+          'options': ['Milestone', 'Budget', 'Consensus', 'Sign-off'],
+          'correctIndex': 0,
+          'explanation': 'milestone = مرحلة إنجاز.'
+        },
+      ],
+    ),
+
+    const CurriculumLessonData(
+      id: 'lsn_st_b2',
+      topicKey: 'study',
+      topicNameAr: 'الدراسة والتعليم',
+      topicNameEn: 'Education & Study',
+      lessonNumber: 4,
+      cefrLevel: 'B2',
+      titleAr: 'الدراسة الأكاديمية: الملاحظات والمناقشة والبحث',
+      titleEn: 'Academic Study: Notes, Discussion and Research',
+      summaryAr: 'تلخيص مصدر، الاقتباس بطريقة صحيحة، والمشاركة في مناقشة صفية بموقف واضح.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تلخص مصدراً أكاديمياً وتشارك في مناقشة بموقف واضح ودليل.',
+      vocabulary: [
+        {'id': 'w_st_b2_01', 'en': 'thesis', 'ar': 'أطروحة / فكرة رئيسية', 'phonetic': '/ˈθiː.sɪs/', 'example': 'Her thesis is that practice beats talent.'},
+        {'id': 'w_st_b2_02', 'en': 'citation', 'ar': 'اقتباس مرجعي', 'phonetic': '/saɪˈteɪ.ʃən/', 'example': 'Every claim needs a citation.'},
+        {'id': 'w_st_b2_03', 'en': 'paraphrase', 'ar': 'إعادة صياغة', 'phonetic': '/ˈpær.ə.freɪz/', 'example': 'Paraphrase the paragraph in your own words.'},
+        {'id': 'w_st_b2_04', 'en': 'seminar', 'ar': 'حلقة نقاش', 'phonetic': '/ˈsem.ɪ.nɑːr/', 'example': 'The seminar starts at ten.'},
+        {'id': 'w_st_b2_05', 'en': 'draft', 'ar': 'مسودة', 'phonetic': '/drɑːft/', 'example': 'Send me the first draft by Friday.'},
+        {'id': 'w_st_b2_06', 'en': 'literature review', 'ar': 'مراجعة الأدبيات', 'phonetic': '/ˈlɪt.rə.tʃər rɪˈvjuː/', 'example': 'The literature review took two weeks.'},
+        {'id': 'w_st_b2_07', 'en': 'feedback', 'ar': 'ملاحظات التصحيح', 'phonetic': '/ˈfiːd.bæk/', 'example': 'Her feedback improved my argument.'},
+        {'id': 'w_st_b2_08', 'en': 'plagiarism', 'ar': 'انتحال / سرقة علمية', 'phonetic': '/ˈpleɪ.dʒər.ɪ.zəm/', 'example': 'Copying without citation is plagiarism.'},
+      ],
+      phrases: [
+        {'en': 'Could you paraphrase that in simpler words?', 'ar': 'هل يمكنك إعادة صياغة ذلك بكلمات أبسط؟'},
+        {'en': 'My main argument is that practice matters most.', 'ar': 'حجتي الرئيسية أن التدريب هو الأهم.'},
+        {'en': 'I agree with the data, but I read it differently.', 'ar': 'أوافق على البيانات، لكني أقرؤها بشكل مختلف.'},
+        {'en': 'I will add the citation before the deadline.', 'ar': 'سأضيف المرجع قبل الموعد النهائي.'},
+      ],
+      dialogue: [
+        {'speaker': 'Student', 'en': 'Could I ask about the literature review?', 'ar': 'هل يمكنني السؤال عن مراجعة الأدبيات؟'},
+        {'speaker': 'Tutor', 'en': 'Of course. What is your main argument?', 'ar': 'بالتأكيد. ما حجتك الرئيسية؟'},
+        {'speaker': 'Student', 'en': 'That spaced repetition beats cramming.', 'ar': 'أن المراجعة المتباعدة أفضل من الحفظ المكثف.'},
+        {'speaker': 'Tutor', 'en': 'Good thesis. Do you have citations for each claim?', 'ar': 'أطروحة جيدة. هل لديك مراجع لكل ادعاء؟'},
+        {'speaker': 'Student', 'en': 'Not yet, but I will add them in the next draft.', 'ar': 'ليس بعد، لكن سأضيفها في المسودة القادمة.'},
+        {'speaker': 'Tutor', 'en': 'Fine. Send it by Friday and I will give feedback.', 'ar': 'جيد. أرسلها بحلول الجمعة وسأعطيك ملاحظات.'},
+      ],
+      exercises: [
+        {
+          'question': 'What is plagiarism?',
+          'options': ['Using someone words without citation', 'Writing a draft', 'Reading a seminar paper', 'Asking for feedback'],
+          'correctIndex': 0,
+          'explanation': 'plagiarism = استخدام كلام الآخرين بلا مرجع.'
+        },
+        {
+          'question': 'What does paraphrase mean?',
+          'options': ['Say the same idea in your own words', 'Copy exactly', 'Translate word for word', 'Delete a paragraph'],
+          'correctIndex': 0,
+          'explanation': 'paraphrase = إعادة صياغة الفكرة بكلماتك.'
+        },
+      ],
+    ),
+
+    const CurriculumLessonData(
+      id: 'lsn_rs_b2',
+      topicKey: 'restaurant',
+      topicNameAr: 'المطاعم وتناول الطعام',
+      topicNameEn: 'Restaurant & Dining',
+      lessonNumber: 4,
+      cefrLevel: 'B2',
+      titleAr: 'المطعم: الشكوى المهذبة والتقييم',
+      titleEn: 'Restaurant: Polite Complaints and Reviews',
+      summaryAr: 'تقديم شكوى بلباقة، طلب التعديل أو الاستبدال، تقسيم الفاتورة، وكتابة تقييم عادل.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تقدم شكوى مهذبة في مطعم وتطلب حلاً وتكتب تقييماً عادلاً بالإنجليزية.',
+      vocabulary: [
+        {'id': 'w_rs_b2_01', 'en': 'undercooked', 'ar': 'غير مطهو جيداً', 'phonetic': '/ˌʌn.dəˈkʊkt/', 'example': 'The chicken is undercooked in the middle.'},
+        {'id': 'w_rs_b2_02', 'en': 'complimentary', 'ar': 'مجاني من المطعم', 'phonetic': '/ˌkɒm.plɪˈmen.tər.i/', 'example': 'They offered a complimentary dessert.'},
+        {'id': 'w_rs_b2_03', 'en': 'dietary requirement', 'ar': 'متطلب غذائي', 'phonetic': '/ˈdaɪ.ə.tər.i rɪˈkwaɪə.mənt/', 'example': 'Do you have a vegetarian option for a dietary requirement?'},
+        {'id': 'w_rs_b2_04', 'en': 'split the bill', 'ar': 'تقسيم الفاتورة', 'phonetic': '/splɪt ðə bɪl/', 'example': 'Could we split the bill three ways?'},
+        {'id': 'w_rs_b2_05', 'en': 'recommendation', 'ar': 'توصية', 'phonetic': '/ˌrek.ə.menˈdeɪ.ʃən/', 'example': 'What is your recommendation tonight?'},
+        {'id': 'w_rs_b2_06', 'en': 'complaint', 'ar': 'شكوى', 'phonetic': '/kəmˈpleɪnt/', 'example': 'I would like to make a polite complaint.'},
+        {'id': 'w_rs_b2_07', 'en': 'refund', 'ar': 'استرجاع المبلغ', 'phonetic': '/ˈriː.fʌnd/', 'example': 'They gave us a refund for the wrong order.'},
+        {'id': 'w_rs_b2_08', 'en': 'cutlery', 'ar': 'أدوات المائدة', 'phonetic': '/ˈkʌt.lər.i/', 'example': 'Could we have clean cutlery, please?'},
+      ],
+      phrases: [
+        {'en': 'Excuse me, I think there has been a mistake with my order.', 'ar': 'عذراً، أظن أنه حدث خطأ في طلبي.'},
+        {'en': 'Would it be possible to replace this dish?', 'ar': 'هل يمكن استبدال هذا الطبق؟'},
+        {'en': 'Everything else was excellent, thank you.', 'ar': 'كل شيء آخر كان ممتازاً، شكراً لكم.'},
+        {'en': 'Could we split the bill, please?', 'ar': 'هل يمكن تقسيم الفاتورة من فضلكم؟'},
+      ],
+      dialogue: [
+        {'speaker': 'Guest', 'en': 'Excuse me, I think there has been a mistake.', 'ar': 'عذراً، أظن أنه حدث خطأ.'},
+        {'speaker': 'Waiter', 'en': 'I am sorry. What seems to be the problem?', 'ar': 'أنا آسف. ما المشكلة؟'},
+        {'speaker': 'Guest', 'en': 'The soup is cold and the bread is undercooked.', 'ar': 'الشوربة باردة والخبز غير مطهو جيداً.'},
+        {'speaker': 'Waiter', 'en': 'I apologise. Would you like me to replace it?', 'ar': 'أعتذر. هل تريد أن أستبدله؟'},
+        {'speaker': 'Guest', 'en': 'Yes, please. Everything else was excellent.', 'ar': 'نعم من فضلك. كل شيء آخر كان ممتازاً.'},
+        {'speaker': 'Waiter', 'en': 'Of course. The dessert will be complimentary.', 'ar': 'بالتأكيد. الحلوى ستكون مجانية.'},
+      ],
+      exercises: [
+        {
+          'question': 'What is the polite way to complain in a restaurant?',
+          'options': ['Excuse me, I think there has been a mistake with my order', 'This food is terrible', 'Bring me the manager now', 'I am not paying'],
+          'correctIndex': 0,
+          'explanation': 'اللباقة: «عذراً، أظن أن هناك خطأ في طلبي».'
+        },
+        {
+          'question': 'What does complimentary mean on a bill?',
+          'options': ['Free of charge', 'Very expensive', 'Half price', 'Not included'],
+          'correctIndex': 0,
+          'explanation': 'complimentary = مجاني من المطعم.'
+        },
+      ],
+    ),
+
+    const CurriculumLessonData(
+      id: 'lsn_ht_b2',
+      topicKey: 'hotel',
+      topicNameAr: 'الفنادق والإقامة',
+      topicNameEn: 'Hotel & Accommodation',
+      lessonNumber: 4,
+      cefrLevel: 'B2',
+      titleAr: 'الفندق: تعديل الحجز والشكوى والتعويض',
+      titleEn: 'Hotel: Changes, Complaints and Compensation',
+      summaryAr: 'طلب تغيير الحجز، الإبلاغ عن مشكلة في الغرفة، والمطالبة بتعويض مناسب.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تطلب تعديل حجز وتشرح مشكلة في الغرفة وتتفاوض على تعويض.',
+      vocabulary: [
+        {'id': 'w_ht_b2_01', 'en': 'upgrade', 'ar': 'ترقية', 'phonetic': '/ˈʌp.ɡreɪd/', 'example': 'They upgraded us to a suite.'},
+        {'id': 'w_ht_b2_02', 'en': 'late checkout', 'ar': 'مغادرة متأخرة', 'phonetic': '/leɪt ˈtʃek.aʊt/', 'example': 'Could we have a late checkout at two?'},
+        {'id': 'w_ht_b2_03', 'en': 'housekeeping', 'ar': 'خدمة تنظيف الغرف', 'phonetic': '/ˈhaʊs.kiː.pɪŋ/', 'example': 'I called housekeeping twice this morning.'},
+        {'id': 'w_ht_b2_04', 'en': 'deposit', 'ar': 'عربون / تأمين', 'phonetic': '/dɪˈpɒz.ɪt/', 'example': 'The deposit is returned at checkout.'},
+        {'id': 'w_ht_b2_05', 'en': 'vacancy', 'ar': 'غرفة متاحة', 'phonetic': '/ˈveɪ.kən.si/', 'example': 'There was no vacancy that night.'},
+        {'id': 'w_ht_b2_06', 'en': 'amenities', 'ar': 'المرافق', 'phonetic': '/əˈmen.ə.tiz/', 'example': 'The amenities include a gym and a pool.'},
+        {'id': 'w_ht_b2_07', 'en': 'refund', 'ar': 'استرجاع المبلغ', 'phonetic': '/ˈriː.fʌnd/', 'example': 'We asked for a partial refund.'},
+        {'id': 'w_ht_b2_08', 'en': 'noise complaint', 'ar': 'شكوى من الضجيج', 'phonetic': '/nɔɪz kəmˈpleɪnt/', 'example': 'I made a noise complaint at midnight.'},
+      ],
+      phrases: [
+        {'en': 'The room does not match what we booked.', 'ar': 'الغرفة لا تطابق ما حجزناه.'},
+        {'en': 'Could you move us to a quieter room?', 'ar': 'هل يمكنكم نقلنا إلى غرفة أهدأ؟'},
+        {'en': 'I would like to speak to the manager about this.', 'ar': 'أريد التحدث مع المدير بخصوص هذا.'},
+        {'en': 'A partial refund would be fair in this case.', 'ar': 'استرجاع جزئي سيكون عادلاً في هذه الحالة.'},
+      ],
+      dialogue: [
+        {'speaker': 'Guest', 'en': 'The room does not match what we booked.', 'ar': 'الغرفة لا تطابق ما حجزناه.'},
+        {'speaker': 'Receptionist', 'en': 'I am very sorry. Let me check the reservation.', 'ar': 'أنا آسف جداً. دعني أتحقق من الحجز.'},
+        {'speaker': 'Guest', 'en': 'There is also constant noise from the street.', 'ar': 'هناك أيضاً ضجيج مستمر من الشارع.'},
+        {'speaker': 'Receptionist', 'en': 'I can move you to a quieter room on the fifth floor.', 'ar': 'أستطيع نقلکم إلى غرفة أهدأ في الطابق الخامس.'},
+        {'speaker': 'Guest', 'en': 'That helps, but I would like a partial refund too.', 'ar': 'هذا يساعد، لكني أريد استرجاعاً جزئياً أيضاً.'},
+        {'speaker': 'Receptionist', 'en': 'I will ask the manager and confirm by email.', 'ar': 'سأسأل المدير وأؤكد بالبريد الإلكتروني.'},
+      ],
+      exercises: [
+        {
+          'question': 'Which word means a room is available?',
+          'options': ['Vacancy', 'Deposit', 'Upgrade', 'Amenity'],
+          'correctIndex': 0,
+          'explanation': 'vacancy = غرفة متاحة.'
+        },
+        {
+          'question': 'What is a late checkout?',
+          'options': ['Leaving the room later than the standard time', 'Arriving late', 'Paying later', 'Booking again'],
+          'correctIndex': 0,
+          'explanation': 'late checkout = مغادرة متأخرة.'
+        },
+      ],
+    ),
+
+    const CurriculumLessonData(
+      id: 'lsn_sh_b2',
+      topicKey: 'shopping',
+      topicNameAr: 'التسوق والمتاجر',
+      topicNameEn: 'Shopping & Stores',
+      lessonNumber: 4,
+      cefrLevel: 'B2',
+      titleAr: 'التسوق: الإرجاع والضمان والمقارنة',
+      titleEn: 'Shopping: Returns, Warranty and Comparing',
+      summaryAr: 'إرجاع منتج معيب، السؤال عن الضمان، ومقارنة سعر وميزات منتجين.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر ترجع منتجاً معيباً وتسأل عن الضمان وتقارن بين منتجين بالإنجليزية.',
+      vocabulary: [
+        {'id': 'w_sh_b2_01', 'en': 'warranty', 'ar': 'ضمان', 'phonetic': '/ˈwɒr.ən.ti/', 'example': 'The laptop comes with a two-year warranty.'},
+        {'id': 'w_sh_b2_02', 'en': 'exchange', 'ar': 'استبدال', 'phonetic': '/ɪksˈtʃeɪndʒ/', 'example': 'Can I exchange it for a larger size?'},
+        {'id': 'w_sh_b2_03', 'en': 'defective', 'ar': 'معيب', 'phonetic': '/dɪˈfek.tɪv/', 'example': 'The charger was defective out of the box.'},
+        {'id': 'w_sh_b2_04', 'en': 'refund policy', 'ar': 'سياسة الاسترجاع', 'phonetic': '/ˈriː.fʌnd ˈpɒl.ə.si/', 'example': 'The refund policy allows thirty days.'},
+        {'id': 'w_sh_b2_05', 'en': 'discount', 'ar': 'خصم', 'phonetic': '/ˈdɪs.kaʊnt/', 'example': 'They gave me a ten percent discount.'},
+        {'id': 'w_sh_b2_06', 'en': 'in stock', 'ar': 'متوفر في المخزون', 'phonetic': '/ɪn stɒk/', 'example': 'The blue one is in stock online.'},
+        {'id': 'w_sh_b2_07', 'en': 'purchase', 'ar': 'عملية شراء', 'phonetic': '/ˈpɜː.tʃəs/', 'example': 'Keep the receipt as proof of purchase.'},
+        {'id': 'w_sh_b2_08', 'en': 'counter', 'ar': 'المنضدة / الكاشير', 'phonetic': '/ˈkaʊn.tər/', 'example': 'Please ask at the customer service counter.'},
+      ],
+      phrases: [
+        {'en': 'I would like to return this item, please.', 'ar': 'أريد إرجاع هذا المنتج من فضلك.'},
+        {'en': 'Is it still under warranty?', 'ar': 'هل ما زال تحت الضمان؟'},
+        {'en': 'Could you check whether it is in stock?', 'ar': 'هل يمكنك التحقق من توفره في المخزون؟'},
+        {'en': 'I would prefer an exchange rather than a refund.', 'ar': 'أفضل الاستبدال بدل استرجاع المال.'},
+      ],
+      dialogue: [
+        {'speaker': 'Customer', 'en': 'I would like to return this charger.', 'ar': 'أريد إرجاع هذا الشاحن.'},
+        {'speaker': 'Assistant', 'en': 'Certainly. Is it defective?', 'ar': 'بالتأكيد. هل هو معيب؟'},
+        {'speaker': 'Customer', 'en': 'Yes, it stopped working after two days.', 'ar': 'نعم، توقف عن العمل بعد يومين.'},
+        {'speaker': 'Assistant', 'en': 'Do you have proof of purchase?', 'ar': 'هل لديك إثبات الشراء؟'},
+        {'speaker': 'Customer', 'en': 'Here is the receipt. Is it still under warranty?', 'ar': 'هذه الفاتورة. هل ما زال تحت الضمان؟'},
+        {'speaker': 'Assistant', 'en': 'Yes. Would you like an exchange or a refund?', 'ar': 'نعم. تريد استبدالاً أم استرجاع المال؟'},
+      ],
+      exercises: [
+        {
+          'question': 'What proves you bought the item?',
+          'options': ['The receipt', 'The warranty', 'The counter', 'The discount'],
+          'correctIndex': 0,
+          'explanation': 'الفاتورة هي إثبات الشراء.'
+        },
+        {
+          'question': 'What does defective mean?',
+          'options': ['Faulty / not working properly', 'Cheap', 'Popular', 'Out of stock'],
+          'correctIndex': 0,
+          'explanation': 'defective = معيب ولا يعمل جيداً.'
+        },
+      ],
+    ),
+
+    const CurriculumLessonData(
+      id: 'lsn_hl_b2',
+      topicKey: 'health',
+      topicNameAr: 'الصحة والعيادة',
+      topicNameEn: 'Health & Fitness',
+      lessonNumber: 4,
+      cefrLevel: 'B2',
+      titleAr: 'العيادة: وصف الأعراض ومناقشة الخيارات',
+      titleEn: 'Clinic: Describing Symptoms and Discussing Options',
+      summaryAr: 'وصف الأعراض بدقة، السؤال عن الدواء وآثاره الجانبية، وطلب موعد متابعة.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تصف أعراضك للطبيب وتسأل عن الدواء وآثاره الجانبية بلا ارتباك.',
+      vocabulary: [
+        {'id': 'w_hl_b2_01', 'en': 'symptom', 'ar': 'عرض مرضي', 'phonetic': '/ˈsɪmp.təm/', 'example': 'My main symptom is a sore throat.'},
+        {'id': 'w_hl_b2_02', 'en': 'prescription', 'ar': 'وصفة طبية', 'phonetic': '/prɪˈskrɪp.ʃən/', 'example': 'The doctor gave me a prescription.'},
+        {'id': 'w_hl_b2_03', 'en': 'side effect', 'ar': 'أثر جانبي', 'phonetic': '/saɪd ɪˈfekt/', 'example': 'Drowsiness is a common side effect.'},
+        {'id': 'w_hl_b2_04', 'en': 'referral', 'ar': 'إحالة لطبيب مختص', 'phonetic': '/rɪˈfɜː.rəl/', 'example': 'She wrote a referral to a cardiologist.'},
+        {'id': 'w_hl_b2_05', 'en': 'dosage', 'ar': 'جرعة الدواء', 'phonetic': '/ˈdəʊ.sɪdʒ/', 'example': 'Follow the dosage on the label.'},
+        {'id': 'w_hl_b2_06', 'en': 'allergy', 'ar': 'حساسية', 'phonetic': '/ˈæl.ə.dʒi/', 'example': 'I have an allergy to penicillin.'},
+        {'id': 'w_hl_b2_07', 'en': 'follow-up', 'ar': 'موعد متابعة', 'phonetic': '/ˈfɒl.əʊ.ʌp/', 'example': 'We booked a follow-up next week.'},
+        {'id': 'w_hl_b2_08', 'en': 'check-up', 'ar': 'فحص دوري', 'phonetic': '/ˈtʃek.ʌp/', 'example': 'I have a yearly check-up.'},
+      ],
+      phrases: [
+        {'en': 'I have had a headache for three days.', 'ar': 'أعاني من صداع منذ ثلاثة أيام.'},
+        {'en': 'Are there any side effects I should know about?', 'ar': 'هل هناك آثار جانبية يجب أن أعرفها؟'},
+        {'en': 'Could I have a follow-up appointment, please?', 'ar': 'هل يمكنني الحصول على موعد متابعة من فضلك؟'},
+        {'en': 'I am allergic to penicillin.', 'ar': 'لدي حساسية من البنسلين.'},
+      ],
+      dialogue: [
+        {'speaker': 'Doctor', 'en': 'What brings you in today?', 'ar': 'ما سبب زيارتك اليوم؟'},
+        {'speaker': 'Patient', 'en': 'I have had a sore throat and a fever for three days.', 'ar': 'أعاني من التهاب في الحلق وحمى منذ ثلاثة أيام.'},
+        {'speaker': 'Doctor', 'en': 'Any other symptom, such as a cough?', 'ar': 'هل هناك عرض آخر مثل الكحة؟'},
+        {'speaker': 'Patient', 'en': 'A dry cough at night. I am also allergic to penicillin.', 'ar': 'كحة جافة في الليل. ولدي أيضاً حساسية من البنسلين.'},
+        {'speaker': 'Doctor', 'en': 'Noted. I will prescribe something else.', 'ar': 'تم التسجيل. سأصف لك دواءً آخر.'},
+        {'speaker': 'Patient', 'en': 'Thank you. Are there any side effects?', 'ar': 'شكراً. هل هناك آثار جانبية؟'},
+      ],
+      exercises: [
+        {
+          'question': 'What is a side effect?',
+          'options': ['An unwanted effect of a medicine', 'A type of test', 'A hospital room', 'A medical bill'],
+          'correctIndex': 0,
+          'explanation': 'side effect = أثر جانبي للدواء.'
+        },
+        {
+          'question': 'Which word means an allergy?',
+          'options': ['Allergy', 'Dosage', 'Referral', 'Symptom'],
+          'correctIndex': 0,
+          'explanation': 'allergy = حساسية.'
+        },
+      ],
+    ),
+
+    const CurriculumLessonData(
+      id: 'lsn_dl_b2',
+      topicKey: 'daily_life',
+      topicNameAr: 'الحياة اليومية',
+      topicNameEn: 'Daily Life & Routines',
+      lessonNumber: 4,
+      cefrLevel: 'B2',
+      titleAr: 'الحياة اليومية: التخطيط والمصاريف وحل المشاكل',
+      titleEn: 'Daily Life: Planning, Budget and Problems',
+      summaryAr: 'تنظيم المهام اليومية، مناقشة المصاريف، والتعامل مع مشكلة في السكن أو الفواتير.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تخطط أسبوعك وتناقش مصاريفك وتشرح مشكلة في السكن بالإنجليزية.',
+      vocabulary: [
+        {'id': 'w_dl_b2_01', 'en': 'chores', 'ar': 'أعمال المنزل', 'phonetic': '/tʃɔːz/', 'example': 'I do the chores every Saturday morning.'},
+        {'id': 'w_dl_b2_02', 'en': 'commute', 'ar': 'التنقل اليومي للعمل', 'phonetic': '/kəˈmjuːt/', 'example': 'My commute takes forty minutes.'},
+        {'id': 'w_dl_b2_03', 'en': 'errand', 'ar': 'مهمة قصيرة خارج البيت', 'phonetic': '/ˈer.ənd/', 'example': 'I have a few errands to run downtown.'},
+        {'id': 'w_dl_b2_04', 'en': 'overdue', 'ar': 'متأخر عن الموعد', 'phonetic': '/ˌəʊ.vəˈdjuː/', 'example': 'The electricity bill is overdue.'},
+        {'id': 'w_dl_b2_05', 'en': 'landlord', 'ar': 'صاحب الملك', 'phonetic': '/ˈlænd.lɔːd/', 'example': 'I called the landlord about the leak.'},
+        {'id': 'w_dl_b2_06', 'en': 'utility bill', 'ar': 'فاتورة المرافق', 'phonetic': '/juːˈtɪl.ə.ti bɪl/', 'example': 'Utility bills went up this winter.'},
+        {'id': 'w_dl_b2_07', 'en': 'neighbourhood', 'ar': 'الحي', 'phonetic': '/ˈneɪ.bə.hʊd/', 'example': 'The neighbourhood is quiet and safe.'},
+        {'id': 'w_dl_b2_08', 'en': 'on a tight budget', 'ar': 'بميزانية محدودة', 'phonetic': '/ɒn ə taɪt ˈbʌdʒ.ɪt/', 'example': 'We are on a tight budget this month.'},
+      ],
+      phrases: [
+        {'en': 'I am on a tight budget this month.', 'ar': 'ميزانيتي محدودة هذا الشهر.'},
+        {'en': 'Could we split the chores this week?', 'ar': 'هل يمكننا تقسيم أعمال المنزل هذا الأسبوع؟'},
+        {'en': 'The bill is overdue, so I will pay it today.', 'ar': 'الفاتورة متأخرة، لذا سأدفعها اليوم.'},
+        {'en': 'I need to run a few errands after work.', 'ar': 'أحتاج إنجاز بعض المهام بعد العمل.'},
+      ],
+      dialogue: [
+        {'speaker': 'Roommate', 'en': 'We are on a tight budget this month.', 'ar': 'ميزانيتنا محدودة هذا الشهر.'},
+        {'speaker': 'You', 'en': 'I know. The utility bill is already overdue.', 'ar': 'أعرف. فاتورة المرافق متأخرة أصلاً.'},
+        {'speaker': 'Roommate', 'en': 'Could we split the chores and the bills?', 'ar': 'هل يمكننا تقسيم الأعمال المنزلية والفواتير؟'},
+        {'speaker': 'You', 'en': 'Yes. I will pay the bill today and you take the groceries.', 'ar': 'نعم. سأدفع الفاتورة اليوم وأنت تتولى البقالة.'},
+        {'speaker': 'Roommate', 'en': 'Deal. And I will call the landlord about the leak.', 'ar': 'اتفقنا. وسأتصل بصاحب الملك بخصوص التسريب.'},
+        {'speaker': 'You', 'en': 'Thanks. Let us keep the rest of the month simple.', 'ar': 'شكراً. لنجعل بقية الشهر بسيطاً.'},
+      ],
+      exercises: [
+        {
+          'question': 'What does overdue mean?',
+          'options': ['Late, past the due date', 'Paid early', 'Very cheap', 'Cancelled'],
+          'correctIndex': 0,
+          'explanation': 'overdue = متأخر عن موعد الاستحقاق.'
+        },
+        {
+          'question': 'Who do you call about a leak in a rented flat?',
+          'options': ['The landlord', 'The post office', 'The bank', 'The school'],
+          'correctIndex': 0,
+          'explanation': 'landlord = صاحب الملك.'
         },
       ],
     ),
