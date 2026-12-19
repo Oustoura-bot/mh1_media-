@@ -403,8 +403,8 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
       value: value,
       activeColor: AppColors.primary,
       activeTrackColor: AppColors.primaryTurquoiseGlow,
-      inactiveThumbColor: AppColors.textSecondary,
-      inactiveTrackColor: AppColors.surfaceLight,
+      inactiveThumbColor: const Color(0xFF7A8194),
+      inactiveTrackColor: const Color(0xFF2E3342),
       onChanged: onChanged,
     );
   }
@@ -855,7 +855,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
               Expanded(
                 child: _outlineButton(
                   icon: Icons.mic_off_rounded,
-                  label: 'حذف جلسات الصوت',
+                  label: 'حذف الجلسات',
                   color: AppColors.accentAmber,
                   onPressed: () async {
                     final userId = await _sessionRepo.getActiveUserId();
@@ -874,7 +874,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
               Expanded(
                 child: _outlineButton(
                   icon: Icons.record_voice_over_rounded,
-                  label: 'حذف محاولات النطق',
+                  label: 'حذف المحاولات',
                   color: AppColors.accentAmber,
                   onPressed: () async {
                     final userId = await _sessionRepo.getActiveUserId();

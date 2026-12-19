@@ -15,7 +15,27 @@ import '../../lib/core/theme/app_theme.dart';
 import '../../lib/data/datasources/local/drift/app_database.dart';
 import '../../lib/data/providers/database_provider.dart';
 import '../../lib/presentation/providers/network_status_provider.dart';
+import '../../lib/core/services/local_session_service.dart';
+import '../../lib/domain/models/session_models.dart';
+import '../../lib/presentation/providers/session_provider.dart';
 import '../../lib/presentation/screens/settings_privacy_screen.dart';
+
+/// جلسة مسجلة (بحال حساب المستخدم) باش الصورة تعرض الاسم والإيميل الحقيقيين.
+class _SeededSession extends SessionNotifier {
+  _SeededSession() : super(LocalSessionService()) {
+    state = ActiveUserSession(
+      status: LocalSessionStatus.localUser,
+      profile: LocalUserProfile(
+        userId: 'u_shot',
+        displayName: 'mouh',
+        email: 'sidimohsidimoh855@gmail.com',
+        createdAt: DateTime(2026, 1, 1),
+        lastActiveAt: DateTime(2026, 12, 19),
+        placementCompleted: true,
+      ),
+    );
+  }
+}
 
 /// render حقيقي ديال شاشة الإعدادات من التطبيق نفسه (Flutter widget test).
 ///
@@ -52,6 +72,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            sessionProvider.overrideWith((ref) => _SeededSession()),
             connectivityServiceProvider.overrideWithValue(
               ConnectivityService.withProbe(({required timeout}) async => true),
             ),
