@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/services/lesson_exercise_builder.dart';
+import '../../data/repositories/personal_dictionary_repository.dart';
 import '../../core/services/lesson_lookup.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/services/study_reminder_coordinator.dart';
@@ -71,6 +72,44 @@ class _LessonMasteryQuizScreenState extends ConsumerState<LessonMasteryQuizScree
             ? _orderedSelection.join(' ')
             : _selectedOptionIndex,
       );
+
+  final PersonalDictionaryRepository _dictionary = PersonalDictionaryRepository();
+
+  /// كيسجل الجواب فالقاموس الشخصي (غير للتمارين اللي عندها كلمة إنجليزية).
+  void _recordAnswer(Map<String, dynamic> question, bool correct) {
+    final word = _wordOf(question);
+    if (word == null) return;
+    if (correct) {
+      _dictionary.recordCorrect(word.$1);
+    } else {
+      _dictionary.recordWrong(en: word.$1, ar: word.$2);
+    }
+  }
+
+  /// كيستخرج الكلمة والترجمة من السؤال: (english, arabic).
+  (String, String)? _wordOf(Map<String, dynamic> question) {
+    final options = question['options'];
+    final correctIndex = question['correctIndex'];
+    if (options is! List || correctIndex is! int) return null;
+    if (correctIndex < 0 || correctIndex >= options.length) return null;
+    final answer = options[correctIndex].toString().trim();
+    if (answer.isEmpty || RegExp(r'[\u0600-\u06FF]').hasMatch(answer)) return null;
+
+    var arabic = '';
+    final questionEn = (question['questionEn'] ?? question['question'] ?? '').toString();
+    final quoted = RegExp(r'[«"]([^»"]+)[»"]').firstMatch(questionEn);
+    if (quoted != null) {
+      arabic = quoted.group(1)?.trim() ?? '';
+    }
+    if (arabic.isEmpty) {
+      final questionAr = (question['questionAr'] ?? '').toString();
+      final quotedAr = RegExp(r'[«"]([^»"]+)[»"]').firstMatch(questionAr);
+      if (quotedAr != null) {
+        arabic = quotedAr.group(1)?.trim() ?? '';
+      }
+    }
+    return (answer, arabic);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -212,12 +251,16 @@ class _LessonMasteryQuizScreenState extends ConsumerState<LessonMasteryQuizScree
                       ? null
                       : () {
                           if (!_isAnswerSubmitted) {
+                            final isRight = _isCurrentAnswerCorrect(currentQ);
                             setState(() {
                               _isAnswerSubmitted = true;
-                              if (_isCurrentAnswerCorrect(currentQ)) {
+                              if (isRight) {
                                 _correctAnswersCount++;
                               }
                             });
+                            // القاموس الشخصي: كل غلطة كتتسجل، وكل جواب صحيح
+                            // كيزيد فالسلسلة ديال الكلمة.
+                            _recordAnswer(currentQ, isRight);
                           } else {
                             if (isLastQuestion) {
                               _showCompletionDialog();
