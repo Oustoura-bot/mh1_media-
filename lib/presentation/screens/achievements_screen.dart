@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/services/achievements_engine.dart';
+import '../providers/session_provider.dart';
+import '../widgets/achievement_share_card.dart';
 import '../../core/services/study_reminder_settings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/providers/study_achievements_provider.dart';
@@ -107,6 +109,19 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
     await _load();
   }
 
+  Future<void> _openShareCard() async {
+    final stats = _stats;
+    if (stats == null) return;
+    final profile = ref.read(sessionProvider).profile;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => ShareCardDialog(
+        stats: stats,
+        displayName: profile?.displayName ?? '',
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -124,6 +139,11 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
         ),
         title: const Text('الإنجازات والانتظام'),
         actions: [
+          IconButton(
+            tooltip: 'شارك إنجازك',
+            icon: const Icon(Icons.share_rounded, color: AppColors.primary, size: 20),
+            onPressed: _openShareCard,
+          ),
           IconButton(
             icon: const Icon(Icons.refresh_rounded, color: AppColors.textMuted, size: 20),
             onPressed: _load,

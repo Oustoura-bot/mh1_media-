@@ -18,6 +18,7 @@ import '../screens/hobbies_selection_screen.dart';
 import '../screens/lesson_mastery_quiz_screen.dart';
 import '../screens/extra_practice_screen.dart';
 import '../screens/listening_screen.dart';
+import '../screens/personal_dictionary_screen.dart';
 import '../screens/stories_screen.dart';
 import '../screens/story_reading_screen.dart';
 import '../screens/lesson_screen.dart';
@@ -159,6 +160,16 @@ class AppRouter {
         name: 'listen',
         builder: (context, state) =>
             ListeningScreen(lessonId: state.pathParameters['id'] ?? ''),
+      ),
+      GoRoute(
+        path: '/dictionary',
+        name: 'dictionary',
+        builder: (context, state) => const PersonalDictionaryScreen(),
+      ),
+      GoRoute(
+        path: '/weak-review',
+        name: 'weak-review',
+        builder: (context, state) => const WeakReviewScreen(),
       ),
       GoRoute(
         path: '/stories',
