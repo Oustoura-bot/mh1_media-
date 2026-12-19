@@ -520,9 +520,12 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
         SizedBox(
           height: 44,
           child: OutlinedButton.icon(
-            onPressed: selectedLesson == null
-                ? null
-                : () => context.push('/listen/${selectedLesson.id}'),
+            onPressed: () {
+              final id = ref.read(selectedLessonIdProvider);
+              if (id != null) {
+                context.push('/listen/$id');
+              }
+            },
             icon: const Icon(Icons.headphones_rounded, size: 18, color: AppColors.primary),
             label: const Text(
               'وضع الاستماع (بلا شاشة)',
