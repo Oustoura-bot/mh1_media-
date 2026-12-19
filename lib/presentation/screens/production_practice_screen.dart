@@ -5,7 +5,11 @@ import '../../core/services/production_exercise_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
 import '../../domain/models/session_models.dart';
+import '../../core/services/supabase_account_store.dart';
+import '../../core/services/supabase_auth_client.dart';
+import '../../data/providers/database_provider.dart';
 import '../../data/providers/production_progress_provider.dart';
+import '../../data/repositories/supabase_progress_sync.dart';
 import '../providers/selected_lesson_provider.dart';
 import '../providers/session_provider.dart';
 import '../widgets/custom_top_bar.dart';
@@ -77,8 +81,26 @@ class _ProductionPracticeScreenState
       if (mounted) {
         setState(() => _saved = true);
       }
+      await _pushToAccount(profile.userId);
     } catch (_) {
       // الحفظ المحلي ما كيمنعش التصحيح يبان على الشاشة.
+    }
+  }
+
+  /// إلا كان المستخدم داخل بحساب سحابي، كنرفعو التقدم دغيا.
+  /// بلا إنترنت ولا بلا حساب، كل شي كيبقى محلي وما كيتوقفش.
+  Future<void> _pushToAccount(String userId) async {
+    final account = await SupabaseAccountStore.load();
+    final client = SupabaseAuthClient.instance;
+    if (account == null || !client.isEnabled) {
+      return;
+    }
+    try {
+      final db = await DatabaseManager.instance.databaseAsync;
+      await SupabaseProgressSync(db, client: client)
+          .push(account: account, userId: userId);
+    } catch (_) {
+      // كيبقى فقاعدة البيانات المحلية، والمزامنة كتعاود فالدخول الجاي.
     }
   }
 

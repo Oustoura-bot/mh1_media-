@@ -92,3 +92,43 @@ flutter build apk --release \
   ويتطلب `CONTENT_ADMIN_TOKEN`.
 - التخزين دائم في `./data` (SQLite عبر `node:sqlite`، وبديل JSON تلقائي). لا يوجد أي نشر سحابي.
 - التفاصيل الكاملة: `ARCHITECTURE.md` القسم 9. الاختبارات: `npm run test:contract`.
+
+## الحساب والتزامن (Supabase)
+
+التطبيق محلي أولاً: كل شي كيتقرا ويكتب فـSQLite ديال الجهاز، والمزامنة كتزيد فوق.
+
+### كيفاش كيتفعّل
+
+ما كيتفعلش بوحدو. خاصك تعطي الرابط والمفتاح العام وقت البناء:
+
+```bash
+flutter build apk --release \
+  --dart-define=MH1_SUPABASE_URL=https://<project-ref>.supabase.co \
+  --dart-define=MH1_SUPABASE_ANON_KEY=<anon key>
+```
+
+- **anon key فقط**. الـservice_role عمره ما كيدخل فالتطبيق ولا فالريبو؛ RLS هي اللي كتحمي البيانات.
+- بلا هاد الجوج، التطبيق كيخدم محلياً بحال دايماً، بلا أي اتصال.
+
+### الجداول
+
+`supabase/migrations/0001_init.sql` كيصنع:
+
+| الجدول | شنو فيه |
+| --- | --- |
+| profiles | صف لكل حساب (كيصنعو trigger من auth.users مع display_name) |
+| progress | تقدم كل درس: mastery، best score، عدد المحاولات، الدقائق |
+| sync_records | نسخة الخادم من صفوف التطبيق، مفتاحها (user_id, id) |
+
+RLS مفعّلة على التلاتة، وكل policy كتقارن بـauth.uid(). anon ممنوع من الجداول، وauthenticated كيوصل غير لصفوفو.
+
+### كيفاش نتأكدو بلي الحساب والتقدم كيرجعو بعد المسح
+
+1. نصب نسخة فيها الـflags فوق، وسجل حساب (إيميل + باسورد + الاسم).
+2. دير درس ولا تمرين إنتاج حتى يتسجل التقدم.
+3. فـSupabase، Table editor، جدول sync_records: خاصك تشوف صف بـentity_type = progress للمستخدم.
+4. امسح التطبيق من التيليفون.
+5. عاود نصب نفس النسخة، وسجل الدخول بنفس الإيميل والباسورد.
+6. حل الدرس: التقدم (mastery وعدد المحاولات) خاصو يرجع من السيرفر.
+
+إلا ما رجعش: شوف `select * from sync_records;` فـSQL editor، وتأكد بلي الجلسة صحيحة (auth.uid() ماشي null).
