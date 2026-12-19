@@ -29,6 +29,8 @@ output_apks/
 # Local server storage (sync + content database)
 # ملاحظة: خاص يكون /data/ (فالجذر فقط)، حيت data/ كتطابق حتى lib/data/
 # وكتخلي ملفات جديدة تحت lib/data/ ما تتزادش للـgit بلا ما نفيقو.
+# خاص يكون /data/ (فالجذر فقط): data/ كتطابق حتى lib/data/ وكتخلي ملفات جديدة
+# تحت lib/data/ ما تتزادش للـgit بلا ما نفيقو.
 /data/
 *.sqlite
 *.sqlite-wal
