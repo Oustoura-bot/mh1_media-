@@ -17,6 +17,7 @@ import '../screens/goal_selection_screen.dart';
 import '../screens/hobbies_selection_screen.dart';
 import '../screens/lesson_mastery_quiz_screen.dart';
 import '../screens/extra_practice_screen.dart';
+import '../screens/listening_screen.dart';
 import '../screens/stories_screen.dart';
 import '../screens/story_reading_screen.dart';
 import '../screens/lesson_screen.dart';
@@ -152,6 +153,12 @@ class AppRouter {
         path: '/extra-practice',
         name: 'extra-practice',
         builder: (context, state) => const ExtraPracticeScreen(),
+      ),
+      GoRoute(
+        path: '/listen/:id',
+        name: 'listen',
+        builder: (context, state) =>
+            ListeningScreen(lessonId: state.pathParameters['id'] ?? ''),
       ),
       GoRoute(
         path: '/stories',

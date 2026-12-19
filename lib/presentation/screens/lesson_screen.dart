@@ -515,6 +515,30 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
             ],
           ),
         ),
+        const SizedBox(height: 10),
+        // وضع الاستماع: الصوت كيكمل حتى ملي تسد الشاشة.
+        SizedBox(
+          height: 44,
+          child: OutlinedButton.icon(
+            onPressed: selectedLesson == null
+                ? null
+                : () => context.push('/listen/${selectedLesson.id}'),
+            icon: const Icon(Icons.headphones_rounded, size: 18, color: AppColors.primary),
+            label: const Text(
+              'وضع الاستماع (بلا شاشة)',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: AppColors.primary,
+              ),
+            ),
+            style: OutlinedButton.styleFrom(
+              backgroundColor: const Color(0xFF1B1E2B),
+              side: const BorderSide(color: AppColors.borderTurquoise),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            ),
+          ),
+        ),
         const SizedBox(height: 14),
         ...dialogLines.map((line) {
           final isUser = line['speaker'] == 'You' || line['speaker'] == 'أنت';
