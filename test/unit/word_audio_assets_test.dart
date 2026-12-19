@@ -73,7 +73,7 @@ void main() {
 
 class _EmptyBundle extends CachingAssetBundle {
   @override
-  Future<ByteData> load(String key) async => throw FlutterError('missing $key');
+  Future<ByteData> load(String key) async => throw Exception('missing $key');
 }
 
 class _OnlyNormalBundle extends CachingAssetBundle {
@@ -82,6 +82,6 @@ class _OnlyNormalBundle extends CachingAssetBundle {
     if (key.endsWith('_normal.mp3')) {
       return ByteData(0);
     }
-    throw FlutterError('missing $key');
+    throw Exception('missing $key');
   }
 }
