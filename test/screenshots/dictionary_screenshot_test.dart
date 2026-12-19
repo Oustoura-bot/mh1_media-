@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -14,7 +13,6 @@ import '../../lib/core/theme/app_theme.dart';
 import '../../lib/presentation/providers/network_status_provider.dart';
 import '../../lib/presentation/screens/personal_dictionary_screen.dart';
 import '../../lib/presentation/widgets/achievement_share_card.dart';
-import '../../lib/core/services/achievements_engine.dart';
 
 /// renders حقيقية: قاموس الكلمات الصعيبة + بطاقة المشاركة.
 void main() {
@@ -79,18 +77,6 @@ void main() {
     addTearDown(tester.view.reset);
 
     final key = GlobalKey();
-    const stats = AchievementStats(
-      days: [],
-      goalMinutes: 15,
-      totalMinutes: 420,
-      currentStreak: 12,
-      bestStreak: 12,
-      studyDaysCount: 24,
-      maxMinutesInDay: 40,
-      wordsMastered: 128,
-      lessonsCompleted: 24,
-      comebackAt: null,
-    );
 
     await tester.runAsync(() async {
       await tester.pumpWidget(
