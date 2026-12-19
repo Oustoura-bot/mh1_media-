@@ -2,6 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/enums/cefr_level.dart';
 import '../../domain/models/session_models.dart';
 import '../../core/services/local_session_service.dart';
+import '../../core/services/supabase_account_store.dart';
+import '../../core/services/supabase_auth_client.dart';
+import '../../data/datasources/local/drift/app_database.dart';
+import '../../data/providers/database_provider.dart';
+import '../../data/repositories/supabase_progress_sync.dart';
 
 final localSessionServiceProvider = Provider<LocalSessionService>((ref) {
   return LocalSessionService();
@@ -41,7 +46,34 @@ class SessionNotifier extends StateNotifier<ActiveUserSession> {
       totalDays: totalDays,
     );
     state = session;
+    await _registerCloudAccount(
+      email: email,
+      password: password,
+      displayName: displayName,
+    );
     return session;
+  }
+
+  /// كيصاوب حساب سحابي بنفس المعلومات، بلا ما يوقف التسجيل المحلي إلا فشل.
+  Future<void> _registerCloudAccount({
+    required String email,
+    required String password,
+    required String displayName,
+  }) async {
+    final client = SupabaseAuthClient.instance;
+    if (!client.isEnabled || email.trim().isEmpty || password.isEmpty) {
+      return;
+    }
+    try {
+      final account = await client.signUp(
+        email: email,
+        password: password,
+        displayName: displayName,
+      );
+      await SupabaseAccountStore.save(account);
+    } catch (_) {
+      // الحساب المحلي كيبقى خدام حتى إلا فشل الاتصال بالسحابة.
+    }
   }
 
   Future<ActiveUserSession> loginWithEmailPassword({
@@ -53,7 +85,35 @@ class SessionNotifier extends StateNotifier<ActiveUserSession> {
       password: password,
     );
     state = session;
+    await _restoreCloudProgress(email: email, password: password);
     return session;
+  }
+
+  /// كيدخل للسيرفر ويجيب التقدم اللي كان محفوظ تماك (مثلاً بعد مسح التطبيق).
+  Future<void> _restoreCloudProgress({
+    required String email,
+    required String password,
+  }) async {
+    final client = SupabaseAuthClient.instance;
+    if (!client.isEnabled || email.trim().isEmpty || password.isEmpty) {
+      return;
+    }
+    final userId = state.profile?.userId;
+    if (userId == null) {
+      return;
+    }
+    try {
+      final account = await client.signIn(email: email, password: password);
+      await SupabaseAccountStore.save(account);
+      final AppDatabase db = await DatabaseManager.instance.databaseAsync;
+      final sync = SupabaseProgressSync(db, client: client);
+      // أولاً كنجيبو اللي فالسيرفر، ومن بعد كنرفعو اللي عندنا محلياً،
+      // باش الجهاز الجديد يلقى التقدم والجهاز القديم ما يضيعش اللي دار.
+      await sync.pull(account: account, userId: userId);
+      await sync.push(account: account, userId: userId);
+    } catch (_) {
+      // بلا إنترنت: كنكملو محلياً والتزامن كيعاود من بعد.
+    }
   }
 
   Future<bool> login(String userId) async {
@@ -77,6 +137,7 @@ class SessionNotifier extends StateNotifier<ActiveUserSession> {
   }
 
   Future<void> signOut() async {
+    await SupabaseAccountStore.clear();
     await _service.signOut();
     state = const ActiveUserSession(status: LocalSessionStatus.signedOut);
   }
