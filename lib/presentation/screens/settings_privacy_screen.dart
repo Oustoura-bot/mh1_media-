@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../core/services/speech_service.dart';
 import '../../core/services/privacy_settings.dart';
+import '../../core/services/speech_service.dart';
 import '../../core/services/sync_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/providers/database_provider.dart';
@@ -11,6 +11,7 @@ import '../../data/repositories/backup_service.dart';
 import '../../data/repositories/remote_content_repository.dart';
 import '../../data/repositories/user_session_repository.dart';
 import '../../data/repositories/voice_tutor_repository.dart';
+import '../../domain/models/session_models.dart';
 import '../../domain/models/voice_tutor_models.dart';
 import '../providers/network_status_provider.dart';
 import '../providers/session_provider.dart';
@@ -228,6 +229,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
   }
 
   @override
+  @override
   Widget build(BuildContext context) {
     final session = ref.watch(sessionProvider);
     final profile = session.profile;
@@ -248,558 +250,58 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
         child: _isLoading
             ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
             : ListView(
-                padding: const EdgeInsets.all(20.0),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
                 children: [
                   const Text(
                     'الإعدادات وتخصيص الخطة',
                     style: TextStyle(
                       color: AppColors.textPrimary,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 21,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 6),
                   const Text(
                     'تفضيلات النطق والميكروفون وبياناتك المحلية',
                     style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
                   ),
                   const SizedBox(height: 18),
-
-                  // بطاقة الملف الشخصي
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 46,
-                          height: 46,
-                          decoration: BoxDecoration(
-                            color: AppColors.primaryTurquoiseGlow,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: AppColors.borderTurquoise),
-                          ),
-                          child: const Icon(Icons.person_outline_rounded, color: AppColors.primary, size: 24),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                profile?.displayName ?? 'المتعلم',
-                                style: const TextStyle(
-                                  color: AppColors.textPrimary,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                (profile?.email.isNotEmpty == true)
-                                    ? profile!.email
-                                    : (session.isGuest ? 'حساب ضيف محلي' : 'حساب محلي دون إنترنت'),
-                                style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
-                              ),
-                            ],
-                          ),
-                        ),
-                        OutlinedButton(
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.primary,
-                            side: const BorderSide(color: AppColors.borderTurquoise),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                            minimumSize: Size.zero,
-                          ),
-                          onPressed: () => context.push('/profile'),
-                          child: const Text('الملف الشخصي', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-
-                  // الخطة ثابتة: بلا اختيارات للمدة أو الوقت أو الهواية
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: const Row(
-                      children: [
-                        Icon(Icons.schedule_rounded, color: AppColors.primary, size: 20),
-                        SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            'الخطة ثابتة: 60 يوماً • 15 دقيقة يومياً • الهدف: المحادثة والتحدث بطلاقة',
-                            style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-
-                  // تفضيلات الصوت والمظهر
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _sectionHeader(Icons.volume_up_rounded, 'تفضيلات الصوت والعرض'),
-                        const SizedBox(height: 12),
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text(
-                            'تشغيل النطق التلقائي في البطاقات',
-                            style: TextStyle(color: AppColors.textPrimary, fontSize: 12),
-                          ),
-                          subtitle: const Text(
-                            'يعتمد على محرك النطق المحلي في الجهاز',
-                            style: TextStyle(color: AppColors.textSecondary, fontSize: 10),
-                          ),
-                          value: _autoPlayAudio,
-                          activeColor: AppColors.primary,
-                          onChanged: (val) {
-                            setState(() => _autoPlayAudio = val);
-                            _persistSettings(autoPlayAudio: val);
-                          },
-                        ),
-                        const Divider(color: AppColors.border, height: 20),
-                        _buildDropdownRow<double>(
-                          label: 'سرعة النطق الافتراضية',
-                          value: _speechRate,
-                          items: const [
-                            DropdownMenuItem(value: 0.75, child: Text('0.75x بطيء')),
-                            DropdownMenuItem(value: 1.0, child: Text('1.0x طبيعي')),
-                            DropdownMenuItem(value: 1.25, child: Text('1.25x سريع')),
-                          ],
-                          onChanged: (val) {
-                            if (val != null) {
-                              setState(() => _speechRate = val);
-                              _persistSettings(speechRate: val);
-                            }
-                          },
-                        ),
-                        const Divider(color: AppColors.border, height: 20),
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text(
-                            'المظهر الداكن المريح للعين',
-                            style: TextStyle(color: AppColors.textPrimary, fontSize: 12),
-                          ),
-                          subtitle: const Text(
-                            'ألوان داكنة موحدة لتركيز أفضل أثناء الدراسة',
-                            style: TextStyle(color: AppColors.textSecondary, fontSize: 10),
-                          ),
-                          value: _darkMode,
-                          activeColor: AppColors.primary,
-                          onChanged: (val) {
-                            setState(() => _darkMode = val);
-                            _persistSettings(darkMode: val);
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-
-                  // إعادة اختبار تحديد المستوى
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            _sectionHeaderIcon(Icons.quiz_rounded),
-                            const SizedBox(width: 10),
-                            const Expanded(
-                              child: Text(
-                                'اختبار تحديد المستوى التكيفي',
-                                style: TextStyle(
-                                  color: AppColors.textPrimary,
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: AppColors.primaryTurquoiseGlow,
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: AppColors.borderTurquoise),
-                              ),
-                              child: Text(
-                                (_retakeInfo?['canRetake'] == true)
-                                    ? 'متاح الآن'
-                                    : 'متبقي ${_retakeInfo?['daysRemaining'] ?? 30} يوم',
-                                style: const TextStyle(
-                                  color: AppColors.primary,
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        const Text(
-                          'يُوصى بإعادة الاختبار كل 30 يوماً لقياس التقدم الفعلي وتحديث مسارك.',
-                          style: TextStyle(color: AppColors.textSecondary, fontSize: 11, height: 1.4),
-                        ),
-                        const SizedBox(height: 12),
-                        SizedBox(
-                          width: double.infinity,
-                          child: OutlinedButton.icon(
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: AppColors.primary,
-                              side: const BorderSide(color: AppColors.borderTurquoise),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                            ),
-                            onPressed: () => _confirmRetakePlacement(context),
-                            icon: const Icon(Icons.refresh_rounded, size: 18),
-                            label: const Text(
-                              'إعادة اختبار تحديد المستوى',
-                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-
-                  // الاتصال والمزامنة والذكاء الاصطناعي والخصوصية
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _sectionHeader(Icons.sync_rounded, 'الذكاء الاصطناعي والمزامنة والخصوصية'),
-                        const SizedBox(height: 12),
-                        const ConnectionStatusBanner(),
-                        const SizedBox(height: 8),
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text(
-                            'تفعيل المساعد الذكي عند توفر الإنترنت',
-                            style: TextStyle(
-                                color: AppColors.textPrimary, fontSize: 12),
-                          ),
-                          subtitle: const Text(
-                            'يتحوّل تلقائياً إلى المساعد المحلي Offline عند انقطاع الإنترنت أو تعذر الخدمة.',
-                            style: TextStyle(
-                                color: AppColors.textSecondary, fontSize: 10),
-                          ),
-                          value: ref.watch(networkStatusProvider).onlineAiOptIn,
-                          activeColor: AppColors.primary,
-                          onChanged: (val) => ref
-                              .read(networkStatusProvider.notifier)
-                              .setOnlineAiOptIn(val),
-                        ),
-                        const SizedBox(height: 6),
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text(
-                            'وضع بلا اتصالات خارجية',
-                            style: TextStyle(
-                                color: AppColors.textPrimary, fontSize: 12),
-                          ),
-                          subtitle: const Text(
-                            'يمنع المساعد السحابي والمحتوى السحابي والمزامنة. كل شي كيبقى محلي فالجهاز.',
-                            style: TextStyle(
-                                color: AppColors.textSecondary, fontSize: 10),
-                          ),
-                          value: _offlineOnly,
-                          activeColor: AppColors.primary,
-                          onChanged: (val) async {
-                            await PrivacySettings.setOfflineOnly(val);
-                            if (!mounted) return;
-                            setState(() => _offlineOnly = val);
-                          },
-                        ),
-                        const Divider(color: AppColors.border, height: 20),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                onPressed: _exportBackup,
-                                icon: const Icon(Icons.download_rounded, size: 16),
-                                label: const Text('نسخة احتياطية',
-                                    style: TextStyle(fontSize: 11)),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                onPressed: _importBackup,
-                                icon: const Icon(Icons.upload_rounded, size: 16),
-                                label: const Text('استيراد',
-                                    style: TextStyle(fontSize: 11)),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          _lastSyncedAt != null
-                              ? 'آخر مزامنة: ${_lastSyncedAt!.toLocal().toString().substring(0, 16)} • سجلات قيد الانتظار: $_pendingSyncCount • كلمات إضافية مخزنة: $_cachedRemoteCount'
-                              : 'سجلات محلية بانتظار المزامنة: $_pendingSyncCount • كلمات إضافية مخزنة: $_cachedRemoteCount',
-                          style: const TextStyle(
-                              color: AppColors.textSecondary, fontSize: 11),
-                        ),
-                        const SizedBox(height: 10),
-                        ElevatedButton.icon(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            foregroundColor: AppColors.background,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                          ),
-                          onPressed: _isSyncingNow ? null : _handleManualSync,
-                          icon: _isSyncingNow
-                              ? const SizedBox(
-                                  width: 16,
-                                  height: 16,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: AppColors.background,
-                                  ),
-                                )
-                              : const Icon(Icons.sync_rounded, size: 18),
-                          label: Text(
-                            _isSyncingNow
-                                ? 'جاري المزامنة وتحديث المحتوى...'
-                                : 'مزامنة الآن وتحديث المحتوى',
-                            style: const TextStyle(
-                                fontSize: 12, fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        const Text(
-                          'ملاحظة الخصوصية: بياناتك التعليمية وكلمات المرور محفوظة محلياً على جهازك. لا يتم إرسال أي نص لخادم خارجي إلا عند تفعيل المساعد المتصل وإرسال رسالة يدوياً.',
-                          style: TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 10.5,
-                            height: 1.45,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-
-                  // إعدادات الصوت والميكروفون والخصوصية
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _sectionHeader(Icons.mic_rounded, 'إعدادات الميكروفون وخصوصية الصوت'),
-                        const SizedBox(height: 12),
-                        _buildDropdownRow<String>(
-                          label: 'لهجة النطق والاستماع',
-                          value: _micSettings.localeId,
-                          items: const [
-                            DropdownMenuItem(value: 'en_US', child: Text('الأمريكية (en-US)')),
-                            DropdownMenuItem(value: 'en_GB', child: Text('البريطانية (en-GB)')),
-                          ],
-                          onChanged: (val) {
-                            if (val != null) {
-                              _saveMicSettings(_micSettings.copyWith(localeId: val));
-                            }
-                          },
-                        ),
-                        const Divider(color: AppColors.border, height: 20),
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text(
-                            'إرسال الكلام تلقائياً بعد التوقف',
-                            style: TextStyle(color: AppColors.textPrimary, fontSize: 12),
-                          ),
-                          subtitle: const Text(
-                            'أو إيقافه لمراجعة النص المكتشف قبل الإرسال',
-                            style: TextStyle(color: AppColors.textSecondary, fontSize: 10),
-                          ),
-                          value: _micSettings.autoSendAfterSilence,
-                          activeColor: AppColors.primary,
-                          onChanged: (val) => _saveMicSettings(
-                            _micSettings.copyWith(autoSendAfterSilence: val),
-                          ),
-                        ),
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text(
-                            'نطق ردود المساعد الذكي تلقائياً',
-                            style: TextStyle(color: AppColors.textPrimary, fontSize: 12),
-                          ),
-                          value: _micSettings.autoSpeakAiReplies,
-                          activeColor: AppColors.primary,
-                          onChanged: (val) => _saveMicSettings(
-                            _micSettings.copyWith(autoSpeakAiReplies: val),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        const Text(
-                          'سياسة الخصوصية الصوتية: لا يطلب التطبيق إذن الميكروفون إلا عند الضغط على «ابدأ التحدث»، ولا يخزّن ملفات صوتية دائمة. عند تفعيل المساعد الذكي Online يُرسل النص المحوّل فقط لخادم الوسيط الآمن دون أي مفتاح سري في التطبيق.',
-                          style: TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 10.5,
-                            height: 1.45,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                onPressed: () async {
-                                  final userId = await _sessionRepo.getActiveUserId();
-                                  await _voiceRepo.deleteVoiceSessions(userId);
-                                  if (!context.mounted) return;
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('تم حذف جميع جلسات المحادثة الصوتية'),
-                                      backgroundColor: AppColors.surface,
-                                    ),
-                                  );
-                                },
-                                icon: const Icon(Icons.mic_off_rounded, size: 18, color: AppColors.accentAmber),
-                                label: const Text(
-                                  'حذف جلسات الصوت',
-                                  style: TextStyle(fontSize: 11, color: AppColors.accentAmber),
-                                ),
-                                style: OutlinedButton.styleFrom(
-                                  side: const BorderSide(color: AppColors.accentAmber),
-                                  padding: const EdgeInsets.symmetric(vertical: 10),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                onPressed: () async {
-                                  final userId = await _sessionRepo.getActiveUserId();
-                                  await _voiceRepo.deletePronunciationAttempts(userId);
-                                  if (!context.mounted) return;
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('تم حذف سجل محاولات النطق'),
-                                      backgroundColor: AppColors.surface,
-                                    ),
-                                  );
-                                },
-                                icon: const Icon(Icons.record_voice_over_rounded, size: 18, color: AppColors.accentAmber),
-                                label: const Text(
-                                  'حذف محاولات النطق',
-                                  style: TextStyle(fontSize: 11, color: AppColors.accentAmber),
-                                ),
-                                style: OutlinedButton.styleFrom(
-                                  side: const BorderSide(color: AppColors.accentAmber),
-                                  padding: const EdgeInsets.symmetric(vertical: 10),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-
-                  // معلومات التطبيق والحساب
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _sectionHeader(Icons.person_outline_rounded, 'الحساب ومعلومات التطبيق'),
-                        const SizedBox(height: 12),
-                        const Text(
-                          'BeFahm • الإصدار 1.0.0 • يعمل بكامل وظائفه أوفلاين ويدعم المزامنة أونلاين',
-                          style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
-                        ),
-                        const SizedBox(height: 14),
-                        OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.textPrimary,
-                            side: const BorderSide(color: AppColors.border),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                          ),
-                          onPressed: () async {
-                            await ref.read(sessionProvider.notifier).signOut();
-                            if (context.mounted) {
-                              context.go('/login');
-                            }
-                          },
-                          icon: const Icon(Icons.logout_rounded, size: 18),
-                          label: const Text(
-                            'تسجيل الخروج',
-                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.error,
-                            side: const BorderSide(color: AppColors.error),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                          ),
-                          onPressed: () => _confirmDataReset(context),
-                          icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                          label: const Text(
-                            'حذف جميع بياناتي',
-                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  _profileCard(profile, session),
+                  const SizedBox(height: 14),
+                  _planCard(),
+                  const SizedBox(height: 14),
+                  _audioCard(),
+                  const SizedBox(height: 14),
+                  _levelTestCard(context),
+                  const SizedBox(height: 14),
+                  _syncCard(),
+                  const SizedBox(height: 14),
+                  _micCard(context),
+                  const SizedBox(height: 14),
+                  _accountCard(context),
                 ],
               ),
       ),
     );
   }
 
-  /// ترويسة قسم موحدة: أيقونة صغيرة مربعة + عنوان بنفس الحجم في كل الأقسام
-  Widget _sectionHeaderIcon(IconData icon) {
+  // ---------------------------------------------------------------------------
+  // لغة تصميم موحدة: كارت واحد، ترويسة واحدة، صفوف بنفس المسافات
+  // ---------------------------------------------------------------------------
+
+  Widget _card({required Widget child, EdgeInsetsGeometry? padding}) {
+    return Container(
+      padding: padding ?? const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: child,
+    );
+  }
+
+  Widget _iconChip(IconData icon) {
     return Container(
       width: 30,
       height: 30,
@@ -812,10 +314,29 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
     );
   }
 
-  Widget _sectionHeader(IconData icon, String title) {
+  Widget _badge(String text) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+      decoration: BoxDecoration(
+        color: AppColors.primaryTurquoiseGlow,
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: AppColors.borderTurquoise),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(
+          color: AppColors.primary,
+          fontSize: 10.5,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+
+  Widget _cardHeader(IconData icon, String title, {String? badge}) {
     return Row(
       children: [
-        _sectionHeaderIcon(icon),
+        _iconChip(icon),
         const SizedBox(width: 10),
         Expanded(
           child: Text(
@@ -827,47 +348,576 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
             ),
           ),
         ),
+        if (badge != null) _badge(badge),
       ],
     );
   }
 
-  Widget _buildDropdownRow<T>({
-    required String label,
+  /// صف إعداد: النص فالأول (يمين)، والـcontrol فآخر السطر.
+  Widget _settingRow({
+    required String title,
+    String? subtitle,
+    required Widget control,
+    bool first = false,
+  }) {
+    return Container(
+      padding: EdgeInsets.only(top: first ? 0 : 12, bottom: 12),
+      decoration: first
+          ? null
+          : const BoxDecoration(
+              border: Border(top: BorderSide(color: AppColors.surfaceLight)),
+            ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(color: AppColors.textPrimary, fontSize: 12.5),
+                ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 10.5,
+                      height: 1.5,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          control,
+        ],
+      ),
+    );
+  }
+
+  Widget _switchControl({required bool value, required ValueChanged<bool> onChanged}) {
+    return Switch(
+      value: value,
+      activeColor: AppColors.primary,
+      activeTrackColor: AppColors.primaryTurquoiseGlow,
+      inactiveThumbColor: const Color(0xFF7A8194),
+      inactiveTrackColor: const Color(0xFF2E3342),
+      onChanged: onChanged,
+    );
+  }
+
+  Widget _dropdownPill<T>({
     required T value,
     required List<DropdownMenuItem<T>> items,
     required ValueChanged<T?> onChanged,
   }) {
     final hasMatch = items.any((item) => item.value == value);
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Expanded(
-          child: Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1B1E2B),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.surfaceLight),
+      ),
+      child: DropdownButton<T>(
+        value: hasMatch ? value : items.first.value,
+        dropdownColor: AppColors.surface,
+        underline: const SizedBox(),
+        isDense: true,
+        items: items,
+        onChanged: onChanged,
+        icon: const Icon(Icons.expand_more_rounded, color: AppColors.textSecondary, size: 16),
+        style: const TextStyle(
+          color: AppColors.textPrimary,
+          fontFamily: AppTheme.fontFamilyAr,
+          fontSize: 11.5,
+          fontWeight: FontWeight.bold,
         ),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          decoration: BoxDecoration(
-            color: AppColors.background,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: DropdownButton<T>(
-            value: hasMatch ? value : items.first.value,
-            dropdownColor: AppColors.surface,
-            underline: const SizedBox(),
-            items: items,
-            onChanged: onChanged,
-            style: const TextStyle(
-              color: AppColors.primary,
-              fontFamily: AppTheme.fontFamilyAr,
-              fontSize: 11,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
+
+  Widget _outlineButton({
+    required IconData icon,
+    required String label,
+    required VoidCallback? onPressed,
+    Color? color,
+  }) {
+    final tint = color ?? AppColors.textPrimary;
+    return SizedBox(
+      height: 46,
+      child: OutlinedButton.icon(
+        onPressed: onPressed,
+        icon: Icon(icon, size: 17, color: tint),
+        label: Text(
+          label,
+          style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: tint),
+        ),
+        style: OutlinedButton.styleFrom(
+          backgroundColor: const Color(0xFF1B1E2B),
+          side: BorderSide(color: color == null ? AppColors.border : color.withValues(alpha: 0.55)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        ),
+      ),
+    );
+  }
+
+  Widget _statBox(String label, String value) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 6),
+        decoration: BoxDecoration(
+          color: const Color(0xFF1B1E2B),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.surfaceLight),
+        ),
+        child: Column(
+          children: [
+            Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 10)),
+            const SizedBox(height: 5),
+            Text(
+              value,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 13.5,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _noteBox(String text) {
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1B1E2B),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.surfaceLight),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(color: AppColors.textSecondary, fontSize: 10.5, height: 1.55),
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // الأقسام
+  // ---------------------------------------------------------------------------
+
+  Widget _profileCard(LocalUserProfile? profile, ActiveUserSession session) {
+    final name = profile?.displayName ?? 'المتعلم';
+    final email = (profile?.email.isNotEmpty == true)
+        ? profile!.email
+        : (session.isGuest ? 'حساب ضيف محلي' : 'حساب محلي دون إنترنت');
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(22),
+      onTap: () => context.push('/profile'),
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topRight,
+            end: Alignment.bottomLeft,
+            colors: [Color(0xFF2A2E3D), Color(0xFF1F2230)],
+          ),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: AppColors.borderTurquoise),
+        ),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 58,
+                  height: 58,
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryTurquoiseGlow,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.borderTurquoise),
+                  ),
+                  child: const Icon(Icons.person_outline_rounded, color: AppColors.primary, size: 28),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 16.5,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        email,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textDirection: TextDirection.ltr,
+                        textAlign: TextAlign.right,
+                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                // chevron وحدو: الكارت كامل كيتفتح، والإيميل كياخد بلاصة كافية.
+                const Icon(Icons.chevron_left_rounded, color: AppColors.primary, size: 22),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Container(height: 1, color: AppColors.border),
+            const SizedBox(height: 12),
+            Row(
+              children: const [
+                Icon(Icons.verified_rounded, color: AppColors.primary, size: 14),
+                SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'حساب مرتبط ومزامن — التقدم محفوظ فالسحابة',
+                    style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _planCard() {
+    return _card(
+      child: Column(
+        children: [
+          _cardHeader(Icons.schedule_rounded, 'خطتك', badge: 'ثابتة'),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              _statBox('المدة', '60 يوماً'),
+              const SizedBox(width: 10),
+              _statBox('يومياً', '15 دقيقة'),
+              const SizedBox(width: 10),
+              _statBox('الهدف', 'المحادثة'),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _audioCard() {
+    return _card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _cardHeader(Icons.volume_up_rounded, 'الصوت والعرض'),
+          const SizedBox(height: 12),
+          _settingRow(
+            first: true,
+            title: 'تشغيل النطق التلقائي في البطاقات',
+            subtitle: 'يعتمد على محرك النطق المحلي في الجهاز',
+            control: _switchControl(
+              value: _autoPlayAudio,
+              onChanged: (val) {
+                setState(() => _autoPlayAudio = val);
+                _persistSettings(autoPlayAudio: val);
+              },
+            ),
+          ),
+          _settingRow(
+            title: 'سرعة النطق الافتراضية',
+            subtitle: 'كتطبق على البطاقات والحوارات',
+            control: _dropdownPill<double>(
+              value: _speechRate,
+              items: const [
+                DropdownMenuItem(value: 0.75, child: Text('0.75x بطيء')),
+                DropdownMenuItem(value: 1.0, child: Text('1.0x طبيعي')),
+                DropdownMenuItem(value: 1.25, child: Text('1.25x سريع')),
+              ],
+              onChanged: (val) {
+                if (val != null) {
+                  setState(() => _speechRate = val);
+                  _persistSettings(speechRate: val);
+                }
+              },
+            ),
+          ),
+          _settingRow(
+            title: 'المظهر الداكن المريح للعين',
+            subtitle: 'ألوان داكنة موحدة لتركيز أفضل أثناء الدراسة',
+            control: _switchControl(
+              value: _darkMode,
+              onChanged: (val) {
+                setState(() => _darkMode = val);
+                _persistSettings(darkMode: val);
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _levelTestCard(BuildContext context) {
+    final canRetake = _retakeInfo?['canRetake'] == true;
+    return _card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _cardHeader(
+            Icons.quiz_rounded,
+            'اختبار تحديد المستوى',
+            badge: canRetake ? 'متاح الآن' : 'متبقي ${_retakeInfo?['daysRemaining'] ?? 30} يوم',
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            'يُوصى بإعادة الاختبار كل 30 يوماً لقياس التقدم الفعلي وتحديث مسارك.',
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 11, height: 1.5),
+          ),
+          const SizedBox(height: 12),
+          _outlineButton(
+            icon: Icons.refresh_rounded,
+            label: 'إعادة اختبار تحديد المستوى',
+            onPressed: () => _confirmRetakePlacement(context),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _syncCard() {
+    return _card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _cardHeader(Icons.sync_rounded, 'المزامنة والخصوصية'),
+          const SizedBox(height: 12),
+          const ConnectionStatusBanner(),
+          const SizedBox(height: 8),
+          _settingRow(
+            title: 'تفعيل المساعد الذكي عند توفر الإنترنت',
+            subtitle: 'يتحوّل تلقائياً إلى المساعد المحلي Offline عند انقطاع الإنترنت أو تعذر الخدمة.',
+            control: _switchControl(
+              value: ref.watch(networkStatusProvider).onlineAiOptIn,
+              onChanged: (val) =>
+                  ref.read(networkStatusProvider.notifier).setOnlineAiOptIn(val),
+            ),
+          ),
+          _settingRow(
+            title: 'وضع بلا اتصالات خارجية',
+            subtitle: 'يمنع المساعد السحابي والمحتوى السحابي والمزامنة. كل شي كيبقى محلي فالجهاز.',
+            control: _switchControl(
+              value: _offlineOnly,
+              onChanged: (val) async {
+                await PrivacySettings.setOfflineOnly(val);
+                if (!mounted) return;
+                setState(() => _offlineOnly = val);
+              },
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _outlineButton(
+                  icon: Icons.download_rounded,
+                  label: 'نسخة احتياطية',
+                  onPressed: _exportBackup,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _outlineButton(
+                  icon: Icons.upload_rounded,
+                  label: 'استيراد',
+                  onPressed: _importBackup,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 46,
+            child: ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.background,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
+              onPressed: _isSyncingNow ? null : _handleManualSync,
+              icon: _isSyncingNow
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.background,
+                      ),
+                    )
+                  : const Icon(Icons.sync_rounded, size: 18),
+              label: Text(
+                _isSyncingNow ? 'جاري المزامنة وتحديث المحتوى...' : 'مزامنة الآن وتحديث المحتوى',
+                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            _lastSyncedAt != null
+                ? 'آخر مزامنة: ${_lastSyncedAt!.toLocal().toString().substring(0, 16)} • قيد الانتظار: $_pendingSyncCount • كلمات إضافية: $_cachedRemoteCount'
+                : 'سجلات محلية بانتظار المزامنة: $_pendingSyncCount • كلمات إضافية مخزنة: $_cachedRemoteCount',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AppColors.textSecondary, fontSize: 10.5),
+          ),
+          _noteBox(
+            'ملاحظة الخصوصية: بياناتك التعليمية وكلمات المرور محفوظة محلياً على جهازك. لا يتم إرسال أي نص لخادم خارجي إلا عند تفعيل المساعد المتصل وإرسال رسالة يدوياً.',
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _micCard(BuildContext context) {
+    return _card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _cardHeader(Icons.mic_rounded, 'الميكروفون وخصوصية الصوت'),
+          const SizedBox(height: 12),
+          _settingRow(
+            first: true,
+            title: 'لهجة النطق والاستماع',
+            control: _dropdownPill<String>(
+              value: _micSettings.localeId,
+              items: const [
+                DropdownMenuItem(value: 'en_US', child: Text('الأمريكية (en-US)')),
+                DropdownMenuItem(value: 'en_GB', child: Text('البريطانية (en-GB)')),
+              ],
+              onChanged: (val) {
+                if (val != null) {
+                  _saveMicSettings(_micSettings.copyWith(localeId: val));
+                }
+              },
+            ),
+          ),
+          _settingRow(
+            title: 'إرسال الكلام تلقائياً بعد التوقف',
+            subtitle: 'أو إيقافه لمراجعة النص المكتشف قبل الإرسال',
+            control: _switchControl(
+              value: _micSettings.autoSendAfterSilence,
+              onChanged: (val) => _saveMicSettings(
+                _micSettings.copyWith(autoSendAfterSilence: val),
+              ),
+            ),
+          ),
+          _settingRow(
+            title: 'نطق ردود المساعد الذكي تلقائياً',
+            control: _switchControl(
+              value: _micSettings.autoSpeakAiReplies,
+              onChanged: (val) => _saveMicSettings(
+                _micSettings.copyWith(autoSpeakAiReplies: val),
+              ),
+            ),
+          ),
+          _noteBox(
+            'سياسة الخصوصية الصوتية: لا يطلب التطبيق إذن الميكروفون إلا عند الضغط على «ابدأ التحدث»، ولا يخزّن ملفات صوتية دائمة. عند تفعيل المساعد الذكي Online يُرسل النص المحوّل فقط لخادم الوسيط الآمن دون أي مفتاح سري في التطبيق.',
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _outlineButton(
+                  icon: Icons.mic_off_rounded,
+                  label: 'حذف الجلسات',
+                  color: AppColors.accentAmber,
+                  onPressed: () async {
+                    final userId = await _sessionRepo.getActiveUserId();
+                    await _voiceRepo.deleteVoiceSessions(userId);
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('تم حذف جميع جلسات المحادثة الصوتية'),
+                        backgroundColor: AppColors.surface,
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _outlineButton(
+                  icon: Icons.record_voice_over_rounded,
+                  label: 'حذف المحاولات',
+                  color: AppColors.accentAmber,
+                  onPressed: () async {
+                    final userId = await _sessionRepo.getActiveUserId();
+                    await _voiceRepo.deletePronunciationAttempts(userId);
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('تم حذف سجل محاولات النطق'),
+                        backgroundColor: AppColors.surface,
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _accountCard(BuildContext context) {
+    return _card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _cardHeader(Icons.person_outline_rounded, 'الحساب والتطبيق'),
+          const SizedBox(height: 10),
+          const Text(
+            'BeFahm • الإصدار 1.0.0 • يعمل بكامل وظائفه أوفلاين ويدعم المزامنة أونلاين',
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 11, height: 1.5),
+          ),
+          const SizedBox(height: 12),
+          _outlineButton(
+            icon: Icons.logout_rounded,
+            label: 'تسجيل الخروج',
+            onPressed: () async {
+              await ref.read(sessionProvider.notifier).signOut();
+              if (context.mounted) {
+                context.go('/login');
+              }
+            },
+          ),
+          const SizedBox(height: 10),
+          _outlineButton(
+            icon: Icons.delete_outline_rounded,
+            label: 'حذف جميع بياناتي',
+            color: AppColors.error,
+            onPressed: () => _confirmDataReset(context),
+          ),
+        ],
+      ),
+    );
+  }
+
 
   void _confirmRetakePlacement(BuildContext context) {
     final canRetake = _retakeInfo?['canRetake'] == true;

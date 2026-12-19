@@ -65,6 +65,14 @@ jobs:
       - name: Run Test Suite
         run: flutter test
 
+      - name: Upload settings screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: settings-screenshot
+          path: build/screenshots/settings_screen.png
+          if-no-files-found: warn
+
   # 1.b) اختبارات عقد الخادم (Node): المزامنة، المحتوى، المساعد
   server-tests:
     name: Server contract tests (Node)
