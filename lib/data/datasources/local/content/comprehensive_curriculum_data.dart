@@ -57,7 +57,10 @@ class ComprehensiveCurriculumData {
     {'key': 'basics', 'nameAr': 'الأساسيات', 'nameEn': 'Everyday Basics'},
   ];
 
-  /// كل الدروس: 34 درس مواضيع + 26 درس أساسيات = 60 درساً (يوم لكل درس)
+  /// كل الدروس: 44 درس مواضيع + 26 درس أساسيات = 70 درساً.
+  ///
+  /// الرحلة نفسها 60 يوماً (يوم لكل درس)، والعشرة دروس الزايدين من
+  /// المواضيع كيبقاو bonus كيتفتحو من بعد الرحلة، ماشي جزء من الستين.
   static List<CurriculumLessonData> get allLessons =>
       [..._topicLessons, ...BasicsCurriculumData.lessons];
 
