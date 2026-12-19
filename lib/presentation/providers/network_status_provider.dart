@@ -24,7 +24,7 @@ class NetworkStatusState {
   const NetworkStatusState({
     required this.connectionStatus,
     required this.aiAvailability,
-    this.onlineAiOptIn = true,
+    this.onlineAiOptIn = false,
     this.isChecking = false,
     this.hasCloudAiEndpoint = false,
     this.lastCheckedAt,
@@ -93,7 +93,8 @@ class NetworkStatusNotifier extends StateNotifier<NetworkStatusState> {
   Future<void> _initAndCheck() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final optIn = prefs.getBool(_keyOnlineAiOptIn) ?? true;
+      // افتراضياً مطفي: المستخدم هو اللي كيفعّلو من الإعدادات.
+      final optIn = prefs.getBool(_keyOnlineAiOptIn) ?? false;
       state = state.copyWith(onlineAiOptIn: optIn);
     } catch (_) {}
     await checkConnectivity();
