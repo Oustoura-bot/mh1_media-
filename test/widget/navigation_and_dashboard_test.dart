@@ -164,7 +164,7 @@ void main() {
         autoCheck: false,
       );
       // الافتراضي دابا مطفي، فكنفعّلوه باش نختبرو حالة "متاح".
-      notifier.setOnlineAiOptIn(true);
+      await notifier.setOnlineAiOptIn(true);
 
       await tester.pumpWidget(
         ProviderScope(
