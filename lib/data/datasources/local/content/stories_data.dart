@@ -1,4 +1,4 @@
-import '../../../models/story_models.dart';
+import '../../../../domain/models/story_models.dart';
 
 /// قصص قصيرة متدرجة: قصة دقيقة لكل مستوى.
 ///
