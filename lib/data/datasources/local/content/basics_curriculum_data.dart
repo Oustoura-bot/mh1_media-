@@ -44,6 +44,13 @@ class BasicsCurriculumData {
         {'question': 'How do you say goodbye?', 'options': ['Goodbye', 'Please', 'Sorry', 'Yes'], 'correctIndex': 0, 'explanation': 'Goodbye تعني وداعاً.'},
         {'question': 'Which phrase means تشرفت بمعرفتك؟', 'options': ['Nice to meet you', 'Thank you', 'No', 'Please'], 'correctIndex': 0, 'explanation': 'Nice to meet you للتعارف.'},
       ],
+      usageNotesAr: [
+        '"Nice to meet you" كتبقى كتستعمل غير فأول لقاء.',
+        '"How are you?" هي التحية، والجواب "I am fine, thank you".',
+      ],
+      commonMistakes: [
+        {'wrong': 'I am fine, thanks you.', 'right': 'I am fine, thank you.', 'whyAr': 'الصيغة الثابتة "thank you".'},
+      ],
     ),
     const CurriculumLessonData(
       id: 'lsn_bs_02',
@@ -85,6 +92,13 @@ class BasicsCurriculumData {
       exercises: [
         {'question': 'Which number is 10?', 'options': ['ten', 'two', 'five', 'zero'], 'correctIndex': 0, 'explanation': 'Ten هي عشرة.'},
         {'question': 'What is 15 in English?', 'options': ['fifteen', 'fifty', 'five', 'fourteen'], 'correctIndex': 0, 'explanation': 'Fifteen هي خمسة عشر، وFifty هي خمسون.'},
+      ],
+      usageNotesAr: [
+        'الأرقام من 13 لـ19 كتاخد "-teen"، والعشرات "-ty".',
+        '"fifteen" و"fifty" كيتخلطو فالنطق: الأول فيه "teen".',
+      ],
+      commonMistakes: [
+        {'wrong': 'I have fifteen years.', 'right': 'I am fifteen years old.', 'whyAr': 'العمر كيتقال بـ"be" ماشي "have".'},
       ],
     ),
     const CurriculumLessonData(
@@ -128,6 +142,13 @@ class BasicsCurriculumData {
         {'question': 'What does expensive mean?', 'options': ['غالٍ', 'رخيص', 'كبير', 'جديد'], 'correctIndex': 0, 'explanation': 'Expensive تعني غالٍ.'},
         {'question': 'How do you ask the price?', 'options': ['How much is this?', 'How old is this?', 'Who is this?', 'Where is this?'], 'correctIndex': 0, 'explanation': 'How much للسؤال عن السعر.'},
       ],
+      usageNotesAr: [
+        '"How much" للسعر، و"How many" للعدد.',
+        '"expensive" غالي، "cheap" رخيص.',
+      ],
+      commonMistakes: [
+        {'wrong': 'How many is this bag?', 'right': 'How much is this bag?', 'whyAr': 'السعر كيتسول بـ"How much".'},
+      ],
     ),
     const CurriculumLessonData(
       id: 'lsn_bs_04',
@@ -169,6 +190,13 @@ class BasicsCurriculumData {
       exercises: [
         {'question': 'How many days are in a week?', 'options': ['seven', 'five', 'ten', 'twelve'], 'correctIndex': 0, 'explanation': 'الأسبوع سبعة أيام.'},
         {'question': 'Tomorrow means:', 'options': ['غداً', 'اليوم', 'أمس', 'الآن'], 'correctIndex': 0, 'explanation': 'Tomorrow تعني غداً.'},
+      ],
+      usageNotesAr: [
+        'أيام الأسبوع بحرف كبير فالأول: Monday.',
+        '"on Monday" ماشي "in Monday".',
+      ],
+      commonMistakes: [
+        {'wrong': 'I work in Friday.', 'right': 'I work on Friday.', 'whyAr': 'مع الأيام "on".'},
       ],
     ),
     const CurriculumLessonData(
@@ -212,6 +240,13 @@ class BasicsCurriculumData {
         {'question': 'How do you ask the time?', 'options': ['What time is it?', 'Who are you?', 'How old are you?', 'Where is it?'], 'correctIndex': 0, 'explanation': 'What time is it? لسؤال الوقت.'},
         {'question': 'Early means:', 'options': ['مبكراً', 'متأخراً', 'سريعاً', 'بطيئاً'], 'correctIndex': 0, 'explanation': 'Early تعني مبكراً.'},
       ],
+      usageNotesAr: [
+        '"half past six" = 6:30، و"quarter past" = وربع.',
+        '"at" مع الساعة: at seven.',
+      ],
+      commonMistakes: [
+        {'wrong': 'It is seven hours.', 'right': 'It is seven o clock.', 'whyAr': 'الساعة ماشي "hours".'},
+      ],
     ),
     const CurriculumLessonData(
       id: 'lsn_bs_06',
@@ -253,6 +288,13 @@ class BasicsCurriculumData {
       exercises: [
         {'question': 'What color is the sky?', 'options': ['blue', 'black', 'green', 'red'], 'correctIndex': 0, 'explanation': 'السماء زرقاء: blue.'},
         {'question': 'Square means:', 'options': ['مربع', 'دائرة', 'مثلث', 'خط'], 'correctIndex': 0, 'explanation': 'Square تعني مربع.'},
+      ],
+      usageNotesAr: [
+        '"Which" للاختيار من مجموعة، و"What colour" للسؤال المباشر.',
+        'الألوان صفة قبل الاسم: a blue bag.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I like the color blue one.', 'right': 'I like the blue one.', 'whyAr': 'الصفة قبل الاسم بلا "color".'},
       ],
     ),
     const CurriculumLessonData(
@@ -296,6 +338,13 @@ class BasicsCurriculumData {
         {'question': 'Mother means:', 'options': ['أم', 'أب', 'أخت', 'جدة'], 'correctIndex': 0, 'explanation': 'Mother هي أم.'},
         {'question': 'Which word means ابنة؟', 'options': ['daughter', 'son', 'sister', 'brother'], 'correctIndex': 0, 'explanation': 'Daughter هي ابنة.'},
       ],
+      usageNotesAr: [
+        '"brother" و"sister" مع "have"، و"be" مع الصفة.',
+        'الملكية: my father, your mother.',
+      ],
+      commonMistakes: [
+        {'wrong': 'He have two brothers.', 'right': 'He has two brothers.', 'whyAr': 'مع "he" كنستعملو "has".'},
+      ],
     ),
     const CurriculumLessonData(
       id: 'lsn_bs_08',
@@ -337,6 +386,13 @@ class BasicsCurriculumData {
       exercises: [
         {'question': 'How do you ask the country?', 'options': ['Where are you from?', 'How old are you?', 'What time is it?', 'Who is she?'], 'correctIndex': 0, 'explanation': 'Where are you from?'},
         {'question': 'Student means:', 'options': ['طالب', 'معلم', 'طبيب', 'سائق'], 'correctIndex': 0, 'explanation': 'Student تعني طالب.'},
+      ],
+      usageNotesAr: [
+        '"I am from" للمدينة ولا البلاد.',
+        '"What is your name?" و"My name is...".',
+      ],
+      commonMistakes: [
+        {'wrong': 'I am from Morocco country.', 'right': 'I am from Morocco.', 'whyAr': 'البلاد كافية بلا "country".'},
       ],
     ),
     const CurriculumLessonData(
@@ -380,6 +436,13 @@ class BasicsCurriculumData {
         {'question': 'Which verb means يحتاج؟', 'options': ['need', 'go', 'come', 'have'], 'correctIndex': 0, 'explanation': 'Need تعني يحتاج.'},
         {'question': 'I ___ a car.', 'options': ['have', 'has', 'am', 'is'], 'correctIndex': 0, 'explanation': 'مع I نقول have.'},
       ],
+      usageNotesAr: [
+        '"some" فالسؤال المهذب، و"any" فالنفي.',
+        '"a little" مع غير المعدود.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I want any tea.', 'right': 'I would like some tea.', 'whyAr': 'فالعرض كنستعملو "some".'},
+      ],
     ),
     const CurriculumLessonData(
       id: 'lsn_bs_10',
@@ -421,6 +484,13 @@ class BasicsCurriculumData {
       exercises: [
         {'question': 'Which verb means يشرب؟', 'options': ['drink', 'eat', 'read', 'buy'], 'correctIndex': 0, 'explanation': 'Drink تعني يشرب.'},
         {'question': 'She ___ in a shop.', 'options': ['works', 'work', 'working', 'worked'], 'correctIndex': 0, 'explanation': 'مع she نضيف s: works.'},
+      ],
+      usageNotesAr: [
+        '"in the evening" ماشي "in evening".',
+        '"at ten" مع الساعة.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I sleep in the night at ten.', 'right': 'I go to bed at ten at night.', 'whyAr': 'التعبير الطبيعي "go to bed".'},
       ],
     ),
     const CurriculumLessonData(
@@ -464,6 +534,13 @@ class BasicsCurriculumData {
         {'question': 'Which word asks about place?', 'options': ['where', 'who', 'why', 'when'], 'correctIndex': 0, 'explanation': 'Where للمكان.'},
         {'question': 'Because means:', 'options': ['لأن', 'لماذا', 'متى', 'كيف'], 'correctIndex': 0, 'explanation': 'Because تعني لأن.'},
       ],
+      usageNotesAr: [
+        '"Why" كتجاوب بـ"Because".',
+        '"Where" للمكان، "When" للوقت.',
+      ],
+      commonMistakes: [
+        {'wrong': 'Why you learn English?', 'right': 'Why do you learn English?', 'whyAr': 'السؤال كيحتاج "do".'},
+      ],
     ),
     const CurriculumLessonData(
       id: 'lsn_bs_12',
@@ -505,6 +582,13 @@ class BasicsCurriculumData {
       exercises: [
         {'question': 'Hungry means:', 'options': ['جائع', 'عطشان', 'تعبان', 'سعيد'], 'correctIndex': 0, 'explanation': 'Hungry تعني جائع.'},
         {'question': 'Which one is a drink?', 'options': ['milk', 'bread', 'rice', 'egg'], 'correctIndex': 0, 'explanation': 'Milk مشروب.'},
+      ],
+      usageNotesAr: [
+        '"I would like" أأدب من "I want".',
+        '"something to drink" و"something to eat".',
+      ],
+      commonMistakes: [
+        {'wrong': 'I want eat chicken.', 'right': 'I want to eat chicken.', 'whyAr': 'بعد "want" كتجيب "to".'},
       ],
     ),
     const CurriculumLessonData(
@@ -548,6 +632,13 @@ class BasicsCurriculumData {
         {'question': 'Which room is for cooking?', 'options': ['kitchen', 'bedroom', 'bathroom', 'door'], 'correctIndex': 0, 'explanation': 'المطبخ: kitchen.'},
         {'question': 'Window means:', 'options': ['نافذة', 'باب', 'طاولة', 'غرفة'], 'correctIndex': 0, 'explanation': 'Window هي نافذة.'},
       ],
+      usageNotesAr: [
+        '"next to" = حدا، "behind" = مورا، "under" = تحت.',
+        '"There is" للمفرد و"There are" للجمع.',
+      ],
+      commonMistakes: [
+        {'wrong': 'There is three rooms.', 'right': 'There are three rooms.', 'whyAr': 'مع الجمع "There are".'},
+      ],
     ),
     const CurriculumLessonData(
       id: 'lsn_bs_14',
@@ -589,6 +680,13 @@ class BasicsCurriculumData {
       exercises: [
         {'question': 'Which word means رأس؟', 'options': ['head', 'hand', 'heart', 'leg'], 'correctIndex': 0, 'explanation': 'Head هي رأس.'},
         {'question': 'Heart means:', 'options': ['قلب', 'يد', 'فم', 'ظهر'], 'correctIndex': 0, 'explanation': 'Heart هي قلب.'},
+      ],
+      usageNotesAr: [
+        '"My back hurts" = ظهري كيوجعني.',
+        '"since" مع البداية، و"for" مع المدة.',
+      ],
+      commonMistakes: [
+        {'wrong': 'My back is hurting me since two days.', 'right': 'My back has hurt for two days.', 'whyAr': 'المدة بـ"for".'},
       ],
     ),
     const CurriculumLessonData(
@@ -632,6 +730,13 @@ class BasicsCurriculumData {
         {'question': 'Which word means حذاء؟', 'options': ['shoes', 'shirt', 'hat', 'dress'], 'correctIndex': 0, 'explanation': 'Shoes هي حذاء.'},
         {'question': 'Size means:', 'options': ['مقاس', 'لون', 'سعر', 'نوع'], 'correctIndex': 0, 'explanation': 'Size هي مقاس.'},
       ],
+      usageNotesAr: [
+        '"try on" للحوايج.',
+        '"too big" = كبيرة بزاف، "very big" = كبيرة.',
+      ],
+      commonMistakes: [
+        {'wrong': 'It is too much big.', 'right': 'It is too big.', 'whyAr': '"too" كافية بلا "much".'},
+      ],
     ),
     const CurriculumLessonData(
       id: 'lsn_bs_16',
@@ -673,6 +778,13 @@ class BasicsCurriculumData {
       exercises: [
         {'question': 'Hot means:', 'options': ['حار', 'بارد', 'ماطر', 'مشمس'], 'correctIndex': 0, 'explanation': 'Hot هي حار.'},
         {'question': 'Which is a season?', 'options': ['winter', 'wind', 'rain', 'snow'], 'correctIndex': 0, 'explanation': 'Winter فصل.'},
+      ],
+      usageNotesAr: [
+        '"What is the weather like?" هي الصيغة الصحيحة.',
+        '"It is cold" بلا فاعل حقيقي (it).',
+      ],
+      commonMistakes: [
+        {'wrong': 'How is the weather like?', 'right': 'What is the weather like?', 'whyAr': 'ماشي "How ... like".'},
       ],
     ),
     const CurriculumLessonData(
@@ -716,6 +828,13 @@ class BasicsCurriculumData {
         {'question': 'Left means:', 'options': ['يسار', 'يمين', 'مستقيم', 'قريب'], 'correctIndex': 0, 'explanation': 'Left هي يسار.'},
         {'question': 'Which phrase asks for a place?', 'options': ['Where is the bank?', 'What is the bank?', 'Who is the bank?', 'Why the bank?'], 'correctIndex': 0, 'explanation': 'Where is ...? للمكان.'},
       ],
+      usageNotesAr: [
+        '"Go straight" و"turn right".',
+        '"Is it far?" والجواب "No, it is near".',
+      ],
+      commonMistakes: [
+        {'wrong': 'Turn in the right.', 'right': 'Turn right.', 'whyAr': 'بلا "in".'},
+      ],
     ),
     const CurriculumLessonData(
       id: 'lsn_bs_18',
@@ -757,6 +876,13 @@ class BasicsCurriculumData {
       exercises: [
         {'question': 'Opposite of big:', 'options': ['small', 'new', 'fast', 'easy'], 'correctIndex': 0, 'explanation': 'ضد big هو small.'},
         {'question': 'Difficult means:', 'options': ['صعب', 'سهل', 'قديم', 'بطيء'], 'correctIndex': 0, 'explanation': 'Difficult هي صعب.'},
+      ],
+      usageNotesAr: [
+        'المقارنة: easy / easier / the easiest.',
+        '"enough" كتجي بعد الصفة.',
+      ],
+      commonMistakes: [
+        {'wrong': 'The exam is more easy.', 'right': 'The exam is easier.', 'whyAr': 'الصفة القصيرة كتاخد "er".'},
       ],
     ),
     const CurriculumLessonData(
@@ -800,6 +926,13 @@ class BasicsCurriculumData {
         {'question': 'Under means:', 'options': ['تحت', 'فوق', 'بين', 'بجانب'], 'correctIndex': 0, 'explanation': 'Under هي تحت.'},
         {'question': 'The book is ___ the table.', 'options': ['on', 'at', 'from', 'to'], 'correctIndex': 0, 'explanation': 'On للشيء فوق السطح.'},
       ],
+      usageNotesAr: [
+        '"on the table"، "under the newspaper"، "behind the door".',
+        'حروف الجر كتتبدل حسب المكان.',
+      ],
+      commonMistakes: [
+        {'wrong': 'The keys are in the table.', 'right': 'The keys are on the table.', 'whyAr': 'فوق السطح "on".'},
+      ],
     ),
     const CurriculumLessonData(
       id: 'lsn_bs_20',
@@ -841,6 +974,13 @@ class BasicsCurriculumData {
       exercises: [
         {'question': 'Past of go:', 'options': ['went', 'goed', 'gone', 'going'], 'correctIndex': 0, 'explanation': 'Went هو ماضي go.'},
         {'question': 'Yesterday means:', 'options': ['أمس', 'غداً', 'اليوم', 'الآن'], 'correctIndex': 0, 'explanation': 'Yesterday هي أمس.'},
+      ],
+      usageNotesAr: [
+        'الماضي: go → went، buy → bought.',
+        'السؤال فالماضي كيبدا بـ"Did".',
+      ],
+      commonMistakes: [
+        {'wrong': 'Did you went to the market?', 'right': 'Did you go to the market?', 'whyAr': 'بعد "Did" الفعل فالمصدر.'},
       ],
     ),
     const CurriculumLessonData(
@@ -884,6 +1024,13 @@ class BasicsCurriculumData {
         {'question': 'Tonight means:', 'options': ['الليلة', 'غداً', 'أمس', 'لاحقاً'], 'correctIndex': 0, 'explanation': 'Tonight هي الليلة.'},
         {'question': 'I ___ call you later.', 'options': ['will', 'did', 'am', 'has'], 'correctIndex': 0, 'explanation': 'Will للمستقبل.'},
       ],
+      usageNotesAr: [
+        '"going to" للخطط، و"will" للقرار فالحين.',
+        'السؤال: What are you going to do tonight? والجواب: I am going to study.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I will going to study.', 'right': 'I am going to study.', 'whyAr': 'ماشي "will" و"going to" مع بعضهم.'},
+      ],
     ),
     const CurriculumLessonData(
       id: 'lsn_bs_22',
@@ -925,6 +1072,13 @@ class BasicsCurriculumData {
       exercises: [
         {'question': 'Tired means:', 'options': ['متعب', 'سعيد', 'غاضب', 'خائف'], 'correctIndex': 0, 'explanation': 'Tired هي متعب.'},
         {'question': 'Which word means حزين؟', 'options': ['sad', 'happy', 'bored', 'excited'], 'correctIndex': 0, 'explanation': 'Sad هي حزين.'},
+      ],
+      usageNotesAr: [
+        '"I feel tired" بلا "am" زايدة.',
+        '"worried about" ماشي "worried of".',
+      ],
+      commonMistakes: [
+        {'wrong': 'I am feel tired.', 'right': 'I feel tired.', 'whyAr': 'الفعل "feel" بلا "am".'},
       ],
     ),
     const CurriculumLessonData(
@@ -968,6 +1122,13 @@ class BasicsCurriculumData {
         {'question': 'Which word means إسعاف؟', 'options': ['ambulance', 'police', 'wallet', 'phone'], 'correctIndex': 0, 'explanation': 'Ambulance هي إسعاف.'},
         {'question': 'Lost means:', 'options': ['ضائع', 'مريض', 'متعب', 'بعيد'], 'correctIndex': 0, 'explanation': 'Lost هي ضائع.'},
       ],
+      usageNotesAr: [
+        '"I lost my wallet" فالماضي.',
+        '"Where did you lose it?" للسؤال.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I have losted my wallet.', 'right': 'I have lost my wallet.', 'whyAr': 'اسم المفعول: lost.'},
+      ],
     ),
     const CurriculumLessonData(
       id: 'lsn_bs_24',
@@ -1009,6 +1170,13 @@ class BasicsCurriculumData {
       exercises: [
         {'question': 'Agree means:', 'options': ['يوافق', 'يرفض', 'يظن', 'يعرف'], 'correctIndex': 0, 'explanation': 'Agree هي يوافق.'},
         {'question': 'How do you ask for an opinion?', 'options': ['What do you think?', 'Where are you?', 'Who are you?', 'How old?'], 'correctIndex': 0, 'explanation': 'What do you think?'},
+      ],
+      usageNotesAr: [
+        '"I think" للرأي، و"I disagree" للمعارضة المهذبة.',
+        '"What do you think about...?" للسؤال.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I am agree with you.', 'right': 'I agree with you.', 'whyAr': '"agree" فعل.'},
       ],
     ),
     const CurriculumLessonData(
@@ -1052,6 +1220,13 @@ class BasicsCurriculumData {
         {'question': 'Which word means غداء؟', 'options': ['lunch', 'dinner', 'breakfast', 'bed'], 'correctIndex': 0, 'explanation': 'Lunch هي غداء.'},
         {'question': 'I ___ up at six.', 'options': ['wake', 'wakes', 'waking', 'woke up'], 'correctIndex': 0, 'explanation': 'مع I نقول wake.'},
       ],
+      usageNotesAr: [
+        'الروتين كيتقال فالمضارع البسيط.',
+        '"at six" للساعة، "on Monday" لليوم.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I wake up at six hours.', 'right': 'I wake up at six.', 'whyAr': 'بلا "hours".'},
+      ],
     ),
     const CurriculumLessonData(
       id: 'lsn_bs_26',
@@ -1093,6 +1268,13 @@ class BasicsCurriculumData {
       exercises: [
         {'question': 'Hobby means:', 'options': ['هواية', 'هدف', 'عمل', 'سفر'], 'correctIndex': 0, 'explanation': 'Hobby هي هواية.'},
         {'question': 'Improve means:', 'options': ['يتحسن', 'يتعب', 'يغادر', 'يشتري'], 'correctIndex': 0, 'explanation': 'Improve هي يتحسن.'},
+      ],
+      usageNotesAr: [
+        '"practice" فعل (أمريكي) و"practise" (بريطاني).',
+        '"proud of" ماشي "proud about".',
+      ],
+      commonMistakes: [
+        {'wrong': 'I am proud about my progress.', 'right': 'I am proud of my progress.', 'whyAr': '"proud of".'},
       ],
     ),
   ];
