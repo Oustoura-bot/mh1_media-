@@ -44,7 +44,7 @@ void main() {
       userId: 'u1',
       lessonId: 'lsn_tr_01',
     );
-    expect(row, isNotNull);
+    expect(row == null, isFalse);
     expect(row!.bestScorePercent, 80);
     expect(row.attemptsCount, 1);
   });
