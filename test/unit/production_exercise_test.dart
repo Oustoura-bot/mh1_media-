@@ -117,6 +117,111 @@ void main() {
     expect(feedback.correctedSentence, isNot(contains('the the')));
   });
 
+  test('past tense is left alone: "I was" is not rewritten to "I am"', () {
+    final prompt = composePrompt();
+    final feedback = ProductionExerciseService.evaluate(
+      prompt: prompt,
+      answer: 'I was at the airport with my passport and boarding pass.',
+    );
+
+    final agreement =
+        feedback.checks.firstWhere((c) => c.labelAr.contains('تطابق'));
+    expect(agreement.passed, isTrue);
+    expect(feedback.correctedSentence, contains('I was at the airport'));
+    expect(feedback.correctedSentence, isNot(contains('I am at the airport')));
+  });
+
+  test('have/has follows the subject instead of becoming "is"', () {
+    final prompt = composePrompt();
+    final feedback = ProductionExerciseService.evaluate(
+      prompt: prompt,
+      answer: 'She have a passport and boarding pass.',
+    );
+
+    expect(feedback.correctedSentence, contains('She has a passport'));
+    expect(feedback.correctedSentence, isNot(contains('She is')));
+  });
+
+  test('plural subjects take "were" and "have", not "was" and "has"', () {
+    final prompt = composePrompt();
+    final wasFeedback = ProductionExerciseService.evaluate(
+      prompt: prompt,
+      answer: 'They was late with my passport and boarding pass.',
+    );
+    expect(wasFeedback.correctedSentence, contains('They were late'));
+
+    final haveFeedback = ProductionExerciseService.evaluate(
+      prompt: prompt,
+      answer: 'They has my passport and boarding pass.',
+    );
+    expect(haveFeedback.correctedSentence, contains('They have my passport'));
+  });
+
+  test('a correct sentence is not touched by the agreement rule', () {
+    final prompt = composePrompt();
+    final feedback = ProductionExerciseService.evaluate(
+      prompt: prompt,
+      answer: 'We were ready with my passport and boarding pass.',
+    );
+
+    expect(
+      feedback.checks.firstWhere((c) => c.labelAr.contains('تطابق')).passed,
+      isTrue,
+    );
+    expect(feedback.correctedSentence, contains('We were ready'));
+  });
+
+  test('questions keep the base verb after do/does/did', () {
+    final prompt = composePrompt();
+    final feedback = ProductionExerciseService.evaluate(
+      prompt: prompt,
+      answer: 'Does he have my passport and boarding pass?',
+    );
+
+    expect(
+      feedback.checks.firstWhere((c) => c.labelAr.contains('تطابق')).passed,
+      isTrue,
+    );
+    expect(feedback.correctedSentence, contains('Does he have'));
+    expect(feedback.correctedSentence, isNot(contains('Does he has')));
+  });
+
+  test('a/an follows the sound: "a hour" becomes "an hour"', () {
+    final prompt = composePrompt();
+    final feedback = ProductionExerciseService.evaluate(
+      prompt: prompt,
+      answer: 'I waited a hour with my passport and boarding pass.',
+    );
+
+    final article =
+        feedback.checks.firstWhere((c) => c.labelAr.contains('a / an'));
+    expect(article.passed, isFalse);
+    expect(feedback.correctedSentence, contains('an hour'));
+  });
+
+  test('a/an keeps "a" before a "you" sound and fixes "an" there', () {
+    final prompt = composePrompt();
+    final kept = ProductionExerciseService.evaluate(
+      prompt: prompt,
+      answer: 'I need a university card, my passport and boarding pass.',
+    );
+    expect(kept.correctedSentence, contains('a university'));
+    expect(
+      kept.checks.firstWhere((c) => c.labelAr.contains('a / an')).passed,
+      isTrue,
+    );
+
+    final fixed = ProductionExerciseService.evaluate(
+      prompt: prompt,
+      answer: 'I need an university card, my passport and boarding pass.',
+    );
+    expect(fixed.correctedSentence, contains('a university'));
+    expect(
+      fixed.checks.firstWhere((c) => c.labelAr.contains('a / an')).passed,
+      isFalse,
+    );
+  });
+
   test('an empty answer never crashes and asks for an attempt', () {
     final prompt = composePrompt();
     final feedback =

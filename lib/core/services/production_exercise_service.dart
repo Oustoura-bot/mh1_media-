@@ -68,15 +68,119 @@ class ProductionExerciseService {
 
   static const List<String> _vowelLetters = ['a', 'e', 'i', 'o', 'u'];
 
-  /// كلمات استثناء فقاعدة a/an (كيتكتبو بـa حتى مع حرف علة).
-  static const List<String> _aBeforeVowelExceptions = [
-    'university',
-    'user',
-    'useful',
-    'european',
-    'one',
+  /// كلمات كتبدا بحرف ساكن ولكن صوتها صوت علة (h صامتة) → "an".
+  static const List<String> _vowelSoundStarts = [
     'hour',
     'honest',
+    'honor',
+    'honour',
+    'heir',
+    'herb',
+  ];
+
+  /// كلمات كتبدا بحرف علة ولكن صوتها صوت ساكن (you / w) → "a".
+  static const List<String> _consonantSoundWords = [
+    'university',
+    'universities',
+    'universal',
+    'universe',
+    'union',
+    'unique',
+    'uniform',
+    'unit',
+    'united',
+    'user',
+    'users',
+    'use',
+    'used',
+    'useful',
+    'usual',
+    'usually',
+    'utility',
+    'utensil',
+    'european',
+    'europe',
+    'eulogy',
+    'euphemism',
+    'ufo',
+    'uk',
+    'usa',
+    'one',
+    'once',
+    'unanimous',
+  ];
+
+  /// أفعال be/have/do الصحيحة حسب الفاعل. الفعل الغالط كيتبدل بالصحيح،
+  /// والفعل اللي ديجا صحيح كيبقى كيف ما هو (I was ماشي غلط).
+  static const Map<String, Map<String, String>> _agreement = {
+    'i': {
+      'am': 'am',
+      'is': 'am',
+      'are': 'am',
+      'was': 'was',
+      'were': 'was',
+      'have': 'have',
+      'has': 'have',
+      'do': 'do',
+      'does': 'do',
+    },
+    'singular': {
+      'am': 'is',
+      'is': 'is',
+      'are': 'is',
+      'was': 'was',
+      'were': 'was',
+      'have': 'has',
+      'has': 'has',
+      'do': 'does',
+      'does': 'does',
+    },
+    'plural': {
+      'am': 'are',
+      'is': 'are',
+      'are': 'are',
+      'was': 'were',
+      'were': 'were',
+      'have': 'have',
+      'has': 'have',
+      'do': 'do',
+      'does': 'do',
+    },
+  };
+
+  static const Map<String, String> _subjectGroup = {
+    'i': 'i',
+    'he': 'singular',
+    'she': 'singular',
+    'it': 'singular',
+    'they': 'plural',
+    'we': 'plural',
+    'you': 'plural',
+  };
+
+  /// كلمات إلا جات قبل الفاعل ما كنصلحوش التطابق (سؤال ولا نفي):
+  /// "Does he have a car?" ماشي "Does he has a car?".
+  static const List<String> _auxiliaries = [
+    'do',
+    'does',
+    'did',
+    'will',
+    'would',
+    'can',
+    'could',
+    'should',
+    'may',
+    'might',
+    'must',
+    'to',
+    'not',
+    'never',
+    "don't",
+    "doesn't",
+    "didn't",
+    "won't",
+    "can't",
+    "cannot",
   ];
 
   static List<ProductionPrompt> promptsForLesson(CurriculumLessonData lesson) {
@@ -241,27 +345,28 @@ class ProductionExerciseService {
 
   static ({String text, bool changed, String? noteAr}) _fixAgreement(String text) {
     var changed = false;
-    var out = text;
 
-    out = out.replaceAllMapped(
-      RegExp(r'\bI\s+(is|are|has|does|was)\b', caseSensitive: false),
+    final out = text.replaceAllMapped(
+      RegExp(
+        r'\b(i|he|she|it|they|we|you)\s+(am|is|are|was|were|has|have|does|do)\b',
+        caseSensitive: false,
+      ),
       (m) {
+        final subject = m.group(1)!;
+        final verb = m.group(2)!.toLowerCase();
+        final group = _subjectGroup[subject.toLowerCase()]!;
+        final correct = _agreement[group]![verb]!;
+        if (correct == verb) {
+          return m.group(0)!;
+        }
+        final before = text.substring(0, m.start).trimRight();
+        final lastWord =
+            before.isEmpty ? '' : before.split(RegExp(r'\s+')).last.toLowerCase();
+        if (_auxiliaries.contains(lastWord)) {
+          return m.group(0)!;
+        }
         changed = true;
-        return 'I am';
-      },
-    );
-    out = out.replaceAllMapped(
-      RegExp(r'\b(he|she|it)\s+(are|have|do|were)\b', caseSensitive: false),
-      (m) {
-        changed = true;
-        return '${m.group(1)} is';
-      },
-    );
-    out = out.replaceAllMapped(
-      RegExp(r'\b(they|we|you)\s+(is|has|does|was)\b', caseSensitive: false),
-      (m) {
-        changed = true;
-        return '${m.group(1)} are';
+        return '$subject $correct';
       },
     );
 
@@ -269,41 +374,46 @@ class ProductionExerciseService {
       text: out,
       changed: changed,
       noteAr: changed
-          ? 'الفاعل والفعل ما متطابقينش (مثلاً "I is" خاصها تكون "I am").'
+          ? 'الفاعل والفعل ما متطابقينش: "I am / he has / they were" ماشي "I is / he have / they was".'
           : null,
     );
+  }
+
+  /// واش الكلمة كتبدا بصوت علة؟ (الصوت ماشي الحرف: an hour / a university)
+  static bool _startsWithVowelSound(String word) {
+    final lower = word.toLowerCase();
+    if (lower.isEmpty) {
+      return false;
+    }
+    if (_vowelSoundStarts.any(lower.startsWith)) {
+      return true;
+    }
+    if (_consonantSoundWords.contains(lower)) {
+      return false;
+    }
+    return _vowelLetters.contains(lower[0]);
   }
 
   static ({String text, bool changed, String? noteAr}) _fixArticle(String text) {
     var changed = false;
-    var out = text;
 
-    out = out.replaceAllMapped(
-      RegExp(r'\ba\s+([A-Za-z]+)', caseSensitive: false),
+    final out = text.replaceAllMapped(
+      RegExp(r"\b(a|an)\s+([A-Za-z][A-Za-z'-]*)", caseSensitive: false),
       (m) {
-        final word = m.group(1)!;
-        final lower = word.toLowerCase();
-        final startsWithVowel = _vowelLetters.contains(lower[0]);
-        final exception = _aBeforeVowelExceptions.contains(lower);
-        if (startsWithVowel && !exception) {
-          changed = true;
-          return 'an $word';
+        final article = m.group(1)!;
+        final word = m.group(2)!;
+        final wantsAn = _startsWithVowelSound(word);
+        final isAn = article.toLowerCase() == 'an';
+        if (wantsAn == isAn) {
+          return m.group(0)!;
         }
-        return m.group(0)!;
-      },
-    );
-
-    out = out.replaceAllMapped(
-      RegExp(r'\ban\s+([A-Za-z]+)', caseSensitive: false),
-      (m) {
-        final word = m.group(1)!;
-        final lower = word.toLowerCase();
-        final startsWithVowel = _vowelLetters.contains(lower[0]);
-        if (!startsWithVowel && !exceptionForAn(lower)) {
-          changed = true;
-          return 'a $word';
-        }
-        return m.group(0)!;
+        changed = true;
+        final fixed = wantsAn ? 'an' : 'a';
+        final first = article[0];
+        final cased = first == first.toUpperCase()
+            ? fixed[0].toUpperCase() + fixed.substring(1)
+            : fixed;
+        return '$cased $word';
       },
     );
 
@@ -311,13 +421,10 @@ class ProductionExerciseService {
       text: out,
       changed: changed,
       noteAr: changed
-          ? 'قاعدة a/an: "a" قبل حرف ساكن و"an" قبل حرف علة (a book / an apple).'
+          ? 'قاعدة a/an كتبيع الصوت ماشي الحرف: a book / an apple / an hour / a university.'
           : null,
     );
   }
-
-  static bool exceptionForAn(String lowerWord) =>
-      _aBeforeVowelExceptions.contains(lowerWord);
 
   static ({String text, bool changed, String? noteAr}) _fixDuplicateWord(String text) {
     final pattern = RegExp(r'\b([A-Za-z]+)(\s+)\1\b', caseSensitive: false);

@@ -163,6 +163,8 @@ void main() {
         hasCloudEndpoint: true,
         autoCheck: false,
       );
+      // الافتراضي دابا مطفي، فكنفعّلوه باش نختبرو حالة "متاح".
+      await notifier.setOnlineAiOptIn(true);
 
       await tester.pumpWidget(
         ProviderScope(

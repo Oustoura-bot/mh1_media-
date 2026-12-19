@@ -62,6 +62,7 @@ flutter:
     - assets/images/
     - assets/images/words/
     - assets/videos/
+    - assets/audio/words/
   fonts:
     - family: Tajawal
       fonts:

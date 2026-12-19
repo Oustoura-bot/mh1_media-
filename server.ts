@@ -13,6 +13,7 @@ import { createDeviceRouter } from './server/routes_device';
 import { createSyncRouter } from './server/routes_sync';
 import { createContentRouter } from './server/routes_content';
 import { createHealthRouter } from './server/routes_health';
+import { createAiGuard } from './server/ai_guard';
 
 dotenv.config();
 
@@ -29,6 +30,10 @@ app.use(createDeviceRouter(storage));
 app.use(createSyncRouter(storage));
 app.use(createContentRouter(storage));
 app.use(createHealthRouter(storage));
+
+// حماية نقاط الـAI: حد قصير الأمد + سقف يومي، باش ما يستهلكش مستخدم واحد
+// رصيد Gemini. القيم كتجي من AI_BURST_LIMIT / AI_DAILY_LIMIT.
+const aiGuard = createAiGuard();
 
 // Initialize Google Gemini SDK safely
 const getAi = () => {
@@ -56,7 +61,7 @@ const requireAi = () => {
 
 // عقد المساعد الذكي الموحّد (المسار المعتمد لتطبيق Flutter عبر MH1_AI_PROXY_URL)
 // الحقول المرجعة مطابقة تماماً لـ AiTutorResponse في التطبيق.
-app.post('/api/tutor', async (req, res) => {
+app.post('/api/tutor', aiGuard.burst, aiGuard.daily, async (req, res) => {
   const normalized = normalizeTutorRequest(req.body);
   if (!normalized.ok) {
     return res.status(400).json({ success: false, error: normalized.error });
@@ -115,7 +120,7 @@ app.post('/api/tutor', async (req, res) => {
 });
 
 // Gemini AI Speaking & Conversation Partner Endpoint
-app.post('/api/ai-tutor/chat', async (req, res) => {
+app.post('/api/ai-tutor/chat', aiGuard.burst, aiGuard.daily, async (req, res) => {
   try {
     // يقبل حمولة التطبيق (text/cefrLevel) أو حمولة الويب القديمة (userMessage/targetLevel)
     const normalized = normalizeTutorRequest(req.body);
@@ -245,7 +250,7 @@ CRITICAL: Return ONLY a valid JSON object with NO markdown formatting, NO \`\`\`
 });
 
 // Prompt generator for speaking practice topics
-app.post('/api/ai-tutor/topic-starter', async (req, res) => {
+app.post('/api/ai-tutor/topic-starter', aiGuard.burst, aiGuard.daily, async (req, res) => {
   try {
     const { scenario = 'airport', hobby = 'travel', targetLevel = 'B1' } = req.body;
 
@@ -295,7 +300,7 @@ Return ONLY a valid JSON object:
 });
 
 // Live Interactive Voice Call Endpoint (Continuous Call Partner & Teacher)
-app.post('/api/ai-tutor/call-turn', async (req, res) => {
+app.post('/api/ai-tutor/call-turn', aiGuard.burst, aiGuard.daily, async (req, res) => {
   try {
     const {
       userSpeech,
@@ -418,7 +423,7 @@ Return STRICTLY a JSON object without markdown formatting:
 });
 
 // Comprehensive CEFR Diagnostic Assessment & Report Generator
-app.post('/api/ai-tutor/level-assessment', async (req, res) => {
+app.post('/api/ai-tutor/level-assessment', aiGuard.burst, aiGuard.daily, async (req, res) => {
   try {
     const { transcript = [], targetHobby = 'football', durationSeconds = 120 } = req.body;
 

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/services/speech_service.dart';
+import '../../core/services/privacy_settings.dart';
 import '../../core/services/sync_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/providers/database_provider.dart';
@@ -36,6 +37,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
   bool _autoPlayAudio = true;
   double _speechRate = 1.0;
   bool _darkMode = true;
+  bool _offlineOnly = false;
   MicrophoneSettings _micSettings = const MicrophoneSettings();
   Map<String, dynamic>? _retakeInfo;
   bool _isLoading = true;
@@ -58,9 +60,11 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
     final remoteCached = await _remoteContentRepo.getCachedRemoteVocabulary();
     final userId = await _sessionRepo.getActiveUserId();
     final micSettings = await _voiceRepo.getMicrophoneSettings(userId);
+    final offlineOnly = await PrivacySettings.offlineOnly();
     if (!mounted) return;
     setState(() {
       _autoPlayAudio = (settings['autoPlayAudio'] as bool?) ?? true;
+      _offlineOnly = offlineOnly;
       _speechRate = ((settings['speechRate'] as num?) ?? 1.0).toDouble();
       _darkMode = (settings['darkMode'] as bool?) ?? true;
       _micSettings = micSettings;
@@ -517,6 +521,27 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
                           onChanged: (val) => ref
                               .read(networkStatusProvider.notifier)
                               .setOnlineAiOptIn(val),
+                        ),
+                        const SizedBox(height: 6),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text(
+                            'وضع بلا اتصالات خارجية',
+                            style: TextStyle(
+                                color: AppColors.textPrimary, fontSize: 12),
+                          ),
+                          subtitle: const Text(
+                            'يمنع المساعد السحابي والمحتوى السحابي والمزامنة. كل شي كيبقى محلي فالجهاز.',
+                            style: TextStyle(
+                                color: AppColors.textSecondary, fontSize: 10),
+                          ),
+                          value: _offlineOnly,
+                          activeColor: AppColors.primary,
+                          onChanged: (val) async {
+                            await PrivacySettings.setOfflineOnly(val);
+                            if (!mounted) return;
+                            setState(() => _offlineOnly = val);
+                          },
                         ),
                         const Divider(color: AppColors.border, height: 20),
                         Row(
