@@ -171,6 +171,56 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
                 ),
               ),
               const SizedBox(height: 10),
+              // قصص قصيرة متدرجة: قصة دقيقة لكل مستوى
+              InkWell(
+                borderRadius: BorderRadius.circular(18),
+                onTap: () => context.push('/stories'),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 30,
+                        height: 30,
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryTurquoiseGlow,
+                          borderRadius: BorderRadius.circular(9),
+                          border: Border.all(color: AppColors.borderTurquoise),
+                        ),
+                        child: const Icon(Icons.auto_stories_rounded, color: AppColors.primary, size: 16),
+                      ),
+                      const SizedBox(width: 10),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'قصص قصيرة',
+                              style: TextStyle(
+                                color: AppColors.textPrimary,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            SizedBox(height: 3),
+                            Text(
+                              'قصة دقيقة لكل مستوى — دوس على الكلمة باش تشوف ترجمتها',
+                              style: TextStyle(color: AppColors.textSecondary, fontSize: 10.5),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_left_rounded, color: AppColors.primary, size: 18),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
