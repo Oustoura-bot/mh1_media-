@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'privacy_settings.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -277,6 +278,17 @@ class SyncService {
         lastSyncedAt: lastSynced,
         messageAr:
             'لا يوجد اتصال بالإنترنت — تقدمك محفوظ محلياً (${pending.length} سجل بانتظار المزامنة).',
+      );
+    }
+
+    // وضع بلا اتصالات خارجية: المزامنة كتبقى فالطابور المحلي.
+    if (!await PrivacySettings.allowsOutboundCalls()) {
+      return SyncResult(
+        syncedToCloud: false,
+        pendingCount: pending.length,
+        lastSyncedAt: lastSynced,
+        messageAr:
+            'وضع بلا اتصالات خارجية نشط — تقدمك محفوظ محلياً (${pending.length} سجل بانتظار المزامنة).',
       );
     }
 

@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../core/services/privacy_settings.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -581,6 +582,17 @@ class RemoteContentRepository {
         totalCachedCount: current.length,
         messageAr:
             'لا يتوفر اتصال بالإنترنت حالياً. تستمر الدروس المخزنة محلياً بالعمل بشكل طبيعي.',
+      );
+    }
+
+    // وضع بلا اتصالات خارجية: ما كنطلبوش حتى حزمة من الشبكة.
+    if (!await PrivacySettings.allowsOutboundCalls()) {
+      return RemoteContentFetchResult(
+        success: true,
+        newlyCachedCount: 0,
+        totalCachedCount: current.length,
+        messageAr:
+            'وضع بلا اتصالات خارجية نشط، والدروس المخزنة محلياً هي المستعملة.',
       );
     }
 
