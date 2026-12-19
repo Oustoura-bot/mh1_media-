@@ -5,7 +5,7 @@ import '../../core/services/production_exercise_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
 import '../../domain/models/session_models.dart';
-import '../providers/production_progress_provider.dart';
+import '../../data/providers/production_progress_provider.dart';
 import '../providers/selected_lesson_provider.dart';
 import '../providers/session_provider.dart';
 import '../widgets/custom_top_bar.dart';
