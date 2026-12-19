@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
+import 'dialogue_personalizer.dart';
 
 /// بناء مجموعة تمارين متنوعة لكل درس.
 ///
@@ -19,8 +20,22 @@ class LessonExerciseBuilder {
   static const int defaultAttemptSize = 6;
 
   /// كل التمارين الممكنة للدرس: تمارين المؤلف الأصلية + المولّدة من محتواه.
-  static List<Map<String, dynamic>> buildPool(CurriculumLessonData lesson) {
+  static List<Map<String, dynamic>> buildPool(
+    CurriculumLessonData lesson, {
+    String? displayName,
+  }) {
     final pool = <Map<String, dynamic>>[];
+
+    // سمية المتعلم فأمثلة المفردات والعبارات والحوار كتجي من الحساب المسجل،
+    // باش الاختبار ما يعرضش سمية ثابتة (Omar/Sara) بلاش ما تكون سمية المستخدم.
+    final vocabulary = lesson.vocabulary
+        .map((word) => DialoguePersonalizer.personalizeTextMap(word, displayName: displayName))
+        .toList();
+    final phrases = lesson.phrases
+        .map((phrase) => DialoguePersonalizer.personalizeTextMap(phrase, displayName: displayName))
+        .toList();
+    final dialogue =
+        DialoguePersonalizer.personalize(lesson.dialogue, displayName: displayName);
 
     for (final authored in lesson.exercises) {
       pool.add({
@@ -29,7 +44,7 @@ class LessonExerciseBuilder {
       });
     }
 
-    final vocab = lesson.vocabulary
+    final vocab = vocabulary
         .where((w) => (w['en'] ?? '').isNotEmpty && (w['ar'] ?? '').isNotEmpty)
         .toList();
 
@@ -65,7 +80,7 @@ class LessonExerciseBuilder {
       }
     }
 
-    for (final phrase in lesson.phrases) {
+    for (final phrase in phrases) {
       final en = (phrase['en'] ?? '').trim();
       final ar = (phrase['ar'] ?? '').trim();
       if (en.isEmpty || ar.isEmpty) continue;
@@ -84,7 +99,7 @@ class LessonExerciseBuilder {
       }
 
       final otherPhrases = <String>[
-        for (final other in lesson.phrases)
+        for (final other in phrases)
           if (((other['en'] ?? '').trim()).isNotEmpty &&
               (other['en'] ?? '').trim() != en)
             (other['en'] ?? '').trim(),
@@ -107,15 +122,15 @@ class LessonExerciseBuilder {
       }
     }
 
-    for (var i = 0; i < lesson.dialogue.length; i++) {
-      final line = lesson.dialogue[i];
+    for (var i = 0; i < dialogue.length; i++) {
+      final line = dialogue[i];
       final en = (line['en'] ?? '').trim();
       final ar = (line['ar'] ?? '').trim();
       if (en.isEmpty || ar.isEmpty) continue;
       final others = <String>[
-        for (var j = 0; j < lesson.dialogue.length; j++)
-          if (j != i && ((lesson.dialogue[j]['ar'] ?? '').trim()).isNotEmpty)
-            (lesson.dialogue[j]['ar'] ?? '').trim(),
+        for (var j = 0; j < dialogue.length; j++)
+          if (j != i && ((dialogue[j]['ar'] ?? '').trim()).isNotEmpty)
+            (dialogue[j]['ar'] ?? '').trim(),
       ];
       final options = _pickDistinct(others, ar, 3);
       if (options.length < 3) continue;
@@ -139,9 +154,10 @@ class LessonExerciseBuilder {
     CurriculumLessonData lesson, {
     int count = defaultAttemptSize,
     Random? random,
+    String? displayName,
   }) {
     final rng = random ?? Random(DateTime.now().millisecondsSinceEpoch);
-    final pool = buildPool(lesson);
+    final pool = buildPool(lesson, displayName: displayName);
     if (pool.isEmpty) return const [];
 
     // نبدأ بنوع مختلف كل مرة، ونضمن على الأقل ثلاثة أنواع فالمحاولة.

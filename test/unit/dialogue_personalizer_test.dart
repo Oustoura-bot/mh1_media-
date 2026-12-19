@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:befahm/core/services/lesson_exercise_builder.dart';
 import 'package:befahm/core/services/curriculum_service.dart';
 import 'package:befahm/core/services/dialogue_personalizer.dart';
 import 'package:befahm/data/datasources/local/content/comprehensive_curriculum_data.dart';
@@ -96,5 +99,49 @@ void main() {
       }
     }
     expect(personalised, greaterThan(0));
+  });
+
+  test('a dialogue whose learner is Sara takes the registered name too', () {
+    final lines = [
+      {'speaker': 'Sara', 'en': 'Hello, I am Sara.', 'ar': 'أهلاً، أنا سارة.'},
+      {'speaker': 'Teacher', 'en': 'Welcome, Sara.', 'ar': 'مرحباً سارة.'},
+    ];
+    final out = DialoguePersonalizer.personalize(lines, displayName: 'Mouh');
+    expect(out.first['speaker'], 'Mouh');
+    expect(out.first['en'], 'Hello, I am Mouh.');
+    expect(out[1]['speaker'], 'Teacher');
+    expect(out[1]['ar'], 'مرحباً Mouh.');
+  });
+
+  test('vocabulary and phrase examples use the registered name', () {
+    final vocab = [
+      {'en': 'My name is Omar.', 'ar': 'اسمي عمر.'},
+      {'en': 'Nice to meet you, Sara.', 'ar': 'تشرفت بمعرفتك يا سارة.'},
+    ];
+    final out = DialoguePersonalizer.personalizeAll(vocab, displayName: 'Mouh');
+    expect(out.first['en'], 'My name is Mouh.');
+    expect(out.first['ar'], 'اسمي Mouh.');
+    expect(out[1]['en'], 'Nice to meet you, Mouh.');
+  });
+
+  test('the age word is not mistaken for the name', () {
+    final lines = [
+      {'en': 'How old are you?', 'ar': 'كم عمرك؟'},
+      {'en': 'I am twenty.', 'ar': 'عمري عشرون سنة.'},
+    ];
+    final out = DialoguePersonalizer.personalizeAll(lines, displayName: 'Mouh');
+    expect(out[0]['ar'], 'كم عمرك؟');
+    expect(out[1]['ar'], 'عمري عشرون سنة.');
+  });
+
+  test('quiz exercises built from a dialogue use the registered name', () {
+    final lesson = ComprehensiveCurriculumData.allLessons.firstWhere(
+      (l) => l.dialogue.any((line) => (line['speaker'] ?? '') == 'Omar'),
+    );
+    final questions = LessonExerciseBuilder.buildPool(lesson, displayName: 'Mouh');
+    expect(questions, isNotEmpty);
+    for (final question in questions) {
+      expect(jsonEncode(question).contains('Omar'), isFalse, reason: lesson.id);
+    }
   });
 }

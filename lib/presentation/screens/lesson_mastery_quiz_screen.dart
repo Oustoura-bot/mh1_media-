@@ -5,6 +5,7 @@ import '../../core/theme/app_theme.dart';
 import '../../data/repositories/user_session_repository.dart';
 import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
 import '../providers/onboarding_provider.dart';
+import '../providers/session_provider.dart';
 import '../providers/selected_lesson_provider.dart';
 import '../widgets/custom_top_bar.dart';
 
@@ -42,7 +43,11 @@ class _LessonMasteryQuizScreenState extends ConsumerState<LessonMasteryQuizScree
     if (id != null) {
       final lesson = ComprehensiveCurriculumData.getLessonById(id);
       if (lesson != null) {
-        final selected = LessonExerciseBuilder.selectForAttempt(lesson);
+        // سمية المتعلم فتمارين الحوار كتجي من الحساب المسجل.
+        final selected = LessonExerciseBuilder.selectForAttempt(
+          lesson,
+          displayName: ref.read(sessionProvider).profile?.displayName,
+        );
         if (selected.isNotEmpty) return selected;
         if (lesson.exercises.isNotEmpty) return lesson.exercises;
       }
