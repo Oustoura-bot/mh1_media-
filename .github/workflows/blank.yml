@@ -154,7 +154,9 @@ jobs:
           keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android \
             | grep -E "Alias name|SHA256:"
 
-      - name: Build universal preview APK (debug signing, all ABIs in one file)
+      # كنصاوبو جوج ملفات: واحد universal (كيمشي على أي هاتف) وواحد arm64 خفيف (حوالي 24MB)
+      # للتيليفونات الحديثة بحال S22 — ملف صغير كيتحمّل بسرعة وكيقلّل احتمال التحميل الناقص.
+      - name: Build preview APKs (universal + arm64)
         env:
           MH1_GEMINI_API_KEY: ${{ secrets.MH1_GEMINI_API_KEY }}
         run: |
@@ -162,30 +164,44 @@ jobs:
           if [ -n "$MH1_GEMINI_API_KEY" ]; then
             DART_DEFINES+=("--dart-define=MH1_GEMINI_API_KEY=$MH1_GEMINI_API_KEY")
           fi
-          # نسخة معاينة واحدة تعمل على أي هاتف (بلا تقسيم حسب المعمارية).
-          # build-number عالٍ حتى تُثبَّت فوق نسخ التقسيم القديمة (كانت versionCode 1001/2001/4001)،
-          # ويتزايد مع كل build حتى تكون كل نسخة أحدث من اللي قبلها.
-          flutter build apk --release --build-number=$((9000 + GITHUB_RUN_NUMBER)) "${DART_DEFINES[@]}"
+          # build-number عالٍ حتى تُثبَّت فوق نسخ التقسيم القديمة (كانت 1001/2001/4001)،
+          # وكيتزايد مع كل build حتى تكون كل نسخة أحدث من اللي قبلها.
+          BN=$((9000 + GITHUB_RUN_NUMBER))
+          echo "PREVIEW_BUILD_NUMBER=$BN" >> "$GITHUB_ENV"
+
+          flutter build apk --release --build-number=$BN "${DART_DEFINES[@]}"
+          mv build/app/outputs/flutter-apk/app-release.apk "befahm-preview-universal-$BN.apk"
+
+          flutter build apk --release --target-platform android-arm64 --build-number=$BN "${DART_DEFINES[@]}"
+          mv build/app/outputs/flutter-apk/app-release.apk "befahm-preview-arm64-$BN.apk"
 
       # Gradle كيوقّع بـdebug key ديالو هو، وماشي بالملف اللي كنحفظو فـ$HOME/.android.
-      # هنا كنوقّعو الـAPK بأنفسنا بالمفتاح المحفوظ، حتى كل نسخ المعاينة يكون عندها نفس التوقيع.
-      - name: Sign the preview APK with the cached key
+      # هنا كنوقّعو بـapksigner بالمفتاح المحفوظ، وكنفحصو كل ملف فحص صارم قبل الرفع:
+      # zip سليم، 4-byte وpage alignment، توقيع v2، والـminSdk من الـmanifest.
+      - name: Sign and verify the preview APKs
         run: |
           APKSIGNER="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)"
           ZIPALIGN="$(ls "$ANDROID_HOME"/build-tools/*/zipalign | tail -1)"
+          AAPT="$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | tail -1)"
           KS="$HOME/.android/debug.keystore"
-          mkdir -p signed
-          rm -f signed/*.apk
-          cp build/app/outputs/flutter-apk/app-release.apk signed/unsigned.apk
-          zip -q -d signed/unsigned.apk "META-INF/*.SF" "META-INF/*.RSA" "META-INF/*.MF" || true
-          "$ZIPALIGN" -f 4 signed/unsigned.apk signed/aligned.apk
-          "$APKSIGNER" sign --ks "$KS" --ks-pass pass:android --key-pass pass:android \
-            --ks-key-alias androiddebugkey --v4-signing-enabled false \
-            --out signed/befahm-preview-universal-release.apk signed/aligned.apk
-          rm -f signed/unsigned.apk signed/aligned.apk
-          "$ZIPALIGN" -c -p 4 signed/befahm-preview-universal-release.apk
-          "$APKSIGNER" verify --print-certs signed/befahm-preview-universal-release.apk
-          ls -l signed/
+          mkdir -p output_apks
+          for f in befahm-preview-universal-*.apk befahm-preview-arm64-*.apk; do
+            base="$(basename "$f" .apk)"
+            work="work-$base"
+            cp "$f" "$work-unsigned.apk"
+            zip -q -d "$work-unsigned.apk" "META-INF/*.SF" "META-INF/*.RSA" "META-INF/*.MF" || true
+            "$ZIPALIGN" -f -p 4 "$work-unsigned.apk" "$work-aligned.apk"
+            "$APKSIGNER" sign --ks "$KS" --ks-pass pass:android --key-pass pass:android \
+              --ks-key-alias androiddebugkey --v4-signing-enabled false \
+              --out "output_apks/$base.apk" "$work-aligned.apk"
+            rm -f "$work-unsigned.apk" "$work-aligned.apk" "$f"
+
+            unzip -t "output_apks/$base.apk" > /dev/null
+            "$ZIPALIGN" -c -p 4 "output_apks/$base.apk"
+            "$APKSIGNER" verify --verbose "output_apks/$base.apk" \
+              | grep -q "Verified using v2 scheme (APK Signature Scheme v2): true"
+            "$AAPT" dump badging "output_apks/$base.apk" | head -1
+          done
 
       - name: Keep the preview signing key for the next build
         if: steps.previewkey.outputs.cache-hit != 'true'
@@ -194,26 +210,21 @@ jobs:
           path: ~/.android/debug.keystore
           key: befahm-preview-debug-keystore-v1
 
-      - name: Collect the universal preview APK
+      - name: Report the preview APKs
         run: |
-          mkdir -p output_apks
-          if [ ! -f signed/befahm-preview-universal-release.apk ]; then
-            echo "::error::The signed universal preview APK was not produced."
-            exit 1
-          fi
-          cp signed/befahm-preview-universal-release.apk output_apks/befahm-preview-universal-release.apk
-          ls -la output_apks/
-          # بصمة الشهادة ورقم الإصدار: كايبانو فالصفحة ديال الـrun باش نعرفو إلا تبدل المفتاح
           APKSIGNER="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)"
-          CERT="$("$APKSIGNER" verify --print-certs output_apks/befahm-preview-universal-release.apk | grep -m1 'SHA-256 digest')"
-          AAPT="$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | tail -1)"
-          VERSION="$("$AAPT" dump badging output_apks/befahm-preview-universal-release.apk | head -1)"
+          ls -l output_apks/
           {
-            echo "### Preview APK"
+            echo "### Preview APKs (versionCode $PREVIEW_BUILD_NUMBER)"
+            echo ""
+            echo "| file | bytes | sha256 |"
+            echo "| --- | --- | --- |"
+            for apk in output_apks/*.apk; do
+              echo "| $(basename "$apk") | $(stat -c%s "$apk") | $(sha256sum "$apk" | cut -d' ' -f1) |"
+            done
             echo ""
             echo '```'
-            echo "$VERSION"
-            echo "$CERT"
+            "$APKSIGNER" verify --print-certs output_apks/befahm-preview-universal-$PREVIEW_BUILD_NUMBER.apk | grep -E "SHA-256 digest|DN"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
