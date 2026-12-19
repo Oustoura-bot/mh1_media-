@@ -235,7 +235,7 @@ class ComprehensiveCurriculumData {
       ],
       commonMistakes: [
         {'wrong': 'The tour lasts during 90 minutes.', 'right': 'The tour lasts 90 minutes.', 'whyAr': '"last" ما كتحتاجش "during".'},
-        {'wrong': 'We will visit the castle in the afternoon.', 'right': 'We will visit the castle in the afternoon.', 'whyAr': 'الصيغة صحيحة؛ الغلط الشائع هو "on the afternoon".'},
+        {'wrong': 'We will visit the castle on the afternoon.', 'right': 'We will visit the castle in the afternoon.', 'whyAr': 'مع أجزاء النهار كنستعملو in ماشي on.'},
       ],
     ),
 

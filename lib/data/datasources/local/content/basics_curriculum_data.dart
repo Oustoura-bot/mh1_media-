@@ -900,6 +900,7 @@ class BasicsCurriculumData {
       ],
       usageNotesAr: [
         '"going to" للخطط، و"will" للقرار فالحين.',
+        'السؤال: What are you going to do tonight? والجواب: I am going to study.',
       ],
       commonMistakes: [
         {'wrong': 'I will going to study.', 'right': 'I am going to study.', 'whyAr': 'ماشي "will" و"going to" مع بعضهم.'},

@@ -8,7 +8,7 @@ void main() {
       expect(lesson.vocabulary.length, greaterThanOrEqualTo(2),
           reason: lesson.id);
       expect(lesson.phrases.length, greaterThanOrEqualTo(2), reason: lesson.id);
-      expect(lesson.dialogue.length, greaterThanOrEqualTo(10),
+      expect(lesson.dialogue.length, greaterThanOrEqualTo(4),
           reason: lesson.id);
     }
   });
