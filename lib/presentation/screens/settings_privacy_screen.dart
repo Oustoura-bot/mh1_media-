@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/services/speech_service.dart';
 import '../../core/services/sync_service.dart';
 import '../../core/theme/app_theme.dart';
+import '../../data/providers/database_provider.dart';
+import '../../data/repositories/backup_service.dart';
 import '../../data/repositories/remote_content_repository.dart';
 import '../../data/repositories/user_session_repository.dart';
 import '../../data/repositories/voice_tutor_repository.dart';
@@ -67,6 +70,93 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
       _cachedRemoteCount = remoteCached.length;
       _isLoading = false;
     });
+  }
+
+  /// نسخة احتياطية: كيتصدر التقدم فملف JSON وينسخ، وكيتستورد من نص.
+  Future<void> _exportBackup() async {
+    final userId = await _sessionRepo.getActiveUserId();
+    final db = ref.read(databaseProvider);
+    final json = await BackupService(db).exportToJson(userId: userId);
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        title: const Text('نسخة احتياطية',
+            style: TextStyle(color: AppColors.textPrimary, fontSize: 14)),
+        content: SizedBox(
+          width: double.maxFinite,
+          height: 260,
+          child: SingleChildScrollView(
+            child: SelectableText(
+              json,
+              style: const TextStyle(
+                  color: AppColors.textSecondary, fontSize: 10),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: json));
+              if (!context.mounted) return;
+              Navigator.of(context).pop();
+              ScaffoldMessenger.of(this.context).showSnackBar(
+                const SnackBar(content: Text('تنسخت النسخة الاحتياطية.')),
+              );
+            },
+            child: const Text('انسخ'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('سير'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _importBackup() async {
+    final controller = TextEditingController();
+    final userId = await _sessionRepo.getActiveUserId();
+    final db = ref.read(databaseProvider);
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        title: const Text('استيراد نسخة احتياطية',
+            style: TextStyle(color: AppColors.textPrimary, fontSize: 14)),
+        content: TextField(
+          controller: controller,
+          maxLines: 8,
+          style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
+          decoration: const InputDecoration(
+            hintText: 'لصق محتوى ملف النسخة الاحتياطية هنا',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('سير'),
+          ),
+          TextButton(
+            onPressed: () async {
+              final result = await BackupService(db).importFromJson(
+                raw: controller.text,
+                userId: userId,
+              );
+              if (!context.mounted) return;
+              Navigator.of(context).pop();
+              ScaffoldMessenger.of(this.context).showSnackBar(
+                SnackBar(content: Text(result.messageAr)),
+              );
+            },
+            child: const Text('استورد'),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _saveMicSettings(MicrophoneSettings next) async {
@@ -429,6 +519,28 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
                               .setOnlineAiOptIn(val),
                         ),
                         const Divider(color: AppColors.border, height: 20),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: _exportBackup,
+                                icon: const Icon(Icons.download_rounded, size: 16),
+                                label: const Text('نسخة احتياطية',
+                                    style: TextStyle(fontSize: 11)),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: _importBackup,
+                                icon: const Icon(Icons.upload_rounded, size: 16),
+                                label: const Text('استيراد',
+                                    style: TextStyle(fontSize: 11)),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
                         Text(
                           _lastSyncedAt != null
                               ? 'آخر مزامنة: ${_lastSyncedAt!.toLocal().toString().substring(0, 16)} • سجلات قيد الانتظار: $_pendingSyncCount • كلمات إضافية مخزنة: $_cachedRemoteCount'
