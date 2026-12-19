@@ -1476,7 +1476,7 @@ class ComprehensiveCurriculumData {
     // 10.b B2 LESSONS (بين B1 و C1) — هدف تعليمي واضح لكل درس
     // ==========================================
     const CurriculumLessonData(
-      id: 'lsn_tr_04',
+      id: 'lsn_tr_b2',
       topicKey: 'travel',
       topicNameAr: 'السفر والسياحة',
       topicNameEn: 'Travel & Tourism',
@@ -1527,7 +1527,7 @@ class ComprehensiveCurriculumData {
     ),
 
     const CurriculumLessonData(
-      id: 'lsn_fb_04',
+      id: 'lsn_fb_b2',
       topicKey: 'football',
       topicNameAr: 'كرة القدم والرياضة',
       topicNameEn: 'Football & Sports',
@@ -1578,7 +1578,7 @@ class ComprehensiveCurriculumData {
     ),
 
     const CurriculumLessonData(
-      id: 'lsn_tc_04',
+      id: 'lsn_tc_b2',
       topicKey: 'tech',
       topicNameAr: 'التقنية والبرمجة',
       topicNameEn: 'Technology & Coding',
@@ -1629,7 +1629,7 @@ class ComprehensiveCurriculumData {
     ),
 
     const CurriculumLessonData(
-      id: 'lsn_wk_04',
+      id: 'lsn_wk_b2',
       topicKey: 'work',
       topicNameAr: 'العمل والوظيفة',
       topicNameEn: 'Work & Business',
@@ -1680,7 +1680,7 @@ class ComprehensiveCurriculumData {
     ),
 
     const CurriculumLessonData(
-      id: 'lsn_st_04',
+      id: 'lsn_st_b2',
       topicKey: 'study',
       topicNameAr: 'الدراسة والتعليم',
       topicNameEn: 'Education & Study',
@@ -1731,7 +1731,7 @@ class ComprehensiveCurriculumData {
     ),
 
     const CurriculumLessonData(
-      id: 'lsn_rs_04',
+      id: 'lsn_rs_b2',
       topicKey: 'restaurant',
       topicNameAr: 'المطاعم وتناول الطعام',
       topicNameEn: 'Restaurant & Dining',
@@ -1782,7 +1782,7 @@ class ComprehensiveCurriculumData {
     ),
 
     const CurriculumLessonData(
-      id: 'lsn_ht_04',
+      id: 'lsn_ht_b2',
       topicKey: 'hotel',
       topicNameAr: 'الفنادق والإقامة',
       topicNameEn: 'Hotel & Accommodation',
@@ -1833,7 +1833,7 @@ class ComprehensiveCurriculumData {
     ),
 
     const CurriculumLessonData(
-      id: 'lsn_sh_04',
+      id: 'lsn_sh_b2',
       topicKey: 'shopping',
       topicNameAr: 'التسوق والمتاجر',
       topicNameEn: 'Shopping & Stores',
@@ -1884,7 +1884,7 @@ class ComprehensiveCurriculumData {
     ),
 
     const CurriculumLessonData(
-      id: 'lsn_hl_04',
+      id: 'lsn_hl_b2',
       topicKey: 'health',
       topicNameAr: 'الصحة والعيادة',
       topicNameEn: 'Health & Fitness',
@@ -1935,7 +1935,7 @@ class ComprehensiveCurriculumData {
     ),
 
     const CurriculumLessonData(
-      id: 'lsn_dl_04',
+      id: 'lsn_dl_b2',
       topicKey: 'daily_life',
       topicNameAr: 'الحياة اليومية',
       topicNameEn: 'Daily Life & Routines',

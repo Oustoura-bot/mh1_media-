@@ -46,6 +46,12 @@ void main() {
     }
   });
 
+  test('B2 lesson ids are level-scoped and never clash with C1 lessons', () {
+    for (final lesson in b2) {
+      expect(lesson.id, endsWith('_b2'), reason: lesson.id);
+    }
+  });
+
   test('lesson ids and vocabulary ids stay unique across the whole curriculum', () {
     final lessonIds = <String>{};
     final wordIds = <String>{};

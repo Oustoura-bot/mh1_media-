@@ -66,7 +66,9 @@ void main() {
       );
 
       expect(beginnerLesson.cefrLevel, equals('A1'));
-      expect(advancedLesson.cefrLevel, equals('B1'));
+      // اليوم 45 بيرفع المستوى التكيفي لـB2، ودابا كاين درس B2 فالسفر،
+      // فالمختار هو الأقرب للمستوى (B2). قبل ما نزيدو B2 كان كيرجع B1.
+      expect(advancedLesson.cefrLevel, equals('B2'));
     });
   });
 }
