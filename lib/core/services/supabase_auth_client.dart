@@ -176,6 +176,33 @@ class SupabaseAuthClient {
     return decoded.whereType<Map<String, dynamic>>().toList();
   }
 
+  /// كيجيب الاسم المسجل فالحساب (profiles.display_name).
+  /// كيرجع نص خاوي إلا ما كانش الصف ولا الاسم.
+  Future<String> fetchDisplayName({required SupabaseAccount account}) async {
+    _requireEnabled();
+    final res = await _httpFn(
+      Uri.parse(
+        '$_baseUrl/rest/v1/profiles?select=display_name&id=eq.${account.userId}',
+      ),
+      'GET',
+      {..._headers, 'Authorization': 'Bearer ${account.accessToken}'},
+      null,
+      _timeout,
+    );
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      return '';
+    }
+    final decoded = jsonDecode(res.body);
+    if (decoded is! List || decoded.isEmpty) {
+      return '';
+    }
+    final first = decoded.first;
+    if (first is! Map) {
+      return '';
+    }
+    return (first['display_name'] ?? '').toString().trim();
+  }
+
   SupabaseAccount _parseAccount(
     ({int statusCode, String body}) res, {
     required String fallbackEmail,

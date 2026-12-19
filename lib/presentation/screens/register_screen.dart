@@ -32,7 +32,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
     setState(() => _loading = true);
     await LocalAuthService().register(name: _name.text, email: _email.text, password: _password.text);
     if (!mounted) return;
-    context.go('/home');
+    // حساب جديد: كيختار وقيتة الدراسة اليومية قبل ما يدخل للرئيسية.
+    context.go('/study-time?from=onboarding');
   }
 
   @override

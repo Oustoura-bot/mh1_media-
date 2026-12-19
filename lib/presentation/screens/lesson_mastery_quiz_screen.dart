@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/services/lesson_exercise_builder.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/services/study_reminder_coordinator.dart';
 import '../../data/repositories/user_session_repository.dart';
 import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
 import '../providers/onboarding_provider.dart';
@@ -403,6 +404,8 @@ class _LessonMasteryQuizScreenState extends ConsumerState<LessonMasteryQuizScree
       final repo = UserSessionRepository();
       final state = await repo.getUserLearningState();
       await repo.completeDayActivity(dayNumber: state.currentActiveDay, minutesLearned: 15);
+      // تسجيل الوقت فجدول daily_progress وإعادة جدولة إشعارات اليوم.
+      await StudyReminderCoordinator.onLessonCompleted(minutes: 15);
     } catch (_) {}
 
     if (!mounted) return;
