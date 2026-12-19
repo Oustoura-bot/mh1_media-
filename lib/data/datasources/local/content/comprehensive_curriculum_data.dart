@@ -173,6 +173,15 @@ class ComprehensiveCurriculumData {
           'explanation': 'The meter هو عداد سيارة الأجرة لحساب التكلفة.'
         },
       ],
+      usageNotesAr: [
+        '"day pass" = تذكرة نهار كامل، "single" = مرة وحدة، "return" = روح وجيئة.',
+        '"platform" = الرصيف، و"line" (بريطاني) ولا "line" فالمترو = الخط.',
+        '"contactless" = بلا تلامس، كتقرّب الكارت ولا التيليفون وخلاص.',
+      ],
+      commonMistakes: [
+        {'wrong': 'The train stops in Victoria.', 'right': 'The train stops at Victoria.', 'whyAr': 'مع المحطات كنستعملو "at".'},
+        {'wrong': 'I buyed a ticket.', 'right': 'I bought a ticket.', 'whyAr': '"buy" فعل شاذ: buy / bought.'},
+      ],
     ),
 
     const CurriculumLessonData(
@@ -322,6 +331,15 @@ class ComprehensiveCurriculumData {
           'correctIndex': 0,
           'explanation': 'Corner kick (ركلة ركنية) تُحتسب عندما تخرج الكرة خلف خط المرمى من المدافع.'
         },
+      ],
+      usageNotesAr: [
+        '"offside" = متسلل، "VAR" = المساعد بالفيديو، "added time" = الوقت بدل الضائع.',
+        '"header" = ضربة بالراس، "volley" = ضربة فالهوا، "own goal" = هدف فعمره.',
+        '"the goal stands" = الهدف محتسب، "it is disallowed" = تلغى.',
+      ],
+      commonMistakes: [
+        {'wrong': 'The goal was cancelled.', 'right': 'The goal was disallowed.', 'whyAr': 'فالكرة كنقولو "disallowed".'},
+        {'wrong': 'He made a foul on him.', 'right': 'He fouled him.', 'whyAr': '"foul" فعل مباشر.'},
       ],
     ),
 
@@ -473,6 +491,15 @@ class ComprehensiveCurriculumData {
           'explanation': 'Debugging هو تصحيح واكتشاف الأخطاء والعلل البرمجية.'
         },
       ],
+      usageNotesAr: [
+        '"pull request" = طلب دمج، "merge" = تدمج، "review" = مراجعة الكود.',
+        '"regression" = خلل رجعي، "hotfix" = تصحيح مستعجل.',
+        '"coverage" = نسبة الكود المغطى بالاختبارات.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I will push the code in the main.', 'right': 'I will push the code to main.', 'whyAr': 'الفروع كتاخد "to".'},
+        {'wrong': 'The test is failing, I will fix it now.', 'right': 'The test failed, I will fix it now.', 'whyAr': 'فالتقارير كنستعملو الماضي.'},
+      ],
     ),
 
     const CurriculumLessonData(
@@ -622,6 +649,15 @@ class ComprehensiveCurriculumData {
           'correctIndex': 0,
           'explanation': 'Resume أو CV هي السيرة الذاتية التي تلخص الخبرات والمؤهلات.'
         },
+      ],
+      usageNotesAr: [
+        '"report to someone" = تكون تحت إشراف شخص.',
+        '"hybrid" = بعض الأيام فالمكتب وبعضها من الدار.',
+        '"notice period" = مدة الإشعار قبل ما تخرج من الخدمة.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I am responsible of the team.', 'right': 'I am responsible for the team.', 'whyAr': '"responsible for" ماشي "of".'},
+        {'wrong': 'I have 3 years experience.', 'right': 'I have 3 years of experience.', 'whyAr': 'خاص "of" هنا.'},
       ],
     ),
 
@@ -773,6 +809,15 @@ class ComprehensiveCurriculumData {
           'explanation': 'Plagiarism هو الانتحال والسرقة العلمية بنسخ جهد الآخرين دون عزو.'
         },
       ],
+      usageNotesAr: [
+        '"cite" = تستشهد، "citation" = مرجع، "bibliography" = لائحة المراجع.',
+        '"word limit" = حد الكلمات، "deadline" = آخر أجل.',
+        '"peer review" = التحكيم من طرف مختصين.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I will submit my essay in Friday.', 'right': 'I will submit my essay on Friday.', 'whyAr': 'مع الأيام "on".'},
+        {'wrong': 'According to me, the author is right.', 'right': 'In my opinion, the author is right.', 'whyAr': '"according to" ماشي مع الرأي الشخصي.'},
+      ],
     ),
 
     const CurriculumLessonData(
@@ -922,6 +967,15 @@ class ComprehensiveCurriculumData {
           'correctIndex': 0,
           'explanation': 'Gluten-free يعني خلو الطعام تماماً من بروتينات القمح والجلوتين.'
         },
+      ],
+      usageNotesAr: [
+        '"gluten-free" = بلا جلوتين، "cross contact" = تلامس مع أكل آخر.',
+        '"on the side" = الصلصة فجنب، "to go" = للخارج.',
+        '"allergy" = حساسية، و"intolerance" = عدم تحمل (أخف).',
+      ],
+      commonMistakes: [
+        {'wrong': 'I have allergy to nuts.', 'right': 'I am allergic to nuts.', 'whyAr': 'كنقولو "allergic to".'},
+        {'wrong': 'Can I have the sauce in the side?', 'right': 'Can I have the sauce on the side?', 'whyAr': 'التعبير الثابت "on the side".'},
       ],
     ),
 
@@ -1073,6 +1127,15 @@ class ComprehensiveCurriculumData {
           'explanation': 'Room service هي خدمة توصيل الوجبات مباشرة إلى غرفة النزيل.'
         },
       ],
+      usageNotesAr: [
+        '"maintenance" = الصيانة، "ticket" هنا = تذكرة طلب إصلاح.',
+        '"room service" = خدمة الغرف، "last orders" = آخر طلب فالماكلة.',
+        '"move you to another room" = ينقلك لغرفة أخرى.',
+      ],
+      commonMistakes: [
+        {'wrong': 'The air conditioning not works.', 'right': 'The air conditioning does not work.', 'whyAr': 'بعد "does" الفعل بلا "s".'},
+        {'wrong': 'I want another room change.', 'right': 'I would like to change rooms.', 'whyAr': 'الصيغة المهذبة والبنية الصحيحة.'},
+      ],
     ),
 
     const CurriculumLessonData(
@@ -1222,6 +1285,15 @@ class ComprehensiveCurriculumData {
           'correctIndex': 0,
           'explanation': 'Expiration date هو تاريخ انتهاء الصلاحية المحدد لجودة وسلامة الطعام.'
         },
+      ],
+      usageNotesAr: [
+        '"loyalty card" = بطاقة الولاء، "points" = النقط، "deposit" = ضمانة القنينة.',
+        '"aisle" فالمتجر = الممر، و"middle shelf" = الرف الأوسط.',
+        '"fresh" = طازج، "frozen" = مجمد.',
+      ],
+      commonMistakes: [
+        {'wrong': 'In which aisle is the bread?', 'right': 'Which aisle is the bread in?', 'whyAr': 'ترتيب السؤال أهم من الحرف.'},
+        {'wrong': 'I want a bread.', 'right': 'I want some bread.', 'whyAr': '"bread" غير معدود.'},
       ],
     ),
 
@@ -1373,6 +1445,15 @@ class ComprehensiveCurriculumData {
           'explanation': 'Warm-up هو الإحماء الضروري لتهيئة العضلات وتجنب الإصابات.'
         },
       ],
+      usageNotesAr: [
+        '"warm-up" = إحماء، "cool down" = تهدئة بعد التمرين.',
+        '"reps" = التكرارات، "sets" = المجموعات.',
+        '"membership" = اشتراك، "day pass" = تذكرة نهار.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I do gym every day.', 'right': 'I go to the gym every day.', 'whyAr': 'كنقولو "go to the gym".'},
+        {'wrong': 'I am training since two years.', 'right': 'I have been training for two years.', 'whyAr': 'المدة مع الزمن التام و"for".'},
+      ],
     ),
 
     const CurriculumLessonData(
@@ -1522,6 +1603,15 @@ class ComprehensiveCurriculumData {
           'correctIndex': 0,
           'explanation': 'Small talk هي الدردشة الاجتماعية الودية العابرة عن الطقس واليوميات.'
         },
+      ],
+      usageNotesAr: [
+        '"forecast" = توقعات الجو، "shower" = شتا خفيفة قصيرة.',
+        '"hang the washing" = تنشر الحوايج.',
+        '"community clean-up" = حملة تنظيف الحي.',
+      ],
+      commonMistakes: [
+        {'wrong': 'It will rain in the afternoon?', 'right': 'Will it rain in the afternoon?', 'whyAr': 'السؤال كيبدا بالفعل المساعد.'},
+        {'wrong': 'The weather is coldness.', 'right': 'The weather is cold.', 'whyAr': 'الصفة "cold" ماشي الاسم.'},
       ],
     ),
 
