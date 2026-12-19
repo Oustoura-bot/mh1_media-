@@ -11,6 +11,9 @@ class DialoguePersonalizer {
   /// ما كيتمسوش.
   static const List<String> learnerPersonas = ['Omar'];
 
+  /// نفس السمية مكتوبة بالعربية فالسطور المترجمة.
+  static const Map<String, String> _arabicPersona = {'Omar': 'عمر'};
+
   /// السمية العامة اللي كتستعمل ملي ما كاينش اسم حقيقي.
   static const String _genericName = 'المتعلم';
 
@@ -49,7 +52,12 @@ class DialoguePersonalizer {
         if (key == 'speaker') {
           personalized[key] = value.trim() == persona ? name : value;
         } else {
-          personalized[key] = value.replaceAll(persona, name);
+          var text = value.replaceAll(persona, name);
+          final personaAr = _arabicPersona[persona];
+          if (personaAr != null) {
+            text = text.replaceAll(personaAr, name);
+          }
+          personalized[key] = text;
         }
       });
       return personalized;
