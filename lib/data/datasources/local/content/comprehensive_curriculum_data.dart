@@ -228,6 +228,15 @@ class ComprehensiveCurriculumData {
           'explanation': 'Landmark هو المعلم البارز أو الأثر التاريخي الشهير.'
         },
       ],
+      usageNotesAr: [
+        '"walking tour" = جولة على الرجلين، "guided tour" = بمرشد.',
+        '"admission" = رسم الدخول، "voucher" = قسيمة الحجز.',
+        '"refund" = يرجعو ليك الفلوس، "reschedule" = تبدل الموعد.',
+      ],
+      commonMistakes: [
+        {'wrong': 'The tour lasts during 90 minutes.', 'right': 'The tour lasts 90 minutes.', 'whyAr': '"last" ما كتحتاجش "during".'},
+        {'wrong': 'We will visit the castle in the afternoon.', 'right': 'We will visit the castle in the afternoon.', 'whyAr': 'الصيغة صحيحة؛ الغلط الشائع هو "on the afternoon".'},
+      ],
     ),
 
     // ==========================================
@@ -386,6 +395,15 @@ class ComprehensiveCurriculumData {
           'correctIndex': 0,
           'explanation': 'Clean sheet يعني خروج الفريق دون استقبال أي هدف في شباكه.'
         },
+      ],
+      usageNotesAr: [
+        '"half time" = ما بين الشوطين، "full time" = نهاية الماتش.',
+        '"substitution" = تبديل، "yellow card" = إنذار.',
+        '"overload" = زيادة عددية فجهة وحدة.',
+      ],
+      commonMistakes: [
+        {'wrong': 'We changed the player at the half time.', 'right': 'We changed the player at half time.', 'whyAr': 'بلا "the" فهاد التعبير.'},
+        {'wrong': 'He was in a yellow card.', 'right': 'He was on a yellow card.', 'whyAr': 'كنقولو "on a yellow card".'},
       ],
     ),
 
@@ -546,6 +564,15 @@ class ComprehensiveCurriculumData {
           'explanation': 'Latency تعني زمن التأخير في استجابة الشبكة ونقل البيانات.'
         },
       ],
+      usageNotesAr: [
+        '"idempotent" = إعادة نفس العملية ما كتعاودش الأثر.',
+        '"outbox" = طابور اللي مازال ما تصيفطش.',
+        '"backoff" = تأخير متزايد بين المحاولات.',
+      ],
+      commonMistakes: [
+        {'wrong': 'The sync is retrying during 40 seconds.', 'right': 'The sync retries for 40 seconds.', 'whyAr': '"retry" فعل والمدة بـ"for".'},
+        {'wrong': 'The data are lost.', 'right': 'The data is lost.', 'whyAr': '"data" فهاد السياق كتاخد فعل مفرد.'},
+      ],
     ),
 
     // ==========================================
@@ -704,6 +731,15 @@ class ComprehensiveCurriculumData {
           'correctIndex': 0,
           'explanation': 'Compromise يعني التسوية وتقديم تنازلات متبادلة للوصول إلى اتفاق.'
         },
+      ],
+      usageNotesAr: [
+        '"notice period" = مدة الإشعار، "renewal" = تجديد.',
+        '"cap the increase" = تحدد سقف الزيادة.',
+        '"migration" هنا = نقل البيانات، ماشي الهجرة.',
+      ],
+      commonMistakes: [
+        {'wrong': 'We agreed on a discount of 10 percents.', 'right': 'We agreed on a discount of 10 percent.', 'whyAr': '"percent" ما كتاخدش "s".'},
+        {'wrong': 'The contract is valid until two years.', 'right': 'The contract is valid for two years.', 'whyAr': 'المدة بـ"for".'},
       ],
     ),
 
@@ -864,6 +900,15 @@ class ComprehensiveCurriculumData {
           'explanation': 'Scanning هو المسح البصري السريع للعثور على معلومة أو رقم محدد.'
         },
       ],
+      usageNotesAr: [
+        '"cue card" = بطاقة الموضوع فالآيلتس.',
+        '"fluency" = الطلاقة، "paraphrase" = تقول بنفس المعنى بكلمات أخرى.',
+        '"band score" = النقطة فآيلتس.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I will speak during two minutes.', 'right': 'I will speak for two minutes.', 'whyAr': 'المدة بـ"for".'},
+        {'wrong': 'I could not remember the word, so I stopped.', 'right': 'I could not remember the word, so I paraphrased it.', 'whyAr': 'التوقف كينقص النقطة؛ إعادة الصياغة أحسن.'},
+      ],
     ),
 
     // ==========================================
@@ -1022,6 +1067,15 @@ class ComprehensiveCurriculumData {
           'correctIndex': 0,
           'explanation': 'Tip أو Gratuity هي الإكرامية المقدمة مقابل الخدمة الممتازة.'
         },
+      ],
+      usageNotesAr: [
+        '"service charge" = رسوم الخدمة، و"tip" = البقشيش.',
+        '"split the bill" = تقسمو الحساب.',
+        '"receipt" = الفاكتورة الورقية، "invoice" = فاكتورة رسمية.',
+      ],
+      commonMistakes: [
+        {'wrong': 'We paid the bill together with my friend.', 'right': 'We split the bill.', 'whyAr': 'التعبير الطبيعي هو "split the bill".'},
+        {'wrong': 'Can you bring me the addition?', 'right': 'Can you bring me the bill?', 'whyAr': '"addition" ماشي المستعملة هنا.'},
       ],
     ),
 
@@ -1182,6 +1236,15 @@ class ComprehensiveCurriculumData {
           'explanation': 'Luggage storage هي خدمة حفظ الأمتعة المؤقتة للنزلاء بعد تسجيل الخروج.'
         },
       ],
+      usageNotesAr: [
+        '"check out" = تسجل المغادرة، "late checkout" = خروج متأخر.',
+        '"luggage room" = غرفة الأمتعة، "shuttle" = نقل مكوكي.',
+        '"deposit" = الضمانة اللي كترجع من بعد.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I will check out the room at 11.', 'right': 'I will check out at 11.', 'whyAr': '"check out" ما كتحتاجش "the room".'},
+        {'wrong': 'The hotel offers a shutle to the airport.', 'right': 'The hotel offers a shuttle to the airport.', 'whyAr': 'الإملاء: shuttle.'},
+      ],
     ),
 
     // ==========================================
@@ -1340,6 +1403,15 @@ class ComprehensiveCurriculumData {
           'correctIndex': 0,
           'explanation': 'Warranty هي شهادة الضمان المصنعي لإصلاح أو استبدال المنتج المعيب.'
         },
+      ],
+      usageNotesAr: [
+        '"replacement" = قطعة بديلة، "refund" = استرجاع الفلوس.',
+        '"warranty" = الضمان، "receipt" = الفاكتورة.',
+        '"discontinued" = توقف تصنيعو.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I want to change this mouse with a new one.', 'right': 'I want to exchange this mouse for a new one.', 'whyAr': 'الفعل الصحيح "exchange ... for".'},
+        {'wrong': 'It is under guarantee for two years.', 'right': 'It is under warranty for two years.', 'whyAr': 'فالمنتجات كنقولو "warranty".'},
       ],
     ),
 
@@ -1500,6 +1572,14 @@ class ComprehensiveCurriculumData {
           'explanation': 'Immune system هو جهاز المناعة المسؤول عن حماية الجسم من الأمراض.'
         },
       ],
+      usageNotesAr: [
+        '"refined carbs" = نشويات مكررة، "whole grains" = حبوب كاملة.',
+        '"slump" = هبوط الطاقة، "hydrated" = مروّي.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I drink two litres of water by day.', 'right': 'I drink two litres of water a day.', 'whyAr': 'المعدل بـ"a day".'},
+        {'wrong': 'I am feeling tired always after lunch.', 'right': 'I always feel tired after lunch.', 'whyAr': 'ترتيب الظرف قبل الفعل.'},
+      ],
     ),
 
     // ==========================================
@@ -1658,6 +1738,15 @@ class ComprehensiveCurriculumData {
           'correctIndex': 0,
           'explanation': 'Consistency هي المواظبة والاستمرارية اليومية المنتظمة لتحقيق النجاح.'
         },
+      ],
+      usageNotesAr: [
+        '"consistency" = المواظبة، "cramming" = الحشو فساعة.',
+        '"milestone" = محطة، "review" = مراجعة.',
+        '"lock the words in" = تثبت الكلمات فالذاكرة.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I am practising since 30 days.', 'right': 'I have been practising for 30 days.', 'whyAr': 'الزمن التام مع "for".'},
+        {'wrong': 'I did progress a lot.', 'right': 'I made a lot of progress.', 'whyAr': '"progress" كتاخد "make".'},
       ],
     ),
 
