@@ -512,6 +512,27 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
                       ),
                     ),
                   ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        ref.read(selectedLessonIdProvider.notifier).state =
+                            dailyBundle.lesson.id;
+                        context.push('/production-practice');
+                      },
+                      icon: const Icon(Icons.edit_note_rounded, size: 18, color: AppColors.primary),
+                      label: const Text(
+                        'تدريب الإنتاج: اكتب جملة من عندك (تصحيح محلي)',
+                        style: TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.bold),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: AppColors.borderTurquoise),
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
