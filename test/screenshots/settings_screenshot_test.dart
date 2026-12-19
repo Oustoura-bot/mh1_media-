@@ -35,6 +35,10 @@ class _SeededSession extends SessionNotifier {
       ),
     );
   }
+
+  /// الجلسة الحقيقية كتعاود تحمّل من التخزين فـinit() وكتبدل الحالة؛ هنا كنمنعوها.
+  @override
+  Future<void> init() async {}
 }
 
 /// render حقيقي ديال شاشة الإعدادات من التطبيق نفسه (Flutter widget test).
