@@ -5,7 +5,6 @@ import '../../core/services/lesson_lookup.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/services/study_reminder_coordinator.dart';
 import '../../data/repositories/user_session_repository.dart';
-import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
 import '../providers/onboarding_provider.dart';
 import '../providers/session_provider.dart';
 import '../providers/selected_lesson_provider.dart';
