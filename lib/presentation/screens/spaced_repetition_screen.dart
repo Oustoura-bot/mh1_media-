@@ -19,6 +19,16 @@ import '../widgets/custom_top_bar.dart';
 class SpacedRepetitionScreen extends ConsumerStatefulWidget {
   const SpacedRepetitionScreen({super.key});
 
+  /// جملة الدرس مع فراغ فبلاصة الكلمة.
+  static String buildClozeSentence(String example, String word) {
+    final trimmed = example.trim();
+    if (trimmed.isEmpty) return '_____';
+    final pattern = RegExp('\\b${RegExp.escape(word)}\\b', caseSensitive: false);
+    if (!pattern.hasMatch(trimmed)) return '$trimmed  _____';
+    return trimmed.replaceFirst(pattern, '_____');
+  }
+
+
   @override
   ConsumerState<SpacedRepetitionScreen> createState() => _SpacedRepetitionScreenState();
 }
@@ -29,6 +39,9 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
 
   /// وضع الاستماع: تسمع الكلمة وتكتبها، بلا صورة وبلا معنى ظاهر.
   bool _listeningMode = false;
+
+  /// وضع الفراغ: جملة من الدرس فيها الكلمة ناقصة، والمتعلم كيكملها.
+  bool _clozeMode = false;
 
   /// وضع النطق: تقول الكلمة، ومحرك التعرف على الجهاز كيقيّمها كلمة بكلمة.
   bool _pronunciationMode = false;
@@ -514,6 +527,40 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
     );
   }
 
+  Widget _buildModeChip({
+    required IconData icon,
+    required String label,
+    required bool active,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+        decoration: BoxDecoration(
+          color: active ? AppColors.primary : AppColors.background,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: AppColors.borderTurquoise),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 12, color: active ? AppColors.background : AppColors.primary),
+            const SizedBox(width: 4),
+            Text(
+              label,
+              style: TextStyle(
+                color: active ? AppColors.background : AppColors.primary,
+                fontSize: 10.5,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildWordPicture(Map<String, String> details, {required double size}) {
     return WordPicture(
       id: details['id'] ?? '',
@@ -558,90 +605,93 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
                           style: const TextStyle(color: AppColors.primary, fontSize: 11, fontWeight: FontWeight.bold),
                         ),
                       ),
-                      Row(
-                        children: [
-                          GestureDetector(
-                            onTap: () => setState(() {
-                              _listeningMode = !_listeningMode;
-                              _isFlipped = false;
-                              _typed.clear();
-                            }),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: _listeningMode ? AppColors.primary : AppColors.background,
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: AppColors.borderTurquoise),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerRight,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              _buildModeChip(
+                                icon: Icons.headphones_rounded,
+                                label: 'استماع',
+                                active: _listeningMode,
+                                onTap: () => setState(() {
+                                  _listeningMode = !_listeningMode;
+                                  if (_listeningMode) {
+                                    _pronunciationMode = false;
+                                    _clozeMode = false;
+                                  }
+                                  _isFlipped = false;
+                                  _typed.clear();
+                                }),
                               ),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.headphones_rounded,
-                                    size: 12,
-                                    color: _listeningMode ? AppColors.background : AppColors.primary,
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    'استماع',
-                                    style: TextStyle(
-                                      color: _listeningMode ? AppColors.background : AppColors.primary,
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ],
+                              const SizedBox(width: 6),
+                              _buildModeChip(
+                                icon: Icons.mic_rounded,
+                                label: 'نطق',
+                                active: _pronunciationMode,
+                                onTap: () => setState(() {
+                                  _pronunciationMode = !_pronunciationMode;
+                                  if (_pronunciationMode) {
+                                    _listeningMode = false;
+                                    _clozeMode = false;
+                                  }
+                                  _isFlipped = false;
+                                  _typed.clear();
+                                  _heardWord = '';
+                                  _pronunciationStatus = null;
+                                }),
                               ),
-                            ),
+                              const SizedBox(width: 6),
+                              _buildModeChip(
+                                icon: Icons.short_text_rounded,
+                                label: 'فراغ',
+                                active: _clozeMode,
+                                onTap: () => setState(() {
+                                  _clozeMode = !_clozeMode;
+                                  if (_clozeMode) {
+                                    _listeningMode = false;
+                                    _pronunciationMode = false;
+                                  }
+                                  _isFlipped = false;
+                                  _typed.clear();
+                                }),
+                              ),
+                            ],
                           ),
-                          const SizedBox(width: 8),
-                          GestureDetector(
-                            onTap: () => setState(() {
-                              _pronunciationMode = !_pronunciationMode;
-                              if (_pronunciationMode) _listeningMode = false;
-                              _isFlipped = false;
-                              _typed.clear();
-                              _heardWord = '';
-                              _pronunciationStatus = null;
-                            }),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: _pronunciationMode ? AppColors.primary : AppColors.background,
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: AppColors.borderTurquoise),
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.mic_rounded,
-                                    size: 12,
-                                    color: _pronunciationMode ? AppColors.background : AppColors.primary,
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    'نطق',
-                                    style: TextStyle(
-                                      color: _pronunciationMode ? AppColors.background : AppColors.primary,
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'متبقي $remainingCount',
-                            style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
-                          ),
-                        ],
+                        ),
                       ),
                     ],
                   ),
                   const Spacer(),
 
-                  if (_pronunciationMode) ...[
+                  if (_clozeMode) ...[
+                    Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Text(
+                        SpacedRepetitionScreen.buildClozeSentence(
+                          details['exampleEn'] ?? '',
+                          details['word']!,
+                        ),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 19,
+                          height: 1.5,
+                          fontWeight: FontWeight.w600,
+                          fontFamily: AppTheme.fontFamilyEn,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'كمل الفراغ: ${details['meaningAr']!}',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: AppColors.primary, fontSize: 14, fontWeight: FontWeight.bold),
+                    ),
+                  ] else if (_pronunciationMode) ...[
                     Directionality(
                       textDirection: TextDirection.ltr,
                       child: Text(
