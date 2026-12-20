@@ -235,7 +235,7 @@ class StoriesData {
       ],
       minutes: 1,
       sentences: [
-        StorySentence(en: 'My first day at the new job was a little difficult.', ar: 'أول نهار فالصونطرڤيل الجديدة كان صعيب شوية.'),
+        StorySentence(en: 'My first day at the new job was a little difficult.', ar: 'أول نهار فالخدمة الجديدة كان صعيب شوية.'),
         StorySentence(en: 'I arrived early because I did not want to be late.', ar: 'وصلت بكري حيت ما بغيتش نتأخر.'),
         StorySentence(en: 'A colleague showed me the office and the coffee machine.', ar: 'زميل وراني المكتب وماكينة القهوة.'),
         StorySentence(en: 'In the afternoon, my manager explained my tasks.', ar: 'فالعشية، المدير شرح ليا المهام ديالي.'),
