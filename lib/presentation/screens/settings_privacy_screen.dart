@@ -845,38 +845,18 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
               Expanded(
                 child: _outlineButton(
                   icon: Icons.mic_off_rounded,
-                  label: 'حذف الجلسات',
+                  label: 'حذف جلسات الصوت',
                   color: AppColors.accentAmber,
-                  onPressed: () async {
-                    final userId = await _sessionRepo.getActiveUserId();
-                    await _voiceRepo.deleteVoiceSessions(userId);
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('تم حذف جميع جلسات المحادثة الصوتية'),
-                        backgroundColor: AppColors.surface,
-                      ),
-                    );
-                  },
+                  onPressed: () => _confirmVoiceSessionsDelete(context),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: _outlineButton(
                   icon: Icons.record_voice_over_rounded,
-                  label: 'حذف المحاولات',
+                  label: 'حذف محاولات النطق',
                   color: AppColors.accentAmber,
-                  onPressed: () async {
-                    final userId = await _sessionRepo.getActiveUserId();
-                    await _voiceRepo.deletePronunciationAttempts(userId);
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('تم حذف سجل محاولات النطق'),
-                        backgroundColor: AppColors.surface,
-                      ),
-                    );
-                  },
+                  onPressed: () => _confirmPronunciationDelete(context),
                 ),
               ),
             ],
@@ -920,6 +900,66 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
     );
   }
 
+
+  /// حذف جلسات الصوت: تأكيد واضح، من بعد نتيجة واضحة (شحال تحيد / ما كان والو).
+  void _confirmVoiceSessionsDelete(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => CustomModalDialog(
+        title: 'حذف جلسات الصوت',
+        description:
+            'غادي نحيّدو من هاد الجهاز جميع جلسات المحادثة الصوتية المحفوظة. التقدم والبطاقات وما كاين شي حاجة أخرى ما كاتتحيدش. هاد الخطوة ما يمكنش نرجعوها.',
+        primaryButtonText: 'حذف الجلسات',
+        secondaryButtonText: 'إلغاء',
+        primaryButtonColor: AppColors.accentAmber,
+        onPrimaryPressed: () async {
+          Navigator.of(ctx).pop();
+          final userId = await _sessionRepo.getActiveUserId();
+          final removed = await _voiceRepo.deleteVoiceSessions(userId);
+          if (!context.mounted) return;
+          _showDeleteResult(context, removed, 'جلسة صوتية');
+        },
+        onSecondaryPressed: () => Navigator.of(ctx).pop(),
+      ),
+    );
+  }
+
+  /// حذف محاولات النطق: تأكيد واضح، من بعد نتيجة واضحة.
+  void _confirmPronunciationDelete(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => CustomModalDialog(
+        title: 'حذف محاولات النطق',
+        description:
+            'غادي نحيّدو من هاد الجهاز سجل محاولات النطق والتقييمات المحفوظة. التقدم والبطاقات وما كاين شي حاجة أخرى ما كاتتحيدش. هاد الخطوة ما يمكنش نرجعوها.',
+        primaryButtonText: 'حذف المحاولات',
+        secondaryButtonText: 'إلغاء',
+        primaryButtonColor: AppColors.accentAmber,
+        onPrimaryPressed: () async {
+          Navigator.of(ctx).pop();
+          final userId = await _sessionRepo.getActiveUserId();
+          final removed = await _voiceRepo.deletePronunciationAttempts(userId);
+          if (!context.mounted) return;
+          _showDeleteResult(context, removed, 'محاولة نطق');
+        },
+        onSecondaryPressed: () => Navigator.of(ctx).pop(),
+      ),
+    );
+  }
+
+  void _showDeleteResult(BuildContext context, int removed, String unit) {
+    final message = removed < 0
+        ? 'ما قدرناش نحيدو $unit. عاود جرّب.'
+        : removed == 0
+            ? 'ما كان حتى شي حاجة محفوظة، ما تحيد حتى شي حاجة.'
+            : 'تحيدو $removed $unit من هاد الجهاز.';
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: AppColors.surface,
+      ),
+    );
+  }
 
   void _confirmRetakePlacement(BuildContext context) {
     final canRetake = _retakeInfo?['canRetake'] == true;
