@@ -10,6 +10,15 @@ class ProductionPrompt {
   final List<String> sampleAnswers;
   final List<String> checklistAr;
 
+  /// شحال من جملة على الأقل: التلخيص والرسالة كيحتاجو أكثر من جملة.
+  final int minSentences;
+
+  /// تعبيرات مطلوبة: كل عنصر فيه بدائل مقبولة، وواحد منهم كافي.
+  final List<List<String>> requiredPhraseGroups;
+
+  /// الرسالة كتحتاج خاتمة (تحية/شكر/توديع).
+  final bool requireClosing;
+
   const ProductionPrompt({
     required this.id,
     required this.type,
@@ -18,6 +27,9 @@ class ProductionPrompt {
     this.requiredWords = const [],
     this.sampleAnswers = const [],
     this.checklistAr = const [],
+    this.minSentences = 1,
+    this.requiredPhraseGroups = const [],
+    this.requireClosing = false,
   });
 }
 
@@ -235,6 +247,74 @@ class ProductionExerciseService {
       ));
     }
 
+    // B2 وC1: مهام إنتاج حقيقية ماشي غير جملة وحدة — تلخيص، رد على
+    // اعتراض، ورسالة قصيرة، وكل واحدة بمعايير تصحيح واضحة.
+    if (lesson.cefrLevel == 'B2' || lesson.cefrLevel == 'C1') {
+      final keyWords = words
+          .take(3)
+          .map((w) => w['en']!.trim())
+          .where((w) => w.isNotEmpty)
+          .toList();
+      prompts.add(ProductionPrompt(
+        id: 'prod_summary_${lesson.id}',
+        type: 'summary',
+        instructionAr: 'لخص الحوار ديال الدرس ف3 ولا 4 جمل بالإنجليزية، '
+            'بحال إلا كنت كتشرح لصاحبك شنو وقع.',
+        situationAr: keyWords.isEmpty
+            ? 'خليك على فكرة الحوار الرئيسية.'
+            : 'استعمل هاد الكلمات: ${keyWords.join('، ')}.',
+        requiredWords: keyWords,
+        minSentences: 3,
+        sampleAnswers: const [],
+        checklistAr: [
+          '3 جمل كاملين على الأقل',
+          'الكلمات الأساسية ديال الدرس',
+          'النتيجة ولا الخلاصة باينة فالتلخيص',
+          'ما كتنسخش جمل الحوار كيف ما هي',
+        ],
+      ));
+
+      final objection = lesson.dialogue.isNotEmpty
+          ? (lesson.dialogue.last['ar'] ?? '').trim()
+          : '';
+      prompts.add(ProductionPrompt(
+        id: 'prod_objection_${lesson.id}',
+        type: 'objection',
+        instructionAr: 'الطرف الآخر قال ليك هاد الجملة. رد عليه بجملتين: '
+            'بين ليه بلي فهمتي اعتراضو، عطي سبب، وسول سؤال ولا اقترح حل.',
+        situationAr: objection.isEmpty ? 'الطرف الآخر ما اتفقش معاك.' : 'الاعتراض: $objection',
+        requiredPhraseGroups: const [
+          ['I understand', 'I see your point', 'That makes sense', 'Fair enough'],
+          ['because', 'since', 'so that'],
+        ],
+        minSentences: 2,
+        sampleAnswers: const [],
+        checklistAr: [
+          'جملتين على الأقل',
+          'تعترف باعتراضو (I understand / I see your point)',
+          'سبب واضح (because / since)',
+          'سؤال ولا حل مقترح فالآخر',
+        ],
+      ));
+
+      prompts.add(ProductionPrompt(
+        id: 'prod_message_${lesson.id}',
+        type: 'message',
+        instructionAr: 'كتب رسالة قصيرة (3 إلى 5 جمل) بالإنجليزية لشخص '
+            'فهاد الموقف: عرف راسك بجملة، قول شنو بغيت، وسول سؤال.',
+        situationAr: 'الموضوع: ${lesson.titleEn}.',
+        minSentences: 3,
+        requireClosing: true,
+        sampleAnswers: const [],
+        checklistAr: [
+          '3 جمل على الأقل',
+          'الطلب واضح',
+          'سؤال ولا دعوة للرد',
+          'خاتمة (Best regards / Thank you)',
+        ],
+      ));
+    }
+
     return prompts;
   }
 
@@ -266,6 +346,51 @@ class ProductionExerciseService {
         labelAr: 'استعملت الكلمة: $required',
         passed: present,
         hintAr: present ? null : 'زيد الكلمة «$required» فالجملة.',
+      ));
+    }
+
+    // 2.b) عدد الجمل المطلوب (تلخيص، رسالة، رد على اعتراض)
+    if (prompt.minSentences > 1) {
+      final sentenceCount = raw
+          .split(RegExp(r'[.!?]+'))
+          .where((part) => part.trim().split(RegExp(r'\s+')).length >= 2)
+          .length;
+      checks.add(ProductionCheck(
+        labelAr: 'على الأقل ${prompt.minSentences} جمل كاملين',
+        passed: sentenceCount >= prompt.minSentences,
+        hintAr: sentenceCount >= prompt.minSentences
+            ? null
+            : 'زد جمل حتى توصل ${prompt.minSentences}، كل واحدة بفعل ديالها.',
+      ));
+    }
+
+    // 2.c) تعبيرات مطلوبة: وحدة من البدائل فكل مجموعة
+    for (final group in prompt.requiredPhraseGroups) {
+      final lower = raw.toLowerCase();
+      final found = group.any((phrase) => lower.contains(phrase.toLowerCase()));
+      checks.add(ProductionCheck(
+        labelAr: 'استعملت تعبيراً من: ${group.join(' / ')}',
+        passed: found,
+        hintAr: found ? null : 'زيد تعبيراً واحداً على الأقل من هادو.',
+      ));
+    }
+
+    // 2.d) خاتمة الرسالة
+    if (prompt.requireClosing) {
+      final lower = raw.toLowerCase();
+      final closing = [
+        'regards',
+        'sincerely',
+        'best',
+        'thank you',
+        'thanks',
+        'looking forward',
+        'see you',
+      ].any((word) => lower.contains(word));
+      checks.add(ProductionCheck(
+        labelAr: 'الرسالة فيها خاتمة (تحية ولا شكر)',
+        passed: closing,
+        hintAr: closing ? null : 'زيد خاتمة بسيطة، مثلا «Best regards» ولا «Thank you».',
       ));
     }
 

@@ -14,6 +14,9 @@ class HobbyLessonContent {
   /// هدف الدرس: شنو خاص المتعلم يولي قادر يدير من بعد الدرس.
   final String objectiveAr;
 
+  /// ملاحظة على المستوى: مثلا C1 فهاد التطبيق تمهيدي ماشي تغطية كاملة.
+  final String levelNoteAr;
+
   /// المفردات الأساسية اللي كتتعلم فالجلسة.
   final List<Map<String, String>> vocabList;
 
@@ -39,6 +42,7 @@ class HobbyLessonContent {
     required this.unitTitleEn,
     required this.summaryAr,
     this.objectiveAr = '',
+    this.levelNoteAr = '',
     required this.vocabList,
     this.expansionVocabList = const [],
     required this.phrasesList,
@@ -146,6 +150,9 @@ class CurriculumService {
       unitTitleEn: lesson.titleEn,
       summaryAr: lesson.summaryAr,
       objectiveAr: lesson.objectiveAr,
+      levelNoteAr: lesson.cefrLevel == 'C1'
+          ? 'C1 فهاد التطبيق تمهيدي: 4 دروس فقط باش تدي فكرة على المستوى، ماشي تغطية كاملة.'
+          : '',
       vocabList: [
         for (final w in lesson.vocabulary.take(lesson.coreWordCount))
           _vocabMap(w, lesson.topicKey),
