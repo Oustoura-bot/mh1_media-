@@ -106,7 +106,11 @@ class LeitnerState {
 class LeitnerNotifier extends StateNotifier<LeitnerState> {
   static const String _storagePrefix = 'ej60_leitner_cards_';
 
-  LeitnerNotifier() : super(LeitnerState(cards: _seedInitialCards())) {
+  final ReviewScheduleService _scheduleService;
+
+  LeitnerNotifier({ReviewScheduleService? scheduleService})
+      : _scheduleService = scheduleService ?? ReviewScheduleService(),
+        super(LeitnerState(cards: _seedInitialCards())) {
     loadCardsForActiveUser();
   }
 
@@ -141,7 +145,7 @@ class LeitnerNotifier extends StateNotifier<LeitnerState> {
 
       // تعمير الجدول بكلمات المتعلم الحقيقية: كتزاد كلمات دروسه، وكتحيد
       // البطاقات التجريبية، وباقي التقدم (الصندوق والمواعيد) كيبقى كيفما هو.
-      final sync = await ReviewScheduleService().ensureRealCards(userId: userId);
+      final sync = await _scheduleService.ensureRealCards(userId: userId);
       if (sync.changed) {
         state = state.copyWith(cards: sync.cards, isLoaded: true);
         return;
@@ -442,6 +446,11 @@ class LeitnerNotifier extends StateNotifier<LeitnerState> {
   }
 }
 
+/// خدمة تعمير جدول المراجعة: كتتبدل فالاختبارات باش ما نقربوش لقاعدة البيانات.
+final reviewScheduleServiceProvider = Provider<ReviewScheduleService>((ref) {
+  return ReviewScheduleService();
+});
+
 final leitnerProvider = StateNotifierProvider<LeitnerNotifier, LeitnerState>((ref) {
-  return LeitnerNotifier();
+  return LeitnerNotifier(scheduleService: ref.watch(reviewScheduleServiceProvider));
 });

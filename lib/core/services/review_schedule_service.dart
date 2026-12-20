@@ -31,14 +31,22 @@ class ReviewScheduleSyncResult {
 ///
 /// الحفظ كيبقى فنفس بلاصة التطبيق (SharedPreferences، نفس مفتاح محرك
 /// التكرار المتباعد)، وبلا أي تغيير فقاعدة البيانات ولا فالمزامنة.
+typedef StudiedLessonsLoader = Future<Set<String>> Function(String userId);
+
 class ReviewScheduleService {
-  ReviewScheduleService();
+  /// [studiedLessons] كتسمح للاختبارات (ولأي مصدر آخر) تعطي الدروس
+  /// المقروءة بلا ما تقرب لقاعدة البيانات.
+  ReviewScheduleService({StudiedLessonsLoader? studiedLessons}) : _studiedLessons = studiedLessons;
+
+  final StudiedLessonsLoader? _studiedLessons;
 
   /// نفس المفتاح اللي كيستعملو LeitnerNotifier.
   static const String storagePrefix = 'ej60_leitner_cards_';
 
   /// الدروس اللي حلّها ولا كمّلها المتعلم (من سجل التقدم المحلي).
   Future<Set<String>> studiedLessonIds(String userId) async {
+    final loader = _studiedLessons;
+    if (loader != null) return loader(userId);
     try {
       final db = await getAppDatabaseAsync();
       final rows = await (db.select(db.lessonProgressTable)
