@@ -45,7 +45,8 @@ void main() {
     for (final episode in PodcastData.episodes) {
       final file = File('assets/${episode.assetPath}');
       expect(file.existsSync(), isTrue, reason: 'missing ${episode.assetPath}');
-      expect(file.lengthSync(), greaterThan(200000),
+      expect(episode.assetPath.endsWith('.ogg'), isTrue, reason: episode.id);
+      expect(file.lengthSync(), greaterThan(60000),
           reason: '${episode.assetPath} is suspiciously small');
     }
   });

@@ -74,7 +74,7 @@ class _PodcastEpisodeScreenState extends State<PodcastEpisodeScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = 'ما قدرناش نقراو الملف الصوتي.';
+        _error = 'ما قدرناش نقراو الملف الصوتي. خاصك Android 10 ولا أحدث باش يخدم البودكاست.';
       });
       debugPrint('Podcast audio error: $e');
     }
