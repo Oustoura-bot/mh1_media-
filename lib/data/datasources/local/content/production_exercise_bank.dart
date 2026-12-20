@@ -642,10 +642,10 @@ class ProductionExerciseBank {
       level: 'B2',
       lessonId: 'lsn_wk_b2',
       instructionAr:
-          'كوّن جملة واحدة بالإنجليزية فيها الكلمتين: stakeholder و objection.',
-      situationAr: 'حكي على اعتراض واحد الطرف فالاجتماع ديال المشروع.',
-      requiredWords: ['stakeholder', 'objection'],
-      sampleAnswers: ['The stakeholder raised an objection about the budget.'],
+          'كوّن جملة واحدة بالإنجليزية فيها الكلمتين: objection و extension.',
+      situationAr: 'حكي على اعتراض واحد الطرف وطلب تمديد فالمشروع.',
+      requiredWords: ['objection', 'extension'],
+      sampleAnswers: ['The client raised an objection and asked for a one-week extension.'],
       checklistAr: _sentenceChecklist,
     ),
     ProductionPrompt(

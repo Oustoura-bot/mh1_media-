@@ -20,6 +20,8 @@ List<String> _simulatePlan({
       encounteredWordIds: const <String>{},
       completedLessonIds: completed,
       dailyMinutes: 15,
+      // كنثبتو المستوى باش الاختبار يقيس المخزون ماشي الترقية التكيفية.
+      levelOverride: level,
     );
     completed.add(bundle.lesson.id);
     picked.add(bundle.lesson.id);
