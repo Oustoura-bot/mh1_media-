@@ -269,19 +269,11 @@ class _PodcastEpisodeScreenState extends State<PodcastEpisodeScreen> {
                             color: AppColors.primary,
                             shape: BoxShape.circle,
                           ),
-                          child: _loading
-                              ? const Padding(
-                                  padding: EdgeInsets.all(18),
-                                  child: CircularProgressIndicator(
-                                      strokeWidth: 2, color: Colors.white),
-                                )
-                              : Icon(
-                                  _playing
-                                      ? Icons.pause_rounded
-                                      : Icons.play_arrow_rounded,
-                                  color: Colors.white,
-                                  size: 32,
-                                ),
+                          child: Icon(
+                            _playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                            color: Colors.white,
+                            size: 32,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -333,26 +325,26 @@ class _PodcastEpisodeScreenState extends State<PodcastEpisodeScreen> {
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: AppColors.border),
                       ),
-                      child: RichText(
-                        text: TextSpan(
-                          children: [
-                            TextSpan(
-                              text: '${word.en}  ',
-                              style: const TextStyle(
-                                color: AppColors.primary,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.bold,
-                              ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            word.en,
+                            style: const TextStyle(
+                              color: AppColors.primary,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.bold,
                             ),
-                            TextSpan(
-                              text: word.ar,
-                              style: const TextStyle(
-                                color: AppColors.textSecondary,
-                                fontSize: 11,
-                              ),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            word.ar,
+                            style: const TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 11,
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
                 ],
