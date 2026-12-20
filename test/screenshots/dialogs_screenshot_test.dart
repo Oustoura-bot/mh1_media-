@@ -116,7 +116,8 @@ Future<void> _open(
   Widget Function() builder,
 ) async {
   await tester.runAsync(() async {
-    final ctx = key.currentContext!;
+    // خاصنا context تحت الـNavigator باش showDialog يلقى الـNavigator.
+    final ctx = tester.element(find.text('خلفية'));
     showDialog<void>(context: ctx, builder: (_) => builder());
     await Future<void>.delayed(const Duration(milliseconds: 350));
   });
