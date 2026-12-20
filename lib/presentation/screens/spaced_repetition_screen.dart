@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../widgets/word_picture.dart';
 import '../../core/enums/mastery_status.dart';
+import '../../core/services/microphone_permission_service.dart';
+import '../../core/services/reading_alignment_engine.dart';
+import '../../core/services/speech_recognition_service.dart';
 import '../../core/services/speech_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
@@ -26,6 +29,14 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
 
   /// وضع الاستماع: تسمع الكلمة وتكتبها، بلا صورة وبلا معنى ظاهر.
   bool _listeningMode = false;
+
+  /// وضع النطق: تقول الكلمة، ومحرك التعرف على الجهاز كيقيّمها كلمة بكلمة.
+  bool _pronunciationMode = false;
+  bool _isPronouncing = false;
+  String _heardWord = '';
+  ReadingWordStatus? _pronunciationStatus;
+  final SpeechRecognitionService _stt = SpeechRecognitionService();
+  final MicrophonePermissionService _micPermission = MicrophonePermissionService();
   final TextEditingController _typed = TextEditingController();
 
   @override
@@ -94,6 +105,72 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
     }
   }
 
+  /// نطق الكلمة: تسجيل بالتعرف على الجهاز (offline) ومقارنة مع الكلمة الهدف.
+  Future<void> _togglePronunciation(ReviewCard card, String word) async {
+    if (_isPronouncing) {
+      await _stt.stopListening();
+      if (mounted) setState(() => _isPronouncing = false);
+      return;
+    }
+    var status = await _micPermission.checkMicrophoneStatus();
+    if (status != MicPermissionState.granted) {
+      status = await _micPermission.requestMicrophonePermission();
+    }
+    if (status != MicPermissionState.granted) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(SpeechRecognitionService.unavailableMessageAr),
+          backgroundColor: AppColors.surface,
+        ),
+      );
+      return;
+    }
+    final ready = await _stt.initialize();
+    if (!ready) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(SpeechRecognitionService.unavailableMessageAr),
+          backgroundColor: AppColors.surface,
+        ),
+      );
+      return;
+    }
+    setState(() {
+      _isPronouncing = true;
+      _heardWord = '';
+      _pronunciationStatus = null;
+    });
+    await _stt.startListening(
+      preferOnDevice: true,
+      listenFor: const Duration(seconds: 8),
+      pauseFor: const Duration(seconds: 2),
+      onPartialResult: (_) {},
+      onFinalResult: (text) => _finishPronunciation(card, word, text),
+      onError: (message) {
+        if (!mounted) return;
+        setState(() => _isPronouncing = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message), backgroundColor: AppColors.surface),
+        );
+      },
+    );
+  }
+
+  Future<void> _finishPronunciation(ReviewCard card, String word, String heard) async {
+    if (!mounted) return;
+    final result = ReadingAlignmentEngine.align(sentence: word, transcript: heard);
+    final status = result.words.isEmpty ? ReadingWordStatus.wrong : result.words.first.status;
+    setState(() {
+      _isPronouncing = false;
+      _heardWord = heard;
+      _pronunciationStatus = status;
+    });
+    // القريبة من الصحيحة كتتحسب نطق مقبول، والغالطة كترجع.
+    await _handleReview(card, status != ReadingWordStatus.wrong);
+  }
+
   /// التقييم الذاتي ما كيمشيش بوحدو: إلا كتب المتعلم جواب غالط، الترقية
   /// كتسول عليه مرة أخرى قبل ما تبدل موعد المراجعة.
   Future<void> _confirmPromotion(ReviewCard card, String correctWord) async {
@@ -135,6 +212,8 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
     setState(() {
       _isFlipped = false;
       _typed.clear();
+      _heardWord = '';
+      _pronunciationStatus = null;
     });
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -515,6 +594,43 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
                             ),
                           ),
                           const SizedBox(width: 8),
+                          GestureDetector(
+                            onTap: () => setState(() {
+                              _pronunciationMode = !_pronunciationMode;
+                              if (_pronunciationMode) _listeningMode = false;
+                              _isFlipped = false;
+                              _typed.clear();
+                              _heardWord = '';
+                              _pronunciationStatus = null;
+                            }),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: _pronunciationMode ? AppColors.primary : AppColors.background,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: AppColors.borderTurquoise),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.mic_rounded,
+                                    size: 12,
+                                    color: _pronunciationMode ? AppColors.background : AppColors.primary,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    'نطق',
+                                    style: TextStyle(
+                                      color: _pronunciationMode ? AppColors.background : AppColors.primary,
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
                           Text(
                             'متبقي $remainingCount',
                             style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
@@ -525,7 +641,79 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
                   ),
                   const Spacer(),
 
-                  if (_listeningMode) ...[
+                  if (_pronunciationMode) ...[
+                    Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Text(
+                        details['word']!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 28,
+                          fontWeight: FontWeight.w800,
+                          fontFamily: AppTheme.fontFamilyEn,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      details['meaningAr']!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: AppColors.primary, fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 18),
+                    GestureDetector(
+                      onTap: () => _togglePronunciation(card, details['word']!),
+                      child: Container(
+                        width: 84,
+                        height: 84,
+                        decoration: BoxDecoration(
+                          color: _isPronouncing ? AppColors.error : AppColors.primary,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          _isPronouncing ? Icons.stop_rounded : Icons.mic_rounded,
+                          color: AppColors.background,
+                          size: 38,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      _isPronouncing
+                          ? 'كايسمع... قول الكلمة'
+                          : (_pronunciationStatus == null
+                              ? 'دوس على الميكروفون وقول الكلمة'
+                              : _pronunciationStatus == ReadingWordStatus.correct
+                                  ? 'نطق صحيح ✓'
+                                  : _pronunciationStatus == ReadingWordStatus.uncertain
+                                      ? 'قريبة — تحسب مقبولة'
+                                      : 'ما تعرفاتش — عاود'),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: _pronunciationStatus == null
+                            ? AppColors.textSecondary
+                            : _pronunciationStatus == ReadingWordStatus.correct
+                                ? AppColors.primary
+                                : _pronunciationStatus == ReadingWordStatus.uncertain
+                                    ? AppColors.accentAmber
+                                    : AppColors.error,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    if (_heardWord.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Text(
+                          'سمعنا: $_heardWord',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                        ),
+                      ),
+                    ],
+                  ] else if (_listeningMode) ...[
                     // بطاقة استماع: تسمع الكلمة وتكتبها، بلا صورة وبلا معنى قبل الجواب.
                     TextButton.icon(
                       onPressed: () => _speakWord(details['word']!),
