@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:befahm/core/services/phrase_audio_assets.dart';
-import 'package:befahm/core/services/voice_pack_service.dart';
 
 /// الجمل المولّدة: المفتاح ديال الملف ثابت، والتطبيع كيوحّد الفراغات.
 void main() {
@@ -24,10 +23,5 @@ void main() {
 
   test('an empty sentence resolves to null', () async {
     expect(await PhraseAudioAssets.resolveBundled('   '), isNull);
-  });
-
-  test('the pack is inert until a url and checksum are configured', () {
-    expect(VoicePackService.isConfigured, isFalse);
-    expect(VoicePackService.packUrl, isEmpty);
   });
 }

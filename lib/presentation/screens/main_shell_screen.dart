@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
-import '../../core/services/voice_pack_service.dart';
 import '../../data/repositories/user_session_repository.dart';
 import '../../domain/models/progress_models.dart';
 import '../providers/leitner_provider.dart';
@@ -35,8 +34,6 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
   void initState() {
     super.initState();
     _refreshLocalStats();
-    // حزمة صوت جمل الأمثلة: كتتحمل مرة وحدة بهدوء، وما كتوقفش التطبيق.
-    VoicePackService.ensureInstalled();
   }
 
   Future<void> _refreshLocalStats() async {
