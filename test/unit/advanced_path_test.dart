@@ -65,10 +65,9 @@ void main() {
           outside += 1;
         }
       }
-      // التطبيق كيوسّع المجال غير ملي يسالي المخزون كامل (سلوك موثق
-      // فـContentSelectionService)، وهادشي كيوقع فأقصى الأيام الأخيرة.
-      expect(outside, lessThanOrEqualTo(3),
-          reason: 'دروس برا مجال B1 فالمسار: $outside');
+      // المخزون ولّى 60 درساً بالضبط بين A2 وB2، إذن حتى التوسيع
+      // الاحتياطي (fallback) ما خاصوش يتفعل فمسار 60 يوم.
+      expect(outside, 0, reason: 'دروس برا مجال B1 فالمسار: $outside');
       expect(levels.contains('B1'), isTrue);
       expect(levels.contains('B2'), isTrue);
     });
