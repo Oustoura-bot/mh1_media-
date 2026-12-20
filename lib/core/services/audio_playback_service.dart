@@ -11,12 +11,22 @@ class AudioPlaybackService {
 
   bool get isPlaying => _isPlaying;
 
+  /// audioplayers كيزيد `assets/` بوحدو على مسار الأصل، إذن إلا جا المسار
+  /// كامل (كيفما كيرجعو `PhraseAudioAssets` و`WordAudioAssets`) كنحيدو البادئة.
+  static String normalizeAssetPath(String assetPath) {
+    final trimmed = assetPath.trim();
+    if (trimmed.startsWith('assets/')) {
+      return trimmed.substring('assets/'.length);
+    }
+    return trimmed;
+  }
+
   Future<bool> playAsset(String assetPath, {double playbackRate = 1.0}) async {
     if (assetPath.trim().isEmpty) return false;
     try {
       await _player.stop();
       await _player.setPlaybackRate(playbackRate);
-      await _player.play(AssetSource(assetPath));
+      await _player.play(AssetSource(normalizeAssetPath(assetPath)));
       _isPlaying = true;
       return true;
     } catch (e) {

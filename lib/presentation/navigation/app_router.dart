@@ -37,6 +37,7 @@ import '../screens/production_practice_screen.dart';
 import '../screens/pronunciation_practice_screen.dart';
 import '../screens/quiz_result_screen.dart';
 import '../screens/settings_privacy_screen.dart';
+import '../screens/shadowing_screen.dart';
 import '../screens/spaced_repetition_screen.dart';
 import '../screens/stats_progress_screen.dart';
 import '../screens/study_time_screen.dart';
@@ -283,6 +284,11 @@ class AppRouter {
         path: '/phonics',
         name: 'phonics',
         builder: (context, state) => const PhonicsScreen(),
+      ),
+      GoRoute(
+        path: '/shadowing',
+        name: 'shadowing',
+        builder: (context, state) => const ShadowingScreen(),
       ),
       GoRoute(
         path: '/settings',
