@@ -183,7 +183,12 @@ class DialoguePersonalizer {
       unitTitleAr: content.unitTitleAr,
       unitTitleEn: content.unitTitleEn,
       summaryAr: content.summaryAr,
+      // هدف الدرس وملاحظة المستوى وخانة «توسّع» خاصهم يعديو كيف ما هوما:
+      // بلا هادشي شاشة الدرس كاتبقى بلا هدف وبلا مفتاح أساسي/توسّع.
+      objectiveAr: content.objectiveAr,
+      levelNoteAr: content.levelNoteAr,
       vocabList: personalizeAll(content.vocabList, displayName: displayName),
+      expansionVocabList: personalizeAll(content.expansionVocabList, displayName: displayName),
       phrasesList: personalizeAll(content.phrasesList, displayName: displayName),
       dialogueLines: personalize(content.dialogueLines, displayName: displayName),
       flashcards: personalizeAll(content.flashcards, displayName: displayName),
