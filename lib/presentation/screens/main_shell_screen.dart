@@ -14,6 +14,7 @@ import '../providers/session_provider.dart';
 import '../widgets/connection_status_banner.dart';
 import '../widgets/custom_bottom_nav.dart';
 import '../widgets/custom_top_bar.dart';
+import '../widgets/review_now_card.dart';
 import 'plan_dashboard_screen.dart';
 
 /// الشاشة الهيكلية الرئيسية (Shell Screen)
@@ -122,7 +123,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
               ),
               const SizedBox(height: 6),
               // «راجع دابا»: جلسة قصيرة بكلمات مستحقة اليوم
-              _buildReviewNowCard(context),
+              const ReviewNowCard(),
               const SizedBox(height: 10),
               // تدريب زايد: دروس اختيارية برا خطة 60 يوم
               InkWell(
@@ -544,63 +545,6 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
   }
 
   /// تبويب المراجعة المتباعدة المتصل بمحرك لايتنر الحقيقي
-  /// كارت «راجع دابا»: شحال من كلمة مستحقة اليوم وزر مباشر لجلسة 5 دقائق.
-  Widget _buildReviewNowCard(BuildContext context) {
-    final leitnerState = ref.watch(leitnerProvider);
-    final dueCount = leitnerState.dueCards.length;
-    final minutes = ((dueCount * 20) / 60).ceil().clamp(1, 5);
-    return InkWell(
-      borderRadius: BorderRadius.circular(18),
-      onTap: () => context.push('/spaced-repetition'),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.borderTurquoise),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                color: AppColors.primaryTurquoiseGlow,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.borderTurquoise),
-              ),
-              child: const Icon(Icons.style_rounded, color: AppColors.primary, size: 18),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'راجع دابا',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    dueCount == 0
-                        ? 'ما كاين حتى كلمة مستحقة دابا — نرجعو غدا'
-                        : '$dueCount كلمة مستحقة · ~$minutes دقائق',
-                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 10.5),
-                  ),
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_left_rounded, color: AppColors.primary, size: 18),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _buildSpacedReviewTab(BuildContext context) {
     final leitnerState = ref.watch(leitnerProvider);
     final dueCards = leitnerState.dueCards;
