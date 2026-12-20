@@ -125,7 +125,6 @@ class PodcastData {
       PodcastLine(speaker: 'Marsh and Anna', text: 'Ice cream!!'),
       PodcastLine(speaker: 'Anna', text: 'I love my new neighborhood! Everything is near our apartment! Even hair salons*, and ice cream!'),
       PodcastLine(speaker: 'Anna', text: 'Until next time!'),
-      PodcastLine(text: '*salon - n. a business that gives customers beauty treatments (such as haircuts)'),
       ],
     ),
     PodcastEpisode(
@@ -919,7 +918,6 @@ class PodcastData {
       PodcastLine(text: 'I\'m Jill Robbins'),
       PodcastLine(text: 'And I’m Alice Bryant.'),
       PodcastLine(text: 'Alice Bryant wrote this story for Learning English. Caty Weaver was the editor.'),
-      PodcastLine(text: '***See the Ed Tips on suffixes and prefixes in the related links on this page.'),
       ],
     ),
     PodcastEpisode(
@@ -1028,7 +1026,6 @@ class PodcastData {
       PodcastLine(text: 'John Russell wrote this lesson for VOA Learning English. George Grow and Kelly Jean Kelly were the editors.'),
       PodcastLine(text: 'Tim Murphey, a teacher in Japan, has a video of students doing shadowing and summarizing. You can watch it on YouTube here:'),
       PodcastLine(text: '​https://youtu.be/Bri4tpCbjR4?list=PL274902FC5BDAAA30'),
-      PodcastLine(text: '*Kolln, Martha. Rhetorical Grammar, 3rd Edition. Allyn and Bacon,1999. pg. 24'),
       PodcastLine(text: 'We want to hear from you. Write to us in the Comments section, and post on our Facebook page.'),
       ],
     ),
