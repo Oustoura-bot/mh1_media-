@@ -1,16 +1,19 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../core/services/supabase_account_store.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../core/services/supabase_auth_client.dart';
 import '../../core/theme/app_theme.dart';
+import '../../data/repositories/challenge_hub.dart';
 import '../../data/repositories/challenge_service.dart';
-import '../providers/session_provider.dart';
+import '../providers/challenge_provider.dart';
 import '../widgets/custom_top_bar.dart';
 
 /// تحدي مع صاحب: كود 6 حروف، ولوحة أسبوعية بالدقائق.
+///
+/// ما كاينش تسجيل: أول مرة كيتصاوب حساب جهاز مجهول فالخلفية، والكود كيتشارك
+/// مع صاحبك باش يلحق. بلا إنترنت كيبان سطر واحد واضح وكتشف دقائقك أنت.
 class ChallengeScreen extends ConsumerStatefulWidget {
   const ChallengeScreen({super.key});
 
@@ -19,13 +22,17 @@ class ChallengeScreen extends ConsumerStatefulWidget {
 }
 
 class _ChallengeScreenState extends ConsumerState<ChallengeScreen> {
-  final ChallengeService _service = ChallengeService.instance;
   final TextEditingController _codeController = TextEditingController();
-  Challenge? _challenge;
-  List<LeaderboardEntry> _board = const [];
+  ChallengeSnapshot? _snapshot;
   bool _busy = false;
   String? _error;
   String? _info;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
 
   @override
   void dispose() {
@@ -33,7 +40,13 @@ class _ChallengeScreenState extends ConsumerState<ChallengeScreen> {
     super.dispose();
   }
 
-  Future<SupabaseAccount?> _account() => SupabaseAccountStore.load();
+  ChallengeHub get _hub => ref.read(challengeHubProvider);
+
+  Future<void> _load() async {
+    final snapshot = await _hub.load();
+    if (!mounted) return;
+    setState(() => _snapshot = snapshot);
+  }
 
   Future<void> _create() async {
     setState(() {
@@ -42,25 +55,15 @@ class _ChallengeScreenState extends ConsumerState<ChallengeScreen> {
       _info = null;
     });
     try {
-      final account = await _account();
-      if (account == null) {
-        throw const SupabaseAuthException('خاصك تكون داخل بحساب باش تصاوب تحدي.', statusCode: 401);
-      }
-      final name = ref.read(sessionProvider).profile?.displayName ?? 'متعلم';
-      final challenge = await _service.create(
-        account: account,
-        displayName: name,
-        random: Random(),
-      );
+      final snapshot = await _hub.create();
+      if (!mounted) return;
       setState(() {
-        _challenge = challenge;
+        _snapshot = snapshot;
         _info = 'تصاوب التحدي. صيفط الكود لصاحبك.';
       });
-      await _loadBoard();
     } catch (error) {
-      setState(() => _error = error is SupabaseAuthException
-          ? error.messageAr
-          : 'ما قدرناش نصاوبو التحدي.');
+      if (!mounted) return;
+      setState(() => _error = _messageOf(error, 'ما قدرناش نصاوبو التحدي.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -73,49 +76,50 @@ class _ChallengeScreenState extends ConsumerState<ChallengeScreen> {
       _info = null;
     });
     try {
-      final account = await _account();
-      if (account == null) {
-        throw const SupabaseAuthException('خاصك تكون داخل بحساب باش تلحق بتحدي.', statusCode: 401);
-      }
-      final name = ref.read(sessionProvider).profile?.displayName ?? 'متعلم';
-      final challenge = await _service.joinByCode(
-        account: account,
-        code: _codeController.text,
-        displayName: name,
-      );
+      final snapshot = await _hub.join(_codeController.text);
+      if (!mounted) return;
       setState(() {
-        _challenge = challenge;
+        _snapshot = snapshot;
         _info = 'لحقتي بالتحدي.';
       });
-      await _loadBoard();
     } catch (error) {
-      setState(() => _error = error is SupabaseAuthException
-          ? error.messageAr
-          : 'ما قدرناش نلحقو بالتحدي.');
+      if (!mounted) return;
+      setState(() => _error = _messageOf(error, 'ما قدرناش نلحقو بالتحدي.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
-  Future<void> _loadBoard() async {
-    final challenge = _challenge;
-    final account = await _account();
-    if (challenge == null || account == null) return;
+  Future<void> _shareCode() async {
+    final code = _snapshot?.challenge?.code;
+    if (code == null || code.isEmpty) return;
+    final text = 'تحدي مع صاحب فاللغة الإنجليزية على BeFahm. الكود: $code';
+    await Clipboard.setData(ClipboardData(text: code));
     try {
-      final board = await _service.leaderboard(
-        account: account,
-        challengeId: challenge.id,
-        week: DateTime.now(),
-      );
-      if (mounted) setState(() => _board = board);
+      await Share.share(text);
     } catch (_) {
-      // بلا إنترنت: كنخليو اللوحة كيف ما كانت.
+      // إلا ما تعطاتش نافذة المشاركة، الكود باقي فالحافظة.
     }
+    if (!mounted) return;
+    setState(() => _info = 'تنسخ الكود: $code');
+  }
+
+  String _messageOf(Object error, String fallback) {
+    if (error is SupabaseAuthException) {
+      return error.messageAr;
+    }
+    return fallback;
   }
 
   @override
   Widget build(BuildContext context) {
+    final snapshot = _snapshot;
     final week = ChallengeService.weekStart(DateTime.now());
+    final challenge = snapshot?.challenge;
+    final notice = snapshot?.notice;
+    final board = snapshot?.board ?? const <LeaderboardEntry>[];
+    final myMinutes = snapshot?.myMinutes ?? 0;
+    final showMyRow = board.isEmpty && snapshot != null;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -127,7 +131,7 @@ class _ChallengeScreenState extends ConsumerState<ChallengeScreen> {
             context.go('/home');
           }
         },
-        onRefreshPressed: _loadBoard,
+        onRefreshPressed: _load,
       ),
       body: SafeArea(
         child: ListView(
@@ -146,6 +150,26 @@ class _ChallengeScreenState extends ConsumerState<ChallengeScreen> {
               'صاوب كود 6 حروف وصيفطو لصاحبك، ولا دخل الكود ديالو. اللوحة كتقارن دقائق التعلم ديال هاد الأسبوع.',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 12, height: 1.5),
             ),
+            if (notice != null) ...[
+              const SizedBox(height: 10),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.wifi_off_rounded, size: 14, color: AppColors.textSecondary),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      notice,
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 11,
+                        height: 1.5,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
             const SizedBox(height: 14),
             Container(
               padding: const EdgeInsets.all(16),
@@ -157,14 +181,14 @@ class _ChallengeScreenState extends ConsumerState<ChallengeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (_challenge != null) ...[
+                  if (challenge != null) ...[
                     const Text(
                       'الكود ديال التحدي',
                       style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      _challenge!.code,
+                      challenge.code,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         color: AppColors.primary,
@@ -172,6 +196,24 @@ class _ChallengeScreenState extends ConsumerState<ChallengeScreen> {
                         fontWeight: FontWeight.bold,
                         letterSpacing: 6,
                         fontFamily: AppTypography.fontLatin,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      height: 40,
+                      child: OutlinedButton.icon(
+                        onPressed: _busy ? null : _shareCode,
+                        icon: const Icon(Icons.ios_share_rounded, size: 16),
+                        label: const Text(
+                          'شارك الكود',
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.primary,
+                          side: const BorderSide(color: AppColors.borderTurquoise),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14)),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -299,14 +341,46 @@ class _ChallengeScreenState extends ConsumerState<ChallengeScreen> {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  if (_board.isEmpty)
+                  if (board.isEmpty && !showMyRow)
                     const Text(
                       'ما كايناش نتائج بعد. من بعد أول جلسة تعلم، اللوحة كتتعمر بالدقائق.',
                       style: TextStyle(
                           color: AppColors.textSecondary, fontSize: 11.5, height: 1.5),
                     )
+                  else if (board.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Row(
+                        children: [
+                          const SizedBox(
+                            width: 22,
+                            child: Text(
+                              '1',
+                              style: TextStyle(
+                                color: AppColors.primary,
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          const Expanded(
+                            child: Text(
+                              'أنت',
+                              style: TextStyle(
+                                  color: AppColors.textPrimary, fontSize: 12.5),
+                            ),
+                          ),
+                          Text(
+                            '$myMinutes دقيقة',
+                            style: const TextStyle(
+                                color: AppColors.textSecondary, fontSize: 11.5),
+                          ),
+                        ],
+                      ),
+                    )
                   else
-                    for (var i = 0; i < _board.length; i++)
+                    for (var i = 0; i < board.length; i++)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 10),
                         child: Row(
@@ -325,13 +399,13 @@ class _ChallengeScreenState extends ConsumerState<ChallengeScreen> {
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
-                                _board[i].displayName,
+                                board[i].displayName,
                                 style: const TextStyle(
                                     color: AppColors.textPrimary, fontSize: 12.5),
                               ),
                             ),
                             Text(
-                              '${_board[i].minutes} دقيقة',
+                              '${board[i].minutes} دقيقة',
                               style: const TextStyle(
                                   color: AppColors.textSecondary, fontSize: 11.5),
                             ),
