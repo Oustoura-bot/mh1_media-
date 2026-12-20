@@ -257,6 +257,43 @@ class StudyReminderService {
 
   static const int dailyReminderId = 4301;
   static const int encouragementId = 4302;
+  static const int reviewDueId = 4303;
+
+  /// عتبة إشعار المراجعة: ما كنشعروش إلا كانو 10 كلمات ولا أكثر مستحقين.
+  static const int reviewThreshold = 10;
+
+  /// وقت إشعار المراجعة: نفس ساعة تذكير الدرس. كيرجع null إلا ما كانش
+  /// نصاب الكلمات المستحقة ولا الوقت فات.
+  static DateTime? reviewReminderTime({
+    required int dueCount,
+    required DateTime now,
+    required int hour,
+    required int minute,
+    int threshold = reviewThreshold,
+  }) {
+    if (dueCount < threshold) return null;
+    final at = DateTime(now.year, now.month, now.day, hour, minute);
+    if (!at.isAfter(now)) return null;
+    return at;
+  }
+
+  /// كيبرمج إشعار «عندك كلمات مستحقة» ولا كيلغيه إلا ما بقاش النصاب.
+  Future<void> scheduleReviewDue({
+    required int dueCount,
+    required DateTime? firstFire,
+    bool exact = false,
+  }) async {
+    if (kIsWeb) return;
+    await _adapter.cancel(reviewDueId);
+    if (firstFire == null || dueCount < reviewThreshold) return;
+    await _adapter.scheduleDaily(
+      id: reviewDueId,
+      title: 'عندك كلمات مستحقة 📚',
+      body: '$dueCount كلمة مستحقة اليوم — 5 دقائق وكتمشي. راجع دابا قبل ما تتنسى.',
+      firstFire: firstFire,
+      exact: exact,
+    );
+  }
 
   final StudyReminderSettingsStore _store;
   final LocalNotificationsAdapter _adapter;
@@ -345,5 +382,6 @@ class StudyReminderService {
     if (kIsWeb) return;
     await _adapter.cancel(dailyReminderId);
     await _adapter.cancel(encouragementId);
+    await _adapter.cancel(reviewDueId);
   }
 }

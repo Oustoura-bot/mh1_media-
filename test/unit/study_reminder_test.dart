@@ -262,7 +262,8 @@ void main() {
         now: DateTime(2026, 12, 19, 6, 0),
       );
 
-      expect(adapter.cancelled.length, 4);
+      // كل apply كتلغي 3 إشعارات (الدرس، التشجيع، والمراجعة) وكتبرمج 2.
+      expect(adapter.cancelled.length, 6);
       expect(adapter.scheduled.length, 4);
     });
 

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/services/content_selection_service.dart';
 import '../../core/theme/app_theme.dart';
+import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
 import '../../data/repositories/user_session_repository.dart';
 import '../../domain/models/progress_models.dart';
 import '../providers/leitner_provider.dart';
@@ -11,6 +12,7 @@ import '../providers/selected_lesson_provider.dart';
 import '../providers/session_provider.dart';
 import '../widgets/connection_status_banner.dart';
 import '../widgets/review_now_card.dart';
+import '../widgets/today_words_card.dart';
 
 /// الشاشة الرئيسية لخطة التعلم اليومية (Plan Dashboard)
 /// تعرض ترحيب المتعلم، المستوى الحالي والمستهدف، إحصائيات السلسلة والكلمات،
@@ -108,6 +110,10 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
           const Padding(
             padding: EdgeInsets.only(bottom: 10),
             child: ReviewNowCard(),
+          ),
+          const Padding(
+            padding: EdgeInsets.only(bottom: 10),
+            child: _TodayWordsSection(),
           ),
             const ConnectionStatusBanner(),
             const SizedBox(height: 12),
@@ -752,5 +758,37 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
         ],
       ),
     );
+  }
+}
+
+
+/// كلمات اليوم من جدول المراجعة (الكلمات الجديدة اللي دخلو اليوم).
+class _TodayWordsSection extends ConsumerWidget {
+  const _TodayWordsSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(leitnerProvider);
+    final cards = state.todayNewWords(limit: 8);
+    if (cards.isEmpty) return const SizedBox.shrink();
+    final words = <TodayWordEntry>[];
+    for (final card in cards) {
+      for (final lesson in ComprehensiveCurriculumData.allLessons) {
+        var found = false;
+        for (final word in lesson.vocabulary) {
+          if (word['id'] == card.vocabularyItemId) {
+            words.add(TodayWordEntry(
+              word: word['en'] ?? card.vocabularyItemId,
+              meaningAr: word['ar'] ?? '',
+            ));
+            found = true;
+            break;
+          }
+        }
+        if (found) break;
+      }
+    }
+    if (words.isEmpty) return const SizedBox.shrink();
+    return TodayWordsCard(words: words);
   }
 }

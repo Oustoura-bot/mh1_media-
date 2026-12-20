@@ -4,6 +4,7 @@ import '../../data/datasources/local/drift/app_database.dart';
 import '../../data/providers/database_provider.dart';
 import '../../data/repositories/study_progress_repository.dart';
 import '../../data/repositories/user_session_repository.dart';
+import 'review_schedule_service.dart';
 import 'study_reminder_service.dart';
 
 /// نقطة وحدة كتجمّع كلشي: كتسجل الدقائق (إلا كانو)، كتقرا الإعدادات،
@@ -48,6 +49,18 @@ class StudyReminderCoordinator {
         streakDays: stats.currentStreak,
         now: moment,
       );
+
+      // إشعار المراجعة: غير إلا كانو 10 كلمات ولا أكثر مستحقين اليوم.
+      final reviewService = ReviewScheduleService();
+      await reviewService.ensureRealCards(userId: userId, now: moment);
+      final dueCount = await reviewService.dueCount(userId: userId, now: moment);
+      final reviewAt = StudyReminderService.reviewReminderTime(
+        dueCount: dueCount,
+        now: moment,
+        hour: settings.hour,
+        minute: settings.minute,
+      );
+      await service.scheduleReviewDue(dueCount: dueCount, firstFire: reviewAt);
     } catch (error) {
       debugPrint('⚠️ [StudyReminderCoordinator] تعذّر تحديث إشعارات التذكير: $error');
     }
