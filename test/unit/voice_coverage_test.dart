@@ -15,7 +15,7 @@ void main() {
     final missing = <String>[];
     for (final lesson in ComprehensiveCurriculumData.allLessons) {
       for (final word in lesson.vocabulary) {
-        final id = (word['id'] ?? '') as String;
+        final id = word['id'] ?? '';
         if (id.isEmpty || !ids.add(id)) continue;
         if (!File('assets/audio/words/$id.ogg').existsSync()) missing.add(id);
       }
@@ -29,7 +29,7 @@ void main() {
     final missing = <String>[];
     for (final lesson in ComprehensiveCurriculumData.allLessons) {
       for (final word in lesson.vocabulary) {
-        final example = (word['example'] ?? '') as String;
+        final example = word['example'] ?? '';
         if (example.trim().isEmpty || !sentences.add(example)) continue;
         final path = PhraseAudioAssets.assetPathFor(example);
         if (!File(path).existsSync()) missing.add(example);
