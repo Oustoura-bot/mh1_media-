@@ -1,4 +1,6 @@
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,6 +13,15 @@ import '../../lib/presentation/screens/lesson_screen.dart';
 /// ماشي غير موجودين فالكود (هادي كانت طايحة فـ#66 حيت التخصيص كان كايضيّعهم).
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() async {
+    // الخط الحقيقي ديال التطبيق: بلا هادشي القياسات كاتبدل والـlayout
+    // كايتصرف بشكل ما كاينش فالتطبيق.
+    await _loadFont('Tajawal', const [
+      'assets/fonts/Tajawal-Regular.ttf',
+      'assets/fonts/Tajawal-Bold.ttf',
+    ]);
+  });
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -57,4 +68,16 @@ void main() {
     expect(find.text('delay'), findsOneWidget);
     expect(find.text('passport'), findsNothing);
   });
+}
+
+Future<void> _loadFont(String family, List<String> assets) async {
+  final loader = FontLoader(family);
+  var loaded = false;
+  for (final asset in assets) {
+    try {
+      loader.addFont(rootBundle.load(asset));
+      loaded = true;
+    } catch (_) {}
+  }
+  if (loaded) await loader.load();
 }
