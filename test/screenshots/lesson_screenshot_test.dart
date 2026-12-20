@@ -36,7 +36,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            selectedLessonIdProvider.overrideWith((ref) => 'lsn_tr_01'),
+            selectedLessonIdProvider.overrideWith((ref) => 'lsn_bs_01'),
           ],
           child: MaterialApp(
             debugShowCheckedModeBanner: false,
