@@ -19,6 +19,15 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
+    // الشاشة كتستعمل audioplayers: كنموكيو القنوات باش الاختبار يخدم بلا جهاز.
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    for (final channel in const ['xyz.luan/audioplayers', 'xyz.luan/audioplayers.global']) {
+      messenger.setMockMethodCallHandler(MethodChannel(channel), (call) async => null);
+    }
+    messenger.setMockStreamHandler(
+      const EventChannel('xyz.luan/audioplayers.global/events'),
+      MockStreamHandler.inline(onListen: (arguments, events) {}),
+    );
     await _loadFont('Tajawal', const ['assets/fonts/Tajawal-Regular.ttf', 'assets/fonts/Tajawal-Bold.ttf']);
     await _loadFont('MaterialIcons', const ['fonts/MaterialIcons-Regular.otf'], fromSdk: true);
   });
