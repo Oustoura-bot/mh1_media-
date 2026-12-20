@@ -141,6 +141,27 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
                           ),
                         ),
                       ],
+                      if (hobbyContent.levelNoteAr.trim().isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Icon(Icons.info_outline_rounded,
+                                color: AppColors.accentAmber, size: 13),
+                            const SizedBox(width: 5),
+                            Expanded(
+                              child: Text(
+                                hobbyContent.levelNoteAr,
+                                style: const TextStyle(
+                                  color: AppColors.accentAmber,
+                                  fontSize: 10.5,
+                                  height: 1.45,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),
