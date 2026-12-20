@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/theme/app_theme.dart';
 import 'core/services/offline_tts_service.dart';
 import 'core/services/study_reminder_coordinator.dart';
+import 'presentation/navigation/app_launch_service.dart';
 import 'presentation/navigation/app_router.dart';
 
 void main() async {
@@ -12,6 +13,8 @@ void main() async {
   OfflineTtsService().init();
   // إعادة برمجة إشعارات التذكير عند فتح التطبيق (محلية، بلا سيرفر).
   StudyReminderCoordinator.refresh();
+  // ودجت «كلمة اليوم»: زر «راجع دابا» كيوصل هنا باش نحلو جلسة المراجعة.
+  AppLaunchService.start();
   ErrorWidget.builder = (FlutterErrorDetails details) {
     return StartupErrorScreen(message: details.exceptionAsString());
   };

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ودجت «كلمة اليوم»: كلمة إنجليزية + معناها بالعربية + زر «راجع دابا».
+     RemoteViews كتقبل غير الـviews البسيطة، إذن التصميم LinearLayout + TextView.
+     القياسات مطابقة لـwidget_preview_test.dart (النسخة المرئية فالاختبار). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:orientation="vertical"
+    android:layoutDirection="rtl"
+    android:padding="12dp">
+
+    <TextView
+        android:id="@+id/widget_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/widget_title"
+        android:textColor="@color/text_secondary"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        android:fontFamily="@font/tajawal_bold"
+        android:includeFontPadding="false" />
+
+    <TextView
+        android:id="@+id/widget_word"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textDirection="ltr"
+        android:textAlignment="viewStart"
+        android:textColor="@color/text_primary"
+        android:textSize="19sp"
+        android:textStyle="bold"
+        android:fontFamily="@font/tajawal_bold"
+        android:includeFontPadding="false"
+        android:text="@string/widget_default_word" />
+
+    <TextView
+        android:id="@+id/widget_meaning"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="1dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="@color/text_secondary"
+        android:textSize="11sp"
+        android:fontFamily="@font/tajawal_regular"
+        android:includeFontPadding="false"
+        android:text="@string/widget_default_meaning" />
+
+    <TextView
+        android:id="@+id/widget_review"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/widget_button_background"
+        android:gravity="center"
+        android:minHeight="28dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="5dp"
+        android:paddingBottom="5dp"
+        android:text="@string/widget_review_action"
+        android:textColor="@color/bg_screen"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:fontFamily="@font/tajawal_bold"
+        android:includeFontPadding="false" />
+</LinearLayout>

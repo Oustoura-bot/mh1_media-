@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/services/home_widget_plan.dart';
+import '../../core/services/home_widget_service.dart';
+import '../../core/services/vocabulary_index.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
 import '../../data/repositories/user_session_repository.dart';
@@ -35,6 +38,22 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
   void initState() {
     super.initState();
     _refreshLocalStats();
+    // أول تحديث للودجت بعد ما يتزاد فالشاشة الرئيسية (ما كيديرش والو إلا ما كانش مضاف).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _syncHomeWidget(ref.read(leitnerProvider));
+    });
+  }
+
+  /// كيكتب كلمة اليوم وعدد المستحق فودجت الشاشة الرئيسية.
+  void _syncHomeWidget(LeitnerState state) {
+    if (!state.isLoaded) return;
+    final plan = HomeWidgetPlan.build(
+      cards: state.cards.values,
+      vocabulary: VocabularyIndex.byId,
+      fallbackWords: VocabularyIndex.firstWords(10),
+      dueCount: state.dueCards.length,
+    );
+    HomeWidgetService.syncPlan(plan);
   }
 
   Future<void> _refreshLocalStats() async {
@@ -48,6 +67,10 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
   @override
   Widget build(BuildContext context) {
     final activeTab = ref.watch(activeTabProvider);
+    // كل تبديل فبطاقات المراجعة (من بعد جلسة، ولا تحميل) كيحدّث الودجت.
+    ref.listen<LeitnerState>(leitnerProvider, (previous, next) {
+      _syncHomeWidget(next);
+    });
 
     return Scaffold(
       backgroundColor: AppColors.background,

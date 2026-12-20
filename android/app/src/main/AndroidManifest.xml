@@ -61,6 +61,20 @@
             </intent-filter>
         </receiver>
 
+        <!-- ودجت «كلمة اليوم»: كلمة كل نهار + زر «راجع دابا».
+             exported=true ضروري: النظام هو اللي كيبعت APPWIDGET_UPDATE. -->
+        <receiver
+            android:name=".widget.WordOfDayWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/word_of_day_widget_info" />
+        </receiver>
+
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data
