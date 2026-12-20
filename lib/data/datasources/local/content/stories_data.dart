@@ -17,7 +17,7 @@ class StoriesData {
       minutes: 1,
       sentences: [
         StorySentence(en: 'I wake up at seven every morning.', ar: 'كنفيق فالسبعة كل صباح.'),
-        StorySentence(en: 'I make coffee and I eat bread with cheese.', ar: 'كنوجع قهوة وكنّكل خبز مع الجبن.'),
+        StorySentence(en: 'I make coffee and I eat bread with cheese.', ar: 'كنوجد قهوة وكنّكل خبز مع الجبن.'),
         StorySentence(en: 'My sister drinks tea, not coffee.', ar: 'أختي كتشرب أتاي، ماشي قهوة.'),
         StorySentence(en: 'We sit near the window and we talk about the day.', ar: 'كنگلسو حد الشرجم وكنهضرو على النهار.'),
         StorySentence(en: 'At eight, I go to work by bus.', ar: 'فالثمانية، كنمشي للخدمة بالطوبيس.'),
@@ -85,7 +85,7 @@ class StoriesData {
       sentences: [
         StorySentence(en: 'My first day at the new job was a little difficult.', ar: 'أول نهار فالصونطرڤيل الجديدة كان صعيب شوية.'),
         StorySentence(en: 'I arrived early because I did not want to be late.', ar: 'وصلت بكري حيت ما بغيتش نتأخر.'),
-        StorySentence(en: 'A colleague showed me the office and the coffee machine.', ar: 'زميل وراني المكتبة وماكينة القهوة.'),
+        StorySentence(en: 'A colleague showed me the office and the coffee machine.', ar: 'زميل وراني المكتب وماكينة القهوة.'),
         StorySentence(en: 'In the afternoon, my manager explained my tasks.', ar: 'فالعشية، المدير شرح ليا المهام ديالي.'),
         StorySentence(en: 'I made two small mistakes, but nobody was angry.', ar: 'درت جوج غلطات صغار، ولكن حتى حد ما تعصب.'),
         StorySentence(en: 'At six I went home tired but happy.', ar: 'فالستة مشيت للدار عييان ولكن فرحان.'),
@@ -109,7 +109,7 @@ class StoriesData {
         StorySentence(en: 'When I was a child, we had a grey cat called Simba.', ar: 'ملي كنت صغير، كان عندنا قط رمادي سميتو سيمبا.'),
         StorySentence(en: 'One evening he disappeared and we could not find him anywhere.', ar: 'شي عشية تغيب وما لقيناهش حتى بلاصة.'),
         StorySentence(en: 'We looked in the garden, in the street and under the cars.', ar: 'قلبنا فالعشيشة، فالزنقة، وتحت الطوموبيلات.'),
-        StorySentence(en: 'After three days, we thought he was lost forever.', ar: 'من بعد تلات يام، حسبابنا بللي ضاع للأبد.'),
+        StorySentence(en: 'After three days, we thought he was lost forever.', ar: 'من بعد تلات يام، حسبنا بللي ضاع للأبد.'),
         StorySentence(en: 'Then, on Sunday morning, I heard a small sound at the door.', ar: 'من بعد، نهار الأحد فالصباح، سمعت صوت صغير فالباب.'),
         StorySentence(en: 'Simba was back, thin and dirty, but alive.', ar: 'سيمبا رجع، رقيق وموسخ، ولكن حي.'),
         StorySentence(en: 'He slept for two days, and then he asked for food again.', ar: 'نعس جوج يام، ومن بعد عاود طلب الماكلة.'),
@@ -132,7 +132,7 @@ class StoriesData {
         StorySentence(en: 'I had planned to study medicine, but my results were not good enough.', ar: 'كنت مخطط نقرا الطب، ولكن النقط ديالي ما كانوش كافيين.'),
         StorySentence(en: 'At first I was disappointed and I did not know what to do.', ar: 'فالبداية تحبطت وما كنتش عارف شنو ندير.'),
         StorySentence(en: 'My teacher advised me to try computer science instead.', ar: 'الأستاذ نصحني نجرب المعلوميات بلاصة الطب.'),
-        StorySentence(en: 'I was not sure, but I decided to give it a chance.', ar: 'ما كنتش متأكد، ولكن قريت نعطيها فرصة.'),
+        StorySentence(en: 'I was not sure, but I decided to give it a chance.', ar: 'ما كنتش متأكد، ولكن قررت نعطيها فرصة.'),
         StorySentence(en: 'Two years later, I am building apps that people use every day.', ar: 'جوج سنين من بعد، كنطور تطبيقات الناس كتستعملها كل نهار.'),
         StorySentence(en: 'Sometimes a closed door leads to a better road.', ar: 'بعض المرات، باب مسدود كيوصلك لطريق أحسن.'),
       ],
@@ -141,7 +141,7 @@ class StoriesData {
         'disappointed': 'محبط',
         'advised': 'نصح',
         'chance': 'فرصة',
-        'leads': 'كيوصي',
+        'leads': 'كيوصّل',
       },
     ),
     // ------------------------------- B2 -------------------------------
@@ -176,7 +176,7 @@ class StoriesData {
       sentences: [
         StorySentence(en: 'The city council announced a plan to remove cars from the centre.', ar: 'المجلس الجماعي أعلن خطة باش يحيّد الطوموبيلات من المركز.'),
         StorySentence(en: 'Shop owners were worried that they would lose customers.', ar: 'مولين الحوانت كانو قلقانين باش ما يخسروش الكليان.'),
-        StorySentence(en: 'A year later, the streets were quieter and the air was cleaner.', ar: 'عام من بعد، الزناقي ولاوه هادية والهوا ولات نقية.'),
+        StorySentence(en: 'A year later, the streets were quieter and the air was cleaner.', ar: 'عام من بعد، الزناقي ولات هادية والهوا ولات نقية.'),
         StorySentence(en: 'Sales did not fall; in fact, some shops reported better weekends.', ar: 'المبيعات ما طاحوش؛ بالعكس، شي حوانت قالو بللي نهاية الأسبوع ولات أحسن.'),
         StorySentence(en: 'The change was not easy, and some residents still complain about parking.', ar: 'التغيير ما كانش ساهل، ومازال شي ساكنة كتشكي من الباركينغ.'),
         StorySentence(en: 'Nevertheless, most people now say they would not go back.', ar: 'ومع ذلك، معظم الناس دابا كيقولو بللي ما غاديش يرجعو للور.'),

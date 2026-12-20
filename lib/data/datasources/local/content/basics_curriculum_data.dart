@@ -13,6 +13,7 @@ class BasicsCurriculumData {
       titleAr: 'التحيات والتعارف',
       titleEn: 'Greetings & Introductions',
       summaryAr: 'أول ما تحتاجه: كيف تسلّم وتعرّف بنفسك.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تسلم، تعرف بنفسك، وتجاوب على «كيف حالك» بجمل بسيطة.',
       vocabulary: [
         {'id': 'w_bs_001', 'en': 'hello', 'ar': 'مرحباً', 'phonetic': '/həˈləʊ/', 'example': 'Hello, how are you?'},
         {'id': 'w_bs_002', 'en': 'goodbye', 'ar': 'وداعاً', 'phonetic': '/ˌɡʊdˈbaɪ/', 'example': 'Goodbye, see you tomorrow.'},
@@ -66,6 +67,7 @@ class BasicsCurriculumData {
       titleAr: 'الأرقام من 0 إلى 20',
       titleEn: 'Numbers 0-20',
       summaryAr: 'عدّ الأشياء وقل رقم هاتفك وعمرك.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تعد الأشياء وتقول رقم الهاتف والعمر بالإنجليزية.',
       vocabulary: [
         {'id': 'w_bs_009', 'en': 'zero', 'ar': 'صفر', 'phonetic': '/ˈzɪərəʊ/', 'example': 'The number is zero.'},
         {'id': 'w_bs_010', 'en': 'one', 'ar': 'واحد', 'phonetic': '/wʌn/', 'example': 'I have one brother.'},
@@ -119,6 +121,7 @@ class BasicsCurriculumData {
       titleAr: 'الأرقام الكبيرة والأسعار',
       titleEn: 'Big Numbers & Prices',
       summaryAr: 'العشرات والمئات والألف، وكيف تسأل عن السعر.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تقرا العشرات والمئات والألف وتسول على الثمن.',
       vocabulary: [
         {'id': 'w_bs_017', 'en': 'thirty', 'ar': 'ثلاثون', 'phonetic': '/ˈθɜːti/', 'example': 'There are thirty days.'},
         {'id': 'w_bs_018', 'en': 'fifty', 'ar': 'خمسون', 'phonetic': '/ˈfɪfti/', 'example': 'The ticket is fifty dirhams.'},
@@ -172,6 +175,7 @@ class BasicsCurriculumData {
       titleAr: 'الأيام والشهور',
       titleEn: 'Days & Months',
       summaryAr: 'أيام الأسبوع وشهور السنة والتواريخ.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تقول اليوم والتاريخ والشهر وتفهم موعد مكتوب.',
       vocabulary: [
         {'id': 'w_bs_025', 'en': 'Monday', 'ar': 'الاثنين', 'phonetic': '/ˈmʌndeɪ/', 'example': 'I work on Monday.'},
         {'id': 'w_bs_026', 'en': 'Friday', 'ar': 'الجمعة', 'phonetic': '/ˈfraɪdeɪ/', 'example': 'We pray on Friday.'},
@@ -225,6 +229,7 @@ class BasicsCurriculumData {
       titleAr: 'الساعة والوقت',
       titleEn: 'Telling the Time',
       summaryAr: 'كيف تسأل عن الوقت وتحدد موعداً.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تسول على الوقت، تقول الساعة، وتحدد موعد.',
       vocabulary: [
         {'id': 'w_bs_033', 'en': 'time', 'ar': 'وقت / ساعة', 'phonetic': '/taɪm/', 'example': 'What time is it?'},
         {'id': 'w_bs_034', 'en': 'hour', 'ar': 'ساعة (60 دقيقة)', 'phonetic': '/ˈaʊə/', 'example': 'The class is one hour.'},
@@ -278,6 +283,7 @@ class BasicsCurriculumData {
       titleAr: 'الألوان والأشكال',
       titleEn: 'Colors & Shapes',
       summaryAr: 'وصف الأشياء بألوانها وأشكالها.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تصف شي حاجة بلونها وشكلها.',
       vocabulary: [
         {'id': 'w_bs_041', 'en': 'red', 'ar': 'أحمر', 'phonetic': '/red/', 'example': 'She wears a red dress.'},
         {'id': 'w_bs_042', 'en': 'blue', 'ar': 'أزرق', 'phonetic': '/bluː/', 'example': 'The sky is blue.'},
@@ -331,6 +337,7 @@ class BasicsCurriculumData {
       titleAr: 'العائلة',
       titleEn: 'My Family',
       summaryAr: 'أفراد العائلة وكيف تتحدث عنهم.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تسمي أفراد عائلتك وتحكي عليهم بجمل قصيرة.',
       vocabulary: [
         {'id': 'w_bs_049', 'en': 'mother', 'ar': 'أم', 'phonetic': '/ˈmʌðə/', 'example': 'My mother cooks well.'},
         {'id': 'w_bs_050', 'en': 'father', 'ar': 'أب', 'phonetic': '/ˈfɑːðə/', 'example': 'My father is a teacher.'},
@@ -384,6 +391,7 @@ class BasicsCurriculumData {
       titleAr: 'معلومات شخصية',
       titleEn: 'Personal Information',
       summaryAr: 'الاسم والعمر والبلد والمهنة.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تعطي اسمك وعمرك وبلدك ومهنتك.',
       vocabulary: [
         {'id': 'w_bs_057', 'en': 'name', 'ar': 'اسم', 'phonetic': '/neɪm/', 'example': 'What is your name?'},
         {'id': 'w_bs_058', 'en': 'age', 'ar': 'عمر', 'phonetic': '/eɪdʒ/', 'example': 'My age is twenty-five.'},
@@ -437,6 +445,7 @@ class BasicsCurriculumData {
       titleAr: 'أفعال أساسية (1)',
       titleEn: 'Essential Verbs 1',
       summaryAr: 'أكثر أفعال الحياة استعمالاً: كن، لدي، اذهب، أريد.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تستعمل be وhave وgo وwant فجمل قصيرة على راسك.',
       vocabulary: [
         {'id': 'w_bs_065', 'en': 'be (am, is, are)', 'ar': 'يكون', 'phonetic': '/biː/', 'example': 'I am happy.'},
         {'id': 'w_bs_066', 'en': 'have', 'ar': 'يملك / لديه', 'phonetic': '/hæv/', 'example': 'I have a car.'},
@@ -490,6 +499,7 @@ class BasicsCurriculumData {
       titleAr: 'أفعال أساسية (2)',
       titleEn: 'Essential Verbs 2',
       summaryAr: 'أفعال يومية: كل، اشرب، اشترِ، اعمل.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تحكي شنو كتاكل وكتشرب وكتشري وكتخدم.',
       vocabulary: [
         {'id': 'w_bs_073', 'en': 'eat', 'ar': 'يأكل', 'phonetic': '/iːt/', 'example': 'We eat at noon.'},
         {'id': 'w_bs_074', 'en': 'drink', 'ar': 'يشرب', 'phonetic': '/drɪŋk/', 'example': 'I drink water.'},
@@ -543,6 +553,7 @@ class BasicsCurriculumData {
       titleAr: 'كلمات السؤال',
       titleEn: 'Question Words',
       summaryAr: 'what وwhere وwhen وwho وwhy وhow.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تسول أسئلة بـwhat وwhere وwhen وwho وwhy وhow.',
       vocabulary: [
         {'id': 'w_bs_081', 'en': 'what', 'ar': 'ماذا', 'phonetic': '/wɒt/', 'example': 'What is this?'},
         {'id': 'w_bs_082', 'en': 'where', 'ar': 'أين', 'phonetic': '/weə/', 'example': 'Where is the bank?'},
@@ -596,6 +607,7 @@ class BasicsCurriculumData {
       titleAr: 'الطعام والشراب',
       titleEn: 'Food & Drink Basics',
       summaryAr: 'أساسيات الأكل: ماذا تحب وماذا تطلب.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تقول شنو كتحب تاكل وتطلب ماكلة.',
       vocabulary: [
         {'id': 'w_bs_089', 'en': 'bread', 'ar': 'خبز', 'phonetic': '/bred/', 'example': 'I buy fresh bread.'},
         {'id': 'w_bs_090', 'en': 'rice', 'ar': 'أرز', 'phonetic': '/raɪs/', 'example': 'We eat rice and fish.'},
@@ -649,6 +661,7 @@ class BasicsCurriculumData {
       titleAr: 'البيت والأثاث',
       titleEn: 'Home & Furniture',
       summaryAr: 'غرف البيت وما فيها.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تسمي غرف الدار والأثاث وتقول فين كاين شي حاجة.',
       vocabulary: [
         {'id': 'w_bs_097', 'en': 'house', 'ar': 'بيت', 'phonetic': '/haʊs/', 'example': 'Our house is small.'},
         {'id': 'w_bs_098', 'en': 'room', 'ar': 'غرفة', 'phonetic': '/ruːm/', 'example': 'This room is big.'},
@@ -702,6 +715,7 @@ class BasicsCurriculumData {
       titleAr: 'أجزاء الجسم',
       titleEn: 'Body Parts',
       summaryAr: 'لتتحدث عن جسمك وعن الألم عند الطبيب.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تسمي أجزاء جسمك وتقول للطبيب فين كتحس بالألم.',
       vocabulary: [
         {'id': 'w_bs_105', 'en': 'head', 'ar': 'رأس', 'phonetic': '/hed/', 'example': 'My head hurts.'},
         {'id': 'w_bs_106', 'en': 'eye', 'ar': 'عين', 'phonetic': '/aɪ/', 'example': 'She has brown eyes.'},
@@ -756,6 +770,7 @@ class BasicsCurriculumData {
       titleAr: 'الملابس',
       titleEn: 'Clothes',
       summaryAr: 'ما تلبسه وكيف تسأل عن المقاس.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تسمي اللباس ديالك وتسول على المقاس والثمن.',
       vocabulary: [
         {'id': 'w_bs_113', 'en': 'shirt', 'ar': 'قميص', 'phonetic': '/ʃɜːt/', 'example': 'He wears a white shirt.'},
         {'id': 'w_bs_114', 'en': 'trousers', 'ar': 'سروال', 'phonetic': '/ˈtraʊzəz/', 'example': 'These trousers are long.'},
@@ -809,6 +824,7 @@ class BasicsCurriculumData {
       titleAr: 'الطقس والفصول',
       titleEn: 'Weather & Seasons',
       summaryAr: 'حديث الطقس، أسهل بداية للمحادثة.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تحكي على الجو والفصل وتفهم نشرة جوية بسيطة.',
       vocabulary: [
         {'id': 'w_bs_121', 'en': 'sunny', 'ar': 'مشمس', 'phonetic': '/ˈsʌni/', 'example': 'It is sunny today.'},
         {'id': 'w_bs_122', 'en': 'rain', 'ar': 'مطر', 'phonetic': '/reɪn/', 'example': 'I like the rain.'},
@@ -863,6 +879,7 @@ class BasicsCurriculumData {
       titleAr: 'الاتجاهات والأماكن',
       titleEn: 'Directions & Places',
       summaryAr: 'لا تضيع في المدينة: اسأل وافهم الجواب.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تسول على الطريق، تفهم الجواب، وتدي الاتجاه الصحيح.',
       vocabulary: [
         {'id': 'w_bs_129', 'en': 'street', 'ar': 'شارع', 'phonetic': '/striːt/', 'example': 'The shop is on this street.'},
         {'id': 'w_bs_130', 'en': 'bank', 'ar': 'بنك', 'phonetic': '/bæŋk/', 'example': 'The bank is closed.'},
@@ -918,6 +935,7 @@ class BasicsCurriculumData {
       titleAr: 'الصفات المتضادة',
       titleEn: 'Opposite Adjectives',
       summaryAr: 'كلمات متضادة تضاعف مفرداتك بسرعة.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تستعمل أزواج الصفات (كبير/صغير، ساهل/صعيب) فوصف الأشياء.',
       vocabulary: [
         {'id': 'w_bs_137', 'en': 'big', 'ar': 'كبير', 'phonetic': '/bɪɡ/', 'example': 'It is a big city.'},
         {'id': 'w_bs_138', 'en': 'small', 'ar': 'صغير', 'phonetic': '/smɔːl/', 'example': 'I have a small bag.'},
@@ -973,6 +991,7 @@ class BasicsCurriculumData {
       titleAr: 'حروف الجر',
       titleEn: 'Prepositions',
       summaryAr: 'in وon وat وunder وbetween وغيرها.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تحدد المكان والزمان بـin وon وat وunder وbetween.',
       vocabulary: [
         {'id': 'w_bs_145', 'en': 'in', 'ar': 'في (داخل)', 'phonetic': '/ɪn/', 'example': 'The keys are in the bag.'},
         {'id': 'w_bs_146', 'en': 'on', 'ar': 'على', 'phonetic': '/ɒn/', 'example': 'The book is on the table.'},
@@ -1027,6 +1046,7 @@ class BasicsCurriculumData {
       titleAr: 'الماضي البسيط',
       titleEn: 'Past Simple',
       summaryAr: 'تحدّث عمّا فعلته أمس.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تحكي شنو درت البارح ولا الأسبوع اللي فات.',
       vocabulary: [
         {'id': 'w_bs_153', 'en': 'was / were', 'ar': 'كان / كانوا', 'phonetic': '/wɒz/ /wɜː/', 'example': 'I was at home.'},
         {'id': 'w_bs_154', 'en': 'went', 'ar': 'ذهب', 'phonetic': '/went/', 'example': 'We went to the beach.'},
@@ -1080,6 +1100,7 @@ class BasicsCurriculumData {
       titleAr: 'المستقبل والخطط',
       titleEn: 'Future & Plans',
       summaryAr: 'تحدث عن خططك: will وgoing to.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تحكي على خططك بـwill وgoing to.',
       vocabulary: [
         {'id': 'w_bs_161', 'en': 'will', 'ar': 'سوف', 'phonetic': '/wɪl/', 'example': 'I will call you.'},
         {'id': 'w_bs_162', 'en': 'going to', 'ar': 'سأفعل (خطة)', 'phonetic': '/ˈɡəʊɪŋ tuː/', 'example': 'I am going to study.'},
@@ -1134,6 +1155,7 @@ class BasicsCurriculumData {
       titleAr: 'المشاعر',
       titleEn: 'Feelings & Emotions',
       summaryAr: 'عبّر عن شعورك بالإنجليزية.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تعبر على شعورك وتشرح علاش كتحس هكاك.',
       vocabulary: [
         {'id': 'w_bs_169', 'en': 'happy', 'ar': 'سعيد', 'phonetic': '/ˈhæpi/', 'example': 'I am happy today.'},
         {'id': 'w_bs_170', 'en': 'sad', 'ar': 'حزين', 'phonetic': '/sæd/', 'example': 'She is sad.'},
@@ -1187,6 +1209,7 @@ class BasicsCurriculumData {
       titleAr: 'الهاتف والطوارئ',
       titleEn: 'Phone & Emergencies',
       summaryAr: 'اطلب المساعدة وقت الحاجة.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تجاوب على تيليفون وتطلب المساعدة فحالة طارئة.',
       vocabulary: [
         {'id': 'w_bs_177', 'en': 'help', 'ar': 'مساعدة', 'phonetic': '/help/', 'example': 'Help! I need help.'},
         {'id': 'w_bs_178', 'en': 'emergency', 'ar': 'حالة طارئة', 'phonetic': '/ɪˈmɜːdʒənsi/', 'example': 'Call the emergency number.'},
@@ -1240,6 +1263,7 @@ class BasicsCurriculumData {
       titleAr: 'الرأي والموافقة',
       titleEn: 'Opinions & Agreeing',
       summaryAr: 'قل رأيك ووافق أو اختلف بأدب.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تقول رأيك وتوافق ولا تختلف بأدب.',
       vocabulary: [
         {'id': 'w_bs_185', 'en': 'think', 'ar': 'يظن / يعتقد', 'phonetic': '/θɪŋk/', 'example': 'I think it is good.'},
         {'id': 'w_bs_186', 'en': 'agree', 'ar': 'يوافق', 'phonetic': '/əˈɡriː/', 'example': 'I agree with you.'},
@@ -1293,6 +1317,7 @@ class BasicsCurriculumData {
       titleAr: 'روتيني اليومي',
       titleEn: 'My Daily Routine',
       summaryAr: 'صف يومك من الاستيقاظ حتى النوم.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تصف نهارك من الصباح حتى الليل بترتيب.',
       vocabulary: [
         {'id': 'w_bs_193', 'en': 'wake up', 'ar': 'يستيقظ', 'phonetic': '/weɪk ʌp/', 'example': 'I wake up at six.'},
         {'id': 'w_bs_194', 'en': 'get up', 'ar': 'ينهض من السرير', 'phonetic': '/ɡet ʌp/', 'example': 'I get up at half past six.'},
@@ -1347,6 +1372,7 @@ class BasicsCurriculumData {
       titleAr: 'محادثة قصيرة وخاتمة 60 يوماً',
       titleEn: 'Small Talk & Graduation',
       summaryAr: 'اجمع كل ما تعلمته في محادثة طبيعية.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تدير محادثة قصيرة كتجمع فيها اللي تعلمتيه ف60 يوم.',
       vocabulary: [
         {'id': 'w_bs_201', 'en': 'weekend', 'ar': 'عطلة نهاية الأسبوع', 'phonetic': '/ˌwiːkˈend/', 'example': 'Have a nice weekend.'},
         {'id': 'w_bs_202', 'en': 'hobby', 'ar': 'هواية', 'phonetic': '/ˈhɒbi/', 'example': 'My hobby is football.'},
