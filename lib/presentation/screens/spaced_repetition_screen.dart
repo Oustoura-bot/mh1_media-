@@ -13,6 +13,7 @@ import '../../data/datasources/local/content/comprehensive_curriculum_data.dart'
 import '../../domain/models/progress_models.dart';
 import '../providers/leitner_provider.dart';
 import '../widgets/custom_top_bar.dart';
+import '../widgets/weekly_missed_words_card.dart';
 
 /// شاشة مراجعة الكلمات المتباعدة (Spaced Repetition / Leitner 5-Box Screen)
 /// مرتبطة فعلياً بـ leitnerProvider وتُحدّث الصناديق ومواعيد المراجعة الحقيقية مع حفظ محلي دائم.
@@ -219,6 +220,23 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
     await _handleReview(card, true);
   }
 
+  /// ورقة الأسبوع: أكثر 10 كلمات غلط فيهم، كتتصور وكتشارك.
+  void _openWeeklyCard() {
+    final state = ref.read(leitnerProvider);
+    final entries = state.mostMissed(limit: 10).map((card) {
+      final details = _resolveVocabDetails(card);
+      return MissedWordEntry(
+        word: details['word']!,
+        meaningAr: details['meaningAr'] ?? '',
+        misses: card.failureCount,
+      );
+    }).toList(growable: false);
+    showDialog<void>(
+      context: context,
+      builder: (_) => WeeklyMissedWordsDialog(words: entries),
+    );
+  }
+
   Future<void> _handleReview(ReviewCard card, bool isSuccess) async {
     await ref.read(leitnerProvider.notifier).recordReview(card.id, isSuccess);
     if (!mounted) return;
@@ -322,6 +340,22 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
                     ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: AppColors.borderTurquoise),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 40,
+                child: OutlinedButton.icon(
+                  onPressed: () => _openWeeklyCard(),
+                  icon: const Icon(Icons.ios_share_rounded, size: 16, color: AppColors.primary),
+                  label: const Text(
+                    'ورقة الأسبوع (10 كلمات)',
+                    style: TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.bold),
                   ),
                   style: OutlinedButton.styleFrom(
                     side: const BorderSide(color: AppColors.borderTurquoise),

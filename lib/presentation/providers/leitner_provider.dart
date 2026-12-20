@@ -70,6 +70,18 @@ class LeitnerState {
     return [...retry, ...LeitnerSpacedRepetition.applyDailyCap(dueCards: rest, cap: dailyReviewCap)];
   }
 
+  /// أكثر الكلمات اللي غلط فيهم المتعلم (ورقة الأسبوع).
+  List<ReviewCard> mostMissed({int limit = 10}) {
+    final missed = cards.values.where((card) => card.failureCount > 0).toList()
+      ..sort((a, b) {
+        final byFailures = b.failureCount.compareTo(a.failureCount);
+        if (byFailures != 0) return byFailures;
+        return a.nextReviewAt.compareTo(b.nextReviewAt);
+      });
+    if (missed.length <= limit) return missed;
+    return missed.take(limit).toList();
+  }
+
   /// جلب جميع البطاقات داخل صندوق معين بغض النظر عن موعد استحقاقها
   List<ReviewCard> cardsInBox(int boxNumber) {
     return cards.values.where((c) => c.boxNumber == boxNumber).toList();
