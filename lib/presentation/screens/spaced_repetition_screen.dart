@@ -30,6 +30,9 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
   /// وضع الاستماع: تسمع الكلمة وتكتبها، بلا صورة وبلا معنى ظاهر.
   bool _listeningMode = false;
 
+  /// وضع الفراغ: جملة من الدرس فيها الكلمة ناقصة، والمتعلم كيكملها.
+  bool _clozeMode = false;
+
   /// وضع النطق: تقول الكلمة، ومحرك التعرف على الجهاز كيقيّمها كلمة بكلمة.
   bool _pronunciationMode = false;
   bool _isPronouncing = false;
@@ -103,6 +106,15 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
         ),
       );
     }
+  }
+
+  /// جملة الدرس مع فراغ فبلاصة الكلمة.
+  static String buildClozeSentence(String example, String word) {
+    final trimmed = example.trim();
+    if (trimmed.isEmpty) return '_____';
+    final pattern = RegExp('\\b${RegExp.escape(word)}\\b', caseSensitive: false);
+    if (!pattern.hasMatch(trimmed)) return '$trimmed  _____';
+    return trimmed.replaceFirst(pattern, '_____');
   }
 
   /// نطق الكلمة: تسجيل بالتعرف على الجهاز (offline) ومقارنة مع الكلمة الهدف.
@@ -631,6 +643,44 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
                             ),
                           ),
                           const SizedBox(width: 8),
+                          GestureDetector(
+                            onTap: () => setState(() {
+                              _clozeMode = !_clozeMode;
+                              if (_clozeMode) {
+                                _listeningMode = false;
+                                _pronunciationMode = false;
+                              }
+                              _isFlipped = false;
+                              _typed.clear();
+                            }),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: _clozeMode ? AppColors.primary : AppColors.background,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: AppColors.borderTurquoise),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.short_text_rounded,
+                                    size: 12,
+                                    color: _clozeMode ? AppColors.background : AppColors.primary,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    'فراغ',
+                                    style: TextStyle(
+                                      color: _clozeMode ? AppColors.background : AppColors.primary,
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
                           Text(
                             'متبقي $remainingCount',
                             style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
@@ -641,7 +691,28 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
                   ),
                   const Spacer(),
 
-                  if (_pronunciationMode) ...[
+                  if (_clozeMode) ...[
+                    Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Text(
+                        buildClozeSentence(details['exampleEn'] ?? '', details['word']!),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 19,
+                          height: 1.5,
+                          fontWeight: FontWeight.w600,
+                          fontFamily: AppTheme.fontFamilyEn,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'كمل الفراغ: ${details['meaningAr']!}',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: AppColors.primary, fontSize: 14, fontWeight: FontWeight.bold),
+                    ),
+                  ] else if (_pronunciationMode) ...[
                     Directionality(
                       textDirection: TextDirection.ltr,
                       child: Text(
