@@ -59,6 +59,18 @@ void main() {
     var saved = 0;
     final hub = ChallengeHub(
       service: service(),
+      auth: SupabaseAuthClient(
+        baseUrl: 'https://project.supabase.co',
+        anonKey: 'anon',
+        httpFn: (uri, method, headers, body, timeout) async => (
+          statusCode: 200,
+          body: jsonEncode({
+            'user': {'id': 'user-1', 'email': ''},
+            'access_token': 'token-1',
+            'refresh_token': 'refresh-1',
+          }),
+        ),
+      ),
       cache: ChallengeCache(),
       loadAccount: () async => null,
       saveAccount: (account) async => saved++,

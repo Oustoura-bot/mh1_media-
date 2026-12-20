@@ -38,7 +38,7 @@ void main() {
               return (
                 statusCode: 200,
                 body: jsonEncode([
-                  {'id': 'c1', 'code': 'ABC123', 'created_by': 'user-1'}
+                  {'id': 'c1', 'code': 'QK7M2P', 'created_by': 'user-1'}
                 ]),
               );
             }
@@ -106,7 +106,7 @@ void main() {
     SharedPreferences.setMockInitialValues({
       'befahm_challenge_active': jsonEncode({
         'id': 'c1',
-        'code': 'ABC123',
+        'code': 'QK7M2P',
         'joinedAt': '2026-12-19T10:00:00.000',
       }),
     });
@@ -123,7 +123,7 @@ void main() {
       await tester.pump();
     });
 
-    expect(find.text('ABC123'), findsOneWidget);
+    expect(find.text('QK7M2P'), findsOneWidget);
     expect(find.text('45 دقيقة'), findsOneWidget);
     expect(find.text('صاحب'), findsOneWidget);
     expect(find.textContaining('خاصك تكون داخل بحساب'), findsNothing);
@@ -156,7 +156,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(find.text('ABC123'), findsOneWidget);
+    expect(find.text('QK7M2P'), findsOneWidget);
     expect(find.text('تصاوب التحدي. صيفط الكود لصاحبك.'), findsOneWidget);
     expect(find.textContaining('خاصك تكون داخل بحساب'), findsNothing);
   });

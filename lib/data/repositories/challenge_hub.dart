@@ -49,6 +49,9 @@ class ChallengeHub {
   final Future<String> Function() _loadDisplayName;
   final Future<int> Function() _loadWeekMinutes;
 
+  /// الجلسة المستعملة فهاد الدورة، باش ما نعاودوش نجددو التوكن لكل طلب.
+  SupabaseAccount? _session;
+
   /// جملة وحدة واضحة ملي التحدي ما يقدرش يخدم بلا إنترنت.
   static const String offlineLine =
       'التحدي مع صاحب كيحتاج إنترنت — دقائقك كتبقى محفوظة فالجهاز.';
@@ -186,8 +189,13 @@ class ChallengeHub {
   }
 
   Future<SupabaseAccount> _ensureIdentity() async {
+    final cached = _session;
+    if (cached != null && cached.accessToken.isNotEmpty) {
+      return cached;
+    }
     final existing = await _loadAccount();
     if (existing != null && existing.userId.isNotEmpty && existing.accessToken.isNotEmpty) {
+      _session = existing;
       return existing;
     }
     return _createIdentity();
@@ -198,6 +206,7 @@ class ChallengeHub {
       final renewed = await _auth.refresh(account);
       if (renewed.accessToken.isNotEmpty) {
         await _saveAccount(renewed);
+        _session = renewed;
         return renewed;
       }
     } catch (_) {
@@ -213,6 +222,7 @@ class ChallengeHub {
     try {
       final account = await _auth.signInAnonymously(displayName: await _safeName());
       await _saveAccount(account);
+      _session = account;
       return account;
     } on SupabaseAuthException catch (error) {
       throw SupabaseAuthException(identityLine, statusCode: error.statusCode);
