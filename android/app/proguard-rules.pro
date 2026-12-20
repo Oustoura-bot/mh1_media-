@@ -44,3 +44,9 @@
 -dontwarn org.conscrypt.**
 -dontwarn org.bouncycastle.**
 -dontwarn org.openjsse.**
+
+# widget الشاشة الرئيسية (Kotlin: WordOfDayWidgetProvider + WidgetRefresh).
+# النظام كيستدعي الـprovider من الـmanifest، وAlarmManager/PendingIntent
+# كيستدعيو WidgetRefresh — كنحميوهم باش R8 ما يحيدهمش.
+-keep class com.englishjourney.english_journey_60.widget.** { *; }
+-keep class * extends android.appwidget.AppWidgetProvider { *; }
