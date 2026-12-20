@@ -32,18 +32,14 @@ Future<void> _loadFonts() async {
 void _mockAudioChannels() {
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-  for (final name in const [
-    'xyz.luan/audioplayers',
-    'xyz.luan/audioplayers.global',
-    'plugins.flutter.io/path_provider',
-  ]) {
-    messenger.setMockMethodCallHandler(MethodChannel(name), (call) async {
-      if (name == 'plugins.flutter.io/path_provider') {
-        return Directory.systemTemp.path;
-      }
-      return null;
-    });
-  }
+  messenger.setMockMethodCallHandler(
+      const MethodChannel('com.ryanheise.just_audio.methods'), (call) async {
+    if (call.method == 'disposeAllPlayers') return <String, dynamic>{};
+    return null;
+  });
+  messenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      (call) async => Directory.systemTemp.path);
 }
 
 Future<void> _shot(WidgetTester tester, String name) async {

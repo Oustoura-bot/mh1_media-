@@ -1,4 +1,6 @@
-import 'package:audioplayers/audioplayers.dart';
+import 'dart:async';
+
+import 'package:just_audio/just_audio.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -21,11 +23,12 @@ class PodcastEpisodeScreen extends StatefulWidget {
 
 class _PodcastEpisodeScreenState extends State<PodcastEpisodeScreen> {
   final AudioPlayer _player = AudioPlayer();
+  final List<StreamSubscription<dynamic>> _subs = [];
   PodcastEpisode? _episode;
   Duration _position = Duration.zero;
   Duration _duration = Duration.zero;
   bool _playing = false;
-  bool _loading = true;
+  bool _ready = false;
   bool _showTranscript = false;
   double _rate = 1.0;
   String? _error;
@@ -38,69 +41,77 @@ class _PodcastEpisodeScreenState extends State<PodcastEpisodeScreen> {
     if (episode != null) {
       _duration = Duration(seconds: episode.durationSeconds);
     }
-    _player.onDurationChanged.listen((d) {
-      if (!mounted || d.inMilliseconds <= 0) return;
+    _subs.add(_player.durationStream.listen((d) {
+      if (!mounted || d == null || d.inMilliseconds <= 0) return;
       setState(() => _duration = d);
-    });
-    _player.onPositionChanged.listen((p) {
+    }));
+    _subs.add(_player.positionStream.listen((p) {
       if (!mounted) return;
       setState(() => _position = p);
-    });
-    _player.onPlayerComplete.listen((_) {
+    }));
+    _subs.add(_player.playerStateStream.listen((state) {
       if (!mounted) return;
+      final finished = state.processingState == ProcessingState.completed;
       setState(() {
-        _playing = false;
-        _position = Duration.zero;
+        _playing = state.playing && !finished;
+        if (finished) _position = Duration.zero;
       });
-    });
+      if (finished) {
+        _player.pause();
+        _player.seek(Duration.zero);
+      }
+    }));
     _prepare();
   }
 
   Future<void> _prepare() async {
     final episode = _episode;
     if (episode == null) {
-      setState(() {
-        _loading = false;
-        _error = 'ما لقيناش هاد الحلقة.';
-      });
+      setState(() => _error = 'ما لقيناش هاد الحلقة.');
       return;
     }
     try {
-      await _player.setReleaseMode(ReleaseMode.stop);
-      await _player.setSource(AssetSource(episode.assetPath));
+      await _player.setAsset('assets/${episode.assetPath}');
       if (!mounted) return;
-      setState(() => _loading = false);
+      setState(() => _ready = true);
     } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _error = 'ما قدرناش نقراو الملف الصوتي.';
-      });
       debugPrint('Podcast audio error: $e');
+      if (!mounted) return;
+      setState(() => _ready = false);
     }
   }
 
   Future<void> _togglePlay() async {
-    if (_loading || _error != null) return;
     try {
       if (_playing) {
         await _player.pause();
         if (!mounted) return;
         setState(() => _playing = false);
-      } else {
-        await _player.resume();
-        if (!mounted) return;
-        setState(() => _playing = true);
+        return;
       }
+      if (!_ready) {
+        await _prepare();
+        if (!_ready) {
+          if (!mounted) return;
+          setState(() => _error = 'ما قدرناش نقراو الملف الصوتي.');
+          return;
+        }
+      }
+      setState(() => _error = null);
+      unawaited(_player.play());
+      if (!mounted) return;
+      setState(() => _playing = true);
     } catch (e) {
       debugPrint('Podcast play error: $e');
+      if (!mounted) return;
+      setState(() => _error = 'ما قدرناش نشغلو الصوت.');
     }
   }
 
   Future<void> _restart() async {
     try {
       await _player.seek(Duration.zero);
-      await _player.resume();
+      unawaited(_player.play());
       if (!mounted) return;
       setState(() {
         _playing = true;
@@ -113,7 +124,7 @@ class _PodcastEpisodeScreenState extends State<PodcastEpisodeScreen> {
 
   Future<void> _setRate(double rate) async {
     try {
-      await _player.setPlaybackRate(rate);
+      await _player.setSpeed(rate);
       if (!mounted) return;
       setState(() => _rate = rate);
     } catch (e) {
@@ -123,6 +134,9 @@ class _PodcastEpisodeScreenState extends State<PodcastEpisodeScreen> {
 
   @override
   void dispose() {
+    for (final sub in _subs) {
+      sub.cancel();
+    }
     _player.dispose();
     super.dispose();
   }
