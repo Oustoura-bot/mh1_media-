@@ -37,6 +37,11 @@
 # المشاركة والروابط
 -keep class dev.fluttercommunity.plus.** { *; }
 
+# Play Core: Flutter كيشير لـFlutterPlayStoreSplitApplication اللي كيستعمل
+# com.google.android.play.core (كنوزعو APK مباشر، ماشي App Bundle، إذن هاد
+# الكلاسات ما كايناش). R8 كيفشل فـ:app:minifyReleaseWithR8 بلا هاد السطر.
+-dontwarn com.google.android.play.core.**
+
 # تحذيرات مكتبات اختيارية ما كنستعملوهاش مباشرة
 -dontwarn org.slf4j.**
 -dontwarn javax.annotation.**
