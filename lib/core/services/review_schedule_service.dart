@@ -72,6 +72,27 @@ class ReviewScheduleService {
     return ReviewScheduleBuilder.wordsFromLessons(selected);
   }
 
+  /// شحال من كلمة مستحقة اليوم فالجدول المحفوظ.
+  Future<int> dueCount({String? userId, DateTime? now}) async {
+    final activeUserId = userId ?? await UserSessionRepository().getActiveUserId();
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString('$storagePrefix$activeUserId');
+    if (raw == null || raw.isEmpty) return 0;
+    final moment = now ?? DateTime.now();
+    final endOfToday = DateTime(moment.year, moment.month, moment.day, 23, 59, 59);
+    var count = 0;
+    try {
+      final decoded = jsonDecode(raw) as List<dynamic>;
+      for (final item in decoded) {
+        final card = ReviewCard.fromMap(Map<String, dynamic>.from(item as Map));
+        if (!card.nextReviewAt.isAfter(endOfToday)) count++;
+      }
+    } catch (_) {
+      return 0;
+    }
+    return count;
+  }
+
   /// كيقرا الجدول المحفوظ، كيزيد الكلمات الحقيقية، وكيحيد البطاقات
   /// التجريبية، وكيرجع النتيجة بلا ما يمسح تقدم كاين.
   Future<ReviewScheduleSyncResult> ensureRealCards({String? userId, DateTime? now}) async {

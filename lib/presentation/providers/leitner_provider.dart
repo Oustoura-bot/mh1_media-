@@ -70,6 +70,18 @@ class LeitnerState {
     return [...retry, ...LeitnerSpacedRepetition.applyDailyCap(dueCards: rest, cap: dailyReviewCap)];
   }
 
+  /// كلمات اليوم: الكلمات الجديدة اللي مستحقة اليوم (ما تعاودوش بعد).
+  List<ReviewCard> todayNewWords({int limit = 8}) {
+    final now = DateTime.now();
+    final endOfToday = DateTime(now.year, now.month, now.day, 23, 59, 59);
+    final fresh = cards.values
+        .where((card) => card.repetitionCount == 0 && !card.nextReviewAt.isAfter(endOfToday))
+        .toList()
+      ..sort((a, b) => a.nextReviewAt.compareTo(b.nextReviewAt));
+    if (fresh.length <= limit) return fresh;
+    return fresh.take(limit).toList();
+  }
+
   /// أكثر الكلمات اللي غلط فيهم المتعلم (ورقة الأسبوع).
   List<ReviewCard> mostMissed({int limit = 10}) {
     final missed = cards.values.where((card) => card.failureCount > 0).toList()
