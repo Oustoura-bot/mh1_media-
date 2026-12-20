@@ -17,14 +17,18 @@ class LeitnerState {
   final int dailyReviewCap;
   final bool isLoaded;
 
+  /// كلمات غلط فيها فهاد الجلسة: كترجع فآخر الجلسة قبل ما تسالي.
+  final List<String> retryQueue;
+
   const LeitnerState({
     required this.cards,
     this.activeReviewIndex = 0,
     this.filterBox = 0,
     this.selectedHobbyFilter = 'all',
     this.isSessionCompleted = false,
-    this.dailyReviewCap = 20,
+    this.dailyReviewCap = 10,
     this.isLoaded = false,
+    this.retryQueue = const <String>[],
   });
 
   /// إحصائيات توزيع الصناديق الخمسة
@@ -56,7 +60,14 @@ class LeitnerState {
     }).toList()
       ..sort((a, b) => a.nextReviewAt.compareTo(b.nextReviewAt));
 
-    return LeitnerSpacedRepetition.applyDailyCap(dueCards: filtered, cap: dailyReviewCap);
+    // الكلمات اللي غلط فيها فهاد الجلسة كترجع قبل الباقي.
+    final retry = <ReviewCard>[];
+    for (final id in retryQueue) {
+      final card = cards[id];
+      if (card != null && !retry.contains(card)) retry.add(card);
+    }
+    final rest = filtered.where((card) => !retryQueue.contains(card.id)).toList();
+    return [...retry, ...LeitnerSpacedRepetition.applyDailyCap(dueCards: rest, cap: dailyReviewCap)];
   }
 
   /// جلب جميع البطاقات داخل صندوق معين بغض النظر عن موعد استحقاقها
@@ -90,6 +101,7 @@ class LeitnerState {
     bool? isSessionCompleted,
     int? dailyReviewCap,
     bool? isLoaded,
+    List<String>? retryQueue,
   }) {
     return LeitnerState(
       cards: cards ?? this.cards,
@@ -99,6 +111,7 @@ class LeitnerState {
       isSessionCompleted: isSessionCompleted ?? this.isSessionCompleted,
       dailyReviewCap: dailyReviewCap ?? this.dailyReviewCap,
       isLoaded: isLoaded ?? this.isLoaded,
+      retryQueue: retryQueue ?? this.retryQueue,
     );
   }
 }
@@ -429,7 +442,15 @@ class LeitnerNotifier extends StateNotifier<LeitnerState> {
     final updatedMap = Map<String, ReviewCard>.from(state.cards);
     updatedMap[cardId] = updatedCard;
 
-    state = state.copyWith(cards: updatedMap);
+    // الغلط كيرجع فآخر نفس الجلسة، والصحيح كيخرج من قائمة الإعادة.
+    final retryQueue = List<String>.from(state.retryQueue);
+    if (isSuccess) {
+      retryQueue.remove(cardId);
+    } else if (!retryQueue.contains(cardId)) {
+      retryQueue.add(cardId);
+    }
+
+    state = state.copyWith(cards: updatedMap, retryQueue: retryQueue);
     await _persistCards(updatedMap);
   }
 
