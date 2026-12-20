@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../lib/core/algorithms/leitner_spaced_repetition.dart';
 import '../../lib/core/enums/mastery_status.dart';
+import '../../lib/core/services/review_schedule_service.dart';
 import '../../lib/presentation/providers/leitner_provider.dart';
 
 void main() {
@@ -129,18 +130,27 @@ void main() {
     });
 
     test('LeitnerNotifier promotes and persists review state across reloads', () async {
-      final notifier = LeitnerNotifier();
+      final notifier = LeitnerNotifier(
+        scheduleService: ReviewScheduleService(studiedLessons: (_) async => <String>{}),
+      );
       await notifier.loadCardsForActiveUser();
 
-      final initialBox = notifier.state.cards['c_tr_1']!.boxNumber;
+      // البطاقات التجريبية تحيدو، والجدول ولّى بكلمات المنهج الحقيقية.
+      expect(notifier.state.cards.containsKey('c_tr_1'), isFalse);
+      expect(notifier.state.cards, isNotEmpty);
+
+      final cardId = notifier.state.cards.keys.first;
+      final initialBox = notifier.state.cards[cardId]!.boxNumber;
       expect(initialBox, equals(1));
 
-      await notifier.recordReview('c_tr_1', true);
-      expect(notifier.state.cards['c_tr_1']!.boxNumber, equals(2));
+      await notifier.recordReview(cardId, true);
+      expect(notifier.state.cards[cardId]!.boxNumber, equals(2));
 
-      final reloadedNotifier = LeitnerNotifier();
+      final reloadedNotifier = LeitnerNotifier(
+        scheduleService: ReviewScheduleService(studiedLessons: (_) async => <String>{}),
+      );
       await reloadedNotifier.loadCardsForActiveUser();
-      expect(reloadedNotifier.state.cards['c_tr_1']!.boxNumber, equals(2));
+      expect(reloadedNotifier.state.cards[cardId]!.boxNumber, equals(2));
     });
   });
 }

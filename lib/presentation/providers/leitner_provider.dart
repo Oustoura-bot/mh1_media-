@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/algorithms/leitner_spaced_repetition.dart';
 import '../../core/enums/mastery_status.dart';
+import '../../core/services/review_schedule_service.dart';
 import '../../data/repositories/user_session_repository.dart';
 import '../../domain/models/progress_models.dart';
 
@@ -105,27 +106,54 @@ class LeitnerState {
 class LeitnerNotifier extends StateNotifier<LeitnerState> {
   static const String _storagePrefix = 'ej60_leitner_cards_';
 
-  LeitnerNotifier() : super(LeitnerState(cards: _seedInitialCards())) {
+  final ReviewScheduleService _scheduleService;
+
+  LeitnerNotifier({ReviewScheduleService? scheduleService})
+      : _scheduleService = scheduleService ?? ReviewScheduleService(),
+        super(LeitnerState(cards: _seedInitialCards())) {
     loadCardsForActiveUser();
   }
 
+  /// تحميل جاري: كنمنعو جوج تحميلات متزامنة يمسحو على بعضهم (الكونستركتور
+  /// كيبدا تحميل، وإلا طلبنا تحميل آخر كينتسنا نفس العملية بدل ما نبداو وحدة).
+  Future<void>? _loadInFlight;
+
   /// تحميل البطاقات المحفوظة من SharedPreferences للمستخدم النشط
-  Future<void> loadCardsForActiveUser() async {
+  Future<void> loadCardsForActiveUser() {
+    final inFlight = _loadInFlight;
+    if (inFlight != null) return inFlight;
+    final future = _loadCardsForActiveUser();
+    _loadInFlight = future;
+    return future.whenComplete(() {
+      if (identical(_loadInFlight, future)) _loadInFlight = null;
+    });
+  }
+
+  Future<void> _loadCardsForActiveUser() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final userId = await UserSessionRepository().getActiveUserId();
       final raw = prefs.getString('$_storagePrefix$userId');
+      final loadedMap = <String, ReviewCard>{};
       if (raw != null && raw.isNotEmpty) {
         final decoded = jsonDecode(raw) as List<dynamic>;
-        final loadedMap = <String, ReviewCard>{};
         for (final item in decoded) {
           final card = ReviewCard.fromMap(item as Map<String, dynamic>);
           loadedMap[card.id] = card;
         }
-        if (loadedMap.isNotEmpty) {
-          state = state.copyWith(cards: loadedMap, isLoaded: true);
-          return;
-        }
+      }
+
+      // تعمير الجدول بكلمات المتعلم الحقيقية: كتزاد كلمات دروسه، وكتحيد
+      // البطاقات التجريبية، وباقي التقدم (الصندوق والمواعيد) كيبقى كيفما هو.
+      final sync = await _scheduleService.ensureRealCards(userId: userId);
+      if (sync.changed) {
+        state = state.copyWith(cards: sync.cards, isLoaded: true);
+        return;
+      }
+
+      if (loadedMap.isNotEmpty) {
+        state = state.copyWith(cards: loadedMap, isLoaded: true);
+        return;
       }
       state = state.copyWith(isLoaded: true);
     } catch (_) {
@@ -418,6 +446,11 @@ class LeitnerNotifier extends StateNotifier<LeitnerState> {
   }
 }
 
+/// خدمة تعمير جدول المراجعة: كتتبدل فالاختبارات باش ما نقربوش لقاعدة البيانات.
+final reviewScheduleServiceProvider = Provider<ReviewScheduleService>((ref) {
+  return ReviewScheduleService();
+});
+
 final leitnerProvider = StateNotifierProvider<LeitnerNotifier, LeitnerState>((ref) {
-  return LeitnerNotifier();
+  return LeitnerNotifier(scheduleService: ref.watch(reviewScheduleServiceProvider));
 });
