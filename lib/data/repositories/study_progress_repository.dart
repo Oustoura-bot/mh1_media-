@@ -102,24 +102,6 @@ class StudyProgressRepository {
     return row?.minutesSpent ?? 0;
   }
 
-  /// مجموع دقائق الدراسة من الاثنين (بداية الأسبوع) حتى اليوم — للتحدي.
-  Future<int> minutesInWeek(String userId, DateTime day) async {
-    final start = day.subtract(Duration(days: day.weekday - DateTime.monday));
-    final from = dateYmdOf(DateTime(start.year, start.month, start.day));
-    final to = dateYmdOf(DateTime(day.year, day.month, day.day));
-    final rows = await (_db.select(_db.dailyProgressTable)
-          ..where((t) =>
-              t.userId.equals(userId) &
-              t.dateYmd.isBiggerOrEqualValue(from) &
-              t.dateYmd.isSmallerOrEqualValue(to)))
-        .get();
-    var total = 0;
-    for (final row in rows) {
-      total += row.minutesSpent;
-    }
-    return total;
-  }
-
   /// عدد الدروس المكمّلة (من جدول تقدم الدروس).
   Future<int> completedLessonsCount(String userId) async {
     final rows = await (_db.select(_db.lessonProgressTable)
