@@ -990,7 +990,7 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Professor', 'en': 'At least eight academic sources, and no more than two websites.', 'ar': 'ثمانية مصادر أكاديمية على الأقل، وما يزيدش على جوج مواقع.'},
         {'speaker': 'Student', 'en': 'Is there a word limit?', 'ar': 'واش كاين حد للكلمات؟'},
         {'speaker': 'Professor', 'en': 'Two thousand words, plus or minus ten percent.', 'ar': 'ألفين كلمة، بزيادة ولا نقصان عشرة بالمئة.'},
-        {'speaker': 'Student', 'en': 'When is the final deadline?', 'ar': 'إمتى آخر أجل؟'},
+        {'speaker': 'Student', 'en': 'When is the final deadline?', 'ar': 'فوقاش آخر أجل؟'},
         {'speaker': 'Professor', 'en': 'Friday at noon, uploaded to the course page as a PDF.', 'ar': 'الجمعة فالنص نهار، مرفوع فصفحة الدرس بصيغة PDF.'},
       ],
       exercises: [
@@ -1392,7 +1392,7 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Operator', 'en': 'I will add that to the maintenance ticket, and I can move you to another room if you prefer.', 'ar': 'غادي نزيدها فتذكرة الصيانة، ويمكن ننقلك لغرفة أخرى إلا بغيتي.'},
         {'speaker': 'Guest', 'en': 'A quiet room would be better. Is there one available tonight?', 'ar': 'غرفة هادية غادي تكون أحسن. واش كاينة وحدة متوفرة الليلة؟'},
         {'speaker': 'Operator', 'en': 'Room 508 is free, the same size on a quiet side. I will send the key up.', 'ar': 'الغرفة 508 خاوية، بنفس الحجم فجهة هادية. غادي نصيفط ليك المفتاح.'},
-        {'speaker': 'Guest', 'en': 'Thank you. What time does the restaurant stop serving?', 'ar': 'شكراً. إمتى كيتوقف المطعم على الخدمة؟'},
+        {'speaker': 'Guest', 'en': 'Thank you. What time does the restaurant stop serving?', 'ar': 'شكراً. فوقاش كيسالي المطعم الخدمة؟'},
         {'speaker': 'Operator', 'en': 'Last orders at ten thirty, and room service runs until midnight.', 'ar': 'آخر طلب فالعشرة والنص، وخدمة الغرف حتى منتصف الليل.'},
       ],
       exercises: [
@@ -1860,7 +1860,7 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Dietitian', 'en': 'About two litres, more on the days you exercise or when it is hot.', 'ar': 'حوالي جوج ليترات، كثر فالنهار اللي كتمارس فيه الرياضة ولا ملي كيكون السخان.'},
         {'speaker': 'Client', 'en': 'Is coffee counted?', 'ar': 'واش القهوة كتحسب؟'},
         {'speaker': 'Dietitian', 'en': 'One or two cups are fine, but they do not replace water.', 'ar': 'كاس ولا جوج مزيانين، ولكن ما كيعوضوش الماء.'},
-        {'speaker': 'Client', 'en': 'When should I eat dinner if I sleep at eleven?', 'ar': 'إمتى خاصني نتعشى إلا كنعس فالحادية عشرة؟'},
+        {'speaker': 'Client', 'en': 'When should I eat dinner if I sleep at eleven?', 'ar': 'فوقاش خاصني نتعشى إلا كنعس فالحادية عشرة؟'},
         {'speaker': 'Dietitian', 'en': 'Finish eating by eight, so your body has three hours before sleep.', 'ar': 'سالي الماكلة حتى الثمانية، باش يبقى للجسم ثلاث ساعات قبل النعاس.'},
       ],
       exercises: [
@@ -2189,7 +2189,7 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Fan B', 'en': 'Not really. He booked our midfielder for the same challenge.', 'ar': 'ماشي بالضبط. أعطى كارتة لوسط الميدان ديالنا على نفس التدخل.'},
         {'speaker': 'Fan A', 'en': 'What did the manager say afterwards?', 'ar': 'شنو قال المدرب من بعد؟'},
         {'speaker': 'Fan B', 'en': 'That he will appeal the second yellow card.', 'ar': 'بلي غادي يستأنف فالكارتة الصفرا الثانية.'},
-        {'speaker': 'Fan A', 'en': 'Fair enough. When is the next match?', 'ar': 'معقول. إمتى الماتش الجاي؟'},
+        {'speaker': 'Fan A', 'en': 'Fair enough. When is the next match?', 'ar': 'معقول. فوقاش الماتش الجاي؟'},
         {'speaker': 'Fan B', 'en': 'Saturday at eight, away, and the tickets sold out in an hour.', 'ar': 'السبت فالتمنية، برا الديار، والتذاكر تباعو فساعة.'},
       ],
       exercises: [
@@ -2644,7 +2644,7 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Doctor', 'en': 'Three times a day after meals, for seven days, and finish the course.', 'ar': 'ثلاث مرات فالنهار بعد الماكلة، لمدة سبعة أيام، وسالي الكورس.'},
         {'speaker': 'Patient', 'en': 'Can I take it with my blood pressure medicine?', 'ar': 'واش نقدر ناخدو مع دوا الضغط ديالي؟'},
         {'speaker': 'Doctor', 'en': 'Yes, but leave two hours between them.', 'ar': 'إيه، ولكن خلي ساعتين بيناتهم.'},
-        {'speaker': 'Patient', 'en': 'When should I come back if it does not improve?', 'ar': 'إمتى نرجع إلا ما تحسنتش؟'},
+        {'speaker': 'Patient', 'en': 'When should I come back if it does not improve?', 'ar': 'فوقاش نرجع إلا ما تحسنتش؟'},
         {'speaker': 'Doctor', 'en': 'In five days, or sooner if the fever rises.', 'ar': 'فخمسة أيام، ولا بكري إلا طلعات الحرارة.'},
       ],
       exercises: [
@@ -2970,7 +2970,7 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Advisor', 'en': 'Twelve to fifteen, and make the conflicting findings explicit.', 'ar': 'من اثني عشر لخمسة عشر، ووضح النتائج المتناقضة بوضوح.'},
         {'speaker': 'Student', 'en': 'Should I include the studies with small samples?', 'ar': 'واش ندخل الدراسات بالعينات الصغيرة؟'},
         {'speaker': 'Advisor', 'en': 'Include them, but discuss the limits of their statistical power.', 'ar': 'دخلهم، ولكن ناقش حدود قوتهم الإحصائية.'},
-        {'speaker': 'Student', 'en': 'When is the defence scheduled?', 'ar': 'إمتى مبرمجة المناقشة؟'},
+        {'speaker': 'Student', 'en': 'When is the defence scheduled?', 'ar': 'فوقاش مبرمجة المناقشة؟'},
         {'speaker': 'Advisor', 'en': 'The second week of next month, so submit a week before that.', 'ar': 'الأسبوع الثاني من الشهر الجاي، فقدم قبلها بأسبوع.'},
       ],
       exercises: [
