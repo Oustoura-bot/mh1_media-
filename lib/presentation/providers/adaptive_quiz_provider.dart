@@ -138,26 +138,39 @@ class AdaptiveQuizNotifier extends StateNotifier<AdaptiveQuizSessionState> {
       final levelCode = saved['currentLevelCode'] as String? ?? 'A1';
       final lastId = saved['lastQuestionId'] as String?;
 
+      // كنعاودو نبنيو لائحة الأسئلة المجاوب عليها بلا تكرار، وبلا ما نخلطو
+      // سؤال ما كاينش فالبانك بسؤال آخر.
       final answeredQuestions = <QuizQuestion>[];
+      final seenIds = <String>{};
       for (final id in answeredIds) {
-        final match = state.pool.firstWhere((q) => q.id == id, orElse: () => state.pool.first);
-        if (!answeredQuestions.contains(match)) {
-          answeredQuestions.add(match);
+        if (!seenIds.add(id)) continue;
+        for (final q in state.pool) {
+          if (q.id == id) {
+            answeredQuestions.add(q);
+            break;
+          }
         }
       }
 
       QuizQuestion? nextQ;
-      if (lastId != null) {
-        nextQ = state.pool.firstWhere((q) => q.id == lastId, orElse: () => state.pool.first);
-      } else {
-        nextQ = AdaptiveQuizEngine.selectNextAdaptiveQuestion(
-          pool: state.pool,
-          answeredQuestions: answeredQuestions,
-          lastQuestion: answeredQuestions.isNotEmpty ? answeredQuestions.last : null,
-          wasCorrect: true,
-          currentLevelEstimate: CefrLevel.fromString(levelCode),
-        );
+      // `lastQuestionId` ممكن يكون سؤال مجاوب (تسجل فـsubmitAnswer) ولا سؤال
+      // مازال ما تجاوبش (تسجل فـnextQuestion). إلا كان مجاوب ما كنعاودوهش،
+      // حيت كان كيتعرض مرتين وكيتحسب مرتين.
+      if (lastId != null && !seenIds.contains(lastId)) {
+        for (final q in state.pool) {
+          if (q.id == lastId) {
+            nextQ = q;
+            break;
+          }
+        }
       }
+      nextQ ??= AdaptiveQuizEngine.selectNextAdaptiveQuestion(
+        pool: state.pool,
+        answeredQuestions: answeredQuestions,
+        lastQuestion: answeredQuestions.isNotEmpty ? answeredQuestions.last : null,
+        wasCorrect: true,
+        currentLevelEstimate: CefrLevel.fromString(levelCode),
+      );
 
       state = state.copyWith(
         answeredQuestions: answeredQuestions,
@@ -182,6 +195,12 @@ class AdaptiveQuizNotifier extends StateNotifier<AdaptiveQuizSessionState> {
     final current = state.currentQuestion;
     final selectedIdx = state.selectedOptionIndex;
     if (current == null || selectedIdx == null || state.showFeedback) return;
+
+    // ما كنسجلوش نفس السؤال مرتين حتى إلا تعرض مرتين (مثلاً من بعد استئناف).
+    if (state.answeredQuestions.any((q) => q.id == current.id)) {
+      state = state.copyWith(showFeedback: true, selectedOptionIndex: selectedIdx);
+      return;
+    }
 
     final isCorrect = selectedIdx == current.correctOptionIndex;
     final newAnswers = Map<String, int>.from(state.userAnswers);

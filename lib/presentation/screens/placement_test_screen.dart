@@ -240,8 +240,11 @@ class PlacementTestScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 12),
 
-                      // فقرة القراءة أو سياق الاستماع إن وجد
-                      if (question.contextParagraphEn != null && question.contextParagraphEn!.isNotEmpty) ...[
+                      // فقرة القراءة أو سياق الاستماع إن وجد.
+                      // فالاستماع النص كايتخبى حتى يجاوب: إلا بان النص ما بقاش استماع.
+                      if (question.contextParagraphEn != null &&
+                          question.contextParagraphEn!.isNotEmpty &&
+                          !_hideListeningText(question, session)) ...[
                         Container(
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
@@ -263,17 +266,37 @@ class PlacementTestScreen extends ConsumerWidget {
                         const SizedBox(height: 16),
                       ],
 
-                      // نص السؤال بالإنجليزية
-                      Text(
-                        question.questionTextEn,
-                        style: const TextStyle(
-                          color: AppColors.textWhite,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          height: 1.5,
+                      // نص السؤال بالإنجليزية (فالاستماع كايبان غير من بعد الجواب)
+                      if (_hideListeningText(question, session))
+                        Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: AppColors.border),
+                          ),
+                          child: const Text(
+                            'سؤال استماع: ضغط على زر الصوت وسمع، ومن بعد جاوب. '
+                            'النص الإنجليزي كايظهر من بعد ما تجاوب.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 12,
+                              height: 1.6,
+                            ),
+                          ),
+                        )
+                      else
+                        Text(
+                          question.questionTextEn,
+                          style: const TextStyle(
+                            color: AppColors.textWhite,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            height: 1.5,
+                          ),
+                          textDirection: TextDirection.ltr,
                         ),
-                        textDirection: TextDirection.ltr,
-                      ),
                       const SizedBox(height: 20),
 
                       // الخيارات الأربعة
@@ -434,6 +457,12 @@ class PlacementTestScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  /// فالاستماع النص الإنجليزي كايتخبى حتى يجاوب المتعلم،
+  /// وإلا ما بقاش الاختبار كيقيس الاستماع.
+  bool _hideListeningText(QuizQuestion question, AdaptiveQuizSessionState session) {
+    return question.skillType == SkillType.listening && !session.showFeedback;
   }
 
   IconData _getSkillIcon(SkillType skill) {
