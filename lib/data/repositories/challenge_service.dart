@@ -1,5 +1,5 @@
-import 'dart:io';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
 import '../../core/config/app_config.dart';
@@ -39,6 +39,10 @@ class LeaderboardEntry {
 }
 
 /// خدمة التحدي: PostgREST مباشرة مع توكن المستخدم، والـRLS كيحمي الصفوف.
+///
+/// الكتابة كتدوز عبر دوال RPC (create_challenge / join_challenge /
+/// set_challenge_minutes) حيت الـRLS كتمنع غير الأعضاء من قراءة التحدي،
+/// فالانضمام بكود مستحيل بلا دالة security definer.
 class ChallengeService {
   ChallengeService({
     String? baseUrl,
@@ -89,7 +93,7 @@ class ChallengeService {
     return sorted;
   }
 
-  /// كيصاوب تحدي جديد ويزيد المنشئ كعضو.
+  /// كيصاوب تحدي جديد ويزيد المنشئ كعضو، فطلب واحد.
   Future<Challenge> create({
     required SupabaseAccount account,
     required String displayName,
@@ -100,46 +104,31 @@ class ChallengeService {
     for (var attempt = 0; attempt < 5; attempt++) {
       final code = generateCode(rng);
       final res = await _httpFn(
-        Uri.parse('$_baseUrl/rest/v1/challenges'),
+        Uri.parse('$_baseUrl/rest/v1/rpc/create_challenge'),
         'POST',
         _headers(account),
-        {'code': code, 'created_by': account.userId},
+        {'p_code': code, 'p_display_name': displayName},
         _timeout,
       );
-      if (res.statusCode == 201 || res.statusCode == 200) {
-        final decoded = jsonDecode(res.body);
-        if (decoded is List && decoded.isNotEmpty && decoded.first is Map<String, dynamic>) {
-          final challenge = Challenge.fromJson(decoded.first as Map<String, dynamic>);
-          await join(account: account, challengeId: challenge.id, displayName: displayName);
+      if (res.statusCode == 200 || res.statusCode == 201) {
+        final challenge = _parseChallenge(res.body);
+        if (challenge != null) {
           return challenge;
         }
+        throw const SupabaseAuthException(
+          'ما قدرناش نصاوبو التحدي. عاود جرب.',
+          statusCode: 200,
+        );
       }
+      // 409 = الكود مستعمل، كنعاودو بكود آخر.
       if (res.statusCode != 409) {
-        throw SupabaseAuthException('ما قدرناش نصاوبو التحدي. عاود جرب.', statusCode: res.statusCode);
+        throw SupabaseAuthException(_messageFor(res), statusCode: res.statusCode);
       }
     }
     throw const SupabaseAuthException('ما لقيناش كود خاوي. عاود جرب.', statusCode: 409);
   }
 
-  Future<void> join({
-    required SupabaseAccount account,
-    required String challengeId,
-    required String displayName,
-  }) async {
-    await _httpFn(
-      Uri.parse('$_baseUrl/rest/v1/challenge_members?on_conflict=challenge_id,user_id'),
-      'POST',
-      {..._headers(account), 'Prefer': 'resolution=merge-duplicates,return=minimal'},
-      {
-        'challenge_id': challengeId,
-        'user_id': account.userId,
-        'display_name': displayName,
-      },
-      _timeout,
-    );
-  }
-
-  /// الانضمام بكود: كيلقى التحدي بالكود ومن بعد كيزيد العضو.
+  /// الانضمام بكود: الدالة كتلقى التحدي وكتزيدك عضو.
   Future<Challenge> joinByCode({
     required SupabaseAccount account,
     required String code,
@@ -151,43 +140,46 @@ class ChallengeService {
       throw const SupabaseAuthException('الكود خاصو يكون 6 حروف.', statusCode: 400);
     }
     final res = await _httpFn(
-      Uri.parse('$_baseUrl/rest/v1/challenges?code=eq.$clean&select=id,code,created_by'),
-      'GET',
+      Uri.parse('$_baseUrl/rest/v1/rpc/join_challenge'),
+      'POST',
       _headers(account),
-      null,
+      {'p_code': clean, 'p_display_name': displayName},
       _timeout,
     );
     if (res.statusCode < 200 || res.statusCode >= 300) {
-      throw SupabaseAuthException('ما قدرناش نقلبو على الكود.', statusCode: res.statusCode);
+      throw SupabaseAuthException(_messageFor(res), statusCode: res.statusCode);
     }
-    final decoded = jsonDecode(res.body);
-    if (decoded is! List || decoded.isEmpty) {
+    final challenge = _parseChallenge(res.body);
+    if (challenge == null) {
       throw const SupabaseAuthException('ما لقيناش تحدي بهاد الكود.', statusCode: 404);
     }
-    final challenge = Challenge.fromJson(decoded.first as Map<String, dynamic>);
-    await join(account: account, challengeId: challenge.id, displayName: displayName);
     return challenge;
   }
 
-  /// كيدفع دقائق المستخدم ديال الأسبوع (صف واحد لكل أسبوع).
+  /// كيدفع دقائق المستخدم ديال الأسبوع (السيرفر كيحتفظ بالرقم الأعلى).
   Future<void> pushMinutes({
     required SupabaseAccount account,
     required String challengeId,
     required DateTime week,
     required int minutes,
   }) async {
-    await _httpFn(
-      Uri.parse('$_baseUrl/rest/v1/challenge_minutes?on_conflict=challenge_id,user_id,week_start'),
+    if (!isEnabled) {
+      return;
+    }
+    final res = await _httpFn(
+      Uri.parse('$_baseUrl/rest/v1/rpc/set_challenge_minutes'),
       'POST',
-      {..._headers(account), 'Prefer': 'resolution=merge-duplicates,return=minimal'},
+      _headers(account),
       {
-        'challenge_id': challengeId,
-        'user_id': account.userId,
-        'week_start': weekStart(week).toIso8601String().substring(0, 10),
-        'minutes': minutes,
+        'p_challenge_id': challengeId,
+        'p_week_start': weekStart(week).toIso8601String().substring(0, 10),
+        'p_minutes': minutes < 0 ? 0 : minutes,
       },
       _timeout,
     );
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      throw SupabaseAuthException(_messageFor(res), statusCode: res.statusCode);
+    }
   }
 
   /// لوحة الأسبوع: أعضاء التحدي بالدقائق ديالهم.
@@ -209,7 +201,7 @@ class ChallengeService {
       _timeout,
     );
     if (res.statusCode < 200 || res.statusCode >= 300) {
-      throw SupabaseAuthException('ما قدرناش نجيبو الترتيب.', statusCode: res.statusCode);
+      throw SupabaseAuthException(_messageFor(res), statusCode: res.statusCode);
     }
     final decoded = jsonDecode(res.body);
     final minutes = <String, int>{};
@@ -253,6 +245,39 @@ class ChallengeService {
         ),
     ];
     return rank(entries);
+  }
+
+  /// كيقرا صف التحدي من رد RPC (PostgREST كيرجع جدول، يعني لائحة).
+  static Challenge? _parseChallenge(String body) {
+    try {
+      final decoded = jsonDecode(body);
+      Map<String, dynamic>? row;
+      if (decoded is List && decoded.isNotEmpty && decoded.first is Map) {
+        row = Map<String, dynamic>.from(decoded.first as Map);
+      } else if (decoded is Map) {
+        row = Map<String, dynamic>.from(decoded);
+      }
+      if (row == null) {
+        return null;
+      }
+      final challenge = Challenge.fromJson(row);
+      return challenge.id.isEmpty ? null : challenge;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static String _messageFor(({int statusCode, String body}) res) {
+    switch (res.statusCode) {
+      case 409:
+        return 'هاد الكود مستعمل. عاود جرب.';
+      case 403:
+        return 'ما عندكش الحق فهاد التحدي.';
+      case 404:
+        return 'ما لقيناش تحدي بهاد الكود.';
+      default:
+        return 'ما قدرناش نكملو العملية. تأكد من الإنترنت وعاود جرب.';
+    }
   }
 
   void _requireEnabled() {

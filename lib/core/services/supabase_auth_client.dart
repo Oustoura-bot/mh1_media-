@@ -108,6 +108,41 @@ class SupabaseAuthClient {
     return _parseAccount(res, fallbackEmail: email);
   }
 
+  /// حساب الجهاز بلا تسجيل: anonymous sign-in (جسم خاوي بلا إيميل ولا باسورد).
+  /// كيرجع حساب بتوكن، وكيتخزن فـSupabaseAccountStore بحال أي حساب آخر.
+  Future<SupabaseAccount> signInAnonymously({String displayName = ''}) async {
+    _requireEnabled();
+    final name = displayName.trim();
+    final res = await _httpFn(
+      Uri.parse('$_baseUrl/auth/v1/signup'),
+      'POST',
+      _headers,
+      name.isEmpty
+          ? <String, dynamic>{}
+          : <String, dynamic>{
+              'data': <String, dynamic>{'display_name': name},
+            },
+      _timeout,
+    );
+    return _parseAccount(res, fallbackEmail: '');
+  }
+
+  /// تجديد الجلسة بتوكن التجديد (توكن الوصول كيسالي بعد ساعة).
+  Future<SupabaseAccount> refresh(SupabaseAccount account) async {
+    _requireEnabled();
+    if (account.refreshToken.isEmpty) {
+      throw const SupabaseAuthException('الجلسة سالات. عاود دخل.', statusCode: 401);
+    }
+    final res = await _httpFn(
+      Uri.parse('$_baseUrl/auth/v1/token?grant_type=refresh_token'),
+      'POST',
+      _headers,
+      {'refresh_token': account.refreshToken},
+      _timeout,
+    );
+    return _parseAccount(res, fallbackEmail: account.email);
+  }
+
   /// إغلاق الجلسة فالسيرفر.
   Future<void> signOut(SupabaseAccount account) async {
     if (!isEnabled || account.accessToken.isEmpty) {

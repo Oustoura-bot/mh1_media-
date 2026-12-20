@@ -172,11 +172,17 @@ jobs:
 
       # كنصاوبو جوج ملفات: واحد universal (كيمشي على أي هاتف) وواحد arm64 خفيف (حوالي 24MB)
       # للتيليفونات الحديثة بحال S22 — ملف صغير كيتحمّل بسرعة وكيقلّل احتمال التحميل الناقص.
+      # الـanon key ديال Supabase عام (كيدخل فكل APK)، والحماية فالـRLS.
+      # بلا هاد الجوج التعريفات، شاشة «تحدي مع صاحب» كتبقى معطّلة.
       - name: Build preview APKs (universal + arm64)
         env:
           MH1_GEMINI_API_KEY: ${{ secrets.MH1_GEMINI_API_KEY }}
+          MH1_SUPABASE_URL: https://yfhfqzuejsfrtmryhksa.supabase.co
+          MH1_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlmaGZxenVlanNmcnRtcnloa3NhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2OTM1MTgsImV4cCI6MjExMzI2OTUxOH0.IY1UrpfI8t3Rcn2vCuhCRVL1_-cJN2ihPQUaZdAWgZU
         run: |
           DART_DEFINES=(--dart-define=MH1_ALLOW_DIRECT_AI_KEY=true)
+          DART_DEFINES+=("--dart-define=MH1_SUPABASE_URL=$MH1_SUPABASE_URL")
+          DART_DEFINES+=("--dart-define=MH1_SUPABASE_ANON_KEY=$MH1_SUPABASE_ANON_KEY")
           if [ -n "$MH1_GEMINI_API_KEY" ]; then
             DART_DEFINES+=("--dart-define=MH1_GEMINI_API_KEY=$MH1_GEMINI_API_KEY")
           fi
@@ -323,9 +329,13 @@ jobs:
         env:
           MH1_AI_PROXY_URL: ${{ secrets.MH1_AI_PROXY_URL }}
           MH1_GEMINI_API_KEY: ${{ secrets.MH1_GEMINI_API_KEY }}
+          MH1_SUPABASE_URL: https://yfhfqzuejsfrtmryhksa.supabase.co
+          MH1_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlmaGZxenVlanNmcnRtcnloa3NhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2OTM1MTgsImV4cCI6MjExMzI2OTUxOH0.IY1UrpfI8t3Rcn2vCuhCRVL1_-cJN2ihPQUaZdAWgZU
         run: |
           flutter build apk --release --split-per-abi \
-            --dart-define=MH1_AI_PROXY_URL="$MH1_AI_PROXY_URL"
+            --dart-define=MH1_AI_PROXY_URL="$MH1_AI_PROXY_URL" \
+            --dart-define=MH1_SUPABASE_URL="$MH1_SUPABASE_URL" \
+            --dart-define=MH1_SUPABASE_ANON_KEY="$MH1_SUPABASE_ANON_KEY"
           if [ -n "$MH1_GEMINI_API_KEY" ]; then
             for apk in build/app/outputs/flutter-apk/app-*-release.apk; do
               if unzip -p "$apk" 2>/dev/null | grep -aqF -- "$MH1_GEMINI_API_KEY"; then
