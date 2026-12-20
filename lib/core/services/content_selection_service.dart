@@ -194,14 +194,21 @@ class ContentSelectionService {
       }
     }
 
-    classifyList(selectedLesson.vocabulary);
+    // الكلمات «الأساسية» فقط هي اللي كتدخل كجديدة فجلسة اليوم؛ كلمات
+    // «التوسّع» كتبقى مواد إضافية فشاشة الدرس وماشي واجب حفظ.
+    final coreWords = selectedLesson.vocabulary
+        .take(selectedLesson.coreWordCount)
+        .toList();
+    classifyList(coreWords);
 
     // إذا قلّت الكلمات الجديدة في الدرس عن الهدف (5-8 كلمات)، نستعير كلمات جديدة فقط من نفس الموضوع ثم بقية المنهج
     final int wordCap = dailyMinutes >= 30 ? 10 : 8;
     if (newVocab.length < 5) {
       for (final other in candidatePool) {
         if (other.id == selectedLesson.id) continue;
-        classifyList(other.vocabulary);
+        classifyList(
+          other.vocabulary.take(other.coreWordCount).toList(),
+        );
         if (newVocab.length >= wordCap) break;
       }
     }
@@ -226,7 +233,7 @@ class ContentSelectionService {
       summaryAr: selectedLesson.summaryAr,
       vocabulary: limitedNew.isNotEmpty
           ? limitedNew
-          : (limitedReview.isNotEmpty ? limitedReview : selectedLesson.vocabulary),
+          : (limitedReview.isNotEmpty ? limitedReview : coreWords),
       phrases: selectedLesson.phrases,
       dialogue: selectedLesson.dialogue,
       exercises: selectedLesson.exercises,
