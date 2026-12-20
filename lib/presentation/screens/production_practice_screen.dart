@@ -4,12 +4,16 @@ import '../../core/services/lesson_lookup.dart';
 
 import '../../core/services/production_exercise_service.dart';
 import '../../core/theme/app_theme.dart';
-import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
+import '../../data/datasources/local/content/production_exercise_bank.dart';
 import '../providers/selected_lesson_provider.dart';
 import '../widgets/custom_top_bar.dart';
 
 /// تدريب الإنتاج: المتعلم كيكتب جملة من عندو (ماشي كيختار من خيارات)،
 /// والتصحيح كيتم محلياً بقواعد ثابتة بلا إنترنت وبلا أي مساعد سحابي.
+///
+/// التمارين كيجيو من `ProductionExerciseBank`: 56 تمريناً متدرجاً من A1 حتى
+/// B2، وكل واحد فيهم كلمتين من درس موجود فالتطبيق. المتعلم كيقدر يختار
+/// المستوى (ولا يخلي «الكل»)، والعداد كيبين فين وصل.
 class ProductionPracticeScreen extends ConsumerStatefulWidget {
   const ProductionPracticeScreen({super.key});
 
@@ -22,9 +26,17 @@ class _ProductionPracticeScreenState
     extends ConsumerState<ProductionPracticeScreen> {
   final TextEditingController _controller = TextEditingController();
 
+  /// المستوى المختار من الفلاتر: null = كل المستويات.
+  String? _level;
+
+  /// التمارين المعروضة دابا (حسب الفلتر).
   List<ProductionPrompt> _prompts = const [];
   int _promptIndex = 0;
   ProductionFeedback? _feedback;
+
+  /// عنوان الدرس اللي جا منو التمرين الحالي (باش يبان بلي التدريب مربوط
+  /// بالمحتوى اللي كيقراه المتعلم).
+  String _lessonTitleAr = '';
 
   /// آخر نص تسجل (بعد التنظيف) باش ما نعاودوش نحسبو نفس المحاولة مرتين.
   String? _lastSubmittedText;
@@ -33,18 +45,54 @@ class _ProductionPracticeScreenState
   @override
   void initState() {
     super.initState();
-    final id = ref.read(selectedLessonIdProvider);
-    final lesson = (id != null
-            ? LessonLookup.findById(id)
-            : null) ??
-        ComprehensiveCurriculumData.allLessons.first;
-    _prompts = ProductionExerciseService.promptsForLesson(lesson);
+    _applyFilter(startAtSelectedLesson: true);
   }
 
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  void _applyFilter({bool startAtSelectedLesson = false}) {
+    _prompts = _level == null
+        ? ProductionExerciseBank.exercises
+        : ProductionExerciseBank.byLevel(_level!);
+    _promptIndex = 0;
+    // إلا كان المتعلم فاتح درس معين، كنبداو من التمرين ديال داك الدرس.
+    if (startAtSelectedLesson) {
+      final selectedId = ref.read(selectedLessonIdProvider);
+      if (selectedId != null) {
+        final index = _prompts.indexWhere((p) => p.lessonId == selectedId);
+        if (index > 0) {
+          _promptIndex = index;
+        }
+      }
+    }
+    _refreshLessonTitle();
+  }
+
+  void _refreshLessonTitle() {
+    if (_prompts.isEmpty) {
+      _lessonTitleAr = '';
+      return;
+    }
+    final lesson = LessonLookup.findById(_prompts[_promptIndex].lessonId);
+    _lessonTitleAr = lesson?.titleAr ?? '';
+  }
+
+  void _selectLevel(String? level) {
+    if (_level == level) {
+      return;
+    }
+    setState(() {
+      _level = level;
+      _feedback = null;
+      _duplicateSubmission = false;
+      _lastSubmittedText = null;
+      _controller.clear();
+      _applyFilter();
+    });
   }
 
   Future<void> _submit() async {
@@ -72,6 +120,7 @@ class _ProductionPracticeScreenState
       _feedback = null;
       _duplicateSubmission = false;
       _controller.clear();
+      _refreshLessonTitle();
     });
   }
 
@@ -96,7 +145,7 @@ class _ProductionPracticeScreenState
         child: prompt == null
             ? const Center(
                 child: Text(
-                  'ما كاينش تمرين إنتاج لهذا الدرس.',
+                  'ما كاينش تمرين إنتاج فهاد المستوى.',
                   style: TextStyle(color: AppColors.textSecondary),
                 ),
               )
@@ -112,15 +161,47 @@ class _ProductionPracticeScreenState
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
-                    'كتب جملة من عندك. التصحيح كيتم فالهاتف بقواعد ثابتة، بلا إنترنت.',
-                    style: TextStyle(
+                  Text(
+                    '${ProductionExerciseBank.exercises.length} تمرين من A1 حتى B2. '
+                    'كتب جملة من عندك، والتصحيح كيتم فالهاتف بقواعد ثابتة، بلا إنترنت.',
+                    style: const TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 12,
                       height: 1.45,
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 12),
+                  _buildLevelFilters(),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Text(
+                        'تمرين ${_promptIndex + 1} من ${_prompts.length}',
+                        style: const TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      if (prompt.level.isNotEmpty) ...[
+                        const SizedBox(width: 8),
+                        _levelBadge(prompt.level),
+                      ],
+                    ],
+                  ),
+                  if (_lessonTitleAr.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      'من درس: $_lessonTitleAr',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 10),
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
@@ -253,6 +334,69 @@ class _ProductionPracticeScreenState
     );
   }
 
+  /// فلاتر المستوى: «الكل» + A1 → B2.
+  Widget _buildLevelFilters() {
+    return SizedBox(
+      height: 32,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        children: [
+          _levelChip('الكل', null),
+          for (final level in ProductionExerciseBank.levels) ...[
+            const SizedBox(width: 6),
+            _levelChip(level, level),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _levelBadge(String level) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: AppColors.primaryTurquoiseGlow,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.borderTurquoise),
+      ),
+      child: Text(
+        level,
+        style: const TextStyle(
+          color: AppColors.primary,
+          fontSize: 10.5,
+          fontWeight: FontWeight.bold,
+          fontFamily: AppTypography.fontLatin,
+        ),
+      ),
+    );
+  }
+
+  Widget _levelChip(String label, String? level) {
+    final selected = _level == level;
+    return GestureDetector(
+      onTap: () => _selectLevel(level),
+      child: Container(
+        key: Key('production-level-${level ?? 'all'}'),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.primary : AppColors.surface,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: selected ? AppColors.primary : AppColors.border,
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: selected ? AppColors.background : AppColors.textSecondary,
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildFeedback(ProductionFeedback feedback) {
     final percent = (feedback.score * 100).round();
     return Container(
@@ -365,7 +509,7 @@ class _ProductionPracticeScreenState
           if (feedback.sampleAnswers.isNotEmpty) ...[
             const SizedBox(height: 10),
             const Text(
-              'أمثلة من الدرس:',
+              'جواب نموذجي:',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
             ),
             const SizedBox(height: 4),

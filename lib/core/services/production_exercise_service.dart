@@ -4,6 +4,14 @@ import '../../data/datasources/local/content/comprehensive_curriculum_data.dart'
 class ProductionPrompt {
   final String id;
   final String type; // 'compose' أو 'situation'
+
+  /// المستوى (A1 / A2 / B1 / B2). كيتعمر فتمارين البنك، وفتمارين الدرس
+  /// كياخد المستوى ديال الدرس.
+  final String level;
+
+  /// الـid ديال الدرس اللي جا منو التمرين (تمارين البنك). خاوي إلا كان
+  /// التمرين مولّد من درس.
+  final String lessonId;
   final String instructionAr;
   final String situationAr;
   final List<String> requiredWords;
@@ -22,6 +30,8 @@ class ProductionPrompt {
   const ProductionPrompt({
     required this.id,
     required this.type,
+    this.level = '',
+    this.lessonId = '',
     required this.instructionAr,
     required this.situationAr,
     this.requiredWords = const [],
@@ -211,6 +221,8 @@ class ProductionExerciseService {
       prompts.add(ProductionPrompt(
         id: 'prod_compose_${lesson.id}',
         type: 'compose',
+        level: lesson.cefrLevel,
+        lessonId: lesson.id,
         instructionAr: 'كوّن جملة من عندك بالإنجليزية فيها الكلمتين: '
             '$firstEn و $secondEn.',
         situationAr: 'اكتب جملة واحدة كاملة، ماشي ترجمة حرفية.',
@@ -237,6 +249,8 @@ class ProductionExerciseService {
       prompts.add(ProductionPrompt(
         id: 'prod_situation_${lesson.id}',
         type: 'situation',
+        level: lesson.cefrLevel,
+        lessonId: lesson.id,
         instructionAr: 'جاوب على هاد الموقف بالإنجليزية بجملة واحدة أو جملتين.',
         situationAr: 'الموقف: ${phrase['ar']}',
         requiredWords: const [],
@@ -260,6 +274,8 @@ class ProductionExerciseService {
       prompts.add(ProductionPrompt(
         id: 'prod_summary_${lesson.id}',
         type: 'summary',
+        level: lesson.cefrLevel,
+        lessonId: lesson.id,
         instructionAr: 'لخص الحوار ديال الدرس ف3 ولا 4 جمل بالإنجليزية، '
             'بحال إلا كنت كتشرح لصاحبك شنو وقع.',
         situationAr: keyWords.isEmpty
@@ -282,6 +298,8 @@ class ProductionExerciseService {
       prompts.add(ProductionPrompt(
         id: 'prod_objection_${lesson.id}',
         type: 'objection',
+        level: lesson.cefrLevel,
+        lessonId: lesson.id,
         instructionAr: 'الطرف الآخر قال ليك هاد الجملة. رد عليه بجملتين: '
             'بين ليه بلي فهمتي اعتراضو، عطي سبب، وسول سؤال ولا اقترح حل.',
         situationAr: objection.isEmpty ? 'الطرف الآخر ما اتفقش معاك.' : 'الاعتراض: $objection',
@@ -302,6 +320,8 @@ class ProductionExerciseService {
       prompts.add(ProductionPrompt(
         id: 'prod_message_${lesson.id}',
         type: 'message',
+        level: lesson.cefrLevel,
+        lessonId: lesson.id,
         instructionAr: 'كتب رسالة قصيرة (3 إلى 5 جمل) بالإنجليزية لشخص '
             'فهاد الموقف: عرف راسك بجملة، قول شنو بغيت، وسول سؤال.',
         situationAr: 'الموضوع: ${lesson.titleEn}.',
