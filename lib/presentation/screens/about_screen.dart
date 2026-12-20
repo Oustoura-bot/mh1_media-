@@ -29,17 +29,20 @@ class AboutScreen extends StatelessWidget {
         ),
         child: Row(
           textDirection: TextDirection.ltr,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Icon(Icons.chevron_left, color: AppColors.accent, size: 18),
-            const Spacer(),
+            const SizedBox(width: 10),
             Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Text(name,
+                    textAlign: TextAlign.center,
                     style: const TextStyle(
                         color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 13)),
                 const SizedBox(height: 2),
                 Text(role,
+                    textAlign: TextAlign.center,
                     style: const TextStyle(color: AppColors.textSecondary, fontSize: 11)),
               ],
             ),
@@ -140,8 +143,6 @@ class AboutScreen extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Image.asset('assets/images/befahm_header_logo.png', height: 30, fit: BoxFit.contain),
-                  const SizedBox(height: 10),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 5),
                     decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(20)),
@@ -188,6 +189,7 @@ class AboutScreen extends StatelessWidget {
                 Expanded(
                   child: Text(
                     it.title,
+                    textAlign: TextAlign.center,
                     style: const TextStyle(color: AppColors.textPrimary, fontSize: 12.5, fontWeight: FontWeight.w600),
                   ),
                 ),

@@ -8,12 +8,16 @@ class CustomTopBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final IconData? actionIcon;
 
+  /// إخفاء لوغو BeFahm من الشريط (بعض الشاشات ما بغاتش اللوغو).
+  final bool showBrand;
+
   const CustomTopBar({
     super.key,
     this.onMenuPressed,
     this.onRefreshPressed,
     this.title = 'BeFahm',
     this.actionIcon,
+    this.showBrand = true,
   });
 
   @override
@@ -48,7 +52,7 @@ class CustomTopBar extends StatelessWidget implements PreferredSizeWidget {
                 const SizedBox(width: AppDimens.minTouchTarget),
               Expanded(
                 child: Center(
-                  child: title == 'BeFahm'
+                  child: title == 'BeFahm' && showBrand
                       ? Semantics(
                           label: 'BeFahm',
                           child: ExcludeSemantics(
