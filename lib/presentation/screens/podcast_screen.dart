@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/services/podcast_quiz_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/datasources/local/content/podcast_data.dart';
+import '../../data/datasources/local/content/podcast_quiz_data.dart';
 import '../../domain/models/podcast_models.dart';
 import '../widgets/custom_top_bar.dart';
 
@@ -17,6 +19,20 @@ class PodcastScreen extends StatefulWidget {
 
 class _PodcastScreenState extends State<PodcastScreen> {
   String _level = PodcastData.levels.first;
+  final PodcastQuizService _quizService = const PodcastQuizService();
+  Map<String, int> _scores = const {};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadScores();
+  }
+
+  Future<void> _loadScores() async {
+    final scores = await _quizService.allScores();
+    if (!mounted) return;
+    setState(() => _scores = scores);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -76,7 +92,13 @@ class _PodcastScreenState extends State<PodcastScreen> {
             for (final episode in episodes) ...[
               _EpisodeCard(
                 episode: episode,
-                onTap: () => context.push('/podcast/${episode.id}'),
+                best: _scores[episode.id],
+                totalQuestions: PodcastQuizData.forEpisode(episode.id).length,
+                onTap: () async {
+                  await context.push('/podcast/${episode.id}');
+                  if (!mounted) return;
+                  await _loadScores();
+                },
               ),
               const SizedBox(height: 10),
             ],
@@ -155,10 +177,19 @@ class _LevelChip extends StatelessWidget {
 }
 
 class _EpisodeCard extends StatelessWidget {
-  const _EpisodeCard({required this.episode, required this.onTap});
+  const _EpisodeCard({
+    required this.episode,
+    required this.onTap,
+    this.best,
+    this.totalQuestions = 0,
+  });
 
   final PodcastEpisode episode;
   final VoidCallback onTap;
+
+  /// أحسن نتيجة فأسئلة الفهم، إلا تجاوبو.
+  final int? best;
+  final int totalQuestions;
 
   @override
   Widget build(BuildContext context) {
@@ -220,21 +251,51 @@ class _EpisodeCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: AppColors.primaryTurquoiseGlow,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.borderTurquoise),
-              ),
-              child: Text(
-                episode.level,
-                style: const TextStyle(
-                  color: AppColors.primary,
-                  fontSize: 9.5,
-                  fontWeight: FontWeight.bold,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryTurquoiseGlow,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AppColors.borderTurquoise),
+                  ),
+                  child: Text(
+                    episode.level,
+                    style: const TextStyle(
+                      color: AppColors.primary,
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
-              ),
+                if (best != null && totalQuestions > 0) ...[
+                  const SizedBox(height: 4),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        best! >= totalQuestions
+                            ? Icons.check_circle_rounded
+                            : Icons.quiz_rounded,
+                        color: best! >= totalQuestions
+                            ? AppColors.primary
+                            : AppColors.textSecondary,
+                        size: 11,
+                      ),
+                      const SizedBox(width: 3),
+                      Text(
+                        '$best/$totalQuestions',
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 9.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
             ),
           ],
         ),

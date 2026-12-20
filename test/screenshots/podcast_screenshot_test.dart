@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../lib/presentation/screens/podcast_episode_screen.dart';
 import '../../lib/presentation/screens/podcast_screen.dart';
@@ -65,6 +66,7 @@ Widget _frame(Widget child) => RepaintBoundary(
 
 void main() {
   testWidgets('podcast list and episode player render', (tester) async {
+    SharedPreferences.setMockInitialValues({});
     final previousOnError = FlutterError.onError;
     FlutterError.onError = (details) {
       if (details.exception is MissingPluginException) return;
@@ -88,5 +90,13 @@ void main() {
     await tester.tap(find.text('بين النص'));
     await tester.pump(const Duration(milliseconds: 400));
     await _shot(tester, 'podcast_episode_transcript');
+
+    // أسئلة الفهم: كتبان من بعد الاستماع.
+    await tester.pumpWidget(
+        _frame(const PodcastEpisodeScreen(episodeId: 'a2_13')));
+    await tester.pump();
+    await tester.tap(find.text('سمعت الحلقة، وريني الأسئلة'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await _shot(tester, 'podcast_quiz');
   });
 }
