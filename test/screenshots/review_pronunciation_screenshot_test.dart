@@ -68,7 +68,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('دوس على الميكروفون وقول الكلمة'), findsOneWidget);
-    expect(find.textContaining(سمعنا), findsNothing);
+    expect(find.textContaining('سمعنا'), findsNothing);
 
     late Uint8List bytes;
     await tester.runAsync(() async {
