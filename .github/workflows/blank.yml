@@ -383,7 +383,9 @@ jobs:
               echo "::error::$(basename "$apk") is signed with the Android debug certificate. Refusing to publish it as a release."
               exit 1
             fi
-            if ! echo "$certs" | grep -q "Signer #1 certificate DN"; then
+            # apksigner older releases print "Signer #1 certificate DN", newer ones
+            # print "V3.0 Signer: certificate DN" — accept both.
+            if ! echo "$certs" | grep -qE "Signer( #[0-9]+)?:? certificate DN"; then
               echo "::error::$(basename "$apk") is not signed."
               exit 1
             fi
