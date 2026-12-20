@@ -1,0 +1,164 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:speech_to_text/speech_recognition_error.dart';
+import 'package:speech_to_text/speech_recognition_result.dart';
+import 'package:speech_to_text/speech_to_text.dart';
+
+typedef ReadingTranscriptCallback = void Function(String text, bool isFinal, double confidence);
+typedef ReadingLevelCallback = void Function(double level);
+typedef ReadingSpeechErrorCallback = void Function(String messageAr);
+
+/// واجهة محرك الصوت لتدريب القراءة (قابلة للاستبدال ف الاختبارات).
+///
+/// كل التنفيذ كيستعمل التعرف على الكلام داخل الهاتف (on-device):
+/// بلا سيرفر، بلا مفتاح API، وبلا أي تكلفة بالدقيقة. كيخدم ف وضع الطيران
+/// بشرط تكون حزمة اللغة الإنجليزية للتعرف على الجهاز منصبة فالهاتف.
+abstract class ReadingSpeechEngine {
+  bool get isListening;
+  bool get isAvailable;
+
+  Future<bool> initialize({
+    ReadingSpeechErrorCallback? onError,
+    void Function(String status)? onStatus,
+  });
+
+  Future<bool> start({
+    required ReadingTranscriptCallback onResult,
+    ReadingLevelCallback? onLevel,
+    Duration listenFor = const Duration(seconds: 30),
+    Duration pauseFor = const Duration(seconds: 3),
+  });
+
+  Future<void> stop();
+
+  Future<void> cancel();
+}
+
+/// التنفيذ الفعلي عبر حزمة speech_to_text بوضع onDevice.
+///
+/// ليش هاد المحرك (بلا موديل مدمج): الحجم الزايد فالـAPK هو 0 ميغا، حيت
+/// كنستعملو موديل التعرف اللي ديجا كاين فالهاتف (Google / نظام أندرويد).
+class SpeechToTextReadingEngine implements ReadingSpeechEngine {
+  SpeechToTextReadingEngine();
+
+  final SpeechToText _speech = SpeechToText();
+  bool _initialized = false;
+
+  /// رسالة واضحة ملي ما تكونش حزمة التعرف المحلي منصبة.
+  static const String offlinePackMissingMessageAr =
+      'ما كاينش حزمة تعرف صوتي إنجليزية محلية فالهاتف. '
+      'زيدها من: الإعدادات ← الإدارة العامة ← اللغة والإدخال ← التعرف الصوتي على الجهاز، '
+      'ولا من إعدادات Google ← الصوت ← التنزيل بلا إنترنت. '
+      'وتقدر دابا تجرب بالكتابة: «كتب بدل ما سمعت».';
+
+  static const String unavailableMessageAr =
+      'التعرف الصوتي على الجهاز ما متوفرش فهاد الهاتف. استعمل «كتب بدل ما سمعت» حتى يتوفر.';
+
+  static const String micPermissionMessageAr =
+      'صلاحية الميكروفون ماشي مفعلة. فعّلها من إعدادات الهاتف وعاود جرّب.';
+
+  @override
+  bool get isListening => _speech.isListening;
+
+  @override
+  bool get isAvailable => _initialized && _speech.isAvailable;
+
+  @override
+  Future<bool> initialize({
+    ReadingSpeechErrorCallback? onError,
+    void Function(String status)? onStatus,
+  }) async {
+    if (_initialized) return _speech.isAvailable;
+    try {
+      final available = await _speech.initialize(
+        onError: (SpeechRecognitionError error) {
+          onError?.call(mapErrorToAr(error.errorMsg));
+        },
+        onStatus: (String status) {
+          onStatus?.call(status);
+        },
+      );
+      _initialized = available;
+      return available;
+    } catch (error) {
+      debugPrint('ReadingSpeechEngine init error: $error');
+      _initialized = false;
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> start({
+    required ReadingTranscriptCallback onResult,
+    ReadingLevelCallback? onLevel,
+    Duration listenFor = const Duration(seconds: 30),
+    Duration pauseFor = const Duration(seconds: 3),
+  }) async {
+    if (!_initialized) {
+      final ok = await initialize();
+      if (!ok) return false;
+    }
+    try {
+      await _speech.listen(
+        localeId: 'en_US',
+        listenFor: listenFor,
+        pauseFor: pauseFor,
+        onSoundLevelChange: onLevel,
+        listenOptions: SpeechListenOptions(
+          partialResults: true,
+          cancelOnError: false,
+          // قراءة جمل كاملة: الوضع ديال الإملاء أدق من وضع الأوامر القصيرة.
+          listenMode: ListenMode.dictation,
+          onDevice: true,
+        ),
+        onResult: (SpeechRecognitionResult result) {
+          var confidence = -1.0;
+          if (result.alternates.isNotEmpty) {
+            confidence = result.alternates.first.confidence;
+          }
+          onResult(result.recognizedWords, result.finalResult, confidence);
+        },
+      );
+      return true;
+    } catch (error) {
+      debugPrint('ReadingSpeechEngine start error: $error');
+      return false;
+    }
+  }
+
+  @override
+  Future<void> stop() async {
+    try {
+      await _speech.stop();
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> cancel() async {
+    try {
+      await _speech.cancel();
+    } catch (_) {}
+  }
+
+  /// كتحول كود الخطأ ديال المحرك لرسالة عربية واضحة.
+  static String mapErrorToAr(String code) {
+    final lower = code.toLowerCase();
+    if (lower.contains('permission') || lower.contains('not_allowed')) {
+      return micPermissionMessageAr;
+    }
+    if (lower.contains('language') ||
+        lower.contains('on_device') ||
+        lower.contains('ondevice') ||
+        lower.contains('offline') ||
+        lower.contains('network') ||
+        lower.contains('server') ||
+        lower.contains('client')) {
+      return offlinePackMissingMessageAr;
+    }
+    if (lower.contains('no_match') || lower.contains('speech_timeout')) {
+      return 'ما سمعناش كلام واضح. عاود الجملة بصوت عادي وقريب من الميكروفون.';
+    }
+    return 'تعذر التعرف على الصوت مؤقتاً. عاود جرّب، ولا استعمل «كتب بدل ما سمعت».';
+  }
+}

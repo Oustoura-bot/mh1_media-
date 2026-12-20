@@ -22,6 +22,7 @@ import '../screens/listening_screen.dart';
 import '../screens/personal_dictionary_screen.dart';
 import '../screens/stories_screen.dart';
 import '../screens/story_reading_screen.dart';
+import '../screens/reading_practice_screen.dart';
 import '../screens/lesson_screen.dart';
 import '../screens/listening_pronunciation_screen.dart';
 import '../screens/main_shell_screen.dart';
@@ -188,6 +189,12 @@ class AppRouter {
         name: 'story',
         builder: (context, state) =>
             StoryReadingScreen(storyId: state.pathParameters['id'] ?? ''),
+      ),
+      GoRoute(
+        path: '/story/:id/read',
+        name: 'story-read',
+        builder: (context, state) =>
+            ReadingPracticeScreen(storyId: state.pathParameters['id'] ?? ''),
       ),
       GoRoute(
         path: '/vocabulary',
