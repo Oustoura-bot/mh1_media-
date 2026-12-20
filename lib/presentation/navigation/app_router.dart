@@ -37,6 +37,7 @@ import '../screens/production_practice_screen.dart';
 import '../screens/pronunciation_practice_screen.dart';
 import '../screens/quiz_result_screen.dart';
 import '../screens/settings_privacy_screen.dart';
+import '../screens/weekly_goal_screen.dart';
 import '../screens/spaced_repetition_screen.dart';
 import '../screens/stats_progress_screen.dart';
 import '../screens/study_time_screen.dart';
@@ -256,6 +257,11 @@ class AppRouter {
         path: '/stats',
         name: 'stats',
         builder: (context, state) => const StatsProgressScreen(),
+      ),
+      GoRoute(
+        path: '/weekly-goal',
+        name: 'weekly-goal',
+        builder: (context, state) => const WeeklyGoalScreen(),
       ),
       GoRoute(
         path: '/achievements',

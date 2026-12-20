@@ -11,6 +11,8 @@ import '../../core/services/speech_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
 import '../../domain/models/progress_models.dart';
+import '../../data/providers/database_provider.dart';
+import '../../data/repositories/word_exposure_repository.dart';
 import '../providers/leitner_provider.dart';
 import '../widgets/custom_top_bar.dart';
 import '../widgets/weekly_missed_words_card.dart';
@@ -239,6 +241,18 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
 
   Future<void> _handleReview(ReviewCard card, bool isSuccess) async {
     await ref.read(leitnerProvider.notifier).recordReview(card.id, isSuccess);
+    // كنسجلو أول مرة شاف فيها المتعلم الكلمة، باش الإحصائيات الأسبوعية
+    // تقدر تقول بصدق شحال من كلمة جديدة تعلم.
+    try {
+      await WordExposureRepository(ref.read(databaseProvider)).recordSeen(
+        userId: card.userId,
+        vocabularyItemId: card.vocabularyItemId,
+        lessonId: card.hobbyId,
+        correct: isSuccess,
+      );
+    } catch (_) {
+      // سجل الإحصائيات ماشي حرج: ما كيوقفش المراجعة.
+    }
     if (!mounted) return;
     setState(() {
       _isFlipped = false;
