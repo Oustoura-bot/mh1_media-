@@ -19,6 +19,16 @@ import '../widgets/custom_top_bar.dart';
 class SpacedRepetitionScreen extends ConsumerStatefulWidget {
   const SpacedRepetitionScreen({super.key});
 
+  /// جملة الدرس مع فراغ فبلاصة الكلمة.
+  static String buildClozeSentence(String example, String word) {
+    final trimmed = example.trim();
+    if (trimmed.isEmpty) return '_____';
+    final pattern = RegExp('\\b${RegExp.escape(word)}\\b', caseSensitive: false);
+    if (!pattern.hasMatch(trimmed)) return '$trimmed  _____';
+    return trimmed.replaceFirst(pattern, '_____');
+  }
+
+
   @override
   ConsumerState<SpacedRepetitionScreen> createState() => _SpacedRepetitionScreenState();
 }
@@ -106,15 +116,6 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
         ),
       );
     }
-  }
-
-  /// جملة الدرس مع فراغ فبلاصة الكلمة.
-  static String buildClozeSentence(String example, String word) {
-    final trimmed = example.trim();
-    if (trimmed.isEmpty) return '_____';
-    final pattern = RegExp('\\b${RegExp.escape(word)}\\b', caseSensitive: false);
-    if (!pattern.hasMatch(trimmed)) return '$trimmed  _____';
-    return trimmed.replaceFirst(pattern, '_____');
   }
 
   /// نطق الكلمة: تسجيل بالتعرف على الجهاز (offline) ومقارنة مع الكلمة الهدف.
