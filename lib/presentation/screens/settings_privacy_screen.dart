@@ -8,9 +8,11 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../core/services/privacy_settings.dart';
 import '../../core/services/speech_service.dart';
+import '../../core/services/study_reminder_settings.dart';
 import '../../core/services/sync_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/providers/database_provider.dart';
+import '../../data/providers/study_achievements_provider.dart';
 import '../../data/repositories/backup_service.dart';
 import '../../data/repositories/remote_content_repository.dart';
 import '../../data/repositories/user_session_repository.dart';
@@ -45,6 +47,8 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
   bool _offlineOnly = false;
   MicrophoneSettings _micSettings = const MicrophoneSettings();
   Map<String, dynamic>? _retakeInfo;
+  StudyReminderSettings? _reminder;
+  bool _reminderNotificationsAllowed = true;
   bool _isLoading = true;
   bool _isSyncingNow = false;
   int _pendingSyncCount = 0;
@@ -66,8 +70,13 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
     final userId = await _sessionRepo.getActiveUserId();
     final micSettings = await _voiceRepo.getMicrophoneSettings(userId);
     final offlineOnly = await PrivacySettings.offlineOnly();
+    final reminderService = ref.read(studyReminderServiceProvider);
+    final reminder = await reminderService.loadSettings();
+    final reminderAllowed = await reminderService.notificationsAllowed();
     if (!mounted) return;
     setState(() {
+      _reminder = reminder;
+      _reminderNotificationsAllowed = reminderAllowed;
       _autoPlayAudio = (settings['autoPlayAudio'] as bool?) ?? true;
       _offlineOnly = offlineOnly;
       _speechRate = ((settings['speechRate'] as num?) ?? 1.0).toDouble();
@@ -334,7 +343,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
                   const SizedBox(height: 18),
                   _profileCard(profile, session),
                   const SizedBox(height: 14),
-                  _planCard(),
+                  _planCard(context),
                   const SizedBox(height: 14),
                   _audioCard(),
                   const SizedBox(height: 14),
@@ -666,7 +675,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
     );
   }
 
-  Widget _planCard() {
+  Widget _planCard(BuildContext context) {
     return _card(
       child: Column(
         children: [
@@ -681,7 +690,52 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
               _statBox('الهدف', 'المحادثة'),
             ],
           ),
+          _reminderRow(context),
         ],
+      ),
+    );
+  }
+
+  /// التذكير اليومي: مدخل مباشر لشاشة اختيار الوقيتة.
+  /// قبل هاد الصف كان الوحيد هو شاشة الإنجازات، فالمستخدم ما كانش
+  /// كيلقى فين يبدل وقت التذكير.
+  Widget _reminderRow(BuildContext context) {
+    final reminder = _reminder;
+    final blocked = reminderBlockedBySystem(
+      settings: reminder,
+      notificationsAllowed: _reminderNotificationsAllowed,
+    );
+    final status = reminderStatusLabel(
+      settings: reminder,
+      notificationsAllowed: _reminderNotificationsAllowed,
+    );
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () async {
+        await context.push('/study-time');
+        await _loadSettings();
+      },
+      child: _settingRow(
+        title: 'التذكير اليومي بالدرس',
+        subtitle: blocked
+            ? 'الإشعارات مطفية فالهاتف، فالتذكير ما غاديش يوصل. دخل وسمح بها.'
+            : 'إشعار محلي فالهاتف، بلا إنترنت وبلا حساب. كتختار الوقيتة بنفسك.',
+        control: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              status,
+              style: TextStyle(
+                color: blocked ? AppColors.accentAmber : AppColors.primary,
+                fontSize: 11.5,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(width: 4),
+            const Icon(Icons.chevron_left_rounded, color: AppColors.primary, size: 18),
+          ],
+        ),
       ),
     );
   }

@@ -148,6 +148,31 @@ class StudyReminderSettings {
   }
 }
 
+/// واش التذكير شاعل ولكن النظام مبلوكيه (الإذن مرفوض ولا الإشعارات مطفية).
+bool reminderBlockedBySystem({
+  required StudyReminderSettings? settings,
+  required bool notificationsAllowed,
+}) {
+  if (settings == null || !settings.enabled) return false;
+  return !notificationsAllowed;
+}
+
+/// نص حالة التذكير اللي كيبان فالإعدادات.
+///
+/// - ما تحملاتش الإعدادات بعد: '…'
+/// - التذكير مطفي: 'مطفي'
+/// - شاعل ولكن الإشعارات مطفية فالهاتف: 'مطفي فالهاتف'
+/// - شاعل: 'كل نهار فـHH:MM'
+String reminderStatusLabel({
+  required StudyReminderSettings? settings,
+  required bool notificationsAllowed,
+}) {
+  if (settings == null) return '…';
+  if (!settings.enabled) return 'مطفي';
+  if (!notificationsAllowed) return 'مطفي فالهاتف';
+  return 'كل نهار فـ${settings.timeLabel}';
+}
+
 /// قراءة وكتابة إعدادات التذكير فجدول `app_settings` المحلي.
 class StudyReminderSettingsStore {
   StudyReminderSettingsStore(this._db);

@@ -273,6 +273,64 @@ void main() {
       expect(await service.requestPermission(), isFalse);
     });
   });
+
+  group('حالة التذكير فالإعدادات', () {
+    const off = StudyReminderSettings(
+      enabled: false,
+      hour: 17,
+      minute: 30,
+      presetKey: 'evening',
+    );
+    const on = StudyReminderSettings(
+      enabled: true,
+      hour: 7,
+      minute: 5,
+      presetKey: 'morning',
+    );
+
+    test('ما تحملاتش الإعدادات بعد', () {
+      expect(
+        reminderStatusLabel(settings: null, notificationsAllowed: true),
+        '…',
+      );
+    });
+
+    test('التذكير مطفي', () {
+      expect(
+        reminderStatusLabel(settings: off, notificationsAllowed: true),
+        'مطفي',
+      );
+    });
+
+    test('شاعل وكيبين الوقت اللي اختار المستخدم', () {
+      expect(
+        reminderStatusLabel(settings: on, notificationsAllowed: true),
+        'كل نهار فـ07:05',
+      );
+    });
+
+    test('شاعل ولكن الإشعارات مطفية فالهاتف', () {
+      expect(
+        reminderStatusLabel(settings: on, notificationsAllowed: false),
+        'مطفي فالهاتف',
+      );
+      expect(
+        reminderBlockedBySystem(settings: on, notificationsAllowed: false),
+        isTrue,
+      );
+    });
+
+    test('مطفي فالإعدادات ماشي مبلوكي', () {
+      expect(
+        reminderBlockedBySystem(settings: off, notificationsAllowed: false),
+        isFalse,
+      );
+      expect(
+        reminderBlockedBySystem(settings: null, notificationsAllowed: false),
+        isFalse,
+      );
+    });
+  });
 }
 
 class _ScheduledNotification {
