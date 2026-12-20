@@ -401,10 +401,10 @@ class GrammarData {
       id: 'imperatives',
       titleAr: 'الأمر والنهي',
       titleEn: 'Imperatives',
-      summaryAr: 'كيفاش تعطي أمر ولا نصيحة: الفعل بلا فاعل، والنفي بـ Don't.',
+      summaryAr: "كيفاش تعطي أمر ولا نصيحة: الفعل بلا فاعل، والنفي بـ Don't.",
       explanationAr: [
         'الأمر كيكون بالفعل فالمصدر بلا فاعل: Come here. Sit down. Open the door. الفاعل مفهوم: نتا.',
-        'النهي: Don't + الفعل: Don't go. Don't worry. وإلا بغيتي تكون مؤدب زيد please فاللول ولا فالآخر.',
+        "النهي: Don't + الفعل: Don't go. Don't worry. وإلا بغيتي تكون مؤدب زيد please فاللول ولا فالآخر.",
       ],
       examples: [
         GrammarExample(en: "Come in, please.", ar: 'دخل، عافاك.'),
@@ -424,13 +424,13 @@ class GrammarData {
           promptAr: 'عمّر البلاصة: ___ touch that! It is hot.',
           options: ["Not", "Don't", "No"],
           correctIndex: 1,
-          explanationAr: 'النهي: Don't + الفعل.',
+          explanationAr: "النهي: Don't + الفعل.",
         ),
         GrammarExercise(
           promptAr: 'أشمن جملة فيها نهي؟',
           options: ["Open the door.", "Don't open the door.", "You open the door."],
           correctIndex: 1,
-          explanationAr: 'Don't = ما ديرش.',
+          explanationAr: "Don't = ما ديرش.",
         ),
         GrammarExercise(
           promptAr: 'كيفاش تقول «عافاك دخل»؟',
@@ -617,12 +617,12 @@ class GrammarData {
     ),
     GrammarLesson(
       id: 'possessives',
-      titleAr: 'الملكية: my / your / 's',
+      titleAr: "الملكية: my / your / 's",
       titleEn: 'Possessives',
       summaryAr: 'كيفاش تقول «ديالي»، «ديالك»، و«ديال فلان».',
       explanationAr: [
         'صفات الملكية كتجي قبل الاسم: my book, your car, his phone, her bag, our house, their children.',
-        'ومع الناس كنزيدو 's: Ali's car، my sister's room. إلا كان الاسم فالجمع كيسالي بـ s، غير كنزيدو الفاصلة: my parents' house.',
+        "ومع الناس كنزيدو 's: Ali's car، my sister's room. إلا كان الاسم فالجمع كيسالي بـ s، غير كنزيدو الفاصلة: my parents' house.",
         'ملاحظة: his ديالو (راجل)، her ديالها (مرا)، its ديالو (حاجة). ما تخلطهمش.',
       ],
       examples: [
@@ -643,7 +643,7 @@ class GrammarData {
           promptAr: 'عمّر البلاصة: That is ___ house. (ديال علي)',
           options: ["Ali house", "Ali's house", "Ali of house"],
           correctIndex: 1,
-          explanationAr: 'الملكية مع الناس: Ali's house.',
+          explanationAr: "الملكية مع الناس: Ali's house.",
         ),
         GrammarExercise(
           promptAr: 'عمّر البلاصة: ___ teacher is from Spain. (الأستاذ ديالنا)',
@@ -666,7 +666,7 @@ class GrammarData {
       summaryAr: 'فين كاين الشي وامتى: in, on, at، وزيادة under, between.',
       explanationAr: [
         'in للحوايج اللي داخل شي بلاصة مغلوقة ولا كبيرة: in the room, in Morocco. on للحاجة اللي فوق سطح: on the table, on the wall. at لبلاصة محددة بالضبط: at the door, at school.',
-        'فالوقت: at للساعة (at 7 o'clock)، on للنهار (on Monday)، in للشهر والعام (in July, in 2026).',
+        "فالوقت: at للساعة (at 7 o'clock)، on للنهار (on Monday)، in للشهر والعام (in July, in 2026).",
         'وكاينين حروف جر أخرى مهمة: under (تحت)، behind (من ورا)، between (بين)، next to (حدا)، across from (قبالة).',
       ],
       examples: [
@@ -690,7 +690,7 @@ class GrammarData {
           explanationAr: 'العام كياخد in: in 2000.',
         ),
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: The class starts ___ 9 o'clock.',
+          promptAr: "عمّر البلاصة: The class starts ___ 9 o'clock.",
           options: ["in", "on", "at"],
           correctIndex: 2,
           explanationAr: 'الساعة كتاخد at.',
@@ -755,7 +755,7 @@ class GrammarData {
       explanationAr: [
         'can للقدرة ولا الإذن: I can swim. Can I go out? must للإلزام القوي: You must wear a seatbelt. should للنصيحة: You should sleep early.',
         'القاعدة الذهبية: من بعد الفعل المساعد الفعل كيجي فالمصدر بلا to وبلا s: She can swim (ماشي can swims).',
-        'النفي: cannot / can't، must not (ممنوع)، should not (ما خاصكش). والسؤال: Can you...? Should I...?',
+        "النفي: cannot / can't، must not (ممنوع)، should not (ما خاصكش). والسؤال: Can you...? Should I...?",
       ],
       examples: [
         GrammarExample(en: "I can speak three languages.", ar: 'كنقدر نهضر ثلاثة لغات.'),
@@ -798,7 +798,7 @@ class GrammarData {
       summaryAr: 'كيفاش تقول «كاين» و«كاينين» بلا ما تحدد شكون.',
       explanationAr: [
         'there is + اسم واحد: There is a bank near here. there are + جمع: There are two banks near here.',
-        'النفي: There is not / There are not (ولا there isn't / there aren't). والسؤال: Is there...? Are there...?',
+        "النفي: There is not / There are not (ولا there isn't / there aren't). والسؤال: Is there...? Are there...?",
         'ملاحظة: there is / there are ما كيدلوش على بلاصة معينة، غير كيقولو بلي كاين شي حاجة. باش تقول فين، زيد البلاصة فالآخر.',
       ],
       examples: [
