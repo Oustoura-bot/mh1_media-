@@ -332,14 +332,35 @@ jobs:
             echo "::warning::MH1_AI_PROXY_URL is not set: this release APK ships without the cloud AI tutor and falls back to the offline tutor. Add the secret to turn it on; no code change is needed."
           fi
           flutter build apk --release "${DART_DEFINES[@]}"
-          mv build/app/outputs/flutter-apk/app-release.apk befahm-release-universal.apk
+          mv build/app/outputs/flutter-apk/app-release.apk befahm-release-unsigned.apk
           if [ -n "$MH1_GEMINI_API_KEY" ]; then
-            if unzip -p befahm-release-universal.apk | grep -aqF -- "$MH1_GEMINI_API_KEY"; then
+            if unzip -p befahm-release-unsigned.apk | grep -aqF -- "$MH1_GEMINI_API_KEY"; then
               echo "::error::A Gemini API key was found inside the release APK. Release builds must never embed the key."
               exit 1
             fi
             echo "Checked: the Gemini key is not embedded in the release APK."
           fi
+
+      # Gradle كيوقّع بيه key.properties، ولكن هنا كنوقّعو صراحة بـapksigner بنفس المفتاح
+      # حتى ما يبقاش البناء متعلق بإعداد gradle: كل نسخة release كتخرج موقّعة أو كتفشل بوضوح.
+      - name: Sign the release APK with the production key
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)
+          ZIPALIGN=$(ls "$ANDROID_HOME"/build-tools/*/zipalign 2>/dev/null | sort -V | tail -1)
+          [ -n "$APKSIGNER" ] && [ -n "$ZIPALIGN" ] || { echo "::error::apksigner/zipalign not found in the Android SDK build-tools."; exit 1; }
+          printf '%s' "$ANDROID_KEYSTORE_PASSWORD" > "$RUNNER_TEMP/store.pass"
+          printf '%s' "$ANDROID_KEY_PASSWORD" > "$RUNNER_TEMP/key.pass"
+          "$ZIPALIGN" -f -p 4 befahm-release-unsigned.apk befahm-release-aligned.apk
+          "$APKSIGNER" sign --ks android/app/release.jks \
+            --ks-pass "file:$RUNNER_TEMP/store.pass" --key-pass "file:$RUNNER_TEMP/key.pass" \
+            --ks-key-alias "$ANDROID_KEY_ALIAS" --v4-signing-enabled false \
+            --out befahm-release-universal.apk befahm-release-aligned.apk
+          rm -f befahm-release-aligned.apk "$RUNNER_TEMP/store.pass" "$RUNNER_TEMP/key.pass"
+          "$APKSIGNER" verify --print-certs befahm-release-universal.apk
 
       - name: Verify the APK is signed with the production key (not debug)
         run: |
@@ -355,7 +376,9 @@ jobs:
             exit 1
           fi
           for apk in "${apks[@]}"; do
-            certs=$("$APKSIGNER" verify --print-certs "$apk" 2>&1)
+            certs=$("$APKSIGNER" verify --print-certs "$apk" 2>&1) || true
+            echo "--- apksigner output for $apk ---"
+            echo "$certs"
             if echo "$certs" | grep -q "CN=Android Debug"; then
               echo "::error::$(basename "$apk") is signed with the Android debug certificate. Refusing to publish it as a release."
               exit 1
@@ -368,12 +391,14 @@ jobs:
           done
 
       - name: Collect release APKs
+        if: always()
         run: |
           mkdir -p output_apks
           cp befahm-release-universal.apk output_apks/
           ls -la output_apks/
 
       - name: Upload release APK
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: befahm-release-apk
