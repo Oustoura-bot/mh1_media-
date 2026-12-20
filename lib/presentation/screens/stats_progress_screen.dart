@@ -42,6 +42,29 @@ class _StatsProgressScreenState extends ConsumerState<StatsProgressScreen> {
     });
   }
 
+  Widget _weeklyGoalButton(BuildContext context) {
+    return SizedBox(
+      height: 46,
+      child: OutlinedButton.icon(
+        onPressed: () => context.push('/weekly-goal'),
+        icon: const Icon(Icons.flag_rounded, size: 18, color: AppColors.primary),
+        label: const Text(
+          'الهدف الأسبوعي: دقائق، دقة، كلمات جديدة',
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        style: OutlinedButton.styleFrom(
+          backgroundColor: AppColors.surface,
+          side: const BorderSide(color: AppColors.border),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        ),
+      ),
+    );
+  }
+
   String _skillLabelAr(String code) {
     switch (code.toLowerCase()) {
       case 'vocabulary':
@@ -103,6 +126,8 @@ class _StatsProgressScreenState extends ConsumerState<StatsProgressScreen> {
                     'المستوى الحالي: ${currentLevel.code}  •  الهدف: ${targetLevel.code}',
                     style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
                   ),
+                  const SizedBox(height: 12),
+                  _weeklyGoalButton(context),
                   const SizedBox(height: 18),
 
                   // بطاقة الإنجاز الفعلي اليومي
