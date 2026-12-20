@@ -83,32 +83,42 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
                     children: [
                       Row(
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: AppColors.primaryTurquoiseGlow,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(hobbyContent.hobbyIcon, color: AppColors.primaryTurquoise, size: 12),
-                                const SizedBox(width: 4),
-                                Text(
-                                  '${onboarding.currentLevel.code} • ${hobbyContent.hobbyTitleAr}',
-                                  style: const TextStyle(
-                                    color: AppColors.primaryTurquoise,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
+                          Flexible(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: AppColors.primaryTurquoiseGlow,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(hobbyContent.hobbyIcon, color: AppColors.primaryTurquoise, size: 12),
+                                  const SizedBox(width: 4),
+                                  Flexible(
+                                    child: Text(
+                                      '${onboarding.currentLevel.code} • ${hobbyContent.hobbyTitleAr}',
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: AppColors.primaryTurquoise,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                           const SizedBox(width: 8),
-                          Text(
-                            '${onboarding.selectedDailyMinutes} دقيقة • أوفلاين 100%',
-                            style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                          // Flexible باش السطر ما يفيضش فالشاشات الضيقة
+                          // ولا ملي المستخدم كيكبر خط النظام.
+                          Flexible(
+                            child: Text(
+                              '${onboarding.selectedDailyMinutes} دقيقة • أوفلاين 100%',
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+                            ),
                           ),
                         ],
                       ),
