@@ -471,11 +471,19 @@ class _LessonMasteryQuizScreenState extends ConsumerState<LessonMasteryQuizScree
     if (!mounted) return;
 
     final nextDay = outcome.nextActiveDay ?? outcome.dayNumber;
-    final statusLine = outcome.hasError
-        ? '⚠️ ${outcome.errorMessage}'
-        : (outcome.lessonRecorded
-            ? 'تسجل درس اليوم كمكتمل، واليوم $nextDay غادي يلقى درس جديد ماشي نفس الدرس.'
-            : 'تسجل تقدم اليوم، ولكن درس اليوم ما تسجلش كمكتمل.');
+    final lines = <String>[];
+    if (outcome.hasError) {
+      lines.add('⚠️ ${outcome.errorMessage}');
+    }
+    if (outcome.lessonRecorded) {
+      lines.add('تسجل درس اليوم كمكتمل، واليوم $nextDay غادي يلقى درس جديد ماشي نفس الدرس.');
+    } else if (!outcome.hasError) {
+      lines.add('تسجل تقدم اليوم، ولكن درس اليوم ما تسجلش كمكتمل.');
+    }
+    if (outcome.reviewCardsAdded > 0) {
+      lines.add('${outcome.reviewCardsAdded} كلمة من الدرس دخلو لجدول المراجعة (الصندوق 1) — غادي تلقاهم ف«المراجعة».');
+    }
+    final statusLine = lines.join('\n');
 
     showDialog(
       context: context,

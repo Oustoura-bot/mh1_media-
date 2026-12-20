@@ -6,6 +6,7 @@ import '../../data/datasources/local/content/comprehensive_curriculum_data.dart'
 import '../../data/providers/database_provider.dart';
 import '../../data/repositories/user_session_repository.dart';
 import '../../domain/models/progress_models.dart';
+import 'lesson_lookup.dart';
 import 'review_schedule_builder.dart';
 
 /// نتيجة تعمير جدول المراجعة بكلمات المتعلم الحقيقية.
@@ -91,6 +92,53 @@ class ReviewScheduleService {
       return 0;
     }
     return count;
+  }
+
+  /// كتزيد كلمات درس واحد (الكلمات الأساسية) لجدول المراجعة فالصندوق 1،
+  /// وكتخلي تقدم أي كلمة ديجا فالجدول كيفما هو (الصندوق والمواعيد).
+  ///
+  /// كترجع شحال من بطاقة جديدة تزادت (0 إلا كانت الكلمات كلها مسجلة من قبل).
+  Future<int> addLessonWords({
+    required String lessonId,
+    String? userId,
+    DateTime? now,
+  }) async {
+    final lesson = LessonLookup.findById(lessonId);
+    if (lesson == null) return 0;
+    final words = ReviewScheduleBuilder.wordsFromLesson(lesson, coreOnly: true);
+    if (words.isEmpty) return 0;
+
+    final activeUserId = userId ?? await UserSessionRepository().getActiveUserId();
+    final prefs = await SharedPreferences.getInstance();
+    final key = '$storagePrefix$activeUserId';
+
+    final existing = <ReviewCard>[];
+    final raw = prefs.getString(key);
+    if (raw != null && raw.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(raw) as List<dynamic>;
+        for (final item in decoded) {
+          existing.add(ReviewCard.fromMap(Map<String, dynamic>.from(item as Map)));
+        }
+      } catch (_) {
+        // جدول تالف: كنعاودو نبنيه من الكلمات الجديدة.
+      }
+    }
+
+    final built = ReviewScheduleBuilder.build(
+      userId: activeUserId,
+      words: words,
+      existing: existing,
+      now: now,
+      // كلمات الدرس كلها مستحقة اليوم: المتعلم غير سمعها فالجلسة.
+      newWordsPerDay: words.length,
+    );
+    if (built.changed) {
+      final serialized =
+          jsonEncode(built.cards.values.map((card) => card.toMap()).toList());
+      await prefs.setString(key, serialized);
+    }
+    return built.newCardsCount;
   }
 
   /// كيقرا الجدول المحفوظ، كيزيد الكلمات الحقيقية، وكيحيد البطاقات

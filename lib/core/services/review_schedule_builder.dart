@@ -64,6 +64,34 @@ class ReviewScheduleBuilder {
   static bool isSampleCard(ReviewCard card) =>
       sampleCardIds.contains(card.id) || card.userId == 'user_1';
 
+  /// كلمات درس واحد. [coreOnly] كتخلي غير الكلمات «الأساسية» ديال الجلسة
+  /// اليومية (اللي كتبقى واجب المتعلم)، ماشي كلمات «التوسّع».
+  static List<ReviewWordSeed> wordsFromLesson(
+    CurriculumLessonData lesson, {
+    bool coreOnly = false,
+  }) {
+    final vocabulary = coreOnly
+        ? lesson.vocabulary.take(lesson.coreWordCount)
+        : lesson.vocabulary;
+    final seeds = <ReviewWordSeed>[];
+    final seen = <String>{};
+    for (final word in vocabulary) {
+      final id = (word['id'] ?? '').trim();
+      final en = (word['en'] ?? '').trim();
+      if (id.isEmpty || en.isEmpty || !seen.add(id)) continue;
+      seeds.add(
+        ReviewWordSeed(
+          id: id,
+          lessonId: lesson.id,
+          topicKey: lesson.topicKey,
+          wordEn: en,
+          meaningAr: (word['ar'] ?? '').trim(),
+        ),
+      );
+    }
+    return seeds;
+  }
+
   /// كلمات كل درس من دروس المنهج.
   static List<ReviewWordSeed> wordsFromLessons(Iterable<CurriculumLessonData> lessons) {
     final seeds = <ReviewWordSeed>[];
