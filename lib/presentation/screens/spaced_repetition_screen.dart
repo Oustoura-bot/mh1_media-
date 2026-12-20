@@ -10,6 +10,7 @@ import '../../core/services/speech_recognition_service.dart';
 import '../../core/services/speech_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
+import '../../data/datasources/local/content/legacy_vocabulary_data.dart';
 import '../../domain/models/progress_models.dart';
 import '../../data/providers/database_provider.dart';
 import '../../data/repositories/word_exposure_repository.dart';
@@ -86,6 +87,20 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
           };
         }
       }
+    }
+    // كلمة تحيدت من المنهج حيت كانت مكررة: كنعرضو الكلمة الحقيقية من
+    // جدول الكلمات القديمة بلاصة المعرف الخام.
+    final legacy = LegacyVocabularyData.removedWords[card.vocabularyItemId];
+    if (legacy != null) {
+      return {
+        'word': legacy['en'] ?? card.vocabularyItemId,
+        'phonetic': '',
+        'meaningAr': legacy['ar'] ?? 'مفردة محفوظة للمراجعة',
+        'exampleEn': '',
+        'topicAr': card.hobbyId,
+        'topicKey': '',
+        'id': card.vocabularyItemId,
+      };
     }
     return {
       'word': card.vocabularyItemId,
