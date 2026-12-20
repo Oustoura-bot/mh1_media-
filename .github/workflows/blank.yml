@@ -407,6 +407,31 @@ jobs:
           path: output_apks/*.apk
           retention-days: 30
 
+      # نشر تلقائي للتسترات عبر Firebase App Distribution.
+      # كيخدم غير إلا كان السر FIREBASE_SERVICE_ACCOUNT (JSON ديال service account).
+      - name: Publish to Firebase App Distribution
+        if: success() && (startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.mode == 'release'))
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "::warning::FIREBASE_SERVICE_ACCOUNT is not set: skipping App Distribution. Add the service-account JSON as a repository secret to publish every release to the befahm-testers group."
+            exit 0
+          fi
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-sa.json"
+          python3 scripts/distribute_to_app_distribution.py \
+            --service-account "$RUNNER_TEMP/firebase-sa.json" \
+            --apk output_apks/befahm-release-universal.apk \
+            --notes-file .github/release-notes.md | tee "$RUNNER_TEMP/dist.json"
+          rm -f "$RUNNER_TEMP/firebase-sa.json"
+          {
+            echo "### Firebase App Distribution"
+            echo ""
+            echo '```'
+            cat "$RUNNER_TEMP/dist.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
