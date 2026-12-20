@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/enums/skill_type.dart';
+import '../../domain/models/assessment_models.dart';
 import '../../core/services/offline_tts_service.dart';
 import '../providers/adaptive_quiz_provider.dart';
 import 'quiz_result_screen.dart';
