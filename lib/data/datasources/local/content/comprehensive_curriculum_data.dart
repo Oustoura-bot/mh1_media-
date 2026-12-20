@@ -87,6 +87,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'في المطار: إنهاء إجراءات الصعود والأمتعة',
       titleEn: 'At the Airport: Check-in & Boarding Pass',
       summaryAr: 'المفردات الأساسية للتعامل مع موظف الطيران، استلام بطاقة الصعود وتحديد وزن الحقائب.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تسجل فالمطار، تعطي جوازك وبطاقة الصعود، وتسول على البوابة ووزن الأمتعة.',
       vocabulary: [
         {'id': 'w_tr_01', 'en': 'passport', 'ar': 'جواز سفر', 'phonetic': '/ˈpɑːs.pɔːt/', 'example': 'Please keep your passport in your hand.'},
         {'id': 'w_tr_02', 'en': 'boarding pass', 'ar': 'بطاقة صعود الطائرة', 'phonetic': '/ˈbɔː.dɪŋ ˌpɑːs/', 'example': 'Scan your boarding pass at the gate.'},
@@ -151,6 +152,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'المواصلات في المدينة: القطارات وسيارات الأجرة',
       titleEn: 'City Transit: Subways, Trains & Taxis',
       summaryAr: 'كيفية شراء تذاكر المترو، الاستفسار عن المحطات، وتوجيه سائق التاكسي.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تشري تذكرة المترو، تسول على المحطة، وتعطي العنوان للسائق.',
       vocabulary: [
         {'id': 'w_tr_11', 'en': 'subway', 'ar': 'قطار الأنفاق / المترو', 'phonetic': '/ˈsʌb.weɪ/', 'example': 'Take the blue line on the subway.'},
         {'id': 'w_tr_12', 'en': 'ticket machine', 'ar': 'آلة شراء التذاكر', 'phonetic': '/ˈtɪk.ɪt məˌʃiːn/', 'example': 'You can pay by card at the ticket machine.'},
@@ -216,6 +218,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'استكشاف المعالم السياحية والجولات الإرشادية',
       titleEn: 'Sightseeing, Historical Landmarks & Guided Tours',
       summaryAr: 'وصف المعالم الأثرية، حجز جولة مع مرشد، والتعرف على التراث الثقافي.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تحجز جولة مع مرشد وتوصف معلم سياحي وتفهم شرحه.',
       vocabulary: [
         {'id': 'w_tr_21', 'en': 'landmark', 'ar': 'معلم بارز / أثر شهير', 'phonetic': '/ˈlænd.mɑːk/', 'example': 'The Eiffel Tower is a global landmark.'},
         {'id': 'w_tr_22', 'en': 'guided tour', 'ar': 'جولة إرشادية سياحية', 'phonetic': '/ˌɡaɪ.dɪd ˈtʊər/', 'example': 'We booked a historical guided tour.'},
@@ -284,6 +287,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'الملعب ومراكز اللاعبين الأساسية',
       titleEn: 'The Pitch, Player Positions & Match Gear',
       summaryAr: 'أسماء أجزاء ملعب كرة القدم، أدوار الحارس والمدافع والمهاجم، ومعدات المباراة.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تسمي مراكز اللاعبين وأجزاء الملعب وتشرح دور كل لاعب بجمل قصيرة.',
       vocabulary: [
         {'id': 'w_fb_01', 'en': 'pitch', 'ar': 'أرضية الملعب', 'phonetic': '/pɪtʃ/', 'example': 'The grass pitch looks immaculate.'},
         {'id': 'w_fb_02', 'en': 'goalkeeper', 'ar': 'حارس المرمى', 'phonetic': '/ˈɡəʊlˌkiː.pər/', 'example': 'The goalkeeper made a fingertip save.'},
@@ -349,6 +353,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'أحداث المباراة: التمرير، الأهداف، والبطاقات',
       titleEn: 'Match Events: Passing, Fouls & Yellow Cards',
       summaryAr: 'مصطلحات مجريات المباراة، الركلات الركنية وركلات الجزاء، والأخطاء التحكيمية.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تحكي أحداث المباراة: الأهداف، البطاقات، والركلات.',
       vocabulary: [
         {'id': 'w_fb_11', 'en': 'penalty kick', 'ar': 'ركلة جزاء', 'phonetic': '/ˈpen.əl.ti kɪk/', 'example': 'He converted the penalty with ice in his veins.'},
         {'id': 'w_fb_12', 'en': 'corner kick', 'ar': 'ركلة ركنية', 'phonetic': '/ˈkɔː.nər kɪk/', 'example': 'He swung a dangerous corner into the six-yard box.'},
@@ -414,6 +419,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'التحليل التكتيكي وإدارة المباريات الكبرى',
       titleEn: 'Tactical Analysis, Formations & Post-Match Debrief',
       summaryAr: 'شرح الخطط التكتيكية (4-3-3، 3-5-2)، الاستحواذ، والتحليل الفني في استوديوهات التحليل.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تشرح خطة الفريق وتناقش الاستحواذ والأداء فاستوديو التحليل.',
       vocabulary: [
         {'id': 'w_fb_21', 'en': 'formation', 'ar': 'التشكيل / الخطة التكتيكية', 'phonetic': '/fɔːˈmeɪ.ʃən/', 'example': 'They switched to a 4-3-3 attacking formation.'},
         {'id': 'w_fb_22', 'en': 'possession', 'ar': 'نسبة الاستحواذ على الكرة', 'phonetic': '/pəˈzeʃ.ən/', 'example': 'Our team enjoyed sixty percent ball possession.'},
@@ -482,6 +488,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'أساسيات الكمبيوتر والإنترنت والبرمجيات',
       titleEn: 'Computer Basics, Internet & Software',
       summaryAr: 'المصطلحات التقنية اليومية: الشاشة، الملفات، الروابط، وتثبيت البرامج.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تسمي أجزاء الكمبيوتر وتشرح الملفات والروابط وتثبيت برنامج بجمل بسيطة.',
       vocabulary: [
         {'id': 'w_tc_01', 'en': 'browser', 'ar': 'متصفح الإنترنت', 'phonetic': '/ˈbraʊ.zər/', 'example': 'Open your web browser and search.'},
         {'id': 'w_tc_02', 'en': 'password', 'ar': 'كلمة المرور', 'phonetic': '/ˈpɑːs.wɜːd/', 'example': 'Use a strong, complex password.'},
@@ -547,6 +554,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'تطوير البرمجيات وإصلاح الأخطاء البرمجية',
       titleEn: 'Software Development, Bugs & Git Version Control',
       summaryAr: 'شرح الدوال، المتغيرات، أدوات تتبع التغييرات (Git)، وإصلاح الأخطاء البرمجية.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تشرح دالة أو متغير، تقرا رسالة خطأ، وتقول كيفاش تصلحها.',
       vocabulary: [
         {'id': 'w_tc_11', 'en': 'source code', 'ar': 'الكود المصدري', 'phonetic': '/ˈsɔːs ˌkəʊd/', 'example': 'Read the source code comments.'},
         {'id': 'w_tc_12', 'en': 'variable', 'ar': 'متغير برمجي', 'phonetic': '/ˈveə.ri.ə.bəl/', 'example': 'Declare an integer variable.'},
@@ -612,6 +620,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'الذكاء الاصطناعي، قواعد البيانات وهندسة السحاب',
       titleEn: 'Artificial Intelligence, Databases & Cloud Architecture',
       summaryAr: 'شرح الذكاء الاصطناعي التوليدي، واجهات البرمجة APIs، وهياكل قواعد البيانات وقابلية التوسع.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تشرح الذكاء الاصطناعي التوليدي وواجهة API وقاعدة البيانات بجمل واضحة.',
       vocabulary: [
         {'id': 'w_tc_21', 'en': 'artificial intelligence', 'ar': 'الذكاء الاصطناعي', 'phonetic': '/ˌɑː.tɪˈfɪʃ.əl ɪnˈtel.ɪ.dʒəns/', 'example': 'AI models accelerate research and code generation.'},
         {'id': 'w_tc_22', 'en': 'database schema', 'ar': 'مخطط قاعدة البيانات', 'phonetic': '/ˈdeɪ.tə.beɪs ˈskiː.mə/', 'example': 'We designed a normalized relational database schema.'},
@@ -680,6 +689,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'في المكتب: الزملاء والمهام اليومية',
       titleEn: 'At the Office: Colleagues & Daily Tasks',
       summaryAr: 'المفردات الأساسية لبيئة العمل: المكاتب، مواعيد العمل، البريد الإلكتروني، والمهام.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تعرف على زملائك وتسول على مهامك ومواعيد العمل وترد على بريد مهني قصير.',
       vocabulary: [
         {'id': 'w_wk_01', 'en': 'colleague', 'ar': 'زميل العمل', 'phonetic': '/ˈkɒl.iːɡ/', 'example': 'She collaborated with her colleagues.'},
         {'id': 'w_wk_02', 'en': 'meeting', 'ar': 'اجتماع عمل', 'phonetic': '/ˈmiː.tɪŋ/', 'example': 'The team meeting starts at ten.'},
@@ -745,6 +755,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'المقابلات الوظيفية والسيرة الذاتية',
       titleEn: 'Job Interviews, Resume & Career Growth',
       summaryAr: 'كيفية كتابة السيرة الذاتية، الإجابة عن أسئلة المقابلات، ومناقشة المهارات والخبرات.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تعرض خبرتك فمقابلة عمل وتجاوب على أسئلة المهارات والسيرة الذاتية.',
       vocabulary: [
         {'id': 'w_wk_11', 'en': 'resume / CV', 'ar': 'السيرة الذاتية', 'phonetic': '/ˈrez.juː.meɪ/', 'example': 'Highlight your relevant skills on your CV.'},
         {'id': 'w_wk_12', 'en': 'interview', 'ar': 'مقابلة وظيفية', 'phonetic': '/ˈɪn.tə.vjuː/', 'example': 'Dress professionally for the job interview.'},
@@ -810,6 +821,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'المفاوضات التجارية وإبرام الصفقات',
       titleEn: 'Business Negotiations, Contracts & Partnerships',
       summaryAr: 'المصطلحات المتقدمة في المفاوضات: الشروط، العقود، والوصول لاتفاقيات رابحة للطرفين.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تفاوض على الشروط والثمن وتفهم بنود العقد وتوصل لاتفاق.',
       vocabulary: [
         {'id': 'w_wk_21', 'en': 'negotiation', 'ar': 'المفاوضات التجارية', 'phonetic': '/nəˌɡəʊ.ʃiˈeɪ.ʃən/', 'example': 'Both parties entered intense negotiations.'},
         {'id': 'w_wk_22', 'en': 'compromise', 'ar': 'حل وسط / تسوية', 'phonetic': '/ˈkɒm.prə.maɪz/', 'example': 'We reached a mutually beneficial compromise.'},
@@ -878,6 +890,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'في الجامعة والمدرسة: الفصول والمواد الدراسية',
       titleEn: 'Campus Life: Classrooms & Subjects',
       summaryAr: 'المفردات المدرسية والجامعية: القاعات، الواجبات، الاختبارات، والمواد الأساسية.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تسول على القاعة والواجب والامتحان وتسمي المواد الدراسية ديالك.',
       vocabulary: [
         {'id': 'w_st_01', 'en': 'lecture', 'ar': 'محاضرة جامعية', 'phonetic': '/ˈlek.tʃər/', 'example': 'The chemistry lecture starts at nine.'},
         {'id': 'w_st_02', 'en': 'assignment', 'ar': 'واجب أو تكليف دراسي', 'phonetic': '/əˈsaɪn.mənt/', 'example': 'Submit your math assignment online.'},
@@ -943,6 +956,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'كتابة المقالات والبحوث الأكاديمية',
       titleEn: 'Academic Writing, Research & Citations',
       summaryAr: 'مهارات كتابة المقالات، اقتباس المصادر، تنظيم الفقرات، وتجنب الانتحال العلمي.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تنظم فقرة، تقتبس مصدر بطريقة صحيحة، وتتجنب الانتحال.',
       vocabulary: [
         {'id': 'w_st_11', 'en': 'essay', 'ar': 'مقال أكاديمي', 'phonetic': '/ˈes.eɪ/', 'example': 'Write a five-paragraph analytical essay.'},
         {'id': 'w_st_12', 'en': 'research', 'ar': 'بحث علمي', 'phonetic': '/rɪˈsɜːtʃ/', 'example': 'Conduct thorough empirical research.'},
@@ -976,7 +990,7 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Professor', 'en': 'At least eight academic sources, and no more than two websites.', 'ar': 'ثمانية مصادر أكاديمية على الأقل، وما يزيدش على جوج مواقع.'},
         {'speaker': 'Student', 'en': 'Is there a word limit?', 'ar': 'واش كاين حد للكلمات؟'},
         {'speaker': 'Professor', 'en': 'Two thousand words, plus or minus ten percent.', 'ar': 'ألفين كلمة، بزيادة ولا نقصان عشرة بالمئة.'},
-        {'speaker': 'Student', 'en': 'When is the final deadline?', 'ar': 'إمتى آخر أجل؟'},
+        {'speaker': 'Student', 'en': 'When is the final deadline?', 'ar': 'فوقاش آخر أجل؟'},
         {'speaker': 'Professor', 'en': 'Friday at noon, uploaded to the course page as a PDF.', 'ar': 'الجمعة فالنص نهار، مرفوع فصفحة الدرس بصيغة PDF.'},
       ],
       exercises: [
@@ -1008,6 +1022,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'اختبارات اللغة الدولية والدراسات العليا',
       titleEn: 'Standardized Exams (IELTS/TOEFL) & Grad School',
       summaryAr: 'التحضير لاختبارات الآيلتس والتوفل، أقسام الاستماع والقراءة والمحادثة، ومقابلات الماجستير.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تحضر لأقسام الاستماع والقراءة والمحادثة وتجاوب على سؤال مقابلة ماجستير.',
       vocabulary: [
         {'id': 'w_st_21', 'en': 'fluency', 'ar': 'الطلاقة اللغوية', 'phonetic': '/ˈfluː.ən.si/', 'example': 'Daily speaking practice builds natural fluency.'},
         {'id': 'w_st_22', 'en': 'coherence', 'ar': 'الترابط والتماسك المنطقي', 'phonetic': '/kəʊˈhɪə.rəns/', 'example': 'Use linking words to enhance essay coherence.'},
@@ -1076,6 +1091,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'في المطعم: حجز طاولة وطلب الطعام',
       titleEn: 'At the Restaurant: Table Booking & Ordering',
       summaryAr: 'كيفية قراءة قائمة الطعام، طلب الوجبات، وتحديد التفضيلات الغذائية.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تحجز طاولة وتطلب وجبة وتسول على مكونات طبق من القائمة.',
       vocabulary: [
         {'id': 'w_res_01', 'en': 'menu', 'ar': 'قائمة الطعام', 'phonetic': '/ˈmen.juː/', 'example': 'May we see the dessert menu?'},
         {'id': 'w_res_02', 'en': 'waiter / server', 'ar': 'النوادل / مقدم الطعام', 'phonetic': '/ˈweɪ.tər/', 'example': 'The waiter took our order promptly.'},
@@ -1141,6 +1157,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'الحساسية الغذائية والطلبات الخاصة',
       titleEn: 'Dietary Preferences, Allergies & Special Orders',
       summaryAr: 'كيفية التعبير عن الحساسية (الجلوتين، المكسرات)، والوجبات النباتية أو الحلال.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تقول للحساسية والطلبات الخاصة: بلا جلوتين، نباتي، حلال.',
       vocabulary: [
         {'id': 'w_res_11', 'en': 'allergy', 'ar': 'حساسية طعام', 'phonetic': '/ˈæl.ə.dʒi/', 'example': 'I have a severe peanut allergy.'},
         {'id': 'w_res_12', 'en': 'vegetarian', 'ar': 'نباتي (لا يأكل اللحوم)', 'phonetic': '/ˌvedʒ.ɪˈteə.ri.ən/', 'example': 'She ordered a vegetarian pasta.'},
@@ -1206,6 +1223,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'دفع الفاتورة، البقشيش، وتسوية الملاحظات',
       titleEn: 'Paying the Bill, Tipping Etiquette & Feedback',
       summaryAr: 'طرق الدفع، ثقافة البقشيش (Tip)، تقسيم الفاتورة مع الأصدقاء، وتقديم ملاحظات مهذبة.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تخلص الفاتورة، تقسمها مع صحابك، وتقدم ملاحظة مهذبة.',
       vocabulary: [
         {'id': 'w_res_21', 'en': 'bill / check', 'ar': 'فاتورة الحساب', 'phonetic': '/bɪl/', 'example': 'Could we settle the check, please?'},
         {'id': 'w_res_22', 'en': 'tip / gratuity', 'ar': 'إكرامية / بقشيش', 'phonetic': '/tɪp/', 'example': 'A fifteen percent tip is customary.'},
@@ -1274,6 +1292,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'تسجيل الوصول ومفاتيح الغرفة الفندقية',
       titleEn: 'Hotel Check-in, Room Keys & Amenities',
       summaryAr: 'المفردات الأساسية لمكتب الاستقبال: تسجيل الوصول، كرت الغرفة، وخدمات الفندق.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تسجل الوصول للفندق، تاخد كرت الغرفة، وتسول على خدمات الفندق.',
       vocabulary: [
         {'id': 'w_ht_01', 'en': 'reception / front desk', 'ar': 'مكتب الاستقبال', 'phonetic': '/rɪˈsep.ʃən/', 'example': 'Check in at the front desk.'},
         {'id': 'w_ht_02', 'en': 'keycard', 'ar': 'بطاقة المفتاح الإلكترونية', 'phonetic': '/ˈkiːˌkɑːd/', 'example': 'Tap your keycard to unlock the door.'},
@@ -1339,6 +1358,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'خدمة الغرف والنظافة والصيانة',
       titleEn: 'Room Service, Housekeeping & Guest Inquiries',
       summaryAr: 'طلب تنظيف الغرفة، المناشف الإضافية، خدمة الإفطار في الغرفة، وطلب صيانة التكييف.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تطلب تنظيف الغرفة أو منشفة زايدة أو صيانة وتشرح المشكل.',
       vocabulary: [
         {'id': 'w_ht_11', 'en': 'housekeeping', 'ar': 'خدمة تدبير ونظافة الغرف', 'phonetic': '/ˈhaʊsˌkiː.pɪŋ/', 'example': 'Housekeeping cleans the rooms daily.'},
         {'id': 'w_ht_12', 'en': 'room service', 'ar': 'خدمة توصيل الطعام للغرفة', 'phonetic': '/ˈruːm ˌsɜː.vɪs/', 'example': 'Order late night room service.'},
@@ -1372,7 +1392,7 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Operator', 'en': 'I will add that to the maintenance ticket, and I can move you to another room if you prefer.', 'ar': 'غادي نزيدها فتذكرة الصيانة، ويمكن ننقلك لغرفة أخرى إلا بغيتي.'},
         {'speaker': 'Guest', 'en': 'A quiet room would be better. Is there one available tonight?', 'ar': 'غرفة هادية غادي تكون أحسن. واش كاينة وحدة متوفرة الليلة؟'},
         {'speaker': 'Operator', 'en': 'Room 508 is free, the same size on a quiet side. I will send the key up.', 'ar': 'الغرفة 508 خاوية، بنفس الحجم فجهة هادية. غادي نصيفط ليك المفتاح.'},
-        {'speaker': 'Guest', 'en': 'Thank you. What time does the restaurant stop serving?', 'ar': 'شكراً. إمتى كيتوقف المطعم على الخدمة؟'},
+        {'speaker': 'Guest', 'en': 'Thank you. What time does the restaurant stop serving?', 'ar': 'شكراً. فوقاش كيسالي المطعم الخدمة؟'},
         {'speaker': 'Operator', 'en': 'Last orders at ten thirty, and room service runs until midnight.', 'ar': 'آخر طلب فالعشرة والنص، وخدمة الغرف حتى منتصف الليل.'},
       ],
       exercises: [
@@ -1404,6 +1424,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'المغادرة وتخزين الحقائب والترقية',
       titleEn: 'Check-out, Luggage Storage & Late Departure',
       summaryAr: 'إجراءات تمديد الإقامة، طلب المغادرة المتأخرة، وتخزين الأمتعة مؤقتاً.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تطلب مغادرة متأخرة وتخزن الحقائب وتفهم شروط تمديد الإقامة.',
       vocabulary: [
         {'id': 'w_ht_21', 'en': 'late check-out', 'ar': 'المغادرة المتأخرة', 'phonetic': '/ˌleɪt ˈtʃek.aʊt/', 'example': 'We requested late check-out until 2:00 PM.'},
         {'id': 'w_ht_22', 'en': 'luggage storage', 'ar': 'حفظ وتخزين الأمتعة المؤقت', 'phonetic': '/ˈlʌɡ.ɪdʒ ˌstɔː.rɪdʒ/', 'example': 'Leave your bags in luggage storage after check-out.'},
@@ -1472,6 +1493,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'في المتجر: الأسعار والمقاسات والألوان',
       titleEn: 'In the Store: Prices, Sizes & Colors',
       summaryAr: 'المفردات الأساسية للشراء: السؤال عن السعر، المقاس، وتجربة الملابس.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تسول على الثمن والمقاس واللون وتجرب لباس فالمتجر.',
       vocabulary: [
         {'id': 'w_sh_01', 'en': 'price', 'ar': 'السعر / الثمن', 'phonetic': '/praɪs/', 'example': 'What is the retail price of this jacket?'},
         {'id': 'w_sh_02', 'en': 'size', 'ar': 'المقاس (صغير، متوسط، كبير)', 'phonetic': '/saɪz/', 'example': 'Do you have this shirt in medium size?'},
@@ -1537,6 +1559,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'في السوبرماركت: المواد الغذائية والعروض',
       titleEn: 'Supermarket Groceries & Aisle Navigation',
       summaryAr: 'شراء البقالة، الخضار والفواكه، الأوزان، وعربة التسوق.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تشري الخضرة والفاكية وتسول على الوزن والعرض فالسوبرماركت.',
       vocabulary: [
         {'id': 'w_sh_11', 'en': 'aisle', 'ar': 'ممر السوبرماركت بين الرفوف', 'phonetic': '/aɪl/', 'example': 'Canned goods are in aisle seven.'},
         {'id': 'w_sh_12', 'en': 'shopping cart / trolley', 'ar': 'عربة التسوق', 'phonetic': '/ˈʃɒp.ɪŋ kɑːt/', 'example': 'Grab a shopping cart at the entrance.'},
@@ -1602,6 +1625,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'سياسات الاسترجاع والضمان والتسوق الإلكتروني',
       titleEn: 'Returns, Warranties, Defective Items & E-Commerce',
       summaryAr: 'استبدال المنتجات التالفة، سياسة استرداد الأموال، الضمان التجاري، ومتابعة شحنات الأونلاين.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر ترجع منتج تالف، تسول على الضمان، وتتبع شحنة أونلاين.',
       vocabulary: [
         {'id': 'w_sh_21', 'en': 'return policy', 'ar': 'سياسة استرجاع البضائع', 'phonetic': '/rɪˈtɜːn ˌpɒl.ə.si/', 'example': 'Our 30-day return policy guarantees satisfaction.'},
         {'id': 'w_sh_22', 'en': 'exchange', 'ar': 'استبدال سلعة بأخرى', 'phonetic': '/ɪksˈtʃeɪndʒ/', 'example': 'Can I exchange this for a different color?'},
@@ -1670,6 +1694,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'في العيادة: الأعراض الشائعة والوصفات الطبية',
       titleEn: 'At the Clinic: Common Symptoms & Prescriptions',
       summaryAr: 'شرح أجزاء الجسم، التعبير عن الألم، الصداع، الحرارة، وزيارة الطبيب.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تصف العرَض للطبيب، تقول فين كتحس بالألم، وتسول على الدوا.',
       vocabulary: [
         {'id': 'w_hl_01', 'en': 'headache', 'ar': 'صداع في الرأس', 'phonetic': '/ˈhed.eɪk/', 'example': 'I took paracetamol for my severe headache.'},
         {'id': 'w_hl_02', 'en': 'fever / temperature', 'ar': 'حمى وارتفاع درجة الحرارة', 'phonetic': '/ˈfiː.vər/', 'example': 'Use a thermometer to check for fever.'},
@@ -1735,6 +1760,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'في الجيم: التمارين البدنية واللياقة والعضلات',
       titleEn: 'At the Gym: Workouts, Cardio & Strength Training',
       summaryAr: 'مصطلحات اللياقة البدنية: تمارين القوة، الكارديو، الأوزان، والإحماء.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تشرح تمرينك وتسول على الأوزان والإحماء فالجم.',
       vocabulary: [
         {'id': 'w_hl_11', 'en': 'workout', 'ar': 'حصة تدريب وتمرين بدني', 'phonetic': '/ˈwɜːk.aʊt/', 'example': 'Complete a thirty-minute daily workout.'},
         {'id': 'w_hl_12', 'en': 'treadmill', 'ar': 'جهاز المشي والركض الكهربائي', 'phonetic': '/ˈtred.mɪl/', 'example': 'Run for twenty minutes on the treadmill.'},
@@ -1800,6 +1826,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'التغذية الصحية، النوم والرفاه النفسي',
       titleEn: 'Nutrition, Sleep Hygiene & Mental Well-being',
       summaryAr: 'السعرات الحرارية، الأطعمة المتوازنة، عادات النوم العميق، وإدارة التوتر وضغوط الحياة.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تحكي على الماكلة المتوازنة والنوم والتوتر وتشرح عاداتك.',
       vocabulary: [
         {'id': 'w_hl_21', 'en': 'nutrition', 'ar': 'التغذية الصحية السليمة', 'phonetic': '/njuːˈtrɪʃ.ən/', 'example': 'Good nutrition fuels body and mind.'},
         {'id': 'w_hl_22', 'en': 'calories', 'ar': 'السعرات الحرارية', 'phonetic': '/ˈkæl.ər.iz/', 'example': 'Maintain a balanced daily calorie intake.'},
@@ -1833,7 +1860,7 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Dietitian', 'en': 'About two litres, more on the days you exercise or when it is hot.', 'ar': 'حوالي جوج ليترات، كثر فالنهار اللي كتمارس فيه الرياضة ولا ملي كيكون السخان.'},
         {'speaker': 'Client', 'en': 'Is coffee counted?', 'ar': 'واش القهوة كتحسب؟'},
         {'speaker': 'Dietitian', 'en': 'One or two cups are fine, but they do not replace water.', 'ar': 'كاس ولا جوج مزيانين، ولكن ما كيعوضوش الماء.'},
-        {'speaker': 'Client', 'en': 'When should I eat dinner if I sleep at eleven?', 'ar': 'إمتى خاصني نتعشى إلا كنعس فالحادية عشرة؟'},
+        {'speaker': 'Client', 'en': 'When should I eat dinner if I sleep at eleven?', 'ar': 'فوقاش خاصني نتعشى إلا كنعس فالحادية عشرة؟'},
         {'speaker': 'Dietitian', 'en': 'Finish eating by eight, so your body has three hours before sleep.', 'ar': 'سالي الماكلة حتى الثمانية، باش يبقى للجسم ثلاث ساعات قبل النعاس.'},
       ],
       exercises: [
@@ -1867,6 +1894,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'الروتين الصباحي والمنزل والأعمال اليومية',
       titleEn: 'Morning Routine, Home & Daily Habits',
       summaryAr: 'الاستيقاظ، إعداد الإفطار، تنظيف المنزل، والأعمال اليومية المتكررة.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تحكي الروتين الصباحي ديالك والأعمال اليومية فالدار بجمل بسيطة.',
       vocabulary: [
         {'id': 'w_dl_01', 'en': 'wake up', 'ar': 'يستيقظ من النوم', 'phonetic': '/weɪk ʌp/', 'example': 'I wake up at six thirty every morning.'},
         {'id': 'w_dl_02', 'en': 'alarm clock', 'ar': 'منبه الاستيقاظ', 'phonetic': '/əˈlɑːm ˌklɒk/', 'example': 'My phone alarm rings loudly.'},
@@ -1932,6 +1960,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'الطقس والمواسم والتحدث مع الجيران',
       titleEn: 'Weather Forecast, Seasons & Neighborhood Life',
       summaryAr: 'المحادثات الجانبية (Small Talk)، التحدث عن حالة الجو، ووصف الفصول الأربعة.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تحكي على الجو والفصول وتبدا محادثة قصيرة مع الجيران.',
       vocabulary: [
         {'id': 'w_dl_11', 'en': 'forecast', 'ar': 'النشرة وتوقعات الطقس', 'phonetic': '/ˈfɔː.kɑːst/', 'example': 'The weekend weather forecast predicts sunshine.'},
         {'id': 'w_dl_12', 'en': 'rainy', 'ar': 'ممطر', 'phonetic': '/ˈreɪ.ni/', 'example': 'Take a raincoat on a rainy afternoon.'},
@@ -1997,6 +2026,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'إدارة الوقت، العادات اليومية وتنظيم المواعيد',
       titleEn: 'Time Management, Habits & Personal Productivity',
       summaryAr: 'بناء العادات اليومية الإيجابية، جدول الأولويات، موازنة الحياة والعمل، والإنتاجية الشخصية.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر ترتب أولوياتك، تبني عادة يومية، وتحكي على موازنة الخدمة والحياة.',
       vocabulary: [
         {'id': 'w_dl_21', 'en': 'priority', 'ar': 'الأولوية القصوى', 'phonetic': '/praɪˈɒr.ə.ti/', 'example': 'Health and family are my top priorities.'},
         {'id': 'w_dl_22', 'en': 'procrastination', 'ar': 'التسويف والتأجيل المستمر', 'phonetic': '/prəˌkræs.tɪˈneɪ.ʃən/', 'example': 'Overcome procrastination with the five-minute rule.'},
@@ -2159,7 +2189,7 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Fan B', 'en': 'Not really. He booked our midfielder for the same challenge.', 'ar': 'ماشي بالضبط. أعطى كارتة لوسط الميدان ديالنا على نفس التدخل.'},
         {'speaker': 'Fan A', 'en': 'What did the manager say afterwards?', 'ar': 'شنو قال المدرب من بعد؟'},
         {'speaker': 'Fan B', 'en': 'That he will appeal the second yellow card.', 'ar': 'بلي غادي يستأنف فالكارتة الصفرا الثانية.'},
-        {'speaker': 'Fan A', 'en': 'Fair enough. When is the next match?', 'ar': 'معقول. إمتى الماتش الجاي؟'},
+        {'speaker': 'Fan A', 'en': 'Fair enough. When is the next match?', 'ar': 'معقول. فوقاش الماتش الجاي؟'},
         {'speaker': 'Fan B', 'en': 'Saturday at eight, away, and the tickets sold out in an hour.', 'ar': 'السبت فالتمنية، برا الديار، والتذاكر تباعو فساعة.'},
       ],
       exercises: [
@@ -2360,7 +2390,7 @@ class ComprehensiveCurriculumData {
       exercises: [
         {
           'question': 'What is plagiarism?',
-          'options': ['Using someone words without citation', 'Writing a draft', 'Reading a seminar paper', 'Asking for feedback'],
+          'options': ['Using someone\'s words without citation', 'Writing a draft', 'Reading a seminar paper', 'Asking for feedback'],
           'correctIndex': 0,
           'explanation': 'plagiarism = استخدام كلام الآخرين بلا مرجع.'
         },
@@ -2614,7 +2644,7 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Doctor', 'en': 'Three times a day after meals, for seven days, and finish the course.', 'ar': 'ثلاث مرات فالنهار بعد الماكلة، لمدة سبعة أيام، وسالي الكورس.'},
         {'speaker': 'Patient', 'en': 'Can I take it with my blood pressure medicine?', 'ar': 'واش نقدر ناخدو مع دوا الضغط ديالي؟'},
         {'speaker': 'Doctor', 'en': 'Yes, but leave two hours between them.', 'ar': 'إيه، ولكن خلي ساعتين بيناتهم.'},
-        {'speaker': 'Patient', 'en': 'When should I come back if it does not improve?', 'ar': 'إمتى نرجع إلا ما تحسنتش؟'},
+        {'speaker': 'Patient', 'en': 'When should I come back if it does not improve?', 'ar': 'فوقاش نرجع إلا ما تحسنتش؟'},
         {'speaker': 'Doctor', 'en': 'In five days, or sooner if the fever rises.', 'ar': 'فخمسة أيام، ولا بكري إلا طلعات الحرارة.'},
       ],
       exercises: [
@@ -2719,6 +2749,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'السياحة المستدامة والتفاوض في الأزمات اللوجستية',
       titleEn: 'Sustainable Ecotourism & Handling Travel Disruptions',
       summaryAr: 'إدارة الأزمات المفاجئة في السفر، المطالبة بالتعويضات، ومصطلحات السياحة المستدامة لمستوى C1.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تدير أزمة فالسفر، تطالب بالتعويض، وتناقش السياحة المستدامة بموقف واضح.',
       vocabulary: [
         {'id': 'w_tr_31', 'en': 'sustainable tourism', 'ar': 'السياحة المستدامة', 'phonetic': '/səˈsteɪ.nə.bəl ˈtʊə.rɪ.zəm/', 'example': 'Sustainable tourism protects delicate local ecosystems.'},
         {'id': 'w_tr_32', 'en': 'compensation', 'ar': 'تعويض مالي عن التأخير', 'phonetic': '/ˌkɒm.pənˈseɪ.ʃən/', 'example': 'Passengers claimed compensation after the six-hour cancellation.'},
@@ -2781,6 +2812,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'المفاوضات التنفيذية وإدارة أصحاب المصلحة',
       titleEn: 'Executive Negotiations & Stakeholder Alignment',
       summaryAr: 'صياغة المقترحات الاستراتيجية، الموازنة بين التكلفة والأثر، وإدارة التوافق المهني لمستوى C1.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تصيغ مقترح استراتيجي، توازن بين التكلفة والأثر، وتدير أصحاب المصلحة.',
       vocabulary: [
         {'id': 'w_wk_31', 'en': 'stakeholder', 'ar': 'صاحب مصلحة / جهة معنية', 'phonetic': '/ˈsteɪkˌhəʊl.dər/', 'example': 'Align key stakeholders before finalizing the roadmap.'},
         {'id': 'w_wk_32', 'en': 'consensus', 'ar': 'إجماع وتوافق في الآراء', 'phonetic': '/kənˈsen.səs/', 'example': 'The committee reached a consensus on Q4 targets.'},
@@ -2843,6 +2875,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'معمارية الأنظمة الموزعة والعمل دون اتصال',
       titleEn: 'Distributed Systems & Offline-First Architecture',
       summaryAr: 'مصطلحات التصميم المعماري، التزامن، وقابلية التوسع في الهندسة البرمجية المتقدمة (C1).',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تشرح معمارية نظام موزع وتناقش التزامن وقابلية التوسع والعمل بلا اتصال.',
       vocabulary: [
         {'id': 'w_tc_31', 'en': 'idempotent', 'ar': 'ثابت الأثر عند التكرار', 'phonetic': '/ˌaɪ.dɛmˈpəʊ.tənt/', 'example': 'Sync endpoints must be idempotent during retries.'},
         {'id': 'w_tc_32', 'en': 'resilience', 'ar': 'المرونة والصمود أمام الأعطال', 'phonetic': '/rɪˈzɪl.i.əns/', 'example': 'Graceful fallbacks improve system resilience.'},
@@ -2905,6 +2938,7 @@ class ComprehensiveCurriculumData {
       titleAr: 'التحليل النقدي والمنهجية البحثية الأكاديمية',
       titleEn: 'Critical Synthesis & Academic Research Methodology',
       summaryAr: 'بناء الحجة الأكاديمية، تقييم المصادر، وتلخيص الأوراق البحثية بمستوى C1.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تنقد مصدر أكاديمي، تبني حجة، وتلخص ورقة بحثية بمنهجية واضحة.',
       vocabulary: [
         {'id': 'w_st_31', 'en': 'hypothesis', 'ar': 'فرضية علمية قابلة للاختبار', 'phonetic': '/haɪˈpɒθ.ə.sɪs/', 'example': 'The experiment validated our initial hypothesis.'},
         {'id': 'w_st_32', 'en': 'empirical', 'ar': 'تجريبي مبني على الملاحظة والقياس', 'phonetic': '/ɪmˈpɪr.ɪ.kəl/', 'example': 'Provide empirical evidence to support your thesis.'},
@@ -2936,7 +2970,7 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Advisor', 'en': 'Twelve to fifteen, and make the conflicting findings explicit.', 'ar': 'من اثني عشر لخمسة عشر، ووضح النتائج المتناقضة بوضوح.'},
         {'speaker': 'Student', 'en': 'Should I include the studies with small samples?', 'ar': 'واش ندخل الدراسات بالعينات الصغيرة؟'},
         {'speaker': 'Advisor', 'en': 'Include them, but discuss the limits of their statistical power.', 'ar': 'دخلهم، ولكن ناقش حدود قوتهم الإحصائية.'},
-        {'speaker': 'Student', 'en': 'When is the defence scheduled?', 'ar': 'إمتى مبرمجة المناقشة؟'},
+        {'speaker': 'Student', 'en': 'When is the defence scheduled?', 'ar': 'فوقاش مبرمجة المناقشة؟'},
         {'speaker': 'Advisor', 'en': 'The second week of next month, so submit a week before that.', 'ar': 'الأسبوع الثاني من الشهر الجاي، فقدم قبلها بأسبوع.'},
       ],
       exercises: [
