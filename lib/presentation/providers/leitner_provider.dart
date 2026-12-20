@@ -110,8 +110,22 @@ class LeitnerNotifier extends StateNotifier<LeitnerState> {
     loadCardsForActiveUser();
   }
 
+  /// تحميل جاري: كنمنعو جوج تحميلات متزامنة يمسحو على بعضهم (الكونستركتور
+  /// كيبدا تحميل، وإلا طلبنا تحميل آخر كينتسنا نفس العملية بدل ما نبداو وحدة).
+  Future<void>? _loadInFlight;
+
   /// تحميل البطاقات المحفوظة من SharedPreferences للمستخدم النشط
-  Future<void> loadCardsForActiveUser() async {
+  Future<void> loadCardsForActiveUser() {
+    final inFlight = _loadInFlight;
+    if (inFlight != null) return inFlight;
+    final future = _loadCardsForActiveUser();
+    _loadInFlight = future;
+    return future.whenComplete(() {
+      if (identical(_loadInFlight, future)) _loadInFlight = null;
+    });
+  }
+
+  Future<void> _loadCardsForActiveUser() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final userId = await UserSessionRepository().getActiveUserId();
