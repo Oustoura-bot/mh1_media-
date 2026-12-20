@@ -4,10 +4,12 @@ import 'package:go_router/go_router.dart';
 import '../../core/services/content_selection_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
+import '../../data/repositories/content_repository.dart';
 import '../../data/repositories/user_session_repository.dart';
 import '../../domain/models/progress_models.dart';
 import '../providers/leitner_provider.dart';
 import '../providers/onboarding_provider.dart';
+import '../providers/plan_revision_provider.dart';
 import '../providers/selected_lesson_provider.dart';
 import '../providers/session_provider.dart';
 import '../widgets/connection_status_banner.dart';
@@ -26,7 +28,12 @@ class PlanDashboardScreen extends ConsumerStatefulWidget {
 
 class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
   final UserSessionRepository _sessionRepo = UserSessionRepository();
+  final ContentRepository _contentRepo = ContentRepository();
   UserLearningState? _learningState;
+
+  /// الدروس اللي كمّلهم المتعلم. كنمرروهم لاختيار درس اليوم باش الخطة
+  /// ما تعاودش نفس الدرس (كانت كتعاود 11 درس ف 60 يوم).
+  Set<String> _completedLessonIds = const <String>{};
   bool _isLoading = true;
 
   @override
@@ -36,16 +43,23 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
   }
 
   Future<void> _loadState() async {
+    final userId = await _sessionRepo.getActiveUserId();
     final state = await _sessionRepo.getUserLearningState();
+    final completed = await _contentRepo.getCompletedLessonIds(userId);
     if (!mounted) return;
     setState(() {
       _learningState = state;
+      _completedLessonIds = completed;
       _isLoading = false;
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    // من بعد كل جلسة كنساليوها، الشاشة كتعاود تقرا اليوم والدروس المكمّلة.
+    ref.listen<int>(planRevisionProvider, (_, __) {
+      _loadState();
+    });
     final onboarding = ref.watch(onboardingProvider);
     final session = ref.watch(sessionProvider);
     final leitner = ref.watch(leitnerProvider);
@@ -88,6 +102,7 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
       primaryHobbyKey: onboarding.primaryHobby,
       userLevel: currentLevel,
       encounteredWordIds: encounteredIds,
+      completedLessonIds: _completedLessonIds,
       weakWordIds: weakIds,
       masteredWordIds: masteredIds,
       dailyMinutes: dailyMinutes,

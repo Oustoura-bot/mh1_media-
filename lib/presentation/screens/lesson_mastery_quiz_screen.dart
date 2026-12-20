@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/services/day_completion_service.dart';
 import '../../core/services/lesson_exercise_builder.dart';
 import '../../data/repositories/personal_dictionary_repository.dart';
 import '../../core/services/lesson_lookup.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/services/study_reminder_coordinator.dart';
 import '../../data/repositories/user_session_repository.dart';
+import '../providers/leitner_provider.dart';
 import '../providers/onboarding_provider.dart';
+import '../providers/plan_revision_provider.dart';
 import '../providers/session_provider.dart';
 import '../providers/selected_lesson_provider.dart';
 import '../widgets/custom_top_bar.dart';
@@ -442,17 +445,37 @@ class _LessonMasteryQuizScreenState extends ConsumerState<LessonMasteryQuizScree
     );
   }
 
-  void _showCompletionDialog() async {
-    // تسجيل إكمال نشاط اليوم وحساب تقدم السلسلة محلياً
-    try {
-      final repo = UserSessionRepository();
-      final state = await repo.getUserLearningState();
-      await repo.completeDayActivity(dayNumber: state.currentActiveDay, minutesLearned: 15);
-      // تسجيل الوقت فجدول daily_progress وإعادة جدولة إشعارات اليوم.
-      await StudyReminderCoordinator.onLessonCompleted(minutes: 15);
-    } catch (_) {}
+  Future<void> _showCompletionDialog() async {
+    final repo = UserSessionRepository();
+    final userId = await repo.getActiveUserId();
+    final state = await repo.getUserLearningState();
+    final lessonId = ref.read(selectedLessonIdProvider);
+
+    // تسجيل نهاية اليوم فبلاصة وحدة: تقدم الخطة + الدرس كمكمّل، بلا ما
+    // نبلعو الخطأ. قبل هادشي الدرس ما كانش كيتسجل، فالخطة كانت كتعاود
+    // نفس الدرس كل نهار.
+    final outcome = await DayCompletionService().completeDay(
+      userId: userId,
+      dayNumber: state.currentActiveDay,
+      lessonId: lessonId,
+      minutes: 15,
+    );
+
+    // تسجيل الوقت فجدول daily_progress وإعادة جدولة إشعارات اليوم.
+    await StudyReminderCoordinator.onLessonCompleted(minutes: 15);
+
+    // لوحة الخطة كتعاود تقرا اليوم والدروس المكمّلة دغيا.
+    ref.read(planRevisionProvider.notifier).state++;
+    await ref.read(leitnerProvider.notifier).loadCardsForActiveUser();
 
     if (!mounted) return;
+
+    final nextDay = outcome.nextActiveDay ?? outcome.dayNumber;
+    final statusLine = outcome.hasError
+        ? '⚠️ ${outcome.errorMessage}'
+        : (outcome.lessonRecorded
+            ? 'تسجل درس اليوم كمكتمل، واليوم $nextDay غادي يلقى درس جديد ماشي نفس الدرس.'
+            : 'تسجل تقدم اليوم، ولكن درس اليوم ما تسجلش كمكتمل.');
 
     showDialog(
       context: context,
@@ -468,7 +491,14 @@ class _LessonMasteryQuizScreenState extends ConsumerState<LessonMasteryQuizScree
             const SizedBox(height: 12),
             Text('حققت $_correctAnswersCount من ${_questions.length} إجابات صحيحة!', style: const TextStyle(color: AppColors.textWhite, fontSize: 14)),
             const SizedBox(height: 6),
-            const Text('تم ترحيل الكلمات الجديدة تلقائياً إلى الصندوق 1 في نظام لايتنر للمراجعة المتباعدة، وتحديث تقدم يومك الدراسي.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.textMuted, fontSize: 11)),
+            Text(
+              statusLine,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: outcome.hasError ? AppColors.accentAmber : AppColors.textMuted,
+                fontSize: 11,
+              ),
+            ),
           ],
         ),
         actions: [
@@ -488,4 +518,5 @@ class _LessonMasteryQuizScreenState extends ConsumerState<LessonMasteryQuizScree
       ),
     );
   }
+
 }
