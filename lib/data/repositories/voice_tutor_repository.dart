@@ -78,11 +78,16 @@ class VoiceTutorRepository {
     }
   }
 
-  Future<void> deleteVoiceSessions(String userId) async {
+  /// كيرجع عدد الجلسات اللي تحيدو، ولا -1 إلا وقع مشكل فالحذف.
+  Future<int> deleteVoiceSessions(String userId) async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      final removed = (await getVoiceSessions(userId)).length;
       await prefs.remove('$_keyVoiceSessionsPrefix$userId');
-    } catch (_) {}
+      return removed;
+    } catch (_) {
+      return -1;
+    }
   }
 
   Future<void> savePronunciationAttempt({
@@ -121,11 +126,16 @@ class VoiceTutorRepository {
     }
   }
 
-  Future<void> deletePronunciationAttempts(String userId) async {
+  /// كيرجع عدد المحاولات اللي تحيدو، ولا -1 إلا وقع مشكل فالحذف.
+  Future<int> deletePronunciationAttempts(String userId) async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      final removed = (await getPronunciationAttempts(userId)).length;
       await prefs.remove('$_keyPronunciationAttemptsPrefix$userId');
-    } catch (_) {}
+      return removed;
+    } catch (_) {
+      return -1;
+    }
   }
 
   Future<MicrophoneSettings> getMicrophoneSettings(String userId) async {
