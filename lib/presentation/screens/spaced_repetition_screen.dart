@@ -607,9 +607,12 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerRight,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
                               _buildModeChip(
                                 icon: Icons.headphones_rounded,
                                 label: 'استماع',
@@ -657,6 +660,7 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
                                 }),
                               ),
                             ],
+                          ),
                         ),
                       ),
                     ],
