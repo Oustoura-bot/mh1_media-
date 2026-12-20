@@ -148,6 +148,56 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
               // «راجع دابا»: جلسة قصيرة بكلمات مستحقة اليوم
               const ReviewNowCard(),
               const SizedBox(height: 10),
+              // وضع الظل الصوتي: سمع، عاود بصوتك، وقارن (الصوت مرفق، بلا إنترنت)
+              InkWell(
+                borderRadius: BorderRadius.circular(18),
+                onTap: () => context.push('/shadowing'),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryTurquoiseGlow,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: AppColors.borderTurquoise),
+                        ),
+                        child: const Icon(Icons.record_voice_over_rounded, color: AppColors.primary, size: 18),
+                      ),
+                      const SizedBox(width: 10),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'الظل الصوتي (Shadowing)',
+                              style: TextStyle(
+                                color: AppColors.textPrimary,
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            SizedBox(height: 3),
+                            Text(
+                              'سمع، عاود بصوتك، وقارن — الصوت مرفق مع التطبيق',
+                              style: TextStyle(color: AppColors.textSecondary, fontSize: 10.5),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_left_rounded, color: AppColors.primary, size: 18),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
               // تدريب زايد: دروس اختيارية برا خطة 60 يوم
               InkWell(
                 borderRadius: BorderRadius.circular(18),
