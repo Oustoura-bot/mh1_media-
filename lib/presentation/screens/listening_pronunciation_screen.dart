@@ -246,11 +246,7 @@ class _ListeningPronunciationScreenState
                         Text(
                           pronunciationAr(activeSample['phonetic']!),
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 13,
-                            fontFamily: AppTypography.fontArabic,
-                          ),
+                          style: AppTypography.pronunciation,
                         ),
                       ],
                     ],

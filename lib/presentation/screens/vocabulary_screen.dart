@@ -333,11 +333,7 @@ class _VocabularyScreenState extends ConsumerState<VocabularyScreen> {
                                           const SizedBox(height: 2),
                                           Text(
                                             pronunciationAr(phonetic),
-                                            style: const TextStyle(
-                                              color: AppColors.textSecondary,
-                                              fontSize: 13,
-                                              fontFamily: AppTypography.fontArabic,
-                                            ),
+                                            style: AppTypography.pronunciation,
                                           ),
                                         ],
                                       ],

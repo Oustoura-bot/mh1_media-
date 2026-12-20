@@ -134,6 +134,17 @@ class AppTypography {
     height: 1.2,
   );
 
+  /// نص النطق: عادةً حروف عربية، ولكن إلا كان IPA خام كايتستعمل خط
+  /// NotoSansIPA كخط بديل باش رموز /ɡ ʊ ˈ ɔː ŋ ə/ ما يبانوش مربعات.
+  static const List<String> pronunciationFallback = <String>[fontIpa];
+
+  static const TextStyle pronunciation = TextStyle(
+    fontFamily: fontArabic,
+    fontFamilyFallback: pronunciationFallback,
+    fontSize: 13,
+    color: AppColors.textSecondary,
+  );
+
   // NavLabel: Bold 12sp
   static const TextStyle navLabel = TextStyle(
     fontFamily: fontArabic,
