@@ -533,11 +533,7 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
                       const SizedBox(height: 6),
                       Text(
                         pronunciationAr(details['phonetic']!),
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 14,
-                          fontFamily: AppTypography.fontArabic,
-                        ),
+                        style: AppTypography.pronunciation.copyWith(fontSize: 14),
                       ),
                     ],
                     if (details['exampleEn']!.isNotEmpty) ...[

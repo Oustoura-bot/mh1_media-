@@ -249,7 +249,8 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
                       ),
                       Text(
                         pronunciationAr(item['phonetic']!),
-                        style: const TextStyle(color: AppColors.textMuted, fontSize: 12, fontFamily: AppTypography.fontArabic),
+                        style: AppTypography.pronunciation
+                            .copyWith(color: AppColors.textMuted, fontSize: 12),
                       ),
                     ],
                   )),
