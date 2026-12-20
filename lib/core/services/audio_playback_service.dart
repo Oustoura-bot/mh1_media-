@@ -26,6 +26,22 @@ class AudioPlaybackService {
     }
   }
 
+  /// تشغيل ملف من مساحة التطبيق (حزمة الصوت المنزلة).
+  Future<bool> playFile(String filePath, {double playbackRate = 1.0}) async {
+    if (filePath.trim().isEmpty) return false;
+    try {
+      await _player.stop();
+      await _player.setPlaybackRate(playbackRate);
+      await _player.play(DeviceFileSource(filePath));
+      _isPlaying = true;
+      return true;
+    } catch (e) {
+      _isPlaying = false;
+      debugPrint('AudioPlaybackService file error: $e');
+      return false;
+    }
+  }
+
   Future<void> setPlaybackRate(double rate) async {
     try {
       await _player.setPlaybackRate(rate);

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'audio_playback_service.dart';
 import 'offline_tts_service.dart';
+import 'phrase_audio_assets.dart';
 
 /// سرعات النطق الصوتي المتاحة
 enum SpeechPlaybackRate {
@@ -108,7 +109,20 @@ class SpeechService {
       }
     }
 
-    // 2. الرجوع الاحتياطي الصادق إلى محرك أندرويد الصوتي دون اتصال
+    // 2. الجمل المرفقة مع التطبيق (نفس الصوت المولّد)
+    final phraseAsset = await PhraseAudioAssets.resolveBundled(englishText);
+    if (phraseAsset != null) {
+      final played = await _audioPlayback.playAsset(
+        phraseAsset,
+        playbackRate: _currentRate.rate,
+      );
+      if (played) {
+        _isPlaying = false;
+        return true;
+      }
+    }
+
+    // 3. الرجوع الاحتياطي الصادق إلى محرك أندرويد الصوتي دون اتصال
     try {
       final ok = await _ttsService.speak(
         englishText,

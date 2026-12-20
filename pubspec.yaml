@@ -50,6 +50,7 @@ dependencies:
   timezone: ^0.10.1
   flutter_timezone: ^4.1.1
   just_audio: ^0.10.6
+  archive: ^4.7.1
 
 dev_dependencies:
   flutter_test:
@@ -68,6 +69,7 @@ flutter:
     - assets/videos/
     - assets/audio/words/
     - assets/audio/podcast/
+    - assets/audio/sentences/
   fonts:
     - family: Tajawal
       fonts:
