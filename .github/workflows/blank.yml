@@ -291,7 +291,6 @@ jobs:
           [ -z "$ANDROID_KEYSTORE_PASSWORD" ] && missing="$missing ANDROID_KEYSTORE_PASSWORD"
           [ -z "$ANDROID_KEY_ALIAS" ] && missing="$missing ANDROID_KEY_ALIAS"
           [ -z "$ANDROID_KEY_PASSWORD" ] && missing="$missing ANDROID_KEY_PASSWORD"
-          [ -z "$MH1_AI_PROXY_URL" ] && missing="$missing MH1_AI_PROXY_URL"
           if [ -n "$missing" ]; then
             echo "::error::Missing required production secrets:$missing. A production release is never signed with the debug key. Add them in Settings -> Secrets and variables -> Actions, or use the preview build for testing."
             exit 1
@@ -324,16 +323,22 @@ jobs:
           MH1_AI_PROXY_URL: ${{ secrets.MH1_AI_PROXY_URL }}
           MH1_GEMINI_API_KEY: ${{ secrets.MH1_GEMINI_API_KEY }}
         run: |
-          flutter build apk --release --split-per-abi \
-            --dart-define=MH1_AI_PROXY_URL="$MH1_AI_PROXY_URL" \
+          # نسخة وحدة universal: كتخدم على أي هاتف، وهي اللي كتوزّع للتسترات.
+          DART_DEFINES=()
+          if [ -n "$MH1_AI_PROXY_URL" ]; then
+            DART_DEFINES+=(--dart-define=MH1_AI_PROXY_URL="$MH1_AI_PROXY_URL")
+            echo "Cloud tutor: enabled through the server proxy."
+          else
+            echo "::warning::MH1_AI_PROXY_URL is not set: this release APK ships without the cloud AI tutor and falls back to the offline tutor. Add the secret to turn it on; no code change is needed."
+          fi
+          flutter build apk --release "${DART_DEFINES[@]}"
+          mv build/app/outputs/flutter-apk/app-release.apk befahm-release-universal.apk
           if [ -n "$MH1_GEMINI_API_KEY" ]; then
-            for apk in build/app/outputs/flutter-apk/app-*-release.apk; do
-              if unzip -p "$apk" 2>/dev/null | grep -aqF -- "$MH1_GEMINI_API_KEY"; then
-                echo "::error::A Gemini API key was found inside $(basename "$apk"). Release builds must never embed the key."
-                exit 1
-              fi
-            done
-            echo "Checked: the Gemini key is not embedded in the release APKs."
+            if unzip -p befahm-release-universal.apk | grep -aqF -- "$MH1_GEMINI_API_KEY"; then
+              echo "::error::A Gemini API key was found inside the release APK. Release builds must never embed the key."
+              exit 1
+            fi
+            echo "Checked: the Gemini key is not embedded in the release APK."
           fi
 
       - name: Verify the APK is signed with the production key (not debug)
@@ -344,7 +349,7 @@ jobs:
             exit 1
           fi
           shopt -s nullglob
-          apks=(build/app/outputs/flutter-apk/app-*-release.apk)
+          apks=(befahm-release-universal.apk)
           if [ ${#apks[@]} -eq 0 ]; then
             echo "::error::No release APK was produced."
             exit 1
@@ -365,12 +370,7 @@ jobs:
       - name: Collect release APKs
         run: |
           mkdir -p output_apks
-          for apk in build/app/outputs/flutter-apk/app-*-release.apk; do
-            if [ -f "$apk" ]; then
-              base=$(basename "$apk")
-              cp "$apk" "output_apks/befahm-release-${base#app-}"
-            fi
-          done
+          cp befahm-release-universal.apk output_apks/
           ls -la output_apks/
 
       - name: Upload release APK
