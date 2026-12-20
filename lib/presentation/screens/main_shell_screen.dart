@@ -328,6 +328,59 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
                 ),
               ),
               const SizedBox(height: 10),
+              // دروس القواعد: 21 درس قصير بالدارجة مع أمثلة وتمارين
+              InkWell(
+                borderRadius: BorderRadius.circular(18),
+                onTap: () => context.push('/grammar'),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: AppColors.borderTurquoise),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 30,
+                        height: 30,
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryTurquoiseGlow,
+                          borderRadius: BorderRadius.circular(9),
+                          border: Border.all(color: AppColors.borderTurquoise),
+                        ),
+                        child: const Icon(Icons.school_rounded,
+                            color: AppColors.primary, size: 16),
+                      ),
+                      const SizedBox(width: 10),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'دروس القواعد',
+                              style: TextStyle(
+                                color: AppColors.textPrimary,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            SizedBox(height: 3),
+                            Text(
+                              '21 درس قصير: شرح بالدارجة، أمثلة، وتمرين — بلا إنترنت',
+                              style: TextStyle(
+                                  color: AppColors.textSecondary, fontSize: 10.5),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_left_rounded,
+                          color: AppColors.primary, size: 18),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
