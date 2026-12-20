@@ -67,6 +67,7 @@ void main() {
 
     test('a missed calendar day clears the displayed streak, not progress', () async {
       final repo = UserSessionRepository();
+      await repo.setActiveUserId('streak_expiry_test');
       final lastLesson = DateTime(2026, 12, 31, 23, 55);
       final state = await repo.completeDayActivity(dayNumber: 1, atDate: lastLesson);
 
@@ -86,6 +87,7 @@ void main() {
 
     test('completeDayActivity does not double-count streak or completed day on same calendar date', () async {
       final repo = UserSessionRepository();
+      await repo.setActiveUserId('same_day_completion_test');
       final dayOneDate = DateTime(2026, 4, 10, 10, 0);
 
       final first = await repo.completeDayActivity(
