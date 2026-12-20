@@ -12,22 +12,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../lib/core/services/review_schedule_service.dart';
 import '../../lib/core/theme/app_theme.dart';
 import '../../lib/presentation/providers/leitner_provider.dart';
-import '../../lib/presentation/screens/spaced_repetition_screen.dart';
+import '../../lib/core/services/connectivity_service.dart';
+import '../../lib/presentation/providers/network_status_provider.dart';
+import '../../lib/presentation/screens/main_shell_screen.dart';
 
-/// render ديال جلسة المراجعة بكلمات حقيقية من المنهج (بلا موديل ولا شبكة).
+/// render ديال الصفحة الرئيسية بكارت «راجع دابا» (بلا شبكة وبلا جهاز).
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    // الشاشة كتستعمل audioplayers: كنموكيو القنوات باش الاختبار يخدم بلا جهاز.
-    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    for (final channel in const ['xyz.luan/audioplayers', 'xyz.luan/audioplayers.global']) {
-      messenger.setMockMethodCallHandler(MethodChannel(channel), (call) async => null);
-    }
-    messenger.setMockStreamHandler(
-      const EventChannel('xyz.luan/audioplayers.global/events'),
-      MockStreamHandler.inline(onListen: (arguments, events) {}),
-    );
     await _loadFont('Tajawal', const ['assets/fonts/Tajawal-Regular.ttf', 'assets/fonts/Tajawal-Bold.ttf']);
     await _loadFont('MaterialIcons', const ['fonts/MaterialIcons-Regular.otf'], fromSdk: true);
   });
@@ -50,6 +43,16 @@ void main() {
             reviewScheduleServiceProvider.overrideWithValue(
               ReviewScheduleService(studiedLessons: (_) async => <String>{}),
             ),
+            connectivityServiceProvider.overrideWithValue(
+              ConnectivityService.withProbe(({required timeout}) async => false),
+            ),
+            networkStatusProvider.overrideWith(
+              (ref) => NetworkStatusNotifier(
+                connectivityService:
+                    ConnectivityService.withProbe(({required timeout}) async => false),
+                autoCheck: false,
+              ),
+            ),
           ],
           child: RepaintBoundary(
             key: boundaryKey,
@@ -58,7 +61,7 @@ void main() {
               theme: AppTheme.darkTheme,
               home: const Directionality(
                 textDirection: TextDirection.rtl,
-                child: SpacedRepetitionScreen(),
+                child: MainShellScreen(),
               ),
             ),
           ),
@@ -70,7 +73,7 @@ void main() {
       }
     });
 
-    expect(find.textContaining('مستحق'), findsWidgets);
+    expect(find.textContaining('راجع دابا'), findsWidgets);
 
     late Uint8List bytes;
     await tester.runAsync(() async {
@@ -81,7 +84,7 @@ void main() {
     });
 
     final dir = Directory('build/screenshots')..createSync(recursive: true);
-    File('${dir.path}/review_session.png').writeAsBytesSync(bytes);
+    File('${dir.path}/home_review_card.png').writeAsBytesSync(bytes);
     expect(bytes.length, greaterThan(10000));
   });
 }
