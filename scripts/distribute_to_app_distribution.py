@@ -128,8 +128,11 @@ def main():
             call("%s/v1/%s?updateMask=releaseNotes" % (BASE, rel_name), token,
                  data=json.dumps({"releaseNotes": {"text": notes}}).encode(), method="PATCH")
 
+    # The API field is groupAliases (the group's alias, e.g. befahm-testers).
+    # An unknown field such as groupIds is dropped silently, so the release would
+    # upload without inviting anyone.
     call("%s/v1/%s:distribute" % (BASE, rel_name), token,
-         data=json.dumps({"groupIds": [args.group]}).encode())
+         data=json.dumps({"groupAliases": [args.group]}).encode())
 
     rel = call("%s/v1/%s" % (BASE, rel_name), token)
     print(json.dumps({
