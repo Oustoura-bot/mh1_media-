@@ -10,6 +10,7 @@ import '../providers/onboarding_provider.dart';
 import '../providers/selected_lesson_provider.dart';
 import '../providers/session_provider.dart';
 import '../widgets/connection_status_banner.dart';
+import '../widgets/review_now_card.dart';
 
 /// الشاشة الرئيسية لخطة التعلم اليومية (Plan Dashboard)
 /// تعرض ترحيب المتعلم، المستوى الحالي والمستهدف، إحصائيات السلسلة والكلمات،
@@ -104,6 +105,10 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+          const Padding(
+            padding: EdgeInsets.only(bottom: 10),
+            child: ReviewNowCard(),
+          ),
             const ConnectionStatusBanner(),
             const SizedBox(height: 12),
 

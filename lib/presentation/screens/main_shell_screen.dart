@@ -14,6 +14,7 @@ import '../providers/session_provider.dart';
 import '../widgets/connection_status_banner.dart';
 import '../widgets/custom_bottom_nav.dart';
 import '../widgets/custom_top_bar.dart';
+import '../widgets/review_now_card.dart';
 import 'plan_dashboard_screen.dart';
 
 /// الشاشة الهيكلية الرئيسية (Shell Screen)
@@ -121,6 +122,9 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
                 ],
               ),
               const SizedBox(height: 6),
+              // «راجع دابا»: جلسة قصيرة بكلمات مستحقة اليوم
+              const ReviewNowCard(),
+              const SizedBox(height: 10),
               // تدريب زايد: دروس اختيارية برا خطة 60 يوم
               InkWell(
                 borderRadius: BorderRadius.circular(18),
