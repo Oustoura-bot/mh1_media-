@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/services/content_selection_service.dart';
 import '../../core/services/home_widget_plan.dart';
 import '../../core/services/home_widget_service.dart';
 import '../../core/services/vocabulary_index.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
+import '../../data/repositories/content_repository.dart';
 import '../../data/repositories/user_session_repository.dart';
 import '../../domain/models/progress_models.dart';
 import '../providers/leitner_provider.dart';
@@ -31,7 +33,11 @@ class MainShellScreen extends ConsumerStatefulWidget {
 
 class _MainShellScreenState extends ConsumerState<MainShellScreen> {
   final UserSessionRepository _sessionRepo = UserSessionRepository();
+  final ContentRepository _contentRepo = ContentRepository();
   UserLearningState? _learningState;
+
+  /// الدروس اللي كمّلهم المتعلم فعلاً (باش العلامة ✓ تكون صحيحة).
+  Set<String> _completedLessonIds = const <String>{};
   String _selectedLessonsTopic = 'all';
 
   @override
@@ -57,10 +63,13 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
   }
 
   Future<void> _refreshLocalStats() async {
+    final userId = await _sessionRepo.getActiveUserId();
     final state = await _sessionRepo.getUserLearningState();
+    final completed = await _contentRepo.getCompletedLessonIds(userId);
     if (!mounted) return;
     setState(() {
       _learningState = state;
+      _completedLessonIds = completed;
     });
   }
 
@@ -114,7 +123,19 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
     final lessons = _selectedLessonsTopic == 'all'
         ? ComprehensiveCurriculumData.allLessons
         : ComprehensiveCurriculumData.getLessonsByTopic(_selectedLessonsTopic);
-    final completedDays = _learningState?.completedDayNumbers ?? const [];
+    // درس اليوم الحقيقي (نفس اللي كيبان فلوحة الخطة)، ماشي كل درس رقمه
+    // كيساوي رقم النهار — قبل هادشي كانو عشرة دروس كيبانو «حاليين».
+    final onboarding = ref.watch(onboardingProvider);
+    final profile = ref.watch(sessionProvider).profile;
+    final activeDay = _learningState?.currentActiveDay ?? 1;
+    final todayLessonId = ContentSelectionService.buildDailyBundle(
+      dayNumber: activeDay,
+      primaryHobbyKey: onboarding.primaryHobby,
+      userLevel: profile?.currentCefrLevel ?? onboarding.currentLevel,
+      encounteredWordIds: const <String>{},
+      completedLessonIds: _completedLessonIds,
+      dailyMinutes: profile?.dailyMinutes ?? onboarding.selectedDailyMinutes,
+    ).lesson.id;
 
     return Column(
       children: [
@@ -460,8 +481,8 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
             separatorBuilder: (_, __) => const SizedBox(height: 10),
             itemBuilder: (context, index) {
               final lesson = lessons[index];
-              final isCompleted = completedDays.contains(lesson.lessonNumber);
-              final isCurrent = (_learningState?.currentActiveDay ?? 1) == lesson.lessonNumber;
+              final isCompleted = _completedLessonIds.contains(lesson.id);
+              final isCurrent = !isCompleted && lesson.id == todayLessonId;
 
               return InkWell(
                 onTap: () {
