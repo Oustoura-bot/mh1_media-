@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/enums/cefr_level.dart';
+import '../../core/services/adaptive_level_service.dart';
 import '../../core/services/content_selection_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
@@ -29,11 +31,15 @@ class PlanDashboardScreen extends ConsumerStatefulWidget {
 class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
   final UserSessionRepository _sessionRepo = UserSessionRepository();
   final ContentRepository _contentRepo = ContentRepository();
+  final AdaptiveLevelService _levelService = AdaptiveLevelService();
   UserLearningState? _learningState;
 
   /// الدروس اللي كمّلهم المتعلم. كنمرروهم لاختيار درس اليوم باش الخطة
   /// ما تعاودش نفس الدرس (كانت كتعاود 11 درس ف 60 يوم).
   Set<String> _completedLessonIds = const <String>{};
+
+  /// مستوى المتعلم بعد التكيّف، محفوظ بين الجلسات (AdaptiveLevelService).
+  CefrLevel? _effectiveLevel;
   bool _isLoading = true;
 
   @override
@@ -46,10 +52,27 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
     final userId = await _sessionRepo.getActiveUserId();
     final state = await _sessionRepo.getUserLearningState();
     final completed = await _contentRepo.getCompletedLessonIds(userId);
+
+    final baseLevel = ref.read(sessionProvider).profile?.currentCefrLevel ??
+        ref.read(onboardingProvider).currentLevel;
+    final masteredInLeitner = ref
+        .read(leitnerProvider)
+        .cards
+        .values
+        .where((card) => card.boxNumber >= 4)
+        .length;
+    final snapshot = await _levelService.resolve(
+      userId: userId,
+      baseLevel: baseLevel,
+      dayNumber: state.currentActiveDay,
+      masteredCount: masteredInLeitner,
+    );
+
     if (!mounted) return;
     setState(() {
       _learningState = state;
       _completedLessonIds = completed;
+      _effectiveLevel = snapshot.level;
       _isLoading = false;
     });
   }
@@ -106,6 +129,7 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
       weakWordIds: weakIds,
       masteredWordIds: masteredIds,
       dailyMinutes: dailyMinutes,
+      levelOverride: _effectiveLevel,
     );
     final todayLesson = dailyBundle.lesson;
 

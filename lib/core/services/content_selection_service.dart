@@ -55,6 +55,7 @@ class ContentSelectionService {
     int recentMistakesCount = 0,
     double? pronunciationAvgRatio,
     int masteredCount = 0,
+    bool allowRaise = true,
   }) {
     int idx = baseLevel.orderIndex;
     String noteAr = 'مستوى ملائم لمسارك الحالي (${baseLevel.code})';
@@ -73,8 +74,11 @@ class ContentSelectionService {
       }
     }
 
-    // إذا كان الأداء مرتفعاً والتقدم مستمراً، نرفع التحدي تدريجياً حتى C1
-    if ((masteredCount >= 24 || dayNumber > 42) &&
+    // إذا كان الأداء مرتفعاً والتقدم مستمراً، نرفع التحدي تدريجياً حتى C1.
+    // [allowRaise] كتخلي الترقية مرة وحدة كل مدة (AdaptiveLevelService كتحسبها)
+    // باش المستوى ما يطلعش درجة كل نهار.
+    if (allowRaise &&
+        (masteredCount >= 24 || dayNumber > 42) &&
         recentMistakesCount <= 1 &&
         (pronunciationAvgRatio == null || pronunciationAvgRatio >= 0.78)) {
       if (idx < CefrLevel.c1.orderIndex) {
@@ -105,16 +109,24 @@ class ContentSelectionService {
     int recentMistakesCount = 0,
     double? pronunciationAvgRatio,
     int dailyMinutes = 15,
+    CefrLevel? levelOverride,
   }) {
     final normalizedPrimary =
         ComprehensiveCurriculumData.normalizeTopicKey(primaryHobbyKey);
-    final adaptation = adaptDifficultyLevel(
-      baseLevel: userLevel,
-      dayNumber: dayNumber,
-      recentMistakesCount: recentMistakesCount,
-      pronunciationAvgRatio: pronunciationAvgRatio,
-      masteredCount: masteredWordIds.length,
-    );
+    // [levelOverride] كتجي من AdaptiveLevelService اللي كيحفظ تقدم المستوى.
+    // إلا كانت، كنستعملوها كيفما هي بلا ما نطبقو التكيّف مرة ثانية.
+    final ({CefrLevel level, String noteAr}) adaptation = levelOverride != null
+        ? (
+            level: levelOverride,
+            noteAr: 'مستوى ملائم لمسارك الحالي (${levelOverride.code})',
+          )
+        : adaptDifficultyLevel(
+            baseLevel: userLevel,
+            dayNumber: dayNumber,
+            recentMistakesCount: recentMistakesCount,
+            pronunciationAvgRatio: pronunciationAvgRatio,
+            masteredCount: masteredWordIds.length,
+          );
 
     // 1. تحديد الموضوع اليومي بدون تكرار ممل مع أولوية للمجال المختار
     final int topicIndex = (dayNumber - 1) % topicRotationOrder.length;
@@ -134,18 +146,49 @@ class ContentSelectionService {
       ...ComprehensiveCurriculumData.allLessons,
       ...additionalOfflineLessons,
     ];
+
+    // 2. مستوى المتعلم كيتحترم: كنقبلو غير الدروس اللي فمستواه ±1 درجة
+    // (المبتدئ A1 ما كيتعطاهش دروس B1/B2). إلا ما بقاش شي درس فهاد المجال
+    // كنوسعو للكل باش المتعلم ما يبقاش بلا درس.
+    bool nearLevel(CurriculumLessonData lesson) =>
+        (CefrLevel.fromString(lesson.cefrLevel).orderIndex -
+                    adaptation.level.orderIndex)
+                .abs() <=
+            1;
+
+    // دروس «الأساسيات» للمبتدئين فقط: متعلم B1 ما كيتعطاهش درس A2 أساسيات.
+    final basicsAllowed = adaptation.level.orderIndex <= CefrLevel.a2.orderIndex;
+    final levelPool = allPool
+        .where((l) => nearLevel(l) && (basicsAllowed || l.topicKey != 'basics'))
+        .toList();
     final topicLessons =
         allPool.where((l) => l.topicKey == targetTopic).toList();
-    final candidatePool =
-        topicLessons.isNotEmpty ? topicLessons : allPool;
+    final topicAtLevel = topicLessons.where(nearLevel).toList();
 
-    // 2. استبعاد الدروس المكتملة مسبقاً قدر الإمكان واختيار الأقرب لمستوى المتعلم التكيفي
+    final candidatePool = topicAtLevel.isNotEmpty
+        ? topicAtLevel
+        : (levelPool.isNotEmpty
+            ? levelPool
+            : (topicLessons.isNotEmpty ? topicLessons : allPool));
+
+    // 3. استبعاد الدروس المكتملة مسبقاً واختيار الأقرب لمستوى المتعلم التكيفي
     final uncompleted = candidatePool
         .where((l) => !completedLessonIds.contains(l.id))
         .toList();
+    final levelUncompleted =
+        levelPool.where((l) => !completedLessonIds.contains(l.id)).toList();
+    // آخر حل: كنوسعو المستوى إلا ما بقاش شي درس فالمجال، ولكن دروس
+    // الأساسيات كتبقى حبيسة على المبتدئين حتى فهاد الحالة.
+    final wideningPool = allPool
+        .where((l) => basicsAllowed || l.topicKey != 'basics')
+        .toList();
+    final allUncompleted =
+        wideningPool.where((l) => !completedLessonIds.contains(l.id)).toList();
     final effectiveCandidates = uncompleted.isNotEmpty
         ? uncompleted
-        : allPool.where((l) => !completedLessonIds.contains(l.id)).toList();
+        : (levelUncompleted.isNotEmpty
+            ? levelUncompleted
+            : (allUncompleted.isNotEmpty ? allUncompleted : wideningPool));
     final finalCandidates =
         effectiveCandidates.isNotEmpty ? effectiveCandidates : candidatePool;
 
