@@ -607,11 +607,9 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          reverse: true,
-                          child: Row(
-                            children: [
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
                               _buildModeChip(
                                 icon: Icons.headphones_rounded,
                                 label: 'استماع',
@@ -658,13 +656,7 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
                                   _typed.clear();
                                 }),
                               ),
-                              const SizedBox(width: 8),
-                              Text(
-                                'متبقي $remainingCount',
-                                style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
-                              ),
                             ],
-                          ),
                         ),
                       ),
                     ],
