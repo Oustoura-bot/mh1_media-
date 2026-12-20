@@ -24,6 +24,11 @@ class CurriculumLessonData {
   final List<Map<String, String>> dialogue;   // 6 lines
   final List<Map<String, dynamic>> exercises; // Mastery quiz questions
 
+  /// شحال من كلمة من المفردات هي «أساسية» فالجلسة اليومية.
+  /// الباقي كيتعرض فخانة «توسّع» وكيدخل للمراجعة من بعد، باش المبتدئ
+  /// ما يحسش بواجب يحفظ 14 كلمة مرة وحدة.
+  final int coreWordCount;
+
   /// ملاحظات استعمال: متى كنستعملو هاد التعبيرات، وشنو الفرق بيناتهم.
   /// اختيارية باش الدروس القديمة ما تتبدلش.
   final List<String> usageNotesAr;
@@ -48,6 +53,7 @@ class CurriculumLessonData {
     required this.exercises,
     this.usageNotesAr = const [],
     this.commonMistakes = const [],
+    this.coreWordCount = 8,
   });
 }
 

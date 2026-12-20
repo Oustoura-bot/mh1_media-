@@ -26,6 +26,10 @@ class LessonScreen extends ConsumerStatefulWidget {
 class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
+  /// المفردات فيها جزئين: «أساسي» اللي كيتعلم فالجلسة، و«توسّع» اللي
+  /// كيتزاد من بعد بلا ما يحس المتعلم بواجب يحفظ كلشي مرة وحدة.
+  bool _showExpansion = false;
+
   @override
   void initState() {
     super.initState();
@@ -126,6 +130,17 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
                           fontFamily: AppTypography.fontLatin,
                         ),
                       ),
+                      if (hobbyContent.objectiveAr.trim().isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          hobbyContent.objectiveAr,
+                          style: const TextStyle(
+                            color: AppColors.primaryTurquoise,
+                            fontSize: 11,
+                            height: 1.45,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -197,12 +212,23 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
   }
 
   Widget _buildVocabTab(HobbyLessonContent content) {
+    final expansion = content.expansionVocabList;
+    final hasExpansion = expansion.isNotEmpty;
+    final words = _showExpansion ? expansion : content.vocabList;
     return ListView.separated(
       padding: const EdgeInsets.all(16),
-      itemCount: content.vocabList.length,
+      itemCount: words.length + (hasExpansion ? 1 : 0),
       separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
-        final item = content.vocabList[index];
+        if (hasExpansion && index == 0) {
+          return _VocabularyScopeSwitch(
+            coreCount: content.vocabList.length,
+            expansionCount: expansion.length,
+            showExpansion: _showExpansion,
+            onChanged: (value) => setState(() => _showExpansion = value),
+          );
+        }
+        final item = words[hasExpansion ? index - 1 : index];
         return Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
@@ -600,6 +626,95 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
           );
         }),
       ],
+    );
+  }
+}
+
+/// تبديل بين المفردات «الأساسية» و«التوسّع» فدرس واحد.
+///
+/// الهدف: المتعلم ما يحسش بواجب يحفظ 14 كلمة مرة وحدة؛ كيحفظ 6-8 أساسية
+/// فالجلسة، والباقي كيبقى متاح هنا وكيدخل للمراجعة المتباعدة من بعد.
+class _VocabularyScopeSwitch extends StatelessWidget {
+  const _VocabularyScopeSwitch({
+    required this.coreCount,
+    required this.expansionCount,
+    required this.showExpansion,
+    required this.onChanged,
+  });
+
+  final int coreCount;
+  final int expansionCount;
+  final bool showExpansion;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              _segment(
+                label: 'أساسي ($coreCount)',
+                selected: !showExpansion,
+                onTap: () => onChanged(false),
+              ),
+              const SizedBox(width: 8),
+              _segment(
+                label: 'توسّع ($expansionCount)',
+                selected: showExpansion,
+                onTap: () => onChanged(true),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            showExpansion
+                ? 'هادو كلمات زايدة على الدرس. ما خاصكش تحفظهم دابا، غير عرفهم وكيدخلو للمراجعة من بعد.'
+                : 'هادو الكلمات الأساسية اللي كتتعلم فهاد الدرس. الباقي فخانة «توسّع».',
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5, height: 1.5),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _segment({
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return Expanded(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: selected ? AppColors.primaryTurquoiseGlow : AppColors.background,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: selected ? AppColors.borderTurquoise : AppColors.border,
+            ),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              color: selected ? AppColors.primaryTurquoise : AppColors.textMuted,
+              fontSize: 11.5,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

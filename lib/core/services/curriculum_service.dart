@@ -10,7 +10,15 @@ class HobbyLessonContent {
   final String unitTitleAr;
   final String unitTitleEn;
   final String summaryAr;
+
+  /// هدف الدرس: شنو خاص المتعلم يولي قادر يدير من بعد الدرس.
+  final String objectiveAr;
+
+  /// المفردات الأساسية اللي كتتعلم فالجلسة.
   final List<Map<String, String>> vocabList;
+
+  /// كلمات زايدة على الدرس: ما كيتفرضش حفظها دابا.
+  final List<Map<String, String>> expansionVocabList;
   final List<Map<String, String>> phrasesList;
   final List<Map<String, String>> dialogueLines;
   final List<Map<String, String>> flashcards;
@@ -30,7 +38,9 @@ class HobbyLessonContent {
     required this.unitTitleAr,
     required this.unitTitleEn,
     required this.summaryAr,
+    this.objectiveAr = '',
     required this.vocabList,
+    this.expansionVocabList = const [],
     required this.phrasesList,
     required this.dialogueLines,
     required this.flashcards,
@@ -102,6 +112,17 @@ class CurriculumService {
   /// تحويل درس من المنهج الشامل (ComprehensiveCurriculumData) إلى نموذج
   /// المحتوى الذي تعرضه شاشة الدرس، حتى يعرض الدرس المختار عنوانه ومحتواه
   /// الحقيقيين بدل وحدة الهواية الافتراضية.
+  static Map<String, String> _vocabMap(Map<String, String> w, String topicKey) => {
+        'id': w['id'] ?? '',
+        'topicKey': topicKey,
+        'word': w['en'] ?? '',
+        'arabic': w['ar'] ?? '',
+        'phonetic': w['phonetic'] ?? '',
+        'partOfSpeech': w['partOfSpeech'] ?? '',
+        'sentence': w['example'] ?? '',
+        'sentenceAr': w['exampleAr'] ?? '',
+      };
+
   static HobbyLessonContent contentFromLesson(CurriculumLessonData lesson) {
     const topicIcons = <String, IconData>{
       'travel': Icons.flight_rounded,
@@ -124,18 +145,14 @@ class CurriculumService {
       unitTitleAr: lesson.titleAr,
       unitTitleEn: lesson.titleEn,
       summaryAr: lesson.summaryAr,
+      objectiveAr: lesson.objectiveAr,
       vocabList: [
-        for (final w in lesson.vocabulary)
-          {
-            'id': w['id'] ?? '',
-            'topicKey': lesson.topicKey,
-            'word': w['en'] ?? '',
-            'arabic': w['ar'] ?? '',
-            'phonetic': w['phonetic'] ?? '',
-            'partOfSpeech': w['partOfSpeech'] ?? '',
-            'sentence': w['example'] ?? '',
-            'sentenceAr': w['exampleAr'] ?? '',
-          },
+        for (final w in lesson.vocabulary.take(lesson.coreWordCount))
+          _vocabMap(w, lesson.topicKey),
+      ],
+      expansionVocabList: [
+        for (final w in lesson.vocabulary.skip(lesson.coreWordCount))
+          _vocabMap(w, lesson.topicKey),
       ],
       phrasesList: [
         for (final p in lesson.phrases)
