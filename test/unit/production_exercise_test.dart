@@ -2,7 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:befahm/core/services/production_exercise_service.dart';
 import 'package:befahm/data/datasources/local/content/comprehensive_curriculum_data.dart';
 
-/// تمارين الإنتاج: المتعلم كيكتب جملة، والتصحيح محلي بقواعد ثابتة بلا إنترنت.
+/// تمارين الإنتاج: المتعلم كيكتب جملة، والتصحيح ملاحظات تدريبية تقريبية بقواعد
+/// ثابتة بلا إنترنت (ماشي تقييم للمعنى، وما كايتحسبش كتقدم).
 void main() {
   final lesson = ComprehensiveCurriculumData.getLessonById('lsn_tr_01')!;
 
@@ -42,7 +43,9 @@ void main() {
     expect(feedback.score, greaterThanOrEqualTo(0.9));
     expect(feedback.correctedSentence, answer);
     expect(feedback.failedChecks, isEmpty);
-    expect(feedback.disclaimerAr, contains('محلي'));
+    // التنبيه خاصو يقول بلي هادي ملاحظات تقريبية وما كايتحسبش كتقدم.
+    expect(feedback.disclaimerAr, contains('تقريبية'));
+    expect(feedback.disclaimerAr, contains('ما كايتحسبش'));
   });
 
   test('subject-verb agreement mistakes are caught and corrected', () {

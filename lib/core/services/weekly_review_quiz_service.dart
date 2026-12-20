@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
 import '../../domain/models/progress_models.dart';
 
@@ -26,11 +30,17 @@ class WeeklyReviewQuizService {
   const WeeklyReviewQuizService._();
 
   static const int maxQuestions = 8;
-  static const int _minQuestions = 4;
   static const int _optionsPerQuestion = 4;
 
-  /// كيبني الأسئلة من البطاقات اللي تراجعت فآخر 7 أيام.
-  /// إلا كانت قليلة، كيكمل من باقي البطاقات باش الاختبار يبقى مفيد.
+  /// مدة الانتظار قبل ما يسمح بإعادة الاختبار: بلا هادي كان يمكن للمتعلم
+  /// يشوف الأجوبة ويعاود نيشان ويطلع بنتيجة ما كاتعني والو.
+  static const Duration retakeCooldown = Duration(hours: 20);
+
+  static const String _attemptKeyPrefix = 'ej60_weekly_quiz_attempt_';
+
+  /// كيبني الأسئلة غير من الكلمات اللي تمرّن عليها المتعلم فعلاً
+  /// (عندها سجل مراجعة فآخر 7 أيام). ما كنزيدوش كلمات ما شافهاش المستخدم
+  /// حتى لو بقاو الأسئلة قلال: قياس على كلمات ما تمرّنش عليها ما كيقيس والو.
   static List<WeeklyQuizQuestion> build(
     Iterable<ReviewCard> cards, {
     DateTime? now,
@@ -40,19 +50,11 @@ class WeeklyReviewQuizService {
     final all = cards.toList();
     if (all.isEmpty) return const [];
 
-    final recent = all
+    final pool = all
         .where((c) => c.lastReviewedAt.isAfter(weekAgo))
         .toList()
       ..sort((a, b) => b.lastReviewedAt.compareTo(a.lastReviewedAt));
-
-    final pool = <ReviewCard>[...recent];
-    if (pool.length < _minQuestions) {
-      for (final card in all) {
-        if (pool.length >= _minQuestions) break;
-        if (pool.any((c) => c.id == card.id)) continue;
-        pool.add(card);
-      }
-    }
+    if (pool.isEmpty) return const [];
 
     final resolved = <String, Map<String, String>>{};
     for (final card in pool) {
@@ -112,4 +114,59 @@ class WeeklyReviewQuizService {
     }
     return null;
   }
+
+  /// نتيجة آخر اختبار (محفوظة محلياً) باش ما تضعش وما تتعاودش نيشان.
+  static Future<WeeklyQuizAttempt?> lastAttempt(String userId) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString('$_attemptKeyPrefix$userId');
+      if (raw == null || raw.isEmpty) return null;
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return null;
+      return WeeklyQuizAttempt.fromMap(Map<String, dynamic>.from(decoded));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<void> saveAttempt(String userId, WeeklyQuizAttempt attempt) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('$_attemptKeyPrefix$userId', jsonEncode(attempt.toMap()));
+    } catch (_) {}
+  }
+
+  /// واش مسموح يعاود الاختبار دابا؟
+  static bool canRetake(WeeklyQuizAttempt? attempt, {DateTime? now}) {
+    if (attempt == null) return true;
+    final current = now ?? DateTime.now();
+    return current.difference(attempt.at) >= retakeCooldown;
+  }
+}
+
+/// محاولة واحدة فاختبار الأسبوع: النتيجة والوقت اللي تسجلت فيه.
+class WeeklyQuizAttempt {
+  const WeeklyQuizAttempt({
+    required this.at,
+    required this.score,
+    required this.total,
+  });
+
+  final DateTime at;
+  final int score;
+  final int total;
+
+  int get percent => total == 0 ? 0 : ((score / total) * 100).round();
+
+  Map<String, dynamic> toMap() => {
+        'at': at.toIso8601String(),
+        'score': score,
+        'total': total,
+      };
+
+  static WeeklyQuizAttempt fromMap(Map<String, dynamic> map) => WeeklyQuizAttempt(
+        at: DateTime.tryParse(map['at']?.toString() ?? '') ?? DateTime.now(),
+        score: (map['score'] as num?)?.toInt() ?? 0,
+        total: (map['total'] as num?)?.toInt() ?? 0,
+      );
 }

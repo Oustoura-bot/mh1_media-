@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/services/weekly_review_quiz_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../providers/leitner_provider.dart';
+import '../providers/session_provider.dart';
 import '../widgets/custom_top_bar.dart';
 
 /// اختبار الأسبوع: قياس قصير للاحتفاظ بالكلمات اللي تراجعت فآخر 7 أيام.
@@ -23,12 +24,31 @@ class _WeeklyReviewQuizScreenState extends ConsumerState<WeeklyReviewQuizScreen>
   int _index = 0;
   bool _finished = false;
 
+  /// آخر محاولة محفوظة (إلا كانت). كاتمنع إعادة الاختبار نيشان بعد كشف الأجوبة.
+  WeeklyQuizAttempt? _lastAttempt;
+  bool _loadingAttempt = true;
+
   @override
   void initState() {
     super.initState();
     final cards = ref.read(leitnerProvider).cards.values;
     _questions = WeeklyReviewQuizService.build(cards);
+    _loadLastAttempt();
   }
+
+  String get _userId => ref.read(sessionProvider).profile?.userId ?? 'local';
+
+  Future<void> _loadLastAttempt() async {
+    final attempt = await WeeklyReviewQuizService.lastAttempt(_userId);
+    if (!mounted) return;
+    setState(() {
+      _lastAttempt = attempt;
+      _loadingAttempt = false;
+    });
+  }
+
+  bool get _locked =>
+      _lastAttempt != null && !WeeklyReviewQuizService.canRetake(_lastAttempt);
 
   int get _score {
     var score = 0;
@@ -47,9 +67,26 @@ class _WeeklyReviewQuizScreenState extends ConsumerState<WeeklyReviewQuizScreen>
         _index++;
       }
     });
+    if (_finished) {
+      _recordAttempt();
+    }
+  }
+
+  /// كنسجلو النتيجة مرة وحدة فآخر الاختبار، باش تبقى وما تتنساش،
+  /// وما يبقاش ممكن يتعاود نيشان.
+  Future<void> _recordAttempt() async {
+    final attempt = WeeklyQuizAttempt(
+      at: DateTime.now(),
+      score: _score,
+      total: _questions.length,
+    );
+    await WeeklyReviewQuizService.saveAttempt(_userId, attempt);
+    if (!mounted) return;
+    setState(() => _lastAttempt = attempt);
   }
 
   void _restart() {
+    if (_locked) return;
     setState(() {
       _answers.clear();
       _index = 0;
@@ -76,7 +113,11 @@ class _WeeklyReviewQuizScreenState extends ConsumerState<WeeklyReviewQuizScreen>
           padding: const EdgeInsets.all(20),
           child: _questions.isEmpty
               ? const _EmptyQuiz()
-              : (_finished ? _buildResult() : _buildQuestion()),
+              : (_loadingAttempt
+                  ? const Center(child: CircularProgressIndicator())
+                  : (_locked && !_finished
+                      ? _buildLockedResult()
+                      : (_finished ? _buildResult() : _buildQuestion()))),
         ),
       ),
     );
@@ -167,6 +208,55 @@ class _WeeklyReviewQuizScreenState extends ConsumerState<WeeklyReviewQuizScreen>
     );
   }
 
+  /// كاتبان ملي يكون اختبار مسجل قريب: النتيجة كتبقى، والإعادة مسدودة مؤقتاً.
+  Widget _buildLockedResult() {
+    final attempt = _lastAttempt!;
+    return ListView(
+      children: [
+        const Text(
+          'اختبار الأسبوع',
+          style: TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Column(
+            children: [
+              Text(
+                '${attempt.score} / ${attempt.total}',
+                style: const TextStyle(
+                  color: AppColors.primary,
+                  fontSize: 30,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'هاد نتيجة آخر اختبار. باش النتيجة تبقى ذات معنى، ما كاينش إعادة '
+                'نيشان من بعد ما تتكشف الأجوبة: الاختبار كيتفتح من بعد 20 ساعة.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 12,
+                  height: 1.5,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildResult() {
     final total = _questions.length;
     final percent = total == 0 ? 0 : ((_score / total) * 100).round();
@@ -179,7 +269,7 @@ class _WeeklyReviewQuizScreenState extends ConsumerState<WeeklyReviewQuizScreen>
     return ListView(
       children: [
         const Text(
-          'نتيجة اختبار الأسبوع',
+          'مؤشر الاحتفاظ (تقريبي)',
           style: TextStyle(
             color: AppColors.textPrimary,
             fontSize: 18,
@@ -228,7 +318,8 @@ class _WeeklyReviewQuizScreenState extends ConsumerState<WeeklyReviewQuizScreen>
           ),
         const SizedBox(height: 6),
         const Text(
-          'هاد الاختبار كيقيس الاحتفاظ فقط، وما كيبدلش مواعيد المراجعة المتباعدة.',
+          'مؤشر تقريبي: مبني على أسئلة من الكلمات اللي مرّيتي عليها هاد السيمانة. '
+          'ما كيبدلش مواعيد المراجعة المتباعدة، وما كايتحسبش كإتقان فالخطة.',
           textAlign: TextAlign.center,
           style: TextStyle(color: AppColors.textMuted, fontSize: 10.5),
         ),
@@ -236,15 +327,15 @@ class _WeeklyReviewQuizScreenState extends ConsumerState<WeeklyReviewQuizScreen>
         SizedBox(
           height: 46,
           child: ElevatedButton(
-            onPressed: _restart,
+            onPressed: _locked ? null : _restart,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: AppColors.background,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             ),
-            child: const Text(
-              'عاود الاختبار',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+            child: Text(
+              _locked ? 'الاختبار كيتفتح من بعد 20 ساعة' : 'عاود الاختبار',
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
             ),
           ),
         ),

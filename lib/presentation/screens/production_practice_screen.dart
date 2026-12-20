@@ -5,14 +5,7 @@ import '../../core/services/lesson_lookup.dart';
 import '../../core/services/production_exercise_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
-import '../../domain/models/session_models.dart';
-import '../../core/services/supabase_account_store.dart';
-import '../../core/services/supabase_auth_client.dart';
-import '../../data/providers/database_provider.dart';
-import '../../data/providers/production_progress_provider.dart';
-import '../../data/repositories/supabase_progress_sync.dart';
 import '../providers/selected_lesson_provider.dart';
-import '../providers/session_provider.dart';
 import '../widgets/custom_top_bar.dart';
 
 /// تدريب الإنتاج: المتعلم كيكتب جملة من عندو (ماشي كيختار من خيارات)،
@@ -32,8 +25,10 @@ class _ProductionPracticeScreenState
   List<ProductionPrompt> _prompts = const [];
   int _promptIndex = 0;
   ProductionFeedback? _feedback;
-  String _lessonId = '';
-  bool _saved = false;
+
+  /// آخر نص تسجل (بعد التنظيف) باش ما نعاودوش نحسبو نفس المحاولة مرتين.
+  String? _lastSubmittedText;
+  bool _duplicateSubmission = false;
 
   @override
   void initState() {
@@ -43,7 +38,6 @@ class _ProductionPracticeScreenState
             ? LessonLookup.findById(id)
             : null) ??
         ComprehensiveCurriculumData.allLessons.first;
-    _lessonId = lesson.id;
     _prompts = ProductionExerciseService.promptsForLesson(lesson);
   }
 
@@ -59,59 +53,16 @@ class _ProductionPracticeScreenState
       prompt: _prompts[_promptIndex],
       answer: _controller.text,
     );
+    // نفس النص بلا تغيير = ما كاينش محاولة جديدة: ما كنعاودوهاش.
+    final normalized = _controller.text.trim().replaceAll(RegExp(r'\s+'), ' ');
+    final duplicate = normalized.isNotEmpty && normalized == _lastSubmittedText;
+    if (!duplicate) {
+      _lastSubmittedText = normalized;
+    }
     setState(() {
       _feedback = feedback;
-      _saved = false;
+      _duplicateSubmission = duplicate;
     });
-    await _saveAttempt(feedback);
-  }
-
-  /// كنسجلو المحاولة فقاعدة البيانات المحلية باش النتيجة ما تضيعش.
-  Future<void> _saveAttempt(ProductionFeedback feedback) async {
-    final profile = ref.read(sessionProvider).profile;
-    if (profile == null || _lessonId.isEmpty) {
-      return;
-    }
-    try {
-      await ref.read(productionProgressRepositoryProvider).recordAttempt(
-            userId: profile.userId,
-            lessonId: _lessonId,
-            dayNumber: _dayNumber(profile),
-            score: feedback.score,
-          );
-      if (mounted) {
-        setState(() => _saved = true);
-      }
-      await _pushToAccount(profile.userId);
-    } catch (_) {
-      // الحفظ المحلي ما كيمنعش التصحيح يبان على الشاشة.
-    }
-  }
-
-  /// إلا كان المستخدم داخل بحساب سحابي، كنرفعو التقدم دغيا.
-  /// بلا إنترنت ولا بلا حساب، كل شي كيبقى محلي وما كيتوقفش.
-  Future<void> _pushToAccount(String userId) async {
-    final account = await SupabaseAccountStore.load();
-    final client = SupabaseAuthClient.instance;
-    if (account == null || !client.isEnabled) {
-      return;
-    }
-    try {
-      final db = await DatabaseManager.instance.databaseAsync;
-      await SupabaseProgressSync(db, client: client)
-          .push(account: account, userId: userId);
-    } catch (_) {
-      // كيبقى فقاعدة البيانات المحلية، والمزامنة كتعاود فالدخول الجاي.
-    }
-  }
-
-  int _dayNumber(LocalUserProfile profile) {
-    final start = profile.planStartedAt;
-    if (start == null) {
-      return 1;
-    }
-    final days = DateTime.now().difference(start).inDays + 1;
-    return days < 1 ? 1 : days;
   }
 
   void _nextPrompt() {
@@ -119,7 +70,7 @@ class _ProductionPracticeScreenState
     setState(() {
       _promptIndex = (_promptIndex + 1) % _prompts.length;
       _feedback = null;
-      _saved = false;
+      _duplicateSubmission = false;
       _controller.clear();
     });
   }
@@ -273,13 +224,13 @@ class _ProductionPracticeScreenState
                   ),
                   if (_feedback != null) ...[
                     const SizedBox(height: 14),
-                    if (_saved)
+                    if (_duplicateSubmission)
                       const Padding(
                         padding: EdgeInsets.only(bottom: 8),
                         child: Text(
-                          'تحفظت النتيجة فالتقدم ديالك.',
+                          'نفس النص بالضبط: ما تحسبتش محاولة جديدة. بدّل شي حاجة باش تتحسب.',
                           style: TextStyle(
-                            color: AppColors.primaryTurquoise,
+                            color: AppColors.accentAmber,
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                           ),
@@ -317,7 +268,7 @@ class _ProductionPracticeScreenState
           Row(
             children: [
               const Text(
-                'التصحيح المحلي',
+                'ملاحظات تدريبية تقريبية',
                 style: TextStyle(
                   color: AppColors.primaryTurquoise,
                   fontSize: 13,

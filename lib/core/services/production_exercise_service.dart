@@ -76,7 +76,9 @@ class ProductionFeedback {
 /// الدرس نفسه.
 class ProductionExerciseService {
   static const String disclaimerAr =
-      'تصحيح محلي بقواعد ثابتة وليس اختباراً رسمياً ولا نموذج ذكاء اصطناعي.';
+      'ملاحظات تدريبية تقريبية: كنفحصو غير شكل الجملة (الطول، كلمات مطلوبة، '
+      'ترقيم، تطابق بسيط)، ماشي المعنى. ماشي اختبار رسمي، وما كايتحسبش كتقدم '
+      'ولا كإتقان فالخطة.';
 
   static const List<String> _vowelLetters = ['a', 'e', 'i', 'o', 'u'];
 
