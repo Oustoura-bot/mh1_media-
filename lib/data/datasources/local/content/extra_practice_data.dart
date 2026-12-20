@@ -421,13 +421,13 @@ class ExtraPracticeData {
       {'id': 'x_wk2_10', 'en': 'available time', 'ar': 'وقت متوفر', 'phonetic': '/əˈveɪləbəl taɪm/', 'example': 'What is your available time tomorrow?'},
     ],
     phrases: [
-      {'en': 'Good morning, this is the office.', 'ar': 'صباح الخير، هادي هي المكتب.'},
+      {'en': 'Good morning, this is the office.', 'ar': 'صباح الخير، هادا هو المكتب.'},
       {'en': 'Can I take a message?', 'ar': 'واش نقدر ناخد رسالة؟'},
       {'en': 'I will call you back.', 'ar': 'غادي نعاود نعيط ليك.'},
       {'en': 'Can you spell your name, please?', 'ar': 'عافاك كتب ليا سميتك بالحروف.'},
     ],
     dialogue: [
-      {'speaker': 'You', 'en': 'Good morning, this is the office. How can I help you?', 'ar': 'صباح الخير، هادي هي المكتب. كيف نقدر نعاونك؟'},
+      {'speaker': 'You', 'en': 'Good morning, this is the office. How can I help you?', 'ar': 'صباح الخير، هادا هو المكتب. كيف نقدر نعاونك؟'},
       {'speaker': 'Caller', 'en': 'Good morning. Can I speak to the manager, please?', 'ar': 'صباح الخير. واش نقدر نهضر مع المدير، عافاك؟'},
       {'speaker': 'You', 'en': 'He is in a meeting right now. Can I take a message?', 'ar': 'هو فاجتماع دابا. واش نقدر ناخد رسالة؟'},
       {'speaker': 'Caller', 'en': 'Yes, please. My name is Karim and I am calling about the order.', 'ar': 'إيه، عافاك. سميتي كريم وكنعيط على الطلبية.'},
