@@ -237,6 +237,8 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: CustomTopBar(
+        // بلا لوغو BeFahm فالإعدادات (طلب المستخدم).
+        showBrand: false,
         onMenuPressed: () {
           if (Navigator.of(context).canPop()) {
             Navigator.of(context).pop();

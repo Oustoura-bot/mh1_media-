@@ -8,12 +8,16 @@ class CustomTopBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final IconData? actionIcon;
 
+  /// إخفاء لوغو BeFahm من الشريط (بعض الشاشات ما بغاتش اللوغو).
+  final bool showBrand;
+
   const CustomTopBar({
     super.key,
     this.onMenuPressed,
     this.onRefreshPressed,
     this.title = 'BeFahm',
     this.actionIcon,
+    this.showBrand = true,
   });
 
   @override
@@ -49,16 +53,18 @@ class CustomTopBar extends StatelessWidget implements PreferredSizeWidget {
               Expanded(
                 child: Center(
                   child: title == 'BeFahm'
-                      ? Semantics(
-                          label: 'BeFahm',
-                          child: ExcludeSemantics(
-                            child: Image.asset(
-                              'assets/images/befahm_header_logo.png',
-                              height: 18,
-                              fit: BoxFit.contain,
-                            ),
-                          ),
-                        )
+                      ? (showBrand
+                          ? Semantics(
+                              label: 'BeFahm',
+                              child: ExcludeSemantics(
+                                child: Image.asset(
+                                  'assets/images/befahm_header_logo.png',
+                                  height: 18,
+                                  fit: BoxFit.contain,
+                                ),
+                              ),
+                            )
+                          : const SizedBox.shrink())
                       : Text(
                           title,
                           maxLines: 1,
