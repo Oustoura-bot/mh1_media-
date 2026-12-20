@@ -9,12 +9,12 @@ import 'package:flutter/services.dart';
 class WordAudioAssets {
   static const String assetRoot = 'assets/audio/words';
 
-  static String normalPath(String wordId) => '$assetRoot/${wordId}_normal.mp3';
-
-  static String slowPath(String wordId) => '$assetRoot/${wordId}_slow.mp3';
-
   static String pathFor(String wordId, {required bool slow}) =>
-      slow ? slowPath(wordId) : normalPath(wordId);
+      '$assetRoot/$wordId.ogg';
+
+  /// المسارات القديمة (mp3) كتبقى كـfallback.
+  static String legacyPathFor(String wordId, {required bool slow}) =>
+      '$assetRoot/${wordId}_${slow ? 'slow' : 'normal'}.mp3';
 
   /// كترجع مسار الملف إلا كان فعلاً داخل التطبيق، وإلا null.
   static Future<String?> resolve(
@@ -23,13 +23,19 @@ class WordAudioAssets {
     AssetBundle? bundle,
   }) async {
     if (wordId.trim().isEmpty) return null;
-    final path = pathFor(wordId, slow: slow);
-    try {
-      await (bundle ?? rootBundle).load(path);
-      return path;
-    } catch (_) {
-      return null;
+    final candidates = [
+      pathFor(wordId, slow: slow),
+      legacyPathFor(wordId, slow: slow),
+    ];
+    for (final path in candidates) {
+      try {
+        await (bundle ?? rootBundle).load(path);
+        return path;
+      } catch (_) {
+        continue;
+      }
     }
+    return null;
   }
 
   /// كتقلب على النسخة المطلوبة، وإلا على النسخة الأخرى من نفس الكلمة.
@@ -43,10 +49,12 @@ class WordAudioAssets {
     return resolve(wordId, slow: !slow, bundle: bundle);
   }
 
-  /// اسم الكلمة من اسم الملف: `w_tr_01_slow.mp3` ← `w_tr_01`.
+  /// اسم الكلمة من اسم الملف: `w_tr_01.ogg` أو `w_tr_01_slow.mp3` ← `w_tr_01`.
   static String? wordIdFromFileName(String fileName) {
     final name = fileName.split('/').last;
-    final match = RegExp(r'^(.+)_(normal|slow)\.mp3$').firstMatch(name);
-    return match?.group(1);
+    final ogg = RegExp(r'^(.+)\.ogg$').firstMatch(name);
+    if (ogg != null) return ogg.group(1);
+    final mp3 = RegExp(r'^(.+)_(normal|slow)\.mp3$').firstMatch(name);
+    return mp3?.group(1);
   }
 }

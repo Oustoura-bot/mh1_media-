@@ -5,23 +5,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:befahm/core/services/word_audio_assets.dart';
 import 'package:befahm/data/datasources/local/content/comprehensive_curriculum_data.dart';
 
-/// تسجيلات الكلمات الأساسية: أسماء الملفات مربوطة بمعرّفات المنهج،
+/// تسجيلات الكلمات: ملف واحد لكل كلمة `<wordId>.ogg` بالصوت المرفق،
 /// وإلا كان الملف ناقص التطبيق كيرجع لمحرك النطق المدمج.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('asset paths follow the word id and speed naming', () {
-    expect(WordAudioAssets.normalPath('w_tr_01'),
-        'assets/audio/words/w_tr_01_normal.mp3');
-    expect(WordAudioAssets.slowPath('w_tr_01'),
-        'assets/audio/words/w_tr_01_slow.mp3');
+  test('asset paths follow the word id', () {
+    expect(WordAudioAssets.pathFor('w_tr_01', slow: false),
+        'assets/audio/words/w_tr_01.ogg');
     expect(WordAudioAssets.pathFor('w_tr_01', slow: true),
-        WordAudioAssets.slowPath('w_tr_01'));
+        'assets/audio/words/w_tr_01.ogg');
+    expect(WordAudioAssets.legacyPathFor('w_tr_01', slow: true),
+        'assets/audio/words/w_tr_01_slow.mp3');
   });
 
   test('file names map back to word ids', () {
+    expect(WordAudioAssets.wordIdFromFileName('w_tr_01.ogg'), 'w_tr_01');
     expect(WordAudioAssets.wordIdFromFileName('w_tr_01_slow.mp3'), 'w_tr_01');
-    expect(WordAudioAssets.wordIdFromFileName('assets/audio/words/w_a_2_normal.mp3'),
+    expect(WordAudioAssets.wordIdFromFileName('assets/audio/words/w_a_2.ogg'),
         'w_a_2');
     expect(WordAudioAssets.wordIdFromFileName('cover.png'), isNull);
   });
@@ -40,14 +41,13 @@ void main() {
     );
   });
 
-  test('the fallback uses the other speed when the requested one is missing',
-      () async {
+  test('the old mp3 name is still accepted when only it exists', () async {
     final resolved = await WordAudioAssets.resolveWithFallback(
       'w_tr_01',
       slow: true,
-      bundle: _OnlyNormalBundle(),
+      bundle: _LegacyOnlyBundle(),
     );
-    expect(resolved, WordAudioAssets.normalPath('w_tr_01'));
+    expect(resolved, WordAudioAssets.legacyPathFor('w_tr_01', slow: true));
   });
 
   test('every shipped recording belongs to a real curriculum word', () {
@@ -60,8 +60,9 @@ void main() {
     final files = dir
         .listSync()
         .whereType<File>()
-        .where((f) => f.path.endsWith('.mp3'))
+        .where((f) => f.path.endsWith('.ogg'))
         .toList();
+    expect(files.length, greaterThan(800));
     for (final file in files) {
       final id = WordAudioAssets.wordIdFromFileName(file.path);
       expect(id, isNotNull, reason: file.path);
@@ -76,10 +77,10 @@ class _EmptyBundle extends CachingAssetBundle {
   Future<ByteData> load(String key) async => throw Exception('missing $key');
 }
 
-class _OnlyNormalBundle extends CachingAssetBundle {
+class _LegacyOnlyBundle extends CachingAssetBundle {
   @override
   Future<ByteData> load(String key) async {
-    if (key.endsWith('_normal.mp3')) {
+    if (key.endsWith('_slow.mp3')) {
       return ByteData(0);
     }
     throw Exception('missing $key');
