@@ -243,6 +243,34 @@ class _StoryReadingScreenState extends ConsumerState<StoryReadingScreen> {
                     onRetry: _retryQuiz,
                   ),
                   const SizedBox(height: 14),
+                  SizedBox(
+                    height: 46,
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: () => context.push('/story/${story.id}/read'),
+                      icon: const Icon(
+                        Icons.record_voice_over_rounded,
+                        size: 18,
+                        color: AppColors.primary,
+                      ),
+                      label: const Text(
+                        'اقرا بصوت عال وتلوّن الكلمات',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: const Color(0xFF1B1E2B),
+                        side: const BorderSide(color: AppColors.borderTurquoise),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
                   Row(
                     children: [
                       Expanded(
