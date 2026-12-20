@@ -172,24 +172,40 @@ jobs:
 
       # كنصاوبو جوج ملفات: واحد universal (كيمشي على أي هاتف) وواحد arm64 خفيف (حوالي 24MB)
       # للتيليفونات الحديثة بحال S22 — ملف صغير كيتحمّل بسرعة وكيقلّل احتمال التحميل الناقص.
+      # نسخ المعاينة هي اللي كتوزع للتسترات، وأي مفتاح داخلها كيتستخرج بسهولة.
+      # إذن ما كنمرروش MH1_GEMINI_API_KEY ولا MH1_ALLOW_DIRECT_AI_KEY: المساعد
+      # كيخدم بالمحرك المحلي (offline tutor)، ونسخة الإنتاج كتخدم عبر الوكيل.
       - name: Build preview APKs (universal + arm64)
-        env:
-          MH1_GEMINI_API_KEY: ${{ secrets.MH1_GEMINI_API_KEY }}
         run: |
-          DART_DEFINES=(--dart-define=MH1_ALLOW_DIRECT_AI_KEY=true)
-          if [ -n "$MH1_GEMINI_API_KEY" ]; then
-            DART_DEFINES+=("--dart-define=MH1_GEMINI_API_KEY=$MH1_GEMINI_API_KEY")
-          fi
           # build-number عالٍ حتى تُثبَّت فوق نسخ التقسيم القديمة (كانت 1001/2001/4001)،
           # وكيتزايد مع كل build حتى تكون كل نسخة أحدث من اللي قبلها.
           BN=$((9000 + GITHUB_RUN_NUMBER))
           echo "PREVIEW_BUILD_NUMBER=$BN" >> "$GITHUB_ENV"
 
-          flutter build apk --release --build-number=$BN "${DART_DEFINES[@]}"
+          flutter build apk --release --build-number=$BN
           mv build/app/outputs/flutter-apk/app-release.apk "befahm-preview-universal-$BN.apk"
 
-          flutter build apk --release --target-platform android-arm64 --build-number=$BN "${DART_DEFINES[@]}"
+          flutter build apk --release --target-platform android-arm64 --build-number=$BN
           mv build/app/outputs/flutter-apk/app-release.apk "befahm-preview-arm64-$BN.apk"
+
+      # حارس أمان: حتى إلا رجع شي حد ومرّر المفتاح بالغلط، البناء كيفشل
+      # قبل ما تتوزع النسخة على التسترات.
+      - name: Make sure no Gemini key is embedded in the preview APKs
+        env:
+          MH1_GEMINI_API_KEY: ${{ secrets.MH1_GEMINI_API_KEY }}
+        run: |
+          if [ -z "$MH1_GEMINI_API_KEY" ]; then
+            echo "No MH1_GEMINI_API_KEY secret is configured: nothing to check."
+            exit 0
+          fi
+          for apk in befahm-preview-*.apk; do
+            [ -f "$apk" ] || continue
+            if unzip -p "$apk" | grep -aqF -- "$MH1_GEMINI_API_KEY"; then
+              echo "::error::$apk contains the Gemini API key. Preview APKs must never embed the key: the offline tutor covers preview builds."
+              exit 1
+            fi
+            echo "Checked $apk: no Gemini key inside."
+          done
 
       # Gradle كيوقّع بـdebug key ديالو هو، وماشي بالملف اللي كنحفظو فـ$HOME/.android.
       # هنا كنوقّعو بـapksigner بالمفتاح المحفوظ، وكنفحصو كل ملف فحص صارم قبل الرفع:
