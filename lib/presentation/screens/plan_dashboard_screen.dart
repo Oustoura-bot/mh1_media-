@@ -136,6 +136,10 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
     final isTodayDone = state.todayActivitiesCompleted;
     final dayProgress = isTodayDone ? 1.0 : 0.25;
 
+    // نهاية الرحلة: كل أيام الخطة تكملو. قبل هادشي اليوم 60 كان كيبقى
+    // بحال أي نهار آخر، بلا أي نهاية ولا خلاصة للمتعلم.
+    final planFinished = state.completedDaysCount >= totalDays;
+
     return RefreshIndicator(
       color: AppColors.primary,
       backgroundColor: AppColors.surface,
@@ -543,6 +547,89 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
                   ),
                   const SizedBox(height: 14),
 
+                  if (planFinished) ...[
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryTurquoiseGlow,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: AppColors.primary),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Row(
+                            children: [
+                              Icon(Icons.emoji_events_rounded,
+                                  color: AppColors.primary, size: 22),
+                              SizedBox(width: 8),
+                              Text(
+                                'كمّلت رحلة 60 يوم!',
+                                style: TextStyle(
+                                  color: AppColors.primary,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'وصلت لآخر يوم فخطتك: ${state.completedDaysCount} يوم مكمّل، '
+                            'سلسلة ${state.streakDays} يوم، و$masteredTotal كلمة متقنة. '
+                            'دابا الوقت باش تثبّت: راجع كلماتك، وجرّب دروس «تدريب زايد» باش تكمل بلا ما تبدل خطتك.',
+                            style: const TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 12,
+                              height: 1.5,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  onPressed: () => context.push('/spaced-repetition'),
+                                  icon: const Icon(Icons.style_rounded,
+                                      size: 16, color: AppColors.primary),
+                                  label: const Text(
+                                    'راجع كلماتك',
+                                    style: TextStyle(
+                                        color: AppColors.primary, fontSize: 12),
+                                  ),
+                                  style: OutlinedButton.styleFrom(
+                                    side: const BorderSide(color: AppColors.primary),
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12)),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  onPressed: () => context.push('/extra-practice'),
+                                  icon: const Icon(Icons.auto_awesome_rounded,
+                                      size: 16, color: AppColors.primary),
+                                  label: const Text(
+                                    'تدريب زايد',
+                                    style: TextStyle(
+                                        color: AppColors.primary, fontSize: 12),
+                                  ),
+                                  style: OutlinedButton.styleFrom(
+                                    side: const BorderSide(color: AppColors.primary),
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12)),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                  ] else
                   SizedBox(
                     width: double.infinity,
                     height: 48,
