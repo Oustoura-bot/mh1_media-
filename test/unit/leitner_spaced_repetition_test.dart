@@ -132,15 +132,20 @@ void main() {
       final notifier = LeitnerNotifier();
       await notifier.loadCardsForActiveUser();
 
-      final initialBox = notifier.state.cards['c_tr_1']!.boxNumber;
+      // البطاقات التجريبية تحيدو، والجدول ولّى بكلمات المنهج الحقيقية.
+      expect(notifier.state.cards.containsKey('c_tr_1'), isFalse);
+      expect(notifier.state.cards, isNotEmpty);
+
+      final cardId = notifier.state.cards.keys.first;
+      final initialBox = notifier.state.cards[cardId]!.boxNumber;
       expect(initialBox, equals(1));
 
-      await notifier.recordReview('c_tr_1', true);
-      expect(notifier.state.cards['c_tr_1']!.boxNumber, equals(2));
+      await notifier.recordReview(cardId, true);
+      expect(notifier.state.cards[cardId]!.boxNumber, equals(2));
 
       final reloadedNotifier = LeitnerNotifier();
       await reloadedNotifier.loadCardsForActiveUser();
-      expect(reloadedNotifier.state.cards['c_tr_1']!.boxNumber, equals(2));
+      expect(reloadedNotifier.state.cards[cardId]!.boxNumber, equals(2));
     });
   });
 }
