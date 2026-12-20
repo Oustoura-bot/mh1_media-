@@ -4,8 +4,10 @@ import 'package:just_audio/just_audio.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../core/services/podcast_quiz_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/datasources/local/content/podcast_data.dart';
+import '../../data/datasources/local/content/podcast_quiz_data.dart';
 import '../../domain/models/podcast_models.dart';
 import '../widgets/custom_top_bar.dart';
 
@@ -33,6 +35,13 @@ class _PodcastEpisodeScreenState extends State<PodcastEpisodeScreen> {
   double _rate = 1.0;
   String? _error;
 
+  /// أسئلة الفهم: كتبان من بعد ما يسمع الحلقة (ولا إلا فتحها بيدو).
+  final PodcastQuizService _quizService = const PodcastQuizService();
+  bool _listened = false;
+  final Map<int, int> _answers = {};
+  int? _best;
+  bool _saved = false;
+
   @override
   void initState() {
     super.initState();
@@ -54,7 +63,11 @@ class _PodcastEpisodeScreenState extends State<PodcastEpisodeScreen> {
       final finished = state.processingState == ProcessingState.completed;
       setState(() {
         _playing = state.playing && !finished;
-        if (finished) _position = Duration.zero;
+        if (finished) {
+          _position = Duration.zero;
+          // سالات الحلقة: دابا وقّت أسئلة الفهم.
+          _listened = true;
+        }
       });
       if (finished) {
         _player.pause();
@@ -62,6 +75,60 @@ class _PodcastEpisodeScreenState extends State<PodcastEpisodeScreen> {
       }
     }));
     _prepare();
+    _loadBest();
+  }
+
+  Future<void> _loadBest() async {
+    final best = await _quizService.bestScore(widget.episodeId);
+    if (!mounted) return;
+    setState(() => _best = best);
+  }
+
+  Future<void> _answerQuestion(int questionIndex, int optionIndex) async {
+    final episode = _episode;
+    if (episode == null) return;
+    final questions = PodcastQuizData.forEpisode(episode.id);
+    if (questionIndex >= questions.length) return;
+    if (_answers.containsKey(questionIndex)) return;
+    setState(() => _answers[questionIndex] = optionIndex);
+    if (_answers.length != questions.length) return;
+    var correct = 0;
+    for (var i = 0; i < questions.length; i++) {
+      if (_answers[i] == questions[i].correctIndex) correct++;
+    }
+    final best = await _quizService.saveScore(episode.id, correct);
+    if (!mounted) return;
+    setState(() {
+      _best = best;
+      _saved = true;
+    });
+  }
+
+  void _retryQuestions() {
+    setState(() {
+      _answers.clear();
+      _saved = false;
+    });
+  }
+
+  /// «أعد الاستماع»: من اللول، والأسئلة كترجع خاوية باش تعاود تجاوب.
+  Future<void> _listenAgain() async {
+    setState(() {
+      _answers.clear();
+      _saved = false;
+      _listened = true;
+      _showTranscript = false;
+    });
+    await _restart();
+  }
+
+  int _correctAnswers(PodcastEpisode episode) {
+    final questions = PodcastQuizData.forEpisode(episode.id);
+    var correct = 0;
+    for (var i = 0; i < questions.length; i++) {
+      if (_answers[i] == questions[i].correctIndex) correct++;
+    }
+    return correct;
   }
 
   Future<void> _prepare() async {
@@ -145,6 +212,170 @@ class _PodcastEpisodeScreenState extends State<PodcastEpisodeScreen> {
     final m = d.inMinutes;
     final s = d.inSeconds % 60;
     return '$m:${s.toString().padLeft(2, '0')}';
+  }
+
+  /// أسئلة الفهم: 3 أسئلة على الحلقة، كتبان من بعد الاستماع.
+  Widget _buildQuiz(PodcastEpisode episode) {
+    final questions = PodcastQuizData.forEpisode(episode.id);
+    if (questions.isEmpty) return const SizedBox.shrink();
+
+    if (!_listened) {
+      return Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Column(
+          children: [
+            const Icon(Icons.headphones_rounded, color: AppColors.primary, size: 26),
+            const SizedBox(height: 8),
+            const Text(
+              'أسئلة الفهم',
+              style: TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'سمع الحلقة الأول، ومن بعد جاوب على 3 أسئلة كتقيس واش فهمت الصوت ماشي غير الكلمات.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 11, height: 1.6),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: () => setState(() => _listened = true),
+              icon: const Icon(Icons.playlist_add_check_rounded,
+                  size: 18, color: AppColors.primary),
+              label: const Text(
+                'سمعت الحلقة، وريني الأسئلة',
+                style: TextStyle(color: AppColors.primary, fontSize: 11.5),
+              ),
+              style: OutlinedButton.styleFrom(
+                side: const BorderSide(color: AppColors.borderTurquoise),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final answeredAll = _answers.length == questions.length;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.borderTurquoise),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'أسئلة الفهم',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              if (_best != null)
+                Text(
+                  'أحسن نتيجة: $_best/${questions.length}',
+                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 10.5),
+                ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'جاوب من غير ما تفتح النص. كل جواب كيبان ليك صحيح ولا غلط مع الشرح.',
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 10.5, height: 1.5),
+          ),
+          const SizedBox(height: 12),
+          for (var i = 0; i < questions.length; i++) ...[
+            _PodcastQuestionCard(
+              index: i + 1,
+              question: questions[i],
+              selected: _answers[i],
+              onSelect: (option) => _answerQuestion(i, option),
+            ),
+            const SizedBox(height: 10),
+          ],
+          if (answeredAll) ...[
+            const SizedBox(height: 2),
+            Text(
+              'جبت ${_correctAnswers(episode)} من ${questions.length}',
+              style: const TextStyle(
+                color: AppColors.primary,
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              _correctAnswers(episode) == questions.length
+                  ? 'كلشي صحيح. الحلقة فهمتيها مزيان.'
+                  : 'سمع الحلقة مرة أخرى، ومن بعد عاود الأسئلة.',
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 11,
+                height: 1.6,
+              ),
+            ),
+            if (_saved && _best != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                'أحسن نتيجة محفوظة: $_best/${questions.length}',
+                style: const TextStyle(color: AppColors.textSecondary, fontSize: 10.5),
+              ),
+            ],
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: _listenAgain,
+                    icon: const Icon(Icons.replay_rounded, size: 18),
+                    label: const Text('أعد الاستماع', style: TextStyle(fontSize: 11.5)),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _retryQuestions,
+                    icon: const Icon(Icons.quiz_rounded, size: 18, color: AppColors.primary),
+                    label: const Text(
+                      'عاود الأسئلة',
+                      style: TextStyle(color: AppColors.primary, fontSize: 11.5),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: AppColors.borderTurquoise),
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
   }
 
   @override
@@ -316,6 +547,8 @@ class _PodcastEpisodeScreenState extends State<PodcastEpisodeScreen> {
               ),
             ),
             const SizedBox(height: 14),
+            _buildQuiz(episode),
+            const SizedBox(height: 14),
             if (episode.keyWords.isNotEmpty) ...[
               const Text(
                 'كلمات مفتاحية',
@@ -480,6 +713,100 @@ class _PodcastEpisodeScreenState extends State<PodcastEpisodeScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// سؤال واحد من أسئلة الفهم: الاختيارات + التصحيح مع الشرح.
+class _PodcastQuestionCard extends StatelessWidget {
+  const _PodcastQuestionCard({
+    required this.index,
+    required this.question,
+    required this.selected,
+    required this.onSelect,
+  });
+
+  final int index;
+  final PodcastQuestion question;
+  final int? selected;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final answered = selected != null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '$index. ${question.questionAr}',
+          style: const TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 12.5,
+            fontWeight: FontWeight.bold,
+            height: 1.6,
+          ),
+        ),
+        const SizedBox(height: 8),
+        for (var i = 0; i < question.options.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: InkWell(
+              key: Key('podcast-option-$index-$i'),
+              borderRadius: BorderRadius.circular(12),
+              onTap: answered ? null : () => onSelect(i),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: AppColors.background,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: !answered
+                        ? AppColors.border
+                        : i == question.correctIndex
+                            ? AppColors.primary
+                            : i == selected
+                                ? AppColors.alert
+                                : AppColors.border,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        question.options[i],
+                        style: TextStyle(
+                          color: !answered
+                              ? AppColors.textPrimary
+                              : i == question.correctIndex
+                                  ? AppColors.primary
+                                  : AppColors.textSecondary,
+                          fontSize: 11.5,
+                          height: 1.5,
+                        ),
+                      ),
+                    ),
+                    if (answered && i == question.correctIndex)
+                      const Icon(Icons.check_rounded, color: AppColors.primary, size: 16),
+                    if (answered && i == selected && i != question.correctIndex)
+                      const Icon(Icons.close_rounded, color: AppColors.alert, size: 16),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        if (answered) ...[
+          const SizedBox(height: 2),
+          Text(
+            question.explanationAr,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 10.5,
+              height: 1.6,
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

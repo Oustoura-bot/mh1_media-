@@ -69,3 +69,25 @@ class PodcastWord {
   final String en;
   final String ar;
 }
+
+/// سؤال فهم على حلقة بودكاست: 3 أسئلة بعد الاستماع.
+///
+/// الأسئلة مبنية على النص اللي كيتسمع فالحلقة (ماشي على العنوان)، باش
+/// تقيس واش المستمع فهم الصوت فعلاً.
+class PodcastQuestion {
+  const PodcastQuestion({
+    required this.questionAr,
+    required this.options,
+    required this.correctIndex,
+    required this.explanationAr,
+  });
+
+  final String questionAr;
+  final List<String> options;
+  final int correctIndex;
+
+  /// علاش هاد الجواب صحيح، بمعلومة من الحلقة نفسها.
+  final String explanationAr;
+
+  String get correctOption => options[correctIndex];
+}
