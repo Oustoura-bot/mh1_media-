@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../lib/core/services/connectivity_service.dart';
 import '../../lib/core/theme/app_theme.dart';
+import '../../lib/data/repositories/user_session_repository.dart';
 import '../../lib/presentation/providers/network_status_provider.dart';
 import '../../lib/presentation/screens/auth/login_screen.dart';
 import '../../lib/presentation/screens/auth/register_screen.dart';
@@ -90,10 +91,18 @@ void main() {
       expect(mainShellBrand, findsOneWidget);
     });
 
-    testWidgets('PlanDashboardScreen displays quick actions and offline banner cleanly',
+    testWidgets('PlanDashboardScreen shows zero after a missed day and keeps quick actions',
         (WidgetTester tester) async {
+      final repo = UserSessionRepository();
+      final oldLesson = DateTime.now().subtract(const Duration(days: 3));
+      final saved = await repo.completeDayActivity(dayNumber: 1, atDate: oldLesson);
+      expect(saved.streakDays, 1);
+
       await tester.pumpWidget(_wrapWithApp(const PlanDashboardScreen()));
       await tester.pumpAndSettle();
+
+      final streak = tester.widget<Text>(find.byKey(const Key('home-current-streak')));
+      expect(streak.data, '0');
 
       expect(find.text('المفردات'), findsOneWidget);
       expect(find.text('الاستماع'), findsOneWidget);

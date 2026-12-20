@@ -249,17 +249,9 @@ class UserSessionRepository {
       try {
         final state = UserLearningState.fromMap(jsonDecode(raw) as Map<String, dynamic>);
         // التحقق مما إذا كان todayActivitiesCompleted يخص يوماً تقويمياً سابقاً
-        if (state.lastActivityDate != null && state.todayActivitiesCompleted) {
-          final now = DateTime.now();
-          final today = DateTime(now.year, now.month, now.day);
-          final last = DateTime(
-            state.lastActivityDate!.year,
-            state.lastActivityDate!.month,
-            state.lastActivityDate!.day,
-          );
-          if (today.difference(last).inDays > 0) {
-            return state.copyWith(todayActivitiesCompleted: false);
-          }
+        if (state.todayActivitiesCompleted &&
+            state.daysSinceLastActivity(DateTime.now()) != 0) {
+          return state.copyWith(todayActivitiesCompleted: false);
         }
         return state;
       } catch (_) {}
@@ -296,27 +288,11 @@ class UserSessionRepository {
   }) async {
     final currentState = await getUserLearningState();
     final now = atDate ?? DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-
-    int newStreak = currentState.streakDays;
-    if (currentState.lastActivityDate != null) {
-      final last = DateTime(
-        currentState.lastActivityDate!.year,
-        currentState.lastActivityDate!.month,
-        currentState.lastActivityDate!.day,
-      );
-      final daysDiff = today.difference(last).inDays;
-      if (daysDiff == 0) {
-        // نفس اليوم التقويمي: نحافظ على قيمة السلسلة الحالية بدون زيادة مزدوجة
-        newStreak = currentState.streakDays > 0 ? currentState.streakDays : 1;
-      } else if (daysDiff == 1) {
-        newStreak = currentState.streakDays + 1;
-      } else {
-        newStreak = 1;
-      }
-    } else {
-      newStreak = 1;
-    }
+    final daysSinceLastActivity = currentState.daysSinceLastActivity(now);
+    final previousStreak = currentState.currentStreakOn(now);
+    final newStreak = daysSinceLastActivity == 0 && previousStreak > 0
+        ? previousStreak
+        : previousStreak + 1;
 
     final updatedDays = List<int>.from(currentState.completedDayNumbers);
     final isNewDayCompleted = !updatedDays.contains(dayNumber);

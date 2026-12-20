@@ -65,6 +65,25 @@ void main() {
       expect(stateSixty.overallProgressPercentage, equals(1.0));
     });
 
+    test('a missed calendar day clears the displayed streak, not progress', () async {
+      final repo = UserSessionRepository();
+      final lastLesson = DateTime(2026, 12, 31, 23, 55);
+      final state = await repo.completeDayActivity(dayNumber: 1, atDate: lastLesson);
+
+      expect(state.currentStreakOn(lastLesson), 1);
+      expect(state.currentStreakOn(DateTime(2027, 1, 1, 23, 59)), 1);
+      expect(state.currentStreakOn(DateTime(2027, 1, 2)), 0);
+      expect(state.streakDays, 1);
+      expect(state.completedDayNumbers, [1]);
+
+      final resumed = await repo.completeDayActivity(
+        dayNumber: 2,
+        atDate: DateTime(2027, 1, 2, 8),
+      );
+      expect(resumed.streakDays, 1);
+      expect(resumed.completedDayNumbers, [1, 2]);
+    });
+
     test('completeDayActivity does not double-count streak or completed day on same calendar date', () async {
       final repo = UserSessionRepository();
       final dayOneDate = DateTime(2026, 4, 10, 10, 0);
