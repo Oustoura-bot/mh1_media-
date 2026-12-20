@@ -40,6 +40,7 @@ import '../screens/stats_progress_screen.dart';
 import '../screens/study_time_screen.dart';
 import '../screens/vocabulary_screen.dart';
 import '../screens/voice_tutor_screen.dart';
+import '../screens/weekly_review_quiz_screen.dart';
 import '../screens/welcome_screen.dart';
 
 /// مسارات GoRouter لجميع شاشات تطبيق BeFahm
@@ -202,6 +203,11 @@ class AppRouter {
         path: '/spaced-repetition',
         name: 'spaced-repetition',
         builder: (context, state) => const SpacedRepetitionScreen(),
+      ),
+      GoRoute(
+        path: '/weekly-review',
+        name: 'weekly-review',
+        builder: (context, state) => const WeeklyReviewQuizScreen(),
       ),
       GoRoute(
         path: '/listening',

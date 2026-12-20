@@ -91,6 +91,41 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
     }
   }
 
+  /// التقييم الذاتي ما كيمشيش بوحدو: إلا كتب المتعلم جواب غالط، الترقية
+  /// كتسول عليه مرة أخرى قبل ما تبدل موعد المراجعة.
+  Future<void> _confirmPromotion(ReviewCard card, String correctWord) async {
+    final typed = _typed.text.trim();
+    if (typed.isNotEmpty && !_isTypedCorrect(correctWord, typed)) {
+      final go = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          backgroundColor: AppColors.surface,
+          title: const Text(
+            'متأكد؟',
+            style: TextStyle(color: AppColors.textPrimary, fontSize: 15),
+          ),
+          content: Text(
+            'كتبت «$typed» والصح «$correctWord». إلا كنت متأكد بلي عرفتي الكلمة، '
+            'ترقّيها؛ إلا لا، اختار «نسيتها» باش ترجع لصندوق 1.',
+            style: const TextStyle(color: AppColors.textSecondary, fontSize: 12, height: 1.5),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('راجع'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('ترقّيها'),
+            ),
+          ],
+        ),
+      );
+      if (go != true || !mounted) return;
+    }
+    await _handleReview(card, true);
+  }
+
   Future<void> _handleReview(ReviewCard card, bool isSuccess) async {
     await ref.read(leitnerProvider.notifier).recordReview(card.id, isSuccess);
     if (!mounted) return;
@@ -177,7 +212,29 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
+
+              // اختبار قصير بعد أسبوع: قياس الاحتفاظ ماشي غير التقييم الذاتي
+              SizedBox(
+                height: 40,
+                child: OutlinedButton.icon(
+                  onPressed: () => context.push('/weekly-review'),
+                  icon: const Icon(Icons.fact_check_rounded, size: 16, color: AppColors.primary),
+                  label: const Text(
+                    'اختبار الأسبوع (قياس الاحتفاظ)',
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: AppColors.borderTurquoise),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
 
               // شريط تصفية الصناديق (الكل + 5 صناديق حقيقية)
               SingleChildScrollView(
@@ -484,6 +541,15 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
                       ),
                     ),
                   ] else ...[
+                    if (_typed.text.trim().isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.only(bottom: 8),
+                        child: Text(
+                          'ما كتبتيش الجواب. الاسترجاع الفعلي (تكتب من ذاكرتك) أقوى من التعرف على الكلمة.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: AppColors.accentAmber, fontSize: 10.5, height: 1.4),
+                        ),
+                      ),
                     if (_typed.text.trim().isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 8),
@@ -608,7 +674,7 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
-                onPressed: () => _handleReview(card, true),
+                onPressed: () => _confirmPromotion(card, details['word']!),
                 child: const Text(
                   'تذكرتها (ترقية)',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),

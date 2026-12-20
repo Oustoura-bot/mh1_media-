@@ -93,7 +93,31 @@ class PlacementTestScreen extends ConsumerWidget {
                   valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primaryTurquoise),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
+
+              // توضيح: النتيجة مؤشر مبدئي ماشي حكم نهائي.
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: const Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.info_outline_rounded, color: AppColors.accentAmber, size: 14),
+                    SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        'النتيجة مؤشر مبدئي ماشي حكم نهائي: بنك الأسئلة كيغطي A1–B2، وما كيقيسش C1 ولا الإنتاج الكتابي ولا الهدرة. المستوى كيتبدل مع تقدمك فالدرس.',
+                        style: TextStyle(color: AppColors.textSecondary, fontSize: 10.5, height: 1.5),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
 
               // بانر استئناف التقدم المحفوظ إذا وجد
               if (session.hasSavedProgress) ...[
