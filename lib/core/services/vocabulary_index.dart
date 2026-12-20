@@ -1,0 +1,76 @@
+import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
+import '../../data/datasources/local/content/extra_practice_data.dart';
+
+/// فهرس المفردات: من `vocabularyItemId` (اللي كيتخزن فبطاقات المراجعة)
+/// لكلمة إنجليزية ومعناها بالعربية.
+///
+/// كيتبنى مرة وحدة وكيتعاود يستعمل (الودجت، ومستقبلاً أي شاشة أخرى).
+class VocabularyIndex {
+  const VocabularyIndex._();
+
+  static Map<String, Map<String, String>>? _byId;
+  static List<Map<String, String>>? _ordered;
+
+  static List<Map<String, String>> get _allWords {
+    final cached = _ordered;
+    if (cached != null) return cached;
+    final words = <Map<String, String>>[];
+    for (final lesson in ComprehensiveCurriculumData.allLessons) {
+      for (final word in lesson.vocabulary) {
+        final en = (word['en'] ?? '').trim();
+        if (en.isEmpty) continue;
+        words.add(<String, String>{
+          'id': (word['id'] ?? '').trim(),
+          'en': en,
+          'ar': (word['ar'] ?? '').trim(),
+        });
+      }
+    }
+    for (final lesson in ExtraPracticeData.lessons) {
+      for (final word in lesson.vocabulary) {
+        final en = (word['en'] ?? '').trim();
+        if (en.isEmpty) continue;
+        words.add(<String, String>{
+          'id': (word['id'] ?? '').trim(),
+          'en': en,
+          'ar': (word['ar'] ?? '').trim(),
+        });
+      }
+    }
+    _ordered = words;
+    return words;
+  }
+
+  /// id → {id, en, ar}
+  static Map<String, Map<String, String>> get byId {
+    final cached = _byId;
+    if (cached != null) return cached;
+    final map = <String, Map<String, String>>{};
+    for (final word in _allWords) {
+      final id = word['id'] ?? '';
+      if (id.isEmpty) continue;
+      map.putIfAbsent(id, () => word);
+    }
+    _byId = map;
+    return map;
+  }
+
+  static Map<String, String>? find(String? id) {
+    if (id == null || id.isEmpty) return null;
+    return byId[id];
+  }
+
+  /// أول كلمات المنهج: كتستعمل كـfallback فودجت «كلمة اليوم» قبل ما يكون
+  /// عند المستخدم بطاقات مراجعة.
+  static List<Map<String, String>> firstWords(int count) {
+    final result = <Map<String, String>>[];
+    final seen = <String>{};
+    for (final word in _allWords) {
+      final en = word['en'] ?? '';
+      if (en.isEmpty || !seen.add(en)) continue;
+      result.add(word);
+      if (result.length >= count) break;
+    }
+    return result;
+  }
+}

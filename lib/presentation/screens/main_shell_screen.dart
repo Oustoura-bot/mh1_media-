@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/services/home_widget_plan.dart';
+import '../../core/services/home_widget_service.dart';
+import '../../core/services/vocabulary_index.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
 import '../../data/repositories/user_session_repository.dart';
@@ -35,6 +38,22 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
   void initState() {
     super.initState();
     _refreshLocalStats();
+    // أول تحديث للودجت بعد ما يتزاد فالشاشة الرئيسية (ما كيديرش والو إلا ما كانش مضاف).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _syncHomeWidget(ref.read(leitnerProvider));
+    });
+  }
+
+  /// كيكتب كلمة اليوم وعدد المستحق فودجت الشاشة الرئيسية.
+  void _syncHomeWidget(LeitnerState state) {
+    if (!state.isLoaded) return;
+    final plan = HomeWidgetPlan.build(
+      cards: state.cards.values,
+      vocabulary: VocabularyIndex.byId,
+      fallbackWords: VocabularyIndex.firstWords(10),
+      dueCount: state.dueCards.length,
+    );
+    HomeWidgetService.syncPlan(plan);
   }
 
   Future<void> _refreshLocalStats() async {
@@ -48,6 +67,10 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
   @override
   Widget build(BuildContext context) {
     final activeTab = ref.watch(activeTabProvider);
+    // كل تبديل فبطاقات المراجعة (من بعد جلسة، ولا تحميل) كيحدّث الودجت.
+    ref.listen<LeitnerState>(leitnerProvider, (previous, next) {
+      _syncHomeWidget(next);
+    });
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -365,6 +388,59 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
                             SizedBox(height: 3),
                             Text(
                               '20 حلقة بصوت حقيقي، 5 لكل مستوى — كتخدم بلا إنترنت',
+                              style: TextStyle(
+                                  color: AppColors.textSecondary, fontSize: 10.5),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_left_rounded,
+                          color: AppColors.primary, size: 18),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              // دروس القواعد: 21 درس قصير بالدارجة مع أمثلة وتمارين
+              InkWell(
+                borderRadius: BorderRadius.circular(18),
+                onTap: () => context.push('/grammar'),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: AppColors.borderTurquoise),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 30,
+                        height: 30,
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryTurquoiseGlow,
+                          borderRadius: BorderRadius.circular(9),
+                          border: Border.all(color: AppColors.borderTurquoise),
+                        ),
+                        child: const Icon(Icons.school_rounded,
+                            color: AppColors.primary, size: 16),
+                      ),
+                      const SizedBox(width: 10),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'دروس القواعد',
+                              style: TextStyle(
+                                color: AppColors.textPrimary,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            SizedBox(height: 3),
+                            Text(
+                              '21 درس قصير: شرح بالدارجة، أمثلة، وتمرين — بلا إنترنت',
                               style: TextStyle(
                                   color: AppColors.textSecondary, fontSize: 10.5),
                             ),

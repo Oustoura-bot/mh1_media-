@@ -14,6 +14,8 @@ import '../screens/auth/register_screen.dart';
 import '../screens/daily_time_selection_screen.dart';
 import '../screens/duration_selection_screen.dart';
 import '../screens/goal_selection_screen.dart';
+import '../screens/grammar_lesson_screen.dart';
+import '../screens/grammar_screen.dart';
 import '../screens/hobbies_selection_screen.dart';
 import '../screens/lesson_mastery_quiz_screen.dart';
 import '../screens/extra_practice_screen.dart';
@@ -38,6 +40,7 @@ import '../screens/pronunciation_practice_screen.dart';
 import '../screens/quiz_result_screen.dart';
 import '../screens/settings_privacy_screen.dart';
 import '../screens/shadowing_screen.dart';
+import '../screens/weekly_goal_screen.dart';
 import '../screens/spaced_repetition_screen.dart';
 import '../screens/stats_progress_screen.dart';
 import '../screens/study_time_screen.dart';
@@ -205,6 +208,17 @@ class AppRouter {
             PodcastEpisodeScreen(episodeId: state.pathParameters['id'] ?? ''),
       ),
       GoRoute(
+        path: '/grammar',
+        name: 'grammar',
+        builder: (context, state) => const GrammarScreen(),
+      ),
+      GoRoute(
+        path: '/grammar/:id',
+        name: 'grammar-lesson',
+        builder: (context, state) =>
+            GrammarLessonScreen(lessonId: state.pathParameters['id'] ?? ''),
+      ),
+      GoRoute(
         path: '/vocabulary',
         name: 'vocabulary',
         builder: (context, state) => const VocabularyScreen(),
@@ -257,6 +271,11 @@ class AppRouter {
         path: '/stats',
         name: 'stats',
         builder: (context, state) => const StatsProgressScreen(),
+      ),
+      GoRoute(
+        path: '/weekly-goal',
+        name: 'weekly-goal',
+        builder: (context, state) => const WeeklyGoalScreen(),
       ),
       GoRoute(
         path: '/achievements',

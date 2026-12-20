@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../core/services/privacy_settings.dart';
 import '../../core/services/speech_service.dart';
 import '../../core/services/sync_service.dart';
@@ -77,43 +81,52 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
     });
   }
 
-  /// نسخة احتياطية: كيتصدر التقدم فملف JSON وينسخ، وكيتستورد من نص.
+  /// نسخة احتياطية: كيتصدر التقدم كامل فملف JSON وكيتشارك (واتساب، تيليغرام،
+  /// Google Drive...) باش يبقى عند المستخدم حتى إلا مسح التطبيق ولا بدّل التيليفون.
   Future<void> _exportBackup() async {
     final userId = await _sessionRepo.getActiveUserId();
     final db = ref.read(databaseProvider);
-    final json = await BackupService(db).exportToJson(userId: userId);
+    BackupExportResult exported;
+    try {
+      exported = await BackupService(db).exportToFile(userId: userId);
+    } catch (error) {
+      await _showBackupMessage('تعذّر تصدير النسخة. عاود جرّب.', isError: true);
+      return;
+    }
     if (!mounted) return;
     await showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.surface,
         title: const Text('نسخة احتياطية',
             style: TextStyle(color: AppColors.textPrimary, fontSize: 14)),
-        content: SizedBox(
-          width: double.maxFinite,
-          height: 260,
-          child: SingleChildScrollView(
-            child: SelectableText(
-              json,
-              style: const TextStyle(
-                  color: AppColors.textSecondary, fontSize: 10),
-            ),
-          ),
+        content: Text(
+          'تصدرت النسخة: ${exported.lessons} درس، ${exported.days} يوم، '
+          '${exported.reviewCards} بطاقة مراجعة، ${exported.words} كلمة فالقاموس.\n\n'
+          'شارك الملف باش تحفظو فـGoogle Drive ولا تصيفطو لراسك فواتساب ولا تيليغرام.',
+          style: const TextStyle(
+              color: AppColors.textSecondary, fontSize: 12, height: 1.6),
         ),
         actions: [
           TextButton(
             onPressed: () async {
-              await Clipboard.setData(ClipboardData(text: json));
-              if (!context.mounted) return;
-              Navigator.of(context).pop();
-              ScaffoldMessenger.of(this.context).showSnackBar(
-                const SnackBar(content: Text('تنسخت النسخة الاحتياطية.')),
-              );
+              await Clipboard.setData(ClipboardData(text: exported.json));
+              if (!dialogContext.mounted) return;
+              Navigator.of(dialogContext).pop();
+              await _showBackupMessage(
+                  'تنسخ محتوى النسخة. لصقو فملف JSON إلا بغيت.');
             },
-            child: const Text('انسخ'),
+            child: const Text('انسخ الكود'),
           ),
           TextButton(
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () async {
+              Navigator.of(dialogContext).pop();
+              await _shareBackupFile(exported.fileName);
+            },
+            child: const Text('شارك الملف'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
             child: const Text('سير'),
           ),
         ],
@@ -121,45 +134,96 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
     );
   }
 
+  Future<void> _shareBackupFile(String fileName) async {
+    final dir = await getTemporaryDirectory();
+    final path = p.join(dir.path, fileName);
+    try {
+      await Share.shareXFiles(
+        [XFile(path, mimeType: 'application/json', name: fileName)],
+        text: 'نسخة احتياطية ديال BeFahm',
+      );
+    } catch (error) {
+      await _showBackupMessage(
+        'تعذّر فتح المشاركة. جرّب «انسخ الكود» وحفظو فملف JSON.',
+        isError: true,
+      );
+    }
+  }
+
+  /// استرجاع: كيختار المستخدم ملف النسخة، كيتحقق منو، ومن بعد كيترجع التقدم.
   Future<void> _importBackup() async {
-    final controller = TextEditingController();
+    XFile? picked;
+    try {
+      picked = await openFile(
+        acceptedTypeGroups: const [
+          XTypeGroup(label: 'JSON', extensions: ['json', 'txt']),
+        ],
+      );
+    } catch (error) {
+      await _showBackupMessage(
+        'تعذّر فتح ملفات التيليفون. جرّب ملف JSON آخر.',
+        isError: true,
+      );
+      return;
+    }
+    if (picked == null) return;
+
+    String raw;
+    try {
+      raw = await picked.readAsString();
+    } catch (error) {
+      await _showBackupMessage('تعذّر قراءة الملف. جرّب ملف آخر.', isError: true);
+      return;
+    }
+
+    final validationError = BackupService.validate(raw);
+    if (validationError != null) {
+      await _showBackupMessage(validationError, isError: true);
+      return;
+    }
+
     final userId = await _sessionRepo.getActiveUserId();
     final db = ref.read(databaseProvider);
     if (!mounted) return;
-    await showDialog<void>(
+    final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.surface,
-        title: const Text('استيراد نسخة احتياطية',
+        title: const Text('استرجاع نسخة احتياطية',
             style: TextStyle(color: AppColors.textPrimary, fontSize: 14)),
-        content: TextField(
-          controller: controller,
-          maxLines: 8,
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
-          decoration: const InputDecoration(
-            hintText: 'لصق محتوى ملف النسخة الاحتياطية هنا',
-          ),
+        content: const Text(
+          'غادي يترجع التقدم من هاد الملف فوق التقدم اللي فالجهاز. '
+          'ما كيتحيد حتى شي، غير كيتزاد وكيتصلح. نكمل؟',
+          style: TextStyle(
+              color: AppColors.textSecondary, fontSize: 12, height: 1.6),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('سير'),
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('لا'),
           ),
           TextButton(
-            onPressed: () async {
-              final result = await BackupService(db).importFromJson(
-                raw: controller.text,
-                userId: userId,
-              );
-              if (!context.mounted) return;
-              Navigator.of(context).pop();
-              ScaffoldMessenger.of(this.context).showSnackBar(
-                SnackBar(content: Text(result.messageAr)),
-              );
-            },
-            child: const Text('استورد'),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('استرجع'),
           ),
         ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    final result =
+        await BackupService(db).importFromJson(raw: raw, userId: userId);
+    if (!mounted) return;
+    await _showBackupMessage(result.messageAr, isError: !result.ok);
+  }
+
+  Future<void> _showBackupMessage(String text, {bool isError = false}) async {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(text),
+        backgroundColor: isError ? const Color(0xFF5A1F1F) : AppColors.surface,
+        duration: const Duration(seconds: 5),
       ),
     );
   }
@@ -745,8 +809,8 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: _outlineButton(
-                  icon: Icons.upload_rounded,
-                  label: 'استيراد',
+                  icon: Icons.restore_rounded,
+                  label: 'استرجاع',
                   onPressed: _importBackup,
                 ),
               ),

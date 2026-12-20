@@ -23,4 +23,7 @@
     <color name="color_live_badge">#FF3B3B</color>
 
     <color name="transparent">#00000000</color>
+
+    <!-- ودجت الشاشة الرئيسية -->
+    <color name="border_widget">#2E3342</color>
 </resources>
