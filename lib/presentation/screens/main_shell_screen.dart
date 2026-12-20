@@ -970,7 +970,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
     final leitner = ref.watch(leitnerProvider);
     final state = _learningState;
     final minutes = state?.totalMinutesSpent ?? 0;
-    final streak = state?.streakDays ?? session.profile?.streakDays ?? 0;
+    final streak = state?.currentStreakOn(DateTime.now()) ?? 0;
     final mastered = leitner.cards.values.where((c) => c.boxNumber >= 4).length;
     final completedDays = state?.completedDaysCount ?? 0;
     final totalDays = state?.totalPlanDays ?? session.profile?.totalDays ?? 60;

@@ -127,6 +127,22 @@ class UserLearningState {
     this.lastActivityDate,
   });
 
+  /// Calendar days, not 24-hour periods, so a clock change cannot skip a day.
+  int? daysSinceLastActivity(DateTime now) {
+    final last = lastActivityDate?.toLocal();
+    if (last == null) return null;
+    final local = now.toLocal();
+    return DateTime.utc(local.year, local.month, local.day)
+        .difference(DateTime.utc(last.year, last.month, last.day))
+        .inDays;
+  }
+
+  /// Yesterday's streak stays live until the end of today.
+  int currentStreakOn(DateTime now) {
+    final days = daysSinceLastActivity(now);
+    return (days == 0 || days == 1) && streakDays > 0 ? streakDays : 0;
+  }
+
   /// عدد الأيام التقويمية منذ بدء الخطة
   int get calendarDaysPassed {
     final now = DateTime.now();

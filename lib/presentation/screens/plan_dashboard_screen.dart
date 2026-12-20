@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -41,11 +43,39 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
   /// مستوى المتعلم بعد التكيّف، محفوظ بين الجلسات (AdaptiveLevelService).
   CefrLevel? _effectiveLevel;
   bool _isLoading = true;
+  late final AppLifecycleListener _lifecycle;
+  Timer? _streakExpiryTimer;
 
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _refreshStreakDate);
     _loadState();
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    _streakExpiryTimer?.cancel();
+    super.dispose();
+  }
+
+  void _refreshStreakDate() {
+    if (!mounted) return;
+    setState(() {});
+    _scheduleStreakExpiry();
+  }
+
+  void _scheduleStreakExpiry() {
+    _streakExpiryTimer?.cancel();
+    final now = DateTime.now();
+    final state = _learningState;
+    final last = state?.lastActivityDate?.toLocal();
+    if (state == null || last == null || state.currentStreakOn(now) == 0) {
+      return;
+    }
+    final expiry = DateTime(last.year, last.month, last.day + 2);
+    _streakExpiryTimer = Timer(expiry.difference(now), _refreshStreakDate);
   }
 
   Future<void> _loadState() async {
@@ -75,6 +105,7 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
       _effectiveLevel = snapshot.level;
       _isLoading = false;
     });
+    _scheduleStreakExpiry();
   }
 
   @override
@@ -94,6 +125,7 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
     }
 
     final state = _learningState!;
+    final currentStreak = state.currentStreakOn(DateTime.now());
     final profile = session.profile;
     final displayName = (profile?.displayName.isNotEmpty ?? false)
         ? profile!.displayName
@@ -255,7 +287,8 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
                       Expanded(
                         child: _buildStatMiniBox(
                           icon: Icons.local_fire_department_rounded,
-                          value: '${state.streakDays}',
+                          value: '$currentStreak',
+                          valueKey: const Key('home-current-streak'),
                           label: 'أيام متتالية',
                         ),
                       ),
@@ -577,7 +610,7 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
                           const SizedBox(height: 8),
                           Text(
                             'وصلت لآخر يوم فخطتك: ${state.completedDaysCount} يوم مكمّل، '
-                            'سلسلة ${state.streakDays} يوم، و$masteredTotal كلمة متقنة. '
+                            'سلسلة $currentStreak يوم، و$masteredTotal كلمة متقنة. '
                             'دابا الوقت باش تثبّت: راجع كلماتك، وجرّب دروس «تدريب زايد» باش تكمل بلا ما تبدل خطتك.',
                             style: const TextStyle(
                               color: AppColors.textSecondary,
@@ -747,6 +780,7 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
     required IconData icon,
     required String value,
     required String label,
+    Key? valueKey,
   }) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
@@ -760,6 +794,7 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
           const SizedBox(height: 4),
           Text(
             value,
+            key: valueKey,
             style: const TextStyle(
               color: AppColors.textPrimary,
               fontSize: 15,
