@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../data/repositories/content_repository.dart';
 import '../../data/repositories/user_session_repository.dart';
 import '../../domain/models/progress_models.dart';
+import 'review_schedule_service.dart';
 
 /// نتيجة تسجيل نهاية جلسة اليوم.
 class DayCompletionOutcome {
@@ -10,6 +11,7 @@ class DayCompletionOutcome {
     required this.dayNumber,
     required this.lessonId,
     required this.lessonRecorded,
+    this.reviewCardsAdded = 0,
     this.nextActiveDay,
     this.errorMessage,
   });
@@ -23,6 +25,9 @@ class DayCompletionOutcome {
   /// واش تسجل الدرس كمكمّل (هادي اللي كتمنع تكرار نفس الدرس).
   final bool lessonRecorded;
 
+  /// شحال من كلمة جديدة من الدرس دخلت لجدول المراجعة.
+  final int reviewCardsAdded;
+
   /// اليوم اللي غادي يلقاه المتعلم من بعد (ولا null إلا ما تسجلش اليوم).
   final int? nextActiveDay;
 
@@ -35,7 +40,9 @@ class DayCompletionOutcome {
 /// تسجيل نهاية جلسة اليوم فبلاصة وحدة:
 ///
 /// 1. تقدم الخطة (السلسلة، اليوم النشط، الدقائق)،
-/// 2. الدرس كمكمّل فسجل الدروس، باش لوحة الخطة تعرض درس جديد غدا.
+/// 2. الدرس كمكمّل فسجل الدروس، باش لوحة الخطة تعرض درس جديد غدا،
+/// 3. كلمات الدرس الأساسية كدخل لجدول المراجعة (الصندوق 1)، باش «المراجعة»
+///    تراجع اللي تعلّم فعلاً ماشي غير أول دروس المنهج.
 ///
 /// قبل هاد الخدمة كان غير `completeDayActivity`، والدرّس ما كانش كيتسجل
 /// كمكمّل، فاليوم كان كيتحسب من رقم النهار بوحدو وكانت الخطة كتعاود
@@ -44,11 +51,14 @@ class DayCompletionService {
   DayCompletionService({
     UserSessionRepository? session,
     ContentRepository? content,
+    ReviewScheduleService? review,
   })  : _session = session ?? UserSessionRepository(),
-        _content = content ?? ContentRepository();
+        _content = content ?? ContentRepository(),
+        _review = review ?? ReviewScheduleService();
 
   final UserSessionRepository _session;
   final ContentRepository _content;
+  final ReviewScheduleService _review;
 
   Future<DayCompletionOutcome> completeDay({
     required String userId,
@@ -71,6 +81,7 @@ class DayCompletionService {
     }
 
     var lessonRecorded = false;
+    var reviewCards = 0;
     final id = lessonId?.trim() ?? '';
     if (id.isNotEmpty) {
       try {
@@ -80,12 +91,19 @@ class DayCompletionService {
         debugPrint('⚠️ [DayCompletion] تعذّر تسجيل الدرس $id كمكمّل: $e');
         error ??= 'تعذّر تسجيل درس اليوم كمكمّل.';
       }
+      try {
+        reviewCards = await _review.addLessonWords(lessonId: id, userId: userId);
+      } catch (e) {
+        debugPrint('⚠️ [DayCompletion] تعذّر إضافة كلمات الدرس للمراجعة: $e');
+        error ??= 'تعذّر إضافة كلمات الدرس لجدول المراجعة.';
+      }
     }
 
     return DayCompletionOutcome(
       dayNumber: dayNumber,
       lessonId: id.isEmpty ? null : id,
       lessonRecorded: lessonRecorded,
+      reviewCardsAdded: reviewCards,
       nextActiveDay: updated?.currentActiveDay,
       errorMessage: error,
     );
