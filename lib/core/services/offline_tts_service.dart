@@ -88,29 +88,45 @@ class OfflineTtsService {
     }
   }
 
-  /// أصوات Google TTS الرجالية المعروفة (بالترتيب: الأوضح أولاً)
+  /// صوت شبكي؟ أصوات Google TTS اللي فاسمها `-network` كاتحتاج إنترنت،
+  /// وحنا كنضمنو بلي التطبيق كايستعمل غير أصوات محلية.
+  static bool isNetworkVoice(String name) =>
+      name.toLowerCase().contains('network');
+
+  /// رسالة واضحة ملي ما كاينش صوت إنجليزي محلي على الجهاز.
+  static const String noOfflineVoiceMessageAr =
+      'النطق الإنجليزي ما كاينش أوفلاين على هاد الهاتف. نزّل حزمة الصوت الإنجليزي '
+      'من إعدادات النظام (الإعدادات ← اللغة والإدخال ← تحويل النص إلى كلام ← تثبيت '
+      'بيانات الصوت)، ومن بعد عاود جرّب.';
+
+  /// أصوات Google TTS الرجالية المحلية المعروفة (بالترتيب: الأوضح أولاً).
+  /// الأصوات الشبكية (`-network`) محيدة عمداً: ما كنختاروهاش حتى إلا كانت
+  /// الوحيدة المتوفرة، حيت التطبيق كيدّعي أنه أوفلاين 100%.
   static const List<String> _knownMaleVoices = [
     'en-us-x-iom-local',
     'en-us-x-iol-local',
     'en-us-x-tpd-local',
-    'en-us-x-iom-network',
-    'en-us-x-iol-network',
-    'en-us-x-tpd-network',
     'en-gb-x-rjs-local',
     'en-gb-x-gbd-local',
-    'en-gb-x-rjs-network',
-    'en-gb-x-gbd-network',
   ];
 
   String? selectedVoiceName;
 
+  /// واش لقينا صوت إنجليزي محلي فعلاً على هاد الجهاز؟
+  bool _hasLocalEnglishVoice = false;
+  bool get hasLocalEnglishVoice => _hasLocalEnglishVoice;
+
   /// يختار صوت رجل واضح للنطق إن وُجد على الجهاز (الجهاز يحدد المتاح)
   static String? pickMaleVoiceName(List<Map<String, String>> voices, String locale) {
     final prefix = locale.toLowerCase().replaceAll('_', '-');
-    final sameLocale = voices
+    // صوت شبكي ما كايتختارش أبداً، حتى إلا كان هو الوحيد فالقائمة.
+    final localVoices =
+        voices.where((v) => !isNetworkVoice(v['name'] ?? '')).toList();
+    if (localVoices.isEmpty) return null;
+    final sameLocale = localVoices
         .where((v) => (v['locale'] ?? '').toLowerCase().replaceAll('_', '-') == prefix)
         .toList();
-    for (final pool in [sameLocale, voices]) {
+    for (final pool in [sameLocale, localVoices]) {
       for (final known in _knownMaleVoices) {
         for (final v in pool) {
           if ((v['name'] ?? '').toLowerCase() == known) return v['name'];
@@ -128,10 +144,16 @@ class OfflineTtsService {
     try {
       final voices = await getAvailableEnglishVoices();
       final name = pickMaleVoiceName(voices, _currentLocale);
-      if (name == null) return;
+      if (name == null) {
+        // ما كاينش صوت رجالي محلي. إلا كان على الأقل صوت إنجليزي محلي
+        // كنخليو المحرك يختار من عندو، وإلا كنعلنو بلي النطق ما كاينش أوفلاين.
+        _hasLocalEnglishVoice = voices.isNotEmpty;
+        return;
+      }
       final locale = voices.firstWhere((v) => v['name'] == name)['locale'] ?? _currentLocale;
       await _flutterTts?.setVoice({'name': name, 'locale': locale});
       selectedVoiceName = name;
+      _hasLocalEnglishVoice = true;
       await _flutterTts?.setPitch(0.9);
     } catch (e) {
       debugPrint('Male voice selection skipped: $e');
@@ -159,7 +181,11 @@ class OfflineTtsService {
   }
 
   /// جلب الأصوات الإنجليزية المتاحة على الجهاز إن وُجدت
-  Future<List<Map<String, String>>> getAvailableEnglishVoices() async {
+  /// الأصوات الإنجليزية المتاحة على الجهاز. الافتراضي: المحلية فقط،
+  /// حيت الأصوات الشبكية كاتحتاج إنترنت وكاتخالف وعد «أوفلاين 100%».
+  Future<List<Map<String, String>>> getAvailableEnglishVoices({
+    bool localOnly = true,
+  }) async {
     if (!_isInitialized) await init();
     try {
       final rawVoices = await _flutterTts?.getVoices;
@@ -169,9 +195,9 @@ class OfflineTtsService {
         if (item is Map) {
           final name = item['name']?.toString() ?? '';
           final locale = item['locale']?.toString() ?? '';
-          if (name.isNotEmpty && locale.toLowerCase().startsWith('en')) {
-            voices.add({'name': name, 'locale': locale});
-          }
+          if (name.isEmpty || !locale.toLowerCase().startsWith('en')) continue;
+          if (localOnly && isNetworkVoice(name)) continue;
+          voices.add({'name': name, 'locale': locale});
         }
       }
       return voices;
@@ -193,6 +219,12 @@ class OfflineTtsService {
     if (text.trim().isEmpty) return false;
     if (!_isInitialized) {
       await init();
+    }
+
+    // بلا حزمة صوت إنجليزي محلية ما كنحاولوش الشبكة فالصمت: كنقولوها للمستخدم.
+    if (!_isEnglishPackAvailable) {
+      _onErrorCallback?.call(noOfflineVoiceMessageAr);
+      return false;
     }
 
     try {
