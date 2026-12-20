@@ -696,7 +696,10 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
                     Directionality(
                       textDirection: TextDirection.ltr,
                       child: Text(
-                        buildClozeSentence(details['exampleEn'] ?? '', details['word']!),
+                        SpacedRepetitionScreen.buildClozeSentence(
+                          details['exampleEn'] ?? '',
+                          details['word']!,
+                        ),
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           color: AppColors.textPrimary,
