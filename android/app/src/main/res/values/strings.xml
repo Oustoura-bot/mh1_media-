@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ودجت الشاشة الرئيسية: كلمة اليوم -->
+    <string name="widget_label">كلمة اليوم</string>
+    <string name="widget_title">كلمة اليوم</string>
+    <string name="widget_review_action">راجع دابا</string>
+    <string name="widget_default_word">hello</string>
+    <string name="widget_default_meaning">مرحباً</string>
+    <string name="widget_due_none">ما كاين حتى كلمة مستحقة</string>
+    <string name="widget_due_count">%1$d كلمة مستحقة</string>
+    <string name="widget_title_due">كلمة اليوم · %1$d مستحقة</string>
+    <string name="widget_description">كلمة إنجليزية جديدة كل نهار وزر مباشر لجلسة المراجعة.</string>
+</resources>
