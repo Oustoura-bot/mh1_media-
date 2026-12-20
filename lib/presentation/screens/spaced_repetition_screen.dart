@@ -23,6 +23,9 @@ class SpacedRepetitionScreen extends ConsumerStatefulWidget {
 class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen> {
   final SpeechService _speechService = SpeechService();
   bool _isFlipped = false;
+
+  /// وضع الاستماع: تسمع الكلمة وتكتبها، بلا صورة وبلا معنى ظاهر.
+  bool _listeningMode = false;
   final TextEditingController _typed = TextEditingController();
 
   @override
@@ -476,28 +479,97 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
                           style: const TextStyle(color: AppColors.primary, fontSize: 11, fontWeight: FontWeight.bold),
                         ),
                       ),
-                      Text(
-                        'متبقي $remainingCount',
-                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                      Row(
+                        children: [
+                          GestureDetector(
+                            onTap: () => setState(() {
+                              _listeningMode = !_listeningMode;
+                              _isFlipped = false;
+                              _typed.clear();
+                            }),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: _listeningMode ? AppColors.primary : AppColors.background,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: AppColors.borderTurquoise),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.headphones_rounded,
+                                    size: 12,
+                                    color: _listeningMode ? AppColors.background : AppColors.primary,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    'استماع',
+                                    style: TextStyle(
+                                      color: _listeningMode ? AppColors.background : AppColors.primary,
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'متبقي $remainingCount',
+                            style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                          ),
+                        ],
                       ),
                     ],
                   ),
                   const Spacer(),
 
-                  // صورة الكلمة (صورة مرفقة إن وُجدت، وإلا رسم إيموجي يعمل بلا إنترنت)
-                  _buildWordPicture(details, size: _isFlipped ? 72 : 110),
-                  const SizedBox(height: 14),
-
-                  // الاسم بالعربية (السؤال)
-                  Text(
-                    details['meaningAr']!,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: AppColors.primary,
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
+                  if (_listeningMode) ...[
+                    // بطاقة استماع: تسمع الكلمة وتكتبها، بلا صورة وبلا معنى قبل الجواب.
+                    TextButton.icon(
+                      onPressed: () => _speakWord(details['word']!),
+                      icon: const Icon(Icons.volume_up_rounded, color: AppColors.primary, size: 30),
+                      label: const Text(
+                        'اسمع الكلمة',
+                        style: TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      style: TextButton.styleFrom(
+                        backgroundColor: AppColors.background,
+                        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 10),
+                    Text(
+                      _isFlipped ? details['meaningAr']! : 'سمع، من بعد كتب اللي سمعت',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: _isFlipped ? AppColors.primary : AppColors.textSecondary,
+                        fontSize: _isFlipped ? 18 : 11.5,
+                        fontWeight: _isFlipped ? FontWeight.bold : FontWeight.normal,
+                      ),
+                    ),
+                  ] else ...[
+                    // صورة الكلمة (صورة مرفقة إن وُجدت، وإلا رسم إيموجي يعمل بلا إنترنت)
+                    _buildWordPicture(details, size: _isFlipped ? 72 : 110),
+                    const SizedBox(height: 14),
+
+                    // الاسم بالعربية (السؤال)
+                    Text(
+                      details['meaningAr']!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: AppColors.primary,
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 16),
 
                   if (!_isFlipped) ...[

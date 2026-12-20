@@ -3,7 +3,10 @@ import 'package:audioplayers/audioplayers.dart';
 
 /// خدمة تشغيل الملفات الصوتية المحلية الاختيارية (AudioPlaybackService)
 class AudioPlaybackService {
-  final AudioPlayer _player = AudioPlayer();
+  /// كيتصنع غير ملي كنحتاجوه: هكا الاختبارات اللي ما كتشغلش صوت ما كتحتاجش
+  /// حتى بلوغين الصوت (audioplayers) يكون مسجل.
+  AudioPlayer? _playerInstance;
+  AudioPlayer get _player => _playerInstance ??= AudioPlayer();
   bool _isPlaying = false;
 
   bool get isPlaying => _isPlaying;
