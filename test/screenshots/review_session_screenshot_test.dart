@@ -9,7 +9,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../lib/core/services/review_schedule_service.dart';
 import '../../lib/core/theme/app_theme.dart';
+import '../../lib/presentation/providers/leitner_provider.dart';
 import '../../lib/presentation/screens/spaced_repetition_screen.dart';
 
 /// render ديال جلسة المراجعة بكلمات حقيقية من المنهج (بلا موديل ولا شبكة).
@@ -35,6 +37,11 @@ void main() {
     await tester.runAsync(() async {
       await tester.pumpWidget(
         ProviderScope(
+          overrides: [
+            reviewScheduleServiceProvider.overrideWithValue(
+              ReviewScheduleService(studiedLessons: (_) async => <String>{}),
+            ),
+          ],
           child: RepaintBoundary(
             key: boundaryKey,
             child: MaterialApp(
