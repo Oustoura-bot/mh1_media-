@@ -33,15 +33,15 @@ void main() {
       final key = GlobalKey();
       await tester.runAsync(() async {
         await tester.pumpWidget(
-          RepaintBoundary(
-            key: key,
-            child: MaterialApp(
-              debugShowCheckedModeBanner: false,
-              theme: AppTheme.darkTheme,
-              home: const Directionality(
-                textDirection: TextDirection.rtl,
-                child: Scaffold(body: Center(child: Text('خلفية'))),
-              ),
+          MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.darkTheme,
+            // الحدود كاتكون داخل Localizations وفوق الـNavigator،
+            // باش الـdialogs تتصور معانا.
+            builder: (context, child) => RepaintBoundary(key: key, child: child!),
+            home: const Directionality(
+              textDirection: TextDirection.rtl,
+              child: Scaffold(body: Center(child: Text('خلفية'))),
             ),
           ),
         );
@@ -134,9 +134,9 @@ Future<void> _open(
   File('${dir.path}/$name.png').writeAsBytesSync(bytes);
   expect(bytes.length, greaterThan(3000));
 
-  // close the dialog again
+  // close the dialog again (the Scaffold sits inside the Navigator)
   await tester.runAsync(() async {
-    final ctx = key.currentContext!;
+    final ctx = tester.element(find.text('خلفية'));
     Navigator.of(ctx, rootNavigator: true).pop();
     await Future<void>.delayed(const Duration(milliseconds: 250));
   });
