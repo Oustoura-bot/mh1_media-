@@ -8,6 +8,7 @@ class Story {
     required this.sentences,
     required this.glossary,
     required this.minutes,
+    this.questions = const [],
   });
 
   final String id;
@@ -26,6 +27,9 @@ class Story {
   /// تقريباً شحال من دقيقة كتاخد القراءة.
   final int minutes;
 
+  /// أسئلة الفهم: القصة ما كتتسجلش مقروءة حتى يجاوب عليها المتعلم.
+  final List<StoryQuestion> questions;
+
   String get fullText => sentences.map((s) => s.en).join(' ');
 
   int get wordCount => fullText.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
@@ -36,4 +40,36 @@ class StorySentence {
 
   final String en;
   final String ar;
+}
+
+
+/// نوع سؤال الفهم: تفصيل فالقصة، استنتاج، ولا معنى كلمة فالسياق.
+enum StoryQuestionKind { detail, inference, vocabulary }
+
+/// سؤال فهم بعد القصة، بتصحيح وشرح فوراً بعد الجواب.
+class StoryQuestion {
+  const StoryQuestion({
+    required this.questionAr,
+    required this.options,
+    required this.correctIndex,
+    required this.explanationAr,
+    this.kind = StoryQuestionKind.detail,
+  });
+
+  final String questionAr;
+  final List<String> options;
+  final int correctIndex;
+  final String explanationAr;
+  final StoryQuestionKind kind;
+
+  String get kindLabelAr {
+    switch (kind) {
+      case StoryQuestionKind.detail:
+        return 'تفصيل';
+      case StoryQuestionKind.inference:
+        return 'استنتاج';
+      case StoryQuestionKind.vocabulary:
+        return 'كلمة فالسياق';
+    }
+  }
 }

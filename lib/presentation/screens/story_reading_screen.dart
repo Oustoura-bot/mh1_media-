@@ -24,6 +24,8 @@ class _StoryReadingScreenState extends ConsumerState<StoryReadingScreen> {
   bool _isPlaying = false;
   String? _selectedWord;
   bool _read = false;
+  final Map<int, int> _answers = <int, int>{};
+  bool _checked = false;
 
   @override
   void initState() {
@@ -50,6 +52,34 @@ class _StoryReadingScreenState extends ConsumerState<StoryReadingScreen> {
       await Future<void>.delayed(const Duration(milliseconds: 1800));
     }
     if (mounted) setState(() => _isPlaying = false);
+  }
+
+  bool _quizReady(Story story) =>
+      story.questions.isEmpty || _answers.length >= story.questions.length;
+
+  int _score(Story story) {
+    var score = 0;
+    for (var i = 0; i < story.questions.length; i++) {
+      if (_answers[i] == story.questions[i].correctIndex) score++;
+    }
+    return score;
+  }
+
+  void _answerQuestion(int index, int option) {
+    if (_checked) return;
+    setState(() => _answers[index] = option);
+  }
+
+  void _checkAnswers(Story story) {
+    if (!_quizReady(story)) return;
+    setState(() => _checked = true);
+  }
+
+  void _retryQuiz() {
+    setState(() {
+      _answers.clear();
+      _checked = false;
+    });
   }
 
   Future<void> _markRead() async {
@@ -203,6 +233,16 @@ class _StoryReadingScreenState extends ConsumerState<StoryReadingScreen> {
                     ),
                   ),
                   const SizedBox(height: 14),
+                  _StoryQuiz(
+                    story: story,
+                    answers: _answers,
+                    checked: _checked,
+                    score: _score(story),
+                    onAnswer: _answerQuestion,
+                    onCheck: () => _checkAnswers(story),
+                    onRetry: _retryQuiz,
+                  ),
+                  const SizedBox(height: 14),
                   Row(
                     children: [
                       Expanded(
@@ -238,7 +278,7 @@ class _StoryReadingScreenState extends ConsumerState<StoryReadingScreen> {
                         child: SizedBox(
                           height: 46,
                           child: ElevatedButton.icon(
-                            onPressed: _read ? null : _markRead,
+                            onPressed: (_read || !_quizReady(story)) ? null : _markRead,
                             icon: const Icon(Icons.check_rounded, size: 18),
                             label: Text(
                               _read ? 'مقروءة' : 'سجلتها كمقروءة',
@@ -317,5 +357,295 @@ class _TappableSentence extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+/// أسئلة الفهم بعد القصة: تفصيل، استنتاج، ومعنى كلمة فالسياق.
+///
+/// القصة ما كتتسجلش مقروءة حتى يجاوب المتعلم على الأسئلة، باش يبان واش
+/// فهم القصة ماشي غير قراها.
+class _StoryQuiz extends StatelessWidget {
+  const _StoryQuiz({
+    required this.story,
+    required this.answers,
+    required this.checked,
+    required this.score,
+    required this.onAnswer,
+    required this.onCheck,
+    required this.onRetry,
+  });
+
+  final Story story;
+  final Map<int, int> answers;
+  final bool checked;
+  final int score;
+  final void Function(int index, int option) onAnswer;
+  final VoidCallback onCheck;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    if (story.questions.isEmpty) return const SizedBox.shrink();
+    final total = story.questions.length;
+    final answered = answers.length;
+    final ready = answered >= total;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: checked ? AppColors.borderTurquoise : AppColors.border,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.quiz_rounded, color: AppColors.primary, size: 18),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text(
+                  'أسئلة الفهم',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              Text(
+                checked ? '$score / $total' : '$answered / $total',
+                style: const TextStyle(
+                  color: AppColors.primary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            checked
+                ? (score * 2 >= total
+                    ? 'فهمت القصة. تقدر تسجلها مقروءة.'
+                    : 'جاوبت أقل من النص. عاود قرا القصة وجرب من جديد.')
+                : 'جاوب على الأسئلة باش تسجل القصة مقروءة.',
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 11,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 12),
+          for (var i = 0; i < story.questions.length; i++) ...[
+            _QuestionBlock(
+              index: i,
+              question: story.questions[i],
+              selected: answers[i],
+              checked: checked,
+              onAnswer: onAnswer,
+            ),
+            const SizedBox(height: 12),
+          ],
+          Row(
+            children: [
+              Expanded(
+                child: SizedBox(
+                  height: 42,
+                  child: ElevatedButton(
+                    onPressed: checked || !ready ? null : onCheck,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: AppColors.background,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: Text(
+                      checked ? 'مصححة' : 'صحّح الأجوبة',
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+              ),
+              if (checked) ...[
+                const SizedBox(width: 8),
+                SizedBox(
+                  height: 42,
+                  child: OutlinedButton(
+                    onPressed: onRetry,
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: AppColors.borderTurquoise),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text(
+                      'عاود',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuestionBlock extends StatelessWidget {
+  const _QuestionBlock({
+    required this.index,
+    required this.question,
+    required this.selected,
+    required this.checked,
+    required this.onAnswer,
+  });
+
+  final int index;
+  final StoryQuestion question;
+  final int? selected;
+  final bool checked;
+  final void Function(int index, int option) onAnswer;
+
+  @override
+  Widget build(BuildContext context) {
+    final isRight = checked && selected == question.correctIndex;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+              decoration: BoxDecoration(
+                color: AppColors.primaryTurquoiseGlow,
+                borderRadius: BorderRadius.circular(7),
+                border: Border.all(color: AppColors.borderTurquoise),
+              ),
+              child: Text(
+                question.kindLabelAr,
+                style: const TextStyle(
+                  color: AppColors.primary,
+                  fontSize: 9,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                '${index + 1}. ${question.questionAr}',
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 12,
+                  height: 1.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        for (var i = 0; i < question.options.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: checked ? null : () => onAnswer(index, i),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                decoration: BoxDecoration(
+                  color: _optionColor(i),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: _optionBorder(i)),
+                ),
+                child: Row(
+                  children: [
+                    Icon(_optionIcon(i), size: 14, color: _optionIconColor(i)),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        question.options[i],
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 11.5,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        if (checked)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                isRight ? Icons.check_circle_rounded : Icons.info_outline_rounded,
+                size: 13,
+                color: isRight ? AppColors.primary : AppColors.error,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  question.explanationAr,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 10.5,
+                    height: 1.5,
+                  ),
+                ),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+
+  Color _optionColor(int option) {
+    if (!checked) {
+      return selected == option ? AppColors.primaryTurquoiseGlow : AppColors.surfaceLight;
+    }
+    if (option == question.correctIndex) return AppColors.primaryTurquoiseGlow;
+    if (option == selected) return const Color(0x22FF3B3B);
+    return AppColors.surfaceLight;
+  }
+
+  Color _optionBorder(int option) {
+    if (!checked) {
+      return selected == option ? AppColors.primary : AppColors.border;
+    }
+    if (option == question.correctIndex) return AppColors.primary;
+    if (option == selected) return AppColors.error;
+    return AppColors.border;
+  }
+
+  IconData _optionIcon(int option) {
+    if (checked && option == question.correctIndex) {
+      return Icons.check_circle_rounded;
+    }
+    if (checked && option == selected) {
+      return Icons.cancel_rounded;
+    }
+    return selected == option ? Icons.radio_button_checked : Icons.radio_button_unchecked;
+  }
+
+  Color _optionIconColor(int option) {
+    if (checked && option == question.correctIndex) return AppColors.primary;
+    if (checked && option == selected) return AppColors.error;
+    return selected == option ? AppColors.primary : AppColors.textSecondary;
   }
 }

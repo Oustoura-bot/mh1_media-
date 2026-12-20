@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../lib/data/datasources/local/content/stories_data.dart';
+import '../../lib/domain/models/story_models.dart';
 
 /// قصص قصيرة متدرجة: بنية صحيحة لكل مستوى.
 void main() {
@@ -45,5 +46,37 @@ void main() {
     final first = StoriesData.stories.first;
     expect(StoriesData.findById(first.id)?.id, first.id);
     expect(StoriesData.findById('nope'), isNull);
+  });
+
+  test('every story has two to four comprehension questions with a real answer', () {
+    for (final story in StoriesData.stories) {
+      expect(story.questions.length, inInclusiveRange(2, 4), reason: story.id);
+      for (final question in story.questions) {
+        expect(question.questionAr.trim().isEmpty, isFalse, reason: story.id);
+        expect(question.options.length, greaterThanOrEqualTo(3), reason: story.id);
+        expect(
+          question.correctIndex,
+          inInclusiveRange(0, question.options.length - 1),
+          reason: story.id,
+        );
+        expect(question.explanationAr.trim().isEmpty, isFalse, reason: story.id);
+        expect(
+          question.options.toSet().length,
+          question.options.length,
+          reason: '${story.id}: repeated option',
+        );
+      }
+    }
+  });
+
+  test('every story asks at least one inference question, not only details', () {
+    for (final story in StoriesData.stories) {
+      final kinds = story.questions.map((q) => q.kind).toSet();
+      expect(
+        kinds.contains(StoryQuestionKind.inference),
+        isTrue,
+        reason: '${story.id} has no inference question',
+      );
+    }
   });
 }
