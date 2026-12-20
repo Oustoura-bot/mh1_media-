@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/algorithms/leitner_spaced_repetition.dart';
 import '../../core/enums/mastery_status.dart';
+import '../../core/services/review_schedule_service.dart';
 import '../../data/repositories/user_session_repository.dart';
 import '../../domain/models/progress_models.dart';
 
@@ -115,17 +116,26 @@ class LeitnerNotifier extends StateNotifier<LeitnerState> {
       final prefs = await SharedPreferences.getInstance();
       final userId = await UserSessionRepository().getActiveUserId();
       final raw = prefs.getString('$_storagePrefix$userId');
+      final loadedMap = <String, ReviewCard>{};
       if (raw != null && raw.isNotEmpty) {
         final decoded = jsonDecode(raw) as List<dynamic>;
-        final loadedMap = <String, ReviewCard>{};
         for (final item in decoded) {
           final card = ReviewCard.fromMap(item as Map<String, dynamic>);
           loadedMap[card.id] = card;
         }
-        if (loadedMap.isNotEmpty) {
-          state = state.copyWith(cards: loadedMap, isLoaded: true);
-          return;
-        }
+      }
+
+      // تعمير الجدول بكلمات المتعلم الحقيقية: كتزاد كلمات دروسه، وكتحيد
+      // البطاقات التجريبية، وباقي التقدم (الصندوق والمواعيد) كيبقى كيفما هو.
+      final sync = await ReviewScheduleService().ensureRealCards(userId: userId);
+      if (sync.changed) {
+        state = state.copyWith(cards: sync.cards, isLoaded: true);
+        return;
+      }
+
+      if (loadedMap.isNotEmpty) {
+        state = state.copyWith(cards: loadedMap, isLoaded: true);
+        return;
       }
       state = state.copyWith(isLoaded: true);
     } catch (_) {
