@@ -68,7 +68,7 @@ class _AboutScreenState extends State<AboutScreen> {
             padding: const EdgeInsets.symmetric(horizontal: _rowPadding),
             child: Row(
               children: [
-                Icon(icon, color: iconColor, size: 22),
+                Icon(icon, color: iconColor, size: 20),
                 const SizedBox(width: _iconLabelGap),
                 Expanded(child: label),
                 const SizedBox(width: _labelChevronGap),
@@ -226,9 +226,9 @@ class _AboutScreenState extends State<AboutScreen> {
     final gap = size.height * _rowGapFactor;
 
     final items = <_AboutItem>[
-      _AboutItem(Icons.code_rounded, 'معلومات جميع مطورين التطبيق', _developers),
+      _AboutItem(Icons.groups_rounded, 'معلومات جميع مطورين التطبيق', _developers),
       _AboutItem(Icons.refresh_rounded, 'إعادة تشغيل التطبيق', () => context.go('/splash')),
-      _AboutItem(Icons.support_agent_rounded, 'للتواصل أو الإبلاغ عن مشكلة', () => _contact(context)),
+      _AboutItem(Icons.headset_mic_rounded, 'للتواصل أو الإبلاغ عن مشكلة', () => _contact(context)),
       _AboutItem(Icons.ios_share_rounded, 'مشاركة التطبيق مع الآخرين', _share),
       _AboutItem(Icons.logout_rounded, 'خروج من التطبيق', () => SystemNavigator.pop()),
       _AboutItem(Icons.chat_rounded, 'قناة التطبيق على واتساب', () => showWhatsappChannelDialog(context)),
