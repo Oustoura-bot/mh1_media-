@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/config/about_links.dart';
 import '../../core/theme/app_theme.dart';
+import '../widgets/whatsapp_channel_dialog.dart';
 
 /// شاشة "حول التطبيق": المطورون، إعادة التشغيل، التواصل، المشاركة، الخروج، الإعدادات
 ///
@@ -200,6 +201,8 @@ class _AboutScreenState extends State<AboutScreen> {
       _AboutItem(Icons.support_agent_rounded, 'للتواصل أو الإبلاغ عن مشكلة', () => _contact(context)),
       _AboutItem(Icons.ios_share_rounded, 'مشاركة التطبيق مع الآخرين', _share),
       _AboutItem(Icons.logout_rounded, 'خروج من التطبيق', () => SystemNavigator.pop()),
+      _AboutItem(Icons.chat_rounded, 'قناة التطبيق على واتساب',
+          () => showWhatsappChannelDialog(context)),
       _AboutItem(Icons.settings_rounded, 'الإعدادات', () => context.push('/settings')),
     ];
 
