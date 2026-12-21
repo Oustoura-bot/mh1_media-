@@ -9,9 +9,9 @@ import '../widgets/whatsapp_channel_dialog.dart';
 
 /// شاشة "حول التطبيق": المطورون، إعادة التشغيل، التواصل، المشاركة، الخروج، الإعدادات
 ///
-/// هندسة الصفوف (نمط BeOut): الأيقونة فالحد الأيمن، والعنوان حدّاها بفراغ ثابت
-/// 10dp، والسهم فالحد الأيسر. كل الصفوف نفس الارتفاع (56dp) ونفس الفراغ بيناتهم
-/// (8dp) ونفس الحشو الأفقي (12dp).
+/// هندسة الصفوف مأخوذة من BeOut، وبنسب من ارتفاع الشاشة باش تبقى هي هي على كل
+/// مقاس: الصف 4.75% من الارتفاع، والفراغ بين الصفوف 1.0%. الأيقونة فالحد الأيمن،
+/// والعنوان حدّاها بفراغ ثابت 10dp، والسهم (‹) فالحد الأيسر.
 class AboutScreen extends StatefulWidget {
   const AboutScreen({super.key});
 
@@ -20,11 +20,15 @@ class AboutScreen extends StatefulWidget {
 }
 
 class _AboutScreenState extends State<AboutScreen> {
-  // النافذة (البطاقة) كتبان غير ملي ما كاينش dialog فوقها: نافذة وحدة فكل مرة.
+  // النافذة (البطاقة) كتبان غير ملي ما كاينش dialog فوقها: سطح واحد فكل مرة.
   bool _sheetVisible = true;
 
-  static const double _rowHeight = 56;
-  static const double _rowGap = 8;
+  /// 4.75% من ارتفاع الشاشة (كان 56dp ثابت = 5.84%).
+  static const double _rowHeightFactor = 0.0475;
+
+  /// 1.0% من ارتفاع الشاشة بين الصفوف.
+  static const double _rowGapFactor = 0.010;
+
   static const double _rowPadding = 12;
   static const double _iconLabelGap = 10;
   static const double _labelChevronGap = 8;
@@ -35,15 +39,25 @@ class _AboutScreenState extends State<AboutScreen> {
     );
   }
 
+  /// السهم كيشير لليسار (‹) فـRTL: كنديرو Directionality LTR باش Flutter ما
+  /// يقلبوش (Material كيعكس الأيقونات الاتجاهية فـRTL).
+  Widget _chevron(Color color) {
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Icon(Icons.chevron_left_rounded, color: color, size: 20),
+    );
+  }
+
   /// صف واحد: أيقونة يمين + عنوان حدّاها + سهم يسار، بنفس الهندسة فكل مكان.
   Widget _row({
     required IconData icon,
     required Widget label,
     required VoidCallback onTap,
     required Color iconColor,
+    required double height,
   }) {
     return SizedBox(
-      height: _rowHeight,
+      height: height,
       child: Material(
         color: AppColors.surfaceLight,
         borderRadius: BorderRadius.circular(16),
@@ -58,7 +72,7 @@ class _AboutScreenState extends State<AboutScreen> {
                 const SizedBox(width: _iconLabelGap),
                 Expanded(child: label),
                 const SizedBox(width: _labelChevronGap),
-                Icon(Icons.chevron_left_rounded, color: iconColor, size: 20),
+                _chevron(iconColor),
               ],
             ),
           ),
@@ -67,13 +81,14 @@ class _AboutScreenState extends State<AboutScreen> {
     );
   }
 
-  Widget _itemRow(_AboutItem it) {
+  Widget _itemRow(_AboutItem it, double height, double gap) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: _rowGap),
+      padding: EdgeInsets.only(bottom: gap),
       child: _row(
         icon: it.icon,
         iconColor: AppColors.primary,
         onTap: it.onTap,
+        height: height,
         label: Text(
           it.title,
           textAlign: TextAlign.start,
@@ -89,12 +104,13 @@ class _AboutScreenState extends State<AboutScreen> {
     );
   }
 
-  Widget _devRow(String name, String role, IconData icon, String handle) {
+  Widget _devRow(String name, String role, IconData icon, String handle, double height, double gap) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: _rowGap),
+      padding: EdgeInsets.only(bottom: gap),
       child: _row(
         icon: icon,
         iconColor: AppColors.accent,
+        height: height,
         onTap: () => launchUrl(
           Uri.parse('https://www.instagram.com/$handle'),
           mode: LaunchMode.externalApplication,
@@ -111,10 +127,10 @@ class _AboutScreenState extends State<AboutScreen> {
               style: const TextStyle(
                 color: AppColors.textPrimary,
                 fontWeight: FontWeight.bold,
-                fontSize: 13,
+                fontSize: 12.5,
               ),
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: 1),
             Text(
               role,
               textAlign: TextAlign.start,
@@ -122,7 +138,7 @@ class _AboutScreenState extends State<AboutScreen> {
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 color: AppColors.textSecondary,
-                fontSize: 11,
+                fontSize: 10.5,
               ),
             ),
           ],
@@ -131,42 +147,52 @@ class _AboutScreenState extends State<AboutScreen> {
     );
   }
 
-  /// معلومات المطورين: نفس هندسة صفوف الإعدادات، بلا بطاقة داخلية وبلا شارة
-  /// عنوان طايحة على الحد. النافذة اللي تحتها كتتحيّد، ومن كتسدّ كترجع.
+  /// معلومات المطورين: نفس هندسة صفوف الإعدادات، والشارة داخل البطاقة ماشي
+  /// طايحة على حدّها. النافذة اللي تحتها كتتحيّد، ومن كتسدّ كترجع.
   Future<void> _developers() async {
     setState(() => _sheetVisible = false);
     await showDialog<void>(
       context: context,
-      builder: (ctx) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: Dialog(
-          insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-          backgroundColor: AppColors.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-          child: Padding(
-            padding: const EdgeInsets.all(_rowPadding),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 12),
-                  child: Text(
-                    'معلومات المطورين',
-                    style: TextStyle(
+      builder: (ctx) {
+        final size = MediaQuery.sizeOf(ctx);
+        final rowHeight = size.height * _rowHeightFactor;
+        final gap = size.height * _rowGapFactor;
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: Dialog(
+            insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+            backgroundColor: AppColors.surface,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 16, 14, 14),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 5),
+                    decoration: BoxDecoration(
                       color: AppColors.accent,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Text(
+                      'معلومات المطورين',
+                      style: TextStyle(
+                        color: Colors.black,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
                     ),
                   ),
-                ),
-                _devRow('mouh ait mbark', 'مبرمج التطبيق', Icons.code, 'mh1_media'),
-                _devRow('Abdennacer Chakir', 'مصمم واجهة المستخدم', Icons.brush, 'ab__chakir'),
-                _devRow('Med Amine', 'النشر والتواصل مع المستخدمين', Icons.campaign, 'leosedeas'),
-              ],
+                  const SizedBox(height: 12),
+                  _devRow('mouh ait mbark', 'مبرمج التطبيق', Icons.code, 'mh1_media', rowHeight, gap),
+                  _devRow('Abdennacer Chakir', 'مصمم واجهة المستخدم', Icons.brush, 'ab__chakir', rowHeight, gap),
+                  _devRow('Med Amine', 'النشر والتواصل مع المستخدمين', Icons.campaign, 'leosedeas', rowHeight, gap),
+                ],
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
     if (!mounted) return;
     setState(() => _sheetVisible = true);
@@ -195,14 +221,17 @@ class _AboutScreenState extends State<AboutScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final rowHeight = size.height * _rowHeightFactor;
+    final gap = size.height * _rowGapFactor;
+
     final items = <_AboutItem>[
       _AboutItem(Icons.code_rounded, 'معلومات جميع مطورين التطبيق', _developers),
       _AboutItem(Icons.refresh_rounded, 'إعادة تشغيل التطبيق', () => context.go('/splash')),
       _AboutItem(Icons.support_agent_rounded, 'للتواصل أو الإبلاغ عن مشكلة', () => _contact(context)),
       _AboutItem(Icons.ios_share_rounded, 'مشاركة التطبيق مع الآخرين', _share),
       _AboutItem(Icons.logout_rounded, 'خروج من التطبيق', () => SystemNavigator.pop()),
-      _AboutItem(Icons.chat_rounded, 'قناة التطبيق على واتساب',
-          () => showWhatsappChannelDialog(context)),
+      _AboutItem(Icons.chat_rounded, 'قناة التطبيق على واتساب', () => showWhatsappChannelDialog(context)),
       _AboutItem(Icons.settings_rounded, 'الإعدادات', () => context.push('/settings')),
     ];
 
@@ -221,7 +250,7 @@ class _AboutScreenState extends State<AboutScreen> {
             padding: const EdgeInsets.all(24),
             child: _sheetVisible
                 ? Container(
-                    padding: const EdgeInsets.all(_rowPadding),
+                    padding: const EdgeInsets.fromLTRB(14, 16, 14, 14),
                     decoration: BoxDecoration(
                       color: AppColors.surface,
                       borderRadius: BorderRadius.circular(24),
@@ -246,7 +275,7 @@ class _AboutScreenState extends State<AboutScreen> {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        for (final it in items) _itemRow(it),
+                        for (final it in items) _itemRow(it, rowHeight, gap),
                         const SizedBox(height: 4),
                         const Directionality(
                           textDirection: TextDirection.ltr,
