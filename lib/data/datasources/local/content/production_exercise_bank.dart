@@ -642,10 +642,10 @@ class ProductionExerciseBank {
       level: 'B2',
       lessonId: 'lsn_wk_b2',
       instructionAr:
-          'كوّن جملة واحدة بالإنجليزية فيها الكلمتين: stakeholder و objection.',
-      situationAr: 'حكي على اعتراض واحد الطرف فالاجتماع ديال المشروع.',
-      requiredWords: ['stakeholder', 'objection'],
-      sampleAnswers: ['The stakeholder raised an objection about the budget.'],
+          'كوّن جملة واحدة بالإنجليزية فيها الكلمتين: objection و extension.',
+      situationAr: 'حكي على اعتراض واحد الطرف وطلب تمديد فالمشروع.',
+      requiredWords: ['objection', 'extension'],
+      sampleAnswers: ['The client raised an objection and asked for an extension of one week.'],
       checklistAr: _sentenceChecklist,
     ),
     ProductionPrompt(
@@ -654,11 +654,11 @@ class ProductionExerciseBank {
       level: 'B2',
       lessonId: 'lsn_wk_b2',
       instructionAr:
-          'كتب جملتين قصيرتين بالإنجليزية فيهما الكلمتين: consensus و escalate.',
+          'كتب جملتين قصيرتين بالإنجليزية فيهما الكلمتين: buy-in و escalate.',
       situationAr: 'شرح شنو دريتو من بعد ما مااتفقتيوش فالفريق.',
-      requiredWords: ['consensus', 'escalate'],
+      requiredWords: ['buy-in', 'escalate'],
       sampleAnswers: [
-        'We could not reach a consensus on the plan. We had to escalate the decision to our manager.'
+        'We could not get buy-in from the team on the plan. We had to escalate the decision to our manager.'
       ],
       minSentences: 2,
       checklistAr: _twoSentenceChecklist,
@@ -669,11 +669,11 @@ class ProductionExerciseBank {
       level: 'B2',
       lessonId: 'lsn_st_b2',
       instructionAr:
-          'كوّن جملة واحدة بالإنجليزية فيها الكلمتين: thesis و paraphrase.',
+          'كوّن جملة واحدة بالإنجليزية فيها الكلمتين: thesis و footnote.',
       situationAr: 'شرح شنو خاصك دير فالبحث ديالك قبل ما تسلمو.',
-      requiredWords: ['thesis', 'paraphrase'],
+      requiredWords: ['thesis', 'footnote'],
       sampleAnswers: [
-        'My thesis is clear, but I must paraphrase this long citation.'
+        'My thesis is clear, but every figure needs a footnote.'
       ],
       checklistAr: _sentenceChecklist,
     ),
@@ -683,11 +683,11 @@ class ProductionExerciseBank {
       level: 'B2',
       lessonId: 'lsn_rs_b2',
       instructionAr:
-          'كتب جملة قصيرة بالإنجليزية فيها الكلمتين: undercooked و complimentary.',
+          'كتب جملة قصيرة بالإنجليزية فيها الكلمتين: undercooked و replacement meal.',
       situationAr: 'شرح المشكل اللي كان فالماكلة وشنو عطاك المطعم.',
-      requiredWords: ['undercooked', 'complimentary'],
+      requiredWords: ['undercooked', 'replacement meal'],
       sampleAnswers: [
-        'The chicken was undercooked, so the manager offered a complimentary dessert.'
+        'The chicken was undercooked, so the kitchen sent a replacement meal.'
       ],
       checklistAr: _sentenceChecklist,
     ),
@@ -696,10 +696,10 @@ class ProductionExerciseBank {
       type: 'question',
       level: 'B2',
       lessonId: 'lsn_ht_b2',
-      instructionAr: 'سول سؤال بالإنجليزية فيه الكلمتين: upgrade و deposit.',
-      situationAr: 'سول الفندق واش يمكن ليك تبدل لغرفة أحسن بثمن زايد.',
-      requiredWords: ['upgrade', 'deposit'],
-      sampleAnswers: ['Can I get an upgrade if I pay a small deposit?'],
+      instructionAr: 'سول سؤال بالإنجليزية فيه الكلمتين: adjoining room و deposit.',
+      situationAr: 'سول الفندق واش يمكن ليك تاخد غرفة حدا غرفة ولادك.',
+      requiredWords: ['adjoining room', 'deposit'],
+      sampleAnswers: ['Can I book an adjoining room and pay the deposit at check-in?'],
       checklistAr: _questionChecklist,
     ),
     ProductionPrompt(
@@ -708,10 +708,10 @@ class ProductionExerciseBank {
       level: 'B2',
       lessonId: 'lsn_sh_b2',
       instructionAr:
-          'كتب جملة قصيرة بالإنجليزية فيها الكلمتين: in stock و exchange.',
+          'كتب جملة قصيرة بالإنجليزية فيها الكلمتين: stock check و credit note.',
       situationAr: 'شرح للمحل واش المنتج كاين وشنو بغيتي تدير بيه.',
-      requiredWords: ['in stock', 'exchange'],
-      sampleAnswers: ['The jacket is in stock, so I asked for an exchange.'],
+      requiredWords: ['stock check', 'credit note'],
+      sampleAnswers: ['After the stock check, the shop offered me a credit note.'],
       checklistAr: _sentenceChecklist,
     ),
     ProductionPrompt(

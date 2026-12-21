@@ -1,5 +1,6 @@
 import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
 import '../../data/datasources/local/content/extra_practice_data.dart';
+import '../../data/datasources/local/content/legacy_vocabulary_data.dart';
 
 /// فهرس المفردات: من `vocabularyItemId` (اللي كيتخزن فبطاقات المراجعة)
 /// لكلمة إنجليزية ومعناها بالعربية.
@@ -51,6 +52,15 @@ class VocabularyIndex {
       if (id.isEmpty) continue;
       map.putIfAbsent(id, () => word);
     }
+    // كلمات تحيدو من المنهج حيت كانو مكررين: بطاقات المراجعة القديمة
+    // مازال كتشير ليهم، فكنعرضو الكلمة الحقيقية بلاصة المعرف.
+    LegacyVocabularyData.removedWords.forEach((id, word) {
+      map.putIfAbsent(id, () => {
+            'id': id,
+            'en': word['en'] ?? '',
+            'ar': word['ar'] ?? '',
+          });
+    });
     _byId = map;
     return map;
   }

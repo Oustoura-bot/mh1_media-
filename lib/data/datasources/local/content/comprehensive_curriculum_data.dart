@@ -3,6 +3,7 @@
 /// أكثر من 100 عبارة عملية، و 30 حواراً واقعياً كاملاً، تغطي مستويات CEFR من Pre-A1 إلى B2.
 /// تعمل 100% بدون اتصال بالإنترنت (Offline First) ومصممة للتخزين المباشر في Drift SQLite.
 
+import 'advanced_curriculum_data.dart';
 import 'basics_curriculum_data.dart';
 
 class CurriculumLessonData {
@@ -72,12 +73,16 @@ class ComprehensiveCurriculumData {
     {'key': 'basics', 'nameAr': 'الأساسيات', 'nameEn': 'Everyday Basics'},
   ];
 
-  /// كل الدروس: 44 درس مواضيع + 26 درس أساسيات = 70 درساً.
+  /// كل الدروس: 44 درس مواضيع + 22 درس B1/B2 زايدين + 26 درس أساسيات = 92.
   ///
-  /// الرحلة نفسها 60 يوماً (يوم لكل درس)، والعشرة دروس الزايدين من
-  /// المواضيع كيبقاو bonus كيتفتحو من بعد الرحلة، ماشي جزء من الستين.
-  static List<CurriculumLessonData> get allLessons =>
-      [..._topicLessons, ...BasicsCurriculumData.lessons];
+  /// الرحلة نفسها 60 يوماً (يوم لكل درس). الدروس الزايدين على الستين
+  /// كيبقاو bonus، ولكن الهدف من التوسيع: المتعلم اللي عندو B1 يلقى
+  /// 60 درساً فمستواه (A2–B2) بلا ما يعاود نفس الدروس.
+  static List<CurriculumLessonData> get allLessons => [
+        ..._topicLessons,
+        ...AdvancedCurriculumData.lessons,
+        ...BasicsCurriculumData.lessons,
+      ];
 
   static final List<CurriculumLessonData> _topicLessons = [
     // ==========================================
@@ -98,7 +103,7 @@ class ComprehensiveCurriculumData {
         {'id': 'w_tr_01', 'en': 'passport', 'ar': 'جواز سفر', 'phonetic': '/ˈpɑːs.pɔːt/', 'example': 'Please keep your passport in your hand.'},
         {'id': 'w_tr_02', 'en': 'boarding pass', 'ar': 'بطاقة صعود الطائرة', 'phonetic': '/ˈbɔː.dɪŋ ˌpɑːs/', 'example': 'Scan your boarding pass at the gate.'},
         {'id': 'w_tr_03', 'en': 'luggage', 'ar': 'أمتعة / حقائب', 'phonetic': '/ˈlʌɡ.ɪdʒ/', 'example': 'Drop your luggage at counter number four.'},
-        {'id': 'w_tr_04', 'en': 'departure gate', 'ar': 'بوابة المغادرة', 'phonetic': '/dɪˈpɑː.tʃər ɡeɪt/', 'example': 'The flight departs from gate twelve.'},
+        {'id': 'w_tr_04', 'en': 'departure gate', 'ar': 'بوابة المغادرة', 'phonetic': '/dɪˈpɑː.tʃər ɡeɪt/', 'example': 'Our departure gate is B12, next to the coffee shop.'},
         {'id': 'w_tr_05', 'en': 'flight', 'ar': 'رحلة طيران', 'phonetic': '/flaɪt/', 'example': 'Our flight is on time today.'},
         {'id': 'w_tr_06', 'en': 'customs', 'ar': 'الجمارك', 'phonetic': '/ˈkʌs.təmz/', 'example': 'You must declare valuables at customs.'},
         {'id': 'w_tr_07', 'en': 'terminal', 'ar': 'صالة المطار', 'phonetic': '/ˈtɜː.mɪ.nəl/', 'example': 'International flights depart from Terminal 2.'},
@@ -232,7 +237,7 @@ class ComprehensiveCurriculumData {
         {'id': 'w_tr_24', 'en': 'monument', 'ar': 'نصب تذكاري', 'phonetic': '/ˈmɒn.jə.mənt/', 'example': 'Thousands visit the peace monument.'},
         {'id': 'w_tr_25', 'en': 'souvenir', 'ar': 'هدية تذكارية', 'phonetic': '/ˌsuː.vənˈɪər/', 'example': 'I bought handmade souvenirs for my family.'},
         {'id': 'w_tr_26', 'en': 'breathtaking', 'ar': 'مذهل يسلب الأنفاس', 'phonetic': '/ˈbreθˌteɪ.kɪŋ/', 'example': 'The mountain view is breathtaking.'},
-        {'id': 'w_tr_27', 'en': 'admission fee', 'ar': 'رسوم الدخول', 'phonetic': '/ədˈmɪʃ.ən fiː/', 'example': 'Museum admission is free on Sundays.'},
+        {'id': 'w_tr_27', 'en': 'admission fee', 'ar': 'رسوم الدخول', 'phonetic': '/ədˈmɪʃ.ən fiː/', 'example': 'The admission fee is ten euros on weekdays.'},
         {'id': 'w_tr_28', 'en': 'itinerary', 'ar': 'خطة مسار الرحلة', 'phonetic': '/aɪˈtɪn.ər.ər.i/', 'example': 'Our itinerary covers four cities in one week.'},
         {'id': 'w_tr_29', 'en': 'exhibition', 'ar': 'معرض فني أو تاريخي', 'phonetic': '/ˌek.sɪˈbɪʃ.ən/', 'example': 'The ancient sculpture exhibition opens today.'},
         {'id': 'w_tr_30', 'en': 'scenery', 'ar': 'مناظر طبيعية', 'phonetic': '/ˈsiː.nər.i/', 'example': 'Enjoy the picturesque coastal scenery.'},
@@ -361,13 +366,13 @@ class ComprehensiveCurriculumData {
       summaryAr: 'مصطلحات مجريات المباراة، الركلات الركنية وركلات الجزاء، والأخطاء التحكيمية.',
       objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تحكي أحداث المباراة: الأهداف، البطاقات، والركلات.',
       vocabulary: [
-        {'id': 'w_fb_11', 'en': 'penalty kick', 'ar': 'ركلة جزاء', 'phonetic': '/ˈpen.əl.ti kɪk/', 'example': 'He converted the penalty with ice in his veins.'},
-        {'id': 'w_fb_12', 'en': 'corner kick', 'ar': 'ركلة ركنية', 'phonetic': '/ˈkɔː.nər kɪk/', 'example': 'He swung a dangerous corner into the six-yard box.'},
+        {'id': 'w_fb_11', 'en': 'penalty kick', 'ar': 'ركلة جزاء', 'phonetic': '/ˈpen.əl.ti kɪk/', 'example': 'He took the penalty kick with ice in his veins.'},
+        {'id': 'w_fb_12', 'en': 'corner kick', 'ar': 'ركلة ركنية', 'phonetic': '/ˈkɔː.nər kɪk/', 'example': 'His corner kick landed in the six-yard box.'},
         {'id': 'w_fb_13', 'en': 'foul', 'ar': 'مخالفة / خطأ', 'phonetic': '/faʊl/', 'example': 'The referee awarded a free kick for a late foul.'},
         {'id': 'w_fb_14', 'en': 'offside', 'ar': 'تسلل', 'phonetic': '/ˌɒfˈsaɪd/', 'example': 'The goal was disallowed because of an offside trap.'},
         {'id': 'w_fb_15', 'en': 'yellow card', 'ar': 'بطاقة صفراء (إنذار)', 'phonetic': '/ˌjel.əʊ ˈkɑːd/', 'example': 'He received a yellow card for persistent tackling.'},
         {'id': 'w_fb_16', 'en': 'equalizer', 'ar': 'هدف التعادل', 'phonetic': '/ˈiː.kwə.laɪ.zər/', 'example': 'They scored a dramatic stoppage-time equalizer.'},
-        {'id': 'w_fb_17', 'en': 'substitute', 'ar': 'لاعب بديل', 'phonetic': '/ˈsʌb.stɪ.tʃuːt/', 'example': 'The manager prepared a double substitution.'},
+        {'id': 'w_fb_17', 'en': 'substitute', 'ar': 'لاعب بديل', 'phonetic': '/ˈsʌb.stɪ.tʃuːt/', 'example': 'The substitute warmed up for ten minutes.'},
         {'id': 'w_fb_18', 'en': 'stoppage time', 'ar': 'الوقت بدل الضائع', 'phonetic': '/ˈstɒp.ɪdʒ taɪm/', 'example': 'Five minutes of stoppage time were added.'},
         {'id': 'w_fb_19', 'en': 'header', 'ar': 'ضربة رأسية', 'phonetic': '/ˈhed.ər/', 'example': 'A powerful header into the top corner.'},
         {'id': 'w_fb_20', 'en': 'dribble', 'ar': 'مراوغة بالكرة', 'phonetic': '/ˈdrɪb.əl/', 'example': 'He dribbled past two defenders with ease.'},
@@ -431,10 +436,10 @@ class ComprehensiveCurriculumData {
         {'id': 'w_fb_22', 'en': 'possession', 'ar': 'نسبة الاستحواذ على الكرة', 'phonetic': '/pəˈzeʃ.ən/', 'example': 'Our team enjoyed sixty percent ball possession.'},
         {'id': 'w_fb_23', 'en': 'counter-press', 'ar': 'الضغط العكسي الفوري (Gegenpressing)', 'phonetic': '/ˈkaʊn.tər pres/', 'example': 'Their aggressive counter-press forced turnovers.'},
         {'id': 'w_fb_24', 'en': 'clean sheet', 'ar': 'شباك نظيفة (بدون أهداف)', 'phonetic': '/ˌkliːn ˈʃiːt/', 'example': 'The keeper kept his twelfth clean sheet.'},
-        {'id': 'w_fb_25', 'en': 'derby match', 'ar': 'مباراة ديربي محلية', 'phonetic': '/ˈdɑː.bi mætʃ/', 'example': 'The city derby is always intense and heated.'},
+        {'id': 'w_fb_25', 'en': 'derby match', 'ar': 'مباراة ديربي محلية', 'phonetic': '/ˈdɑː.bi mætʃ/', 'example': 'The derby match is always intense and heated.'},
         {'id': 'w_fb_26', 'en': 'silverware / trophy', 'ar': 'الألقاب والبطولات الكبرى', 'phonetic': '/ˈsɪl.və.weər/', 'example': 'The manager lifted three major trophies this term.'},
         {'id': 'w_fb_27', 'en': 'relegation', 'ar': 'الهبوط لدوري الدرجة الأدنى', 'phonetic': '/ˌrel.ɪˈɡeɪ.ʃən/', 'example': 'They fought hard to avoid relegation.'},
-        {'id': 'w_fb_28', 'en': 'transfer window', 'ar': 'سوق الانتقالات الصيفي أو الشتوي', 'phonetic': '/ˈtræns.fɜː ˌwɪn.dəʊ/', 'example': 'They broke the transfer record on deadline day.'},
+        {'id': 'w_fb_28', 'en': 'transfer window', 'ar': 'سوق الانتقالات الصيفي أو الشتوي', 'phonetic': '/ˈtræns.fɜː ˌwɪn.dəʊ/', 'example': 'They broke the record in the last hour of the transfer window.'},
         {'id': 'w_fb_29', 'en': 'scout', 'ar': 'كشاف المواهب الرياضية', 'phonetic': '/skaʊt/', 'example': 'European scouts monitored the young prodigy.'},
         {'id': 'w_fb_30', 'en': 'work rate', 'ar': 'المعدل البدني والجهد المبذول', 'phonetic': '/ˈwɜːk reɪt/', 'example': 'His extraordinary work rate inspired the squad.'},
         {'id': 'w_cx_9021', 'en': 'pressing', 'ar': 'الضغط', 'phonetic': '/ˈpresɪŋ/', 'example': 'Their pressing made it hard to pass. High pressing needs a lot of energy.'},
@@ -628,7 +633,7 @@ class ComprehensiveCurriculumData {
       summaryAr: 'شرح الذكاء الاصطناعي التوليدي، واجهات البرمجة APIs، وهياكل قواعد البيانات وقابلية التوسع.',
       objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تشرح الذكاء الاصطناعي التوليدي وواجهة API وقاعدة البيانات بجمل واضحة.',
       vocabulary: [
-        {'id': 'w_tc_21', 'en': 'artificial intelligence', 'ar': 'الذكاء الاصطناعي', 'phonetic': '/ˌɑː.tɪˈfɪʃ.əl ɪnˈtel.ɪ.dʒəns/', 'example': 'AI models accelerate research and code generation.'},
+        {'id': 'w_tc_21', 'en': 'artificial intelligence', 'ar': 'الذكاء الاصطناعي', 'phonetic': '/ˌɑː.tɪˈfɪʃ.əl ɪnˈtel.ɪ.dʒəns/', 'example': 'Artificial intelligence models accelerate research and code generation.'},
         {'id': 'w_tc_22', 'en': 'database schema', 'ar': 'مخطط قاعدة البيانات', 'phonetic': '/ˈdeɪ.tə.beɪs ˈskiː.mə/', 'example': 'We designed a normalized relational database schema.'},
         {'id': 'w_tc_23', 'en': 'endpoint', 'ar': 'نقطة نهاية الـ API', 'phonetic': '/ˈend.pɔɪnt/', 'example': 'The REST endpoint returns JSON responses.'},
         {'id': 'w_tc_24', 'en': 'latency', 'ar': 'زمن الاستجابة / التأخير', 'phonetic': '/ˈleɪ.tən.si/', 'example': 'Edge computing minimizes network latency.'},
@@ -702,7 +707,6 @@ class ComprehensiveCurriculumData {
         {'id': 'w_wk_03', 'en': 'deadline', 'ar': 'الموعد النهائي لتسليم العمل', 'phonetic': '/ˈded.laɪn/', 'example': 'We must meet Friday’s project deadline.'},
         {'id': 'w_wk_04', 'en': 'salary / wage', 'ar': 'الراتب الشهري', 'phonetic': '/ˈsæl.ər.i/', 'example': 'Salaries are deposited on the 25th.'},
         {'id': 'w_wk_05', 'en': 'manager', 'ar': 'المدير المباشر', 'phonetic': '/ˈmæn.ɪ.dʒər/', 'example': 'The hiring manager scheduled an interview.'},
-        {'id': 'w_wk_06', 'en': 'schedule', 'ar': 'جدول المواعيد', 'phonetic': '/ˈʃedʒ.uːl/', 'example': 'Check your weekly work schedule.'},
         {'id': 'w_wk_07', 'en': 'contract', 'ar': 'عقد العمل', 'phonetic': '/ˈkɒn.trækt/', 'example': 'Read the employment contract carefully.'},
         {'id': 'w_wk_08', 'en': 'overtime', 'ar': 'ساعات العمل الإضافية', 'phonetic': '/ˈəʊ.və.taɪm/', 'example': 'He was compensated for working overtime.'},
         {'id': 'w_wk_09', 'en': 'promotion', 'ar': 'ترقية وظيفية', 'phonetic': '/prəˈməʊ.ʃən/', 'example': 'She earned a well-deserved promotion.'},
@@ -1033,7 +1037,7 @@ class ComprehensiveCurriculumData {
         {'id': 'w_st_21', 'en': 'fluency', 'ar': 'الطلاقة اللغوية', 'phonetic': '/ˈfluː.ən.si/', 'example': 'Daily speaking practice builds natural fluency.'},
         {'id': 'w_st_22', 'en': 'coherence', 'ar': 'الترابط والتماسك المنطقي', 'phonetic': '/kəʊˈhɪə.rəns/', 'example': 'Use linking words to enhance essay coherence.'},
         {'id': 'w_st_23', 'en': 'pronunciation', 'ar': 'مخارج الحروف والنطق الصحيح', 'phonetic': '/prəˌnʌn.siˈeɪ.ʃən/', 'example': 'Clear pronunciation improves speaking scores.'},
-        {'id': 'w_st_24', 'en': 'vocabulary band', 'ar': 'نطاق وتنوع المفردات', 'phonetic': '/vəˈkæb.jə.lər.i bænd/', 'example': 'Using precise synonyms boosts your lexical band.'},
+        {'id': 'w_st_24', 'en': 'vocabulary band', 'ar': 'نطاق وتنوع المفردات', 'phonetic': '/vəˈkæb.jə.lər.i bænd/', 'example': 'Precise synonyms raise your vocabulary band in writing.'},
         {'id': 'w_st_25', 'en': 'dissertation', 'ar': 'أطروحة الماجستير أو الدكتوراه', 'phonetic': '/ˌdɪs.əˈteɪ.ʃən/', 'example': 'She defended her doctoral dissertation brilliantly.'},
         {'id': 'w_st_26', 'en': 'supervisor', 'ar': 'المشرف الأكاديمي على البحث', 'phonetic': '/ˈsuː.pə.vaɪ.zər/', 'example': 'Discuss your topic with your faculty supervisor.'},
         {'id': 'w_st_27', 'en': 'mock test', 'ar': 'اختبار تجريبي مطابق', 'phonetic': '/mɒk test/', 'example': 'Take a timed mock test under exam conditions.'},
@@ -1107,7 +1111,7 @@ class ComprehensiveCurriculumData {
         {'id': 'w_res_06', 'en': 'dessert', 'ar': 'الحلوى بعد الأكل', 'phonetic': '/dɪˈzɜːt/', 'example': 'Save room for chocolate cake dessert.'},
         {'id': 'w_res_07', 'en': 'beverage / drink', 'ar': 'المشروب', 'phonetic': '/ˈbev.ər.ɪdʒ/', 'example': 'What beverages would you like to drink?'},
         {'id': 'w_res_08', 'en': 'napkin', 'ar': 'منديل المائدة', 'phonetic': '/ˈnæp.kɪn/', 'example': 'Place the cloth napkin on your lap.'},
-        {'id': 'w_res_09', 'en': 'fork and knife', 'ar': 'الشوكة والسكين', 'phonetic': '/fɔːk ənd naɪf/', 'example': 'The server brought fresh cutlery.'},
+        {'id': 'w_res_09', 'en': 'fork and knife', 'ar': 'الشوكة والسكين', 'phonetic': '/fɔːk ənd naɪf/', 'example': 'The server brought a clean fork and knife for each guest.'},
         {'id': 'w_res_10', 'en': 'delicious', 'ar': 'شهي ولذيذ جداً', 'phonetic': '/dɪˈlɪʃ.əs/', 'example': 'The homemade pasta was delicious.'},
         {'id': 'w_cx_9113', 'en': 'special of the day', 'ar': 'طبق اليوم', 'phonetic': '/ˈspeʃəl əv ðə deɪ/', 'example': 'The special of the day is fish. Ask the waiter about the special of the day.'},
         {'id': 'w_cx_9114', 'en': 'still water', 'ar': 'ما بلا غاز', 'phonetic': '/stɪl ˈwɔːtər/', 'example': 'A bottle of still water, please. We ordered still water for the table.'},
@@ -1174,7 +1178,7 @@ class ComprehensiveCurriculumData {
         {'id': 'w_res_17', 'en': 'spicy', 'ar': 'حار ومتبل بالفلفل', 'phonetic': '/ˈspaɪ.si/', 'example': 'Please make it mild, not too spicy.'},
         {'id': 'w_res_18', 'en': 'ingredient', 'ar': 'مكون من مكونات الطبق', 'phonetic': '/ɪnˈɡriː.di.ənt/', 'example': 'Check the ingredients for shellfish.'},
         {'id': 'w_res_19', 'en': 'side dish', 'ar': 'طبق جانبي مكمل', 'phonetic': '/ˈsaɪd dɪʃ/', 'example': 'A side dish of steamed vegetables.'},
-        {'id': 'w_res_20', 'en': 'well-done / rare', 'ar': 'درجة استواء اللحم', 'phonetic': '/ˌwel ˈdʌn/', 'example': 'How would you like your steak cooked?'},
+        {'id': 'w_res_20', 'en': 'well-done / rare', 'ar': 'درجة استواء اللحم', 'phonetic': '/ˌwel ˈdʌn/', 'example': 'Do you want your steak well-done or rare?'},
         {'id': 'w_cx_9117', 'en': 'nuts', 'ar': 'الكاوكاو والمكسرات', 'phonetic': '/nʌts/', 'example': 'I cannot eat nuts. Does this dessert contain nuts?'},
         {'id': 'w_cx_9118', 'en': 'shellfish', 'ar': 'الفقريات البحرية', 'phonetic': '/ˈʃelfɪʃ/', 'example': 'She is allergic to shellfish. The soup is made with shellfish.'},
         {'id': 'w_cx_9119', 'en': 'gluten', 'ar': 'الغلوتين', 'phonetic': '/ˈɡluːtən/', 'example': 'Do you have gluten-free bread? Gluten is in wheat and barley.'},
@@ -1239,7 +1243,7 @@ class ComprehensiveCurriculumData {
         {'id': 'w_res_26', 'en': 'service charge', 'ar': 'رسوم الخدمة المضافة', 'phonetic': '/ˈsɜː.vɪs ˌtʃɑːdʒ/', 'example': 'The service charge is included in total.'},
         {'id': 'w_res_27', 'en': 'overcooked', 'ar': 'مطبوخ أكثر من اللازم وجاف', 'phonetic': '/ˌəʊ.vəˈkʊkt/', 'example': 'The steak was unfortunately overcooked.'},
         {'id': 'w_res_28', 'en': 'refund', 'ar': 'استرداد المبلغ المدفوع', 'phonetic': '/ˈriː.fʌnd/', 'example': 'The manager offered a full refund.'},
-        {'id': 'w_res_29', 'en': 'doggy bag / takeaway', 'ar': 'علبة لتناول باقي الطعام بالمنزل', 'phonetic': '/ˈdɒɡ.i bæɡ/', 'example': 'Could you pack the leftover pizza?'},
+        {'id': 'w_res_29', 'en': 'doggy bag / takeaway', 'ar': 'علبة لتناول باقي الطعام بالمنزل', 'phonetic': '/ˈdɒɡ.i bæɡ/', 'example': 'Could I have a doggy bag for the leftover pizza?'},
         {'id': 'w_res_30', 'en': 'contactless', 'ar': 'الدفع اللاسلكي السريع', 'phonetic': '/ˈkɒn.tæk.ləs/', 'example': 'I will pay with contactless phone card.'},
         {'id': 'w_cx_9121', 'en': 'card machine', 'ar': 'الماكينة ديال الكارط', 'phonetic': '/kɑːrd məˈʃiːn/', 'example': 'Can I pay with the card machine? The card machine is not working today.'},
         {'id': 'w_cx_9122', 'en': 'cash payment', 'ar': 'الخلاص كاش', 'phonetic': '/kæʃ ˈpeɪmənt/', 'example': 'Cash payment is also possible. We accept cash payment at the counter.'},
@@ -1310,7 +1314,6 @@ class ComprehensiveCurriculumData {
         {'id': 'w_ht_08', 'en': 'amenities', 'ar': 'مرافق وخدمات الفندق', 'phonetic': '/əˈmiː.nə.tiz/', 'example': 'Complimentary pool and gym amenities.'},
         {'id': 'w_ht_09', 'en': 'suite', 'ar': 'جناح فندقي فاخر', 'phonetic': '/swiːt/', 'example': 'They upgraded us to an executive suite.'},
         {'id': 'w_ht_10', 'en': 'minibar', 'ar': 'ثلاجة المشروبات الصغيرة بالغرفة', 'phonetic': '/ˈmɪn.i.bɑːr/', 'example': 'Items in the minibar carry an extra charge.'},
-        {'id': 'w_cx_9125', 'en': 'reservation', 'ar': 'حجز', 'phonetic': '/ˌrezərˈveɪʃən/', 'example': 'I have a reservation under my name. The reservation is for three nights.'},
         {'id': 'w_cx_9126', 'en': 'twin room', 'ar': 'غرفة بجوج ناموسيات', 'phonetic': '/twɪn ruːm/', 'example': 'A twin room is better for friends. We booked a twin room with a sea view.'},
         {'id': 'w_cx_9127', 'en': 'sea view', 'ar': 'منظر البحر', 'phonetic': '/siː vjuː/', 'example': 'Does the room have a sea view? The sea view room costs more.'},
         {'id': 'w_cx_9128', 'en': 'room key', 'ar': 'مفتاح الغرفة', 'phonetic': '/ruːm kiː/', 'example': 'The room key stopped working. Please leave the room key at reception.'},
@@ -1373,7 +1376,7 @@ class ComprehensiveCurriculumData {
         {'id': 'w_ht_15', 'en': 'do not disturb', 'ar': 'علامة الرجاء عدم الإزعاج', 'phonetic': '/duː nɒt dɪˈstɜːb/', 'example': 'Hang the do not disturb sign on the handle.'},
         {'id': 'w_ht_16', 'en': 'wake-up call', 'ar': 'مكالمة الإيقاظ الصباحية', 'phonetic': '/ˈweɪk.ʌp ˌkɔːl/', 'example': 'Set a wake-up call for six in the morning.'},
         {'id': 'w_ht_17', 'en': 'laundry service', 'ar': 'خدمة غسيل وكي الملابس', 'phonetic': '/ˈlɔːn.dri ˌsɜː.vɪs/', 'example': 'The hotel provides same-day laundry service.'},
-        {'id': 'w_ht_18', 'en': 'safe deposit box', 'ar': 'خزنة الأمانات بالغرفة', 'phonetic': '/ˌseɪf dɪˈpɒz.ɪt ˌbɒks/', 'example': 'Store your passports in the electronic safe.'},
+        {'id': 'w_ht_18', 'en': 'safe deposit box', 'ar': 'خزنة الأمانات بالغرفة', 'phonetic': '/ˌseɪf dɪˈpɒz.ɪt ˌbɒks/', 'example': 'Store your passports in the safe deposit box at reception.'},
         {'id': 'w_ht_19', 'en': 'complaint', 'ar': 'شكوى أو بلاغ عن خلل', 'phonetic': '/kəmˈpleɪnt/', 'example': 'We lodged a complaint regarding noisy plumbing.'},
         {'id': 'w_ht_20', 'en': 'maintenance', 'ar': 'فريق الصيانة الفنية', 'phonetic': '/ˈmeɪn.tən.əns/', 'example': 'Maintenance repaired the shower immediately.'},
         {'id': 'w_cx_9129', 'en': 'extra pillow', 'ar': 'ناموسية زايدة', 'phonetic': '/ˈekstrə ˈpɪloʊ/', 'example': 'Could I have an extra pillow? Housekeeping brought an extra pillow quickly.'},
@@ -1435,8 +1438,8 @@ class ComprehensiveCurriculumData {
         {'id': 'w_ht_21', 'en': 'late check-out', 'ar': 'المغادرة المتأخرة', 'phonetic': '/ˌleɪt ˈtʃek.aʊt/', 'example': 'We requested late check-out until 2:00 PM.'},
         {'id': 'w_ht_22', 'en': 'luggage storage', 'ar': 'حفظ وتخزين الأمتعة المؤقت', 'phonetic': '/ˈlʌɡ.ɪdʒ ˌstɔː.rɪdʒ/', 'example': 'Leave your bags in luggage storage after check-out.'},
         {'id': 'w_ht_23', 'en': 'valet parking', 'ar': 'خدمة صف السيارات الفندقية', 'phonetic': '/ˈvæl.eɪ ˌpɑː.kɪŋ/', 'example': 'Valet parking is available at the entrance.'},
-        {'id': 'w_ht_24', 'en': 'incidental charges', 'ar': 'المصاريف والنفقات الإضافية', 'phonetic': '/ˌɪn.sɪˈden.təl ˈtʃɑːdʒɪz/', 'example': 'The deposit covers phone and minibar incidentals.'},
-        {'id': 'w_ht_25', 'en': 'shuttle service', 'ar': 'حافلة النقل الترددي للمطار', 'phonetic': '/ˈʃʌt.əl ˌsɜː.vɪs/', 'example': 'The complimentary airport shuttle departs hourly.'},
+        {'id': 'w_ht_24', 'en': 'incidental charges', 'ar': 'المصاريف والنفقات الإضافية', 'phonetic': '/ˌɪn.sɪˈden.təl ˈtʃɑːdʒɪz/', 'example': 'The deposit covers incidental charges such as the minibar.'},
+        {'id': 'w_ht_25', 'en': 'shuttle service', 'ar': 'حافلة النقل الترددي للمطار', 'phonetic': '/ˈʃʌt.əl ˌsɜː.vɪs/', 'example': 'The free shuttle service to the airport departs hourly.'},
         {'id': 'w_ht_26', 'en': 'upgrade', 'ar': 'ترقية مستوى الغرفة', 'phonetic': '/ˈʌp.ɡreɪd/', 'example': 'They offered a complimentary suite upgrade.'},
         {'id': 'w_ht_27', 'en': 'concierge', 'ar': 'مسؤول خدمة النزلاء والإرشاد', 'phonetic': '/kɒn.siˈeəʒ/', 'example': 'The concierge booked theatre tickets for us.'},
         {'id': 'w_ht_28', 'en': 'invoice', 'ar': 'الفاتورة الضريبية النهائية', 'phonetic': '/ˈɪn.vɔɪs/', 'example': 'Please email the company tax invoice.'},
@@ -1510,7 +1513,6 @@ class ComprehensiveCurriculumData {
         {'id': 'w_sh_07', 'en': 'discount', 'ar': 'تخفيض / خصم', 'phonetic': '/ˈdɪs.kaʊnt/', 'example': 'Students get a ten percent discount.'},
         {'id': 'w_sh_08', 'en': 'sale', 'ar': 'تنزيلات وتخفيضات موسمية', 'phonetic': '/seɪl/', 'example': 'The summer clearance sale is ongoing.'},
         {'id': 'w_sh_09', 'en': 'bag', 'ar': 'كيس أو حقيبة تسوق', 'phonetic': '/bæɡ/', 'example': 'Would you like a paper shopping bag?'},
-        {'id': 'w_sh_10', 'en': 'receipt', 'ar': 'إيصال الشراء', 'phonetic': '/rɪˈsiːt/', 'example': 'Keep your purchase receipt for warranty.'},
         {'id': 'w_cx_9137', 'en': 'try on', 'ar': 'يجرب (اللباس)', 'phonetic': '/traɪ ɑːn/', 'example': 'Can I try on this jacket? The fitting room is where you try on clothes.'},
         {'id': 'w_cx_9138', 'en': 'price tag', 'ar': 'البطاقة ديال الثمن', 'phonetic': '/praɪs tæɡ/', 'example': 'The price tag says forty dirhams. The price tag was missing on this shirt.'},
         {'id': 'w_cx_9139', 'en': 'exchange', 'ar': 'تبديل', 'phonetic': '/ɪksˈtʃeɪndʒ/', 'example': 'Can I exchange this size? We can exchange the item with the receipt.'},
@@ -1575,7 +1577,7 @@ class ComprehensiveCurriculumData {
         {'id': 'w_sh_16', 'en': 'bakery', 'ar': 'قسم المخبوزات والخبز الطازج', 'phonetic': '/ˈbeɪ.kər.i/', 'example': 'The bakery smells of freshly baked baguettes.'},
         {'id': 'w_sh_17', 'en': 'expiration date', 'ar': 'تاريخ انتهاء الصلاحية', 'phonetic': '/ˌek.spəˈreɪ.ʃən deɪt/', 'example': 'Always check the expiration date on dairy.'},
         {'id': 'w_sh_18', 'en': 'organic', 'ar': 'عضوي وطبيعي بدون مبيدات', 'phonetic': '/ɔːˈɡæn.ɪk/', 'example': 'Certified organic olive oil.'},
-        {'id': 'w_sh_19', 'en': 'frozen foods', 'ar': 'قسم الأطعمة المجمدة', 'phonetic': '/ˈfrəʊ.zən fuːdz/', 'example': 'Frozen vegetables preserve vitamins well.'},
+        {'id': 'w_sh_19', 'en': 'frozen foods', 'ar': 'قسم الأطعمة المجمدة', 'phonetic': '/ˈfrəʊ.zən fuːdz/', 'example': 'Frozen foods like vegetables keep their vitamins well.'},
         {'id': 'w_sh_20', 'en': 'coupon', 'ar': 'قسيمة خصم ترويجية', 'phonetic': '/ˈkuː.pɒn/', 'example': 'Scan your loyalty app coupon for savings.'},
         {'id': 'w_cx_9141', 'en': 'checkout counter', 'ar': 'الكاسة', 'phonetic': '/ˈtʃekaʊt ˈkaʊntər/', 'example': 'The checkout counter is near the door. There was a queue at the checkout counter.'},
         {'id': 'w_cx_9142', 'en': 'loyalty card', 'ar': 'بطاقة الولاء', 'phonetic': '/ˈlɔɪəlti kɑːrd/', 'example': 'Do you have a loyalty card? The loyalty card gives you points.'},
@@ -1634,7 +1636,6 @@ class ComprehensiveCurriculumData {
       objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر ترجع منتج تالف، تسول على الضمان، وتتبع شحنة أونلاين.',
       vocabulary: [
         {'id': 'w_sh_21', 'en': 'return policy', 'ar': 'سياسة استرجاع البضائع', 'phonetic': '/rɪˈtɜːn ˌpɒl.ə.si/', 'example': 'Our 30-day return policy guarantees satisfaction.'},
-        {'id': 'w_sh_22', 'en': 'exchange', 'ar': 'استبدال سلعة بأخرى', 'phonetic': '/ɪksˈtʃeɪndʒ/', 'example': 'Can I exchange this for a different color?'},
         {'id': 'w_sh_23', 'en': 'warranty', 'ar': 'شهادة الضمان للسلعة', 'phonetic': '/ˈwɒr.ən.ti/', 'example': 'The laptop comes with a two-year manufacturer warranty.'},
         {'id': 'w_sh_24', 'en': 'defective / faulty', 'ar': 'معيب أو يحتوي خللاً مصنعياً', 'phonetic': '/dɪˈfek.tɪv/', 'example': 'The headphones were defective out of the box.'},
         {'id': 'w_sh_25', 'en': 'store credit', 'ar': 'رصيد مشتريات داخل المتجر', 'phonetic': '/ˈstɔː ˌkred.ɪt/', 'example': 'If you lose the receipt, we issue store credit.'},
@@ -1903,9 +1904,9 @@ class ComprehensiveCurriculumData {
       objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تحكي الروتين الصباحي ديالك والأعمال اليومية فالدار بجمل بسيطة.',
       vocabulary: [
         {'id': 'w_dl_01', 'en': 'wake up', 'ar': 'يستيقظ من النوم', 'phonetic': '/weɪk ʌp/', 'example': 'I wake up at six thirty every morning.'},
-        {'id': 'w_dl_02', 'en': 'alarm clock', 'ar': 'منبه الاستيقاظ', 'phonetic': '/əˈlɑːm ˌklɒk/', 'example': 'My phone alarm rings loudly.'},
+        {'id': 'w_dl_02', 'en': 'alarm clock', 'ar': 'منبه الاستيقاظ', 'phonetic': '/əˈlɑːm ˌklɒk/', 'example': 'My alarm clock rings at six every morning.'},
         {'id': 'w_dl_03', 'en': 'shower', 'ar': 'الاستحمام بالدش', 'phonetic': '/ʃaʊər/', 'example': 'A warm shower helps me start the day.'},
-        {'id': 'w_dl_04', 'en': 'brush teeth', 'ar': 'تنظيف الأسنان بالفرشاة', 'phonetic': '/brʌʃ tiːθ/', 'example': 'Brush your teeth twice daily.'},
+        {'id': 'w_dl_04', 'en': 'brush your teeth', 'ar': 'تنظيف الأسنان بالفرشاة', 'phonetic': '/brʌʃ tiːθ/', 'example': 'Brush your teeth twice a day.'},
         {'id': 'w_dl_05', 'en': 'breakfast', 'ar': 'وجبة الإفطار', 'phonetic': '/ˈbrek.fəst/', 'example': 'Oatmeal and coffee for breakfast.'},
         {'id': 'w_dl_06', 'en': 'chores', 'ar': 'الأعمال والمهام المنزلية', 'phonetic': '/tʃɔːz/', 'example': 'We share weekend household chores.'},
         {'id': 'w_dl_07', 'en': 'laundry', 'ar': 'غسيل الملابس', 'phonetic': '/ˈlɔːn.dri/', 'example': 'Do the laundry and hang the clothes.'},
@@ -2103,11 +2104,11 @@ class ComprehensiveCurriculumData {
       summaryAr: 'مقارنة خيارات السفر (السعر، الإلغاء، الأمتعة)، التفاوض على الغرفة أو التذكرة، والتعامل مع التأخير والتعويض.',
       objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تقارن بين خيارين للسفر وتتفاوض على السعر وشروط الإلغاء بالإنجليزية.',
       vocabulary: [
-        {'id': 'w_tr_b2_01', 'en': 'itinerary', 'ar': 'خطة الرحلة / مسار السفر', 'phonetic': '/aɪˈtɪn.ər.ər.i/', 'example': 'Send me the itinerary before we book.'},
+        {'id': 'w_tr_b2_01', 'en': 'connection time', 'ar': 'وقت الربط بين رحلتين', 'phonetic': '/kəˈnek.ʃən taɪm/', 'example': 'The connection time in Istanbul is only fifty minutes.'},
         {'id': 'w_tr_b2_02', 'en': 'layover', 'ar': 'توقف بين رحلتين', 'phonetic': '/ˈleɪˌəʊ.vər/', 'example': 'We have a four-hour layover in Doha.'},
         {'id': 'w_tr_b2_03', 'en': 'refundable', 'ar': 'قابل للاسترجاع', 'phonetic': '/rɪˈfʌn.də.bəl/', 'example': 'Is this fare refundable if plans change?'},
         {'id': 'w_tr_b2_04', 'en': 'travel insurance', 'ar': 'تأمين السفر', 'phonetic': '/ˈtræv.əl ɪnˈʃɔː.rəns/', 'example': 'Travel insurance covers lost luggage.'},
-        {'id': 'w_tr_b2_05', 'en': 'compensation', 'ar': 'تعويض', 'phonetic': '/ˌkɒm.penˈseɪ.ʃən/', 'example': 'The airline offered compensation for the delay.'},
+        {'id': 'w_tr_b2_05', 'en': 'claim form', 'ar': 'استمارة مطالبة', 'phonetic': '/kleɪm fɔːm/', 'example': 'Fill in the claim form and attach your receipts.'},
         {'id': 'w_tr_b2_06', 'en': 'rebook', 'ar': 'إعادة الحجز', 'phonetic': '/ˌriːˈbʊk/', 'example': 'They rebooked us on the evening flight.'},
         {'id': 'w_tr_b2_07', 'en': 'cancellation policy', 'ar': 'سياسة الإلغاء', 'phonetic': '/ˌkæn.səlˈeɪ.ʃən ˈpɒl.ə.si/', 'example': 'Read the cancellation policy before paying.'},
         {'id': 'w_tr_b2_08', 'en': 'accommodation', 'ar': 'مكان الإقامة', 'phonetic': '/əˌkɒm.əˈdeɪ.ʃən/', 'example': 'Accommodation is included in the package.'},
@@ -2169,11 +2170,11 @@ class ComprehensiveCurriculumData {
       summaryAr: 'وصف أسلوب الفريق، مناقشة قرارات الحكم بموضوعية، والتعبير عن رأي مخالف في النقاش.',
       objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تحلل مباراة وتناقش قرار حكم بالإنجليزية مع احترام رأي مخالف.',
       vocabulary: [
-        {'id': 'w_fb_b2_01', 'en': 'possession', 'ar': 'الاستحواذ على الكرة', 'phonetic': '/pəˈzeʃ.ən/', 'example': 'They had sixty percent possession.'},
-        {'id': 'w_fb_b2_02', 'en': 'formation', 'ar': 'خطة اللعب / التشكيلة', 'phonetic': '/fɔːˈmeɪ.ʃən/', 'example': 'The coach changed the formation at half-time.'},
+        {'id': 'w_fb_b2_01', 'en': 'own goal', 'ar': 'هدف عكسي', 'phonetic': '/əʊn ɡəʊl/', 'example': 'The match turned on an own goal after sixty minutes.'},
+        {'id': 'w_fb_b2_02', 'en': 'game plan', 'ar': 'خطة المباراة', 'phonetic': '/ɡeɪm plæn/', 'example': 'The game plan changed after the red card.'},
         {'id': 'w_fb_b2_03', 'en': 'counterattack', 'ar': 'هجمة مرتدة', 'phonetic': '/ˈkaʊn.tər.əˌtæk/', 'example': 'Their counterattack won the game.'},
         {'id': 'w_fb_b2_04', 'en': 'booking', 'ar': 'إنذار للاعب', 'phonetic': '/ˈbʊk.ɪŋ/', 'example': 'He got a booking for a late tackle.'},
-        {'id': 'w_fb_b2_05', 'en': 'substitute', 'ar': 'لاعب بديل', 'phonetic': '/ˈsʌb.stɪ.tʃuːt/', 'example': 'The substitute scored in the last minute.'},
+        {'id': 'w_fb_b2_05', 'en': 'rotation', 'ar': 'تدوير اللاعبين', 'phonetic': '/rəʊˈteɪ.ʃən/', 'example': 'The coach uses rotation to keep the squad fresh.'},
         {'id': 'w_fb_b2_06', 'en': 'momentum', 'ar': 'الزخم / الأفضلية النفسية', 'phonetic': '/məˈmen.təm/', 'example': 'We lost momentum after the goal.'},
         {'id': 'w_fb_b2_07', 'en': 'controversial', 'ar': 'مثير للجدل', 'phonetic': '/ˌkɒn.trəˈvɜː.ʃəl/', 'example': 'It was a controversial penalty decision.'},
         {'id': 'w_fb_b2_08', 'en': 'tactical', 'ar': 'تكتيكي', 'phonetic': '/ˈtæk.tɪ.kəl/', 'example': 'That was a smart tactical foul.'},
@@ -2240,7 +2241,7 @@ class ComprehensiveCurriculumData {
         {'id': 'w_tc_b2_04', 'en': 'rollback', 'ar': 'التراجع عن إصدار', 'phonetic': '/ˈrəʊl.bæk/', 'example': 'We did a rollback within ten minutes.'},
         {'id': 'w_tc_b2_05', 'en': 'technical debt', 'ar': 'دين تقني', 'phonetic': '/ˈtek.nɪ.kəl det/', 'example': 'Technical debt slows every new feature.'},
         {'id': 'w_tc_b2_06', 'en': 'trade-off', 'ar': 'مقايضة بين خيارين', 'phonetic': '/ˈtreɪd.ɒf/', 'example': 'There is a trade-off between speed and accuracy.'},
-        {'id': 'w_tc_b2_07', 'en': 'scalability', 'ar': 'قابلية التوسع', 'phonetic': '/ˌskeɪ.ləˈbɪl.ə.ti/', 'example': 'Scalability matters more than micro-optimisations.'},
+        {'id': 'w_tc_b2_07', 'en': 'saturation', 'ar': 'إشباع الموارد', 'phonetic': '/ˌsætʃ.əˈreɪ.ʃən/', 'example': 'We hit saturation at about two thousand requests per second.'},
         {'id': 'w_tc_b2_08', 'en': 'root cause', 'ar': 'السبب الجذري', 'phonetic': '/ruːt kɔːz/', 'example': 'We found the root cause in the cache layer.'},
       ],
       phrases: [
@@ -2299,10 +2300,10 @@ class ComprehensiveCurriculumData {
       summaryAr: 'تقديم مقترح، الرد على اعتراض، طلب تمديد مهلة، والوصول إلى اتفاق مكتوب.',
       objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تقدم مقترحاً في اجتماع وترد على اعتراض وتطلب تمديد مهلة بلغة مهنية.',
       vocabulary: [
-        {'id': 'w_wk_b2_01', 'en': 'stakeholder', 'ar': 'صاحب مصلحة', 'phonetic': '/ˈsteɪk.həʊl.dər/', 'example': 'We need sign-off from every stakeholder.'},
-        {'id': 'w_wk_b2_02', 'en': 'milestone', 'ar': 'مرحلة إنجاز', 'phonetic': '/ˈmaɪl.stəʊn/', 'example': 'The first milestone is due next week.'},
+        {'id': 'w_wk_b2_01', 'en': 'steering committee', 'ar': 'لجنة التوجيه', 'phonetic': '/ˈstɪə.rɪŋ kəˈmɪt.i/', 'example': 'The steering committee meets every second Monday.'},
+        {'id': 'w_wk_b2_02', 'en': 'delivery date', 'ar': 'تاريخ التسليم', 'phonetic': '/dɪˈlɪv.ər.i deɪt/', 'example': 'The delivery date slipped by one week.'},
         {'id': 'w_wk_b2_03', 'en': 'objection', 'ar': 'اعتراض', 'phonetic': '/əbˈdʒek.ʃən/', 'example': 'She raised a fair objection about the cost.'},
-        {'id': 'w_wk_b2_04', 'en': 'consensus', 'ar': 'توافق', 'phonetic': '/kənˈsen.səs/', 'example': 'We reached a consensus after ten minutes.'},
+        {'id': 'w_wk_b2_04', 'en': 'buy-in', 'ar': 'اقتناع ودعم', 'phonetic': '/ˈbaɪ.ɪn/', 'example': 'Without buy-in from the team, the plan will fail.'},
         {'id': 'w_wk_b2_05', 'en': 'budget', 'ar': 'الميزانية', 'phonetic': '/ˈbʌdʒ.ɪt/', 'example': 'The budget does not cover an extra hire.'},
         {'id': 'w_wk_b2_06', 'en': 'escalate', 'ar': 'تصعيد الموضوع', 'phonetic': '/ˈes.kə.leɪt/', 'example': 'Let us escalate this to the manager.'},
         {'id': 'w_wk_b2_07', 'en': 'extension', 'ar': 'تمديد', 'phonetic': '/ɪkˈsten.ʃən/', 'example': 'Can we ask for a two-day extension?'},
@@ -2365,13 +2366,13 @@ class ComprehensiveCurriculumData {
       objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تلخص مصدراً أكاديمياً وتشارك في مناقشة بموقف واضح ودليل.',
       vocabulary: [
         {'id': 'w_st_b2_01', 'en': 'thesis', 'ar': 'أطروحة / فكرة رئيسية', 'phonetic': '/ˈθiː.sɪs/', 'example': 'Her thesis is that practice beats talent.'},
-        {'id': 'w_st_b2_02', 'en': 'citation', 'ar': 'اقتباس مرجعي', 'phonetic': '/saɪˈteɪ.ʃən/', 'example': 'Every claim needs a citation.'},
-        {'id': 'w_st_b2_03', 'en': 'paraphrase', 'ar': 'إعادة صياغة', 'phonetic': '/ˈpær.ə.freɪz/', 'example': 'Paraphrase the paragraph in your own words.'},
+        {'id': 'w_st_b2_02', 'en': 'footnote', 'ar': 'حاشية', 'phonetic': '/ˈfʊt.nəʊt/', 'example': 'Add a footnote for every figure you quote.'},
+        {'id': 'w_st_b2_03', 'en': 'quote', 'ar': 'يقتبس حرفياً', 'phonetic': '/kwəʊt/', 'example': 'Quote the source exactly and mark it clearly.'},
         {'id': 'w_st_b2_04', 'en': 'seminar', 'ar': 'حلقة نقاش', 'phonetic': '/ˈsem.ɪ.nɑːr/', 'example': 'The seminar starts at ten.'},
-        {'id': 'w_st_b2_05', 'en': 'draft', 'ar': 'مسودة', 'phonetic': '/drɑːft/', 'example': 'Send me the first draft by Friday.'},
+        {'id': 'w_st_b2_05', 'en': 'proofread', 'ar': 'يصحح لغوياً', 'phonetic': '/ˈpruːf.riːd/', 'example': 'Proofread the chapter before you send it.'},
         {'id': 'w_st_b2_06', 'en': 'literature review', 'ar': 'مراجعة الأدبيات', 'phonetic': '/ˈlɪt.rə.tʃər rɪˈvjuː/', 'example': 'The literature review took two weeks.'},
-        {'id': 'w_st_b2_07', 'en': 'feedback', 'ar': 'ملاحظات التصحيح', 'phonetic': '/ˈfiːd.bæk/', 'example': 'Her feedback improved my argument.'},
-        {'id': 'w_st_b2_08', 'en': 'plagiarism', 'ar': 'انتحال / سرقة علمية', 'phonetic': '/ˈpleɪ.dʒər.ɪ.zəm/', 'example': 'Copying without citation is plagiarism.'},
+        {'id': 'w_st_b2_07', 'en': 'supervision', 'ar': 'إشراف', 'phonetic': '/ˌsuː.pəˈvɪʒ.ən/', 'example': 'Supervision meetings happen every two weeks.'},
+        {'id': 'w_st_b2_08', 'en': 'academic integrity', 'ar': 'النزاهة الأكاديمية', 'phonetic': '/ˌæk.əˈdem.ɪk ɪnˈteɡ.rə.ti/', 'example': 'Academic integrity rules ban copying without a reference.'},
       ],
       phrases: [
         {'en': 'Could you paraphrase that in simpler words?', 'ar': 'هل يمكنك إعادة صياغة ذلك بكلمات أبسط؟'},
@@ -2430,12 +2431,12 @@ class ComprehensiveCurriculumData {
       objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تقدم شكوى مهذبة في مطعم وتطلب حلاً وتكتب تقييماً عادلاً بالإنجليزية.',
       vocabulary: [
         {'id': 'w_rs_b2_01', 'en': 'undercooked', 'ar': 'غير مطهو جيداً', 'phonetic': '/ˌʌn.dəˈkʊkt/', 'example': 'The chicken is undercooked in the middle.'},
-        {'id': 'w_rs_b2_02', 'en': 'complimentary', 'ar': 'مجاني من المطعم', 'phonetic': '/ˌkɒm.plɪˈmen.tər.i/', 'example': 'They offered a complimentary dessert.'},
+        {'id': 'w_rs_b2_02', 'en': 'walk-in', 'ar': 'زبون بلا حجز', 'phonetic': '/ˈwɔːk.ɪn/', 'example': 'We keep two tables for walk-ins on Friday.'},
         {'id': 'w_rs_b2_03', 'en': 'dietary requirement', 'ar': 'متطلب غذائي', 'phonetic': '/ˈdaɪ.ə.tər.i rɪˈkwaɪə.mənt/', 'example': 'Do you have a vegetarian option for a dietary requirement?'},
-        {'id': 'w_rs_b2_04', 'en': 'split the bill', 'ar': 'تقسيم الفاتورة', 'phonetic': '/splɪt ðə bɪl/', 'example': 'Could we split the bill three ways?'},
+        {'id': 'w_rs_b2_04', 'en': 'itemised bill', 'ar': 'فاتورة مفصلة', 'phonetic': '/ˈaɪ.tə.maɪzd bɪl/', 'example': 'Please bring an itemised bill, not a total.'},
         {'id': 'w_rs_b2_05', 'en': 'recommendation', 'ar': 'توصية', 'phonetic': '/ˌrek.ə.menˈdeɪ.ʃən/', 'example': 'What is your recommendation tonight?'},
-        {'id': 'w_rs_b2_06', 'en': 'complaint', 'ar': 'شكوى', 'phonetic': '/kəmˈpleɪnt/', 'example': 'I would like to make a polite complaint.'},
-        {'id': 'w_rs_b2_07', 'en': 'refund', 'ar': 'استرجاع المبلغ', 'phonetic': '/ˈriː.fʌnd/', 'example': 'They gave us a refund for the wrong order.'},
+        {'id': 'w_rs_b2_06', 'en': 'apology', 'ar': 'اعتذار', 'phonetic': '/əˈpɒl.ə.dʒi/', 'example': 'A short apology from the manager fixed the evening.'},
+        {'id': 'w_rs_b2_07', 'en': 'replacement meal', 'ar': 'وجبة بديلة', 'phonetic': '/rɪˈpleɪs.mənt miːl/', 'example': 'The kitchen sent a replacement meal within ten minutes.'},
         {'id': 'w_rs_b2_08', 'en': 'cutlery', 'ar': 'أدوات المائدة', 'phonetic': '/ˈkʌt.lər.i/', 'example': 'Could we have clean cutlery, please?'},
       ],
       phrases: [
@@ -2494,13 +2495,13 @@ class ComprehensiveCurriculumData {
       summaryAr: 'طلب تغيير الحجز، الإبلاغ عن مشكلة في الغرفة، والمطالبة بتعويض مناسب.',
       objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تطلب تعديل حجز وتشرح مشكلة في الغرفة وتتفاوض على تعويض.',
       vocabulary: [
-        {'id': 'w_ht_b2_01', 'en': 'upgrade', 'ar': 'ترقية', 'phonetic': '/ˈʌp.ɡreɪd/', 'example': 'They upgraded us to a suite.'},
+        {'id': 'w_ht_b2_01', 'en': 'adjoining room', 'ar': 'غرفة مجاورة', 'phonetic': '/əˈdʒɔɪ.nɪŋ ruːm/', 'example': 'We asked for an adjoining room for the children.'},
         {'id': 'w_ht_b2_02', 'en': 'late checkout', 'ar': 'مغادرة متأخرة', 'phonetic': '/leɪt ˈtʃek.aʊt/', 'example': 'Could we have a late checkout at two?'},
-        {'id': 'w_ht_b2_03', 'en': 'housekeeping', 'ar': 'خدمة تنظيف الغرف', 'phonetic': '/ˈhaʊs.kiː.pɪŋ/', 'example': 'I called housekeeping twice this morning.'},
+        {'id': 'w_ht_b2_03', 'en': 'turn-down service', 'ar': 'تهيئة الغرفة مساءً', 'phonetic': '/ˈtɜːn daʊn ˈsɜː.vɪs/', 'example': 'Turn-down service starts at seven in the evening.'},
         {'id': 'w_ht_b2_04', 'en': 'deposit', 'ar': 'عربون / تأمين', 'phonetic': '/dɪˈpɒz.ɪt/', 'example': 'The deposit is returned at checkout.'},
         {'id': 'w_ht_b2_05', 'en': 'vacancy', 'ar': 'غرفة متاحة', 'phonetic': '/ˈveɪ.kən.si/', 'example': 'There was no vacancy that night.'},
-        {'id': 'w_ht_b2_06', 'en': 'amenities', 'ar': 'المرافق', 'phonetic': '/əˈmen.ə.tiz/', 'example': 'The amenities include a gym and a pool.'},
-        {'id': 'w_ht_b2_07', 'en': 'refund', 'ar': 'استرجاع المبلغ', 'phonetic': '/ˈriː.fʌnd/', 'example': 'We asked for a partial refund.'},
+        {'id': 'w_ht_b2_06', 'en': 'gym access', 'ar': 'الوصول للجيم', 'phonetic': '/dʒɪm ˈæk.ses/', 'example': 'Gym access is included in the room rate.'},
+        {'id': 'w_ht_b2_07', 'en': 'penalty charge', 'ar': 'غرامة', 'phonetic': '/ˈpen.əl.ti tʃɑːdʒ/', 'example': 'A penalty charge applies if you leave without notice.'},
         {'id': 'w_ht_b2_08', 'en': 'noise complaint', 'ar': 'شكوى من الضجيج', 'phonetic': '/nɔɪz kəmˈpleɪnt/', 'example': 'I made a noise complaint at midnight.'},
       ],
       phrases: [
@@ -2559,12 +2560,12 @@ class ComprehensiveCurriculumData {
       summaryAr: 'إرجاع منتج معيب، السؤال عن الضمان، ومقارنة سعر وميزات منتجين.',
       objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر ترجع منتجاً معيباً وتسأل عن الضمان وتقارن بين منتجين بالإنجليزية.',
       vocabulary: [
-        {'id': 'w_sh_b2_01', 'en': 'warranty', 'ar': 'ضمان', 'phonetic': '/ˈwɒr.ən.ti/', 'example': 'The laptop comes with a two-year warranty.'},
-        {'id': 'w_sh_b2_02', 'en': 'exchange', 'ar': 'استبدال', 'phonetic': '/ɪksˈtʃeɪndʒ/', 'example': 'Can I exchange it for a larger size?'},
+        {'id': 'w_sh_b2_01', 'en': 'repair service', 'ar': 'خدمة الإصلاح', 'phonetic': '/rɪˈpeə ˈsɜː.vɪs/', 'example': 'The repair service is free inside the first year.'},
+        {'id': 'w_sh_b2_02', 'en': 'credit note', 'ar': 'إشعار رصيد', 'phonetic': '/ˈkred.ɪt nəʊt/', 'example': 'They gave me a credit note instead of cash.'},
         {'id': 'w_sh_b2_03', 'en': 'defective', 'ar': 'معيب', 'phonetic': '/dɪˈfek.tɪv/', 'example': 'The charger was defective out of the box.'},
-        {'id': 'w_sh_b2_04', 'en': 'refund policy', 'ar': 'سياسة الاسترجاع', 'phonetic': '/ˈriː.fʌnd ˈpɒl.ə.si/', 'example': 'The refund policy allows thirty days.'},
-        {'id': 'w_sh_b2_05', 'en': 'discount', 'ar': 'خصم', 'phonetic': '/ˈdɪs.kaʊnt/', 'example': 'They gave me a ten percent discount.'},
-        {'id': 'w_sh_b2_06', 'en': 'in stock', 'ar': 'متوفر في المخزون', 'phonetic': '/ɪn stɒk/', 'example': 'The blue one is in stock online.'},
+        {'id': 'w_sh_b2_04', 'en': 'terms of sale', 'ar': 'شروط البيع', 'phonetic': '/tɜːmz əv seɪl/', 'example': 'The terms of sale are printed on the receipt.'},
+        {'id': 'w_sh_b2_05', 'en': 'clearance', 'ar': 'تصفية', 'phonetic': '/ˈklɪə.rəns/', 'example': 'The clearance rail is at the back of the shop.'},
+        {'id': 'w_sh_b2_06', 'en': 'stock check', 'ar': 'جرد المخزون', 'phonetic': '/stɒk tʃek/', 'example': 'The assistant did a stock check in the back.'},
         {'id': 'w_sh_b2_07', 'en': 'purchase', 'ar': 'عملية شراء', 'phonetic': '/ˈpɜː.tʃəs/', 'example': 'Keep the receipt as proof of purchase.'},
         {'id': 'w_sh_b2_08', 'en': 'counter', 'ar': 'المنضدة / الكاشير', 'phonetic': '/ˈkaʊn.tər/', 'example': 'Please ask at the customer service counter.'},
       ],
@@ -2624,12 +2625,12 @@ class ComprehensiveCurriculumData {
       summaryAr: 'وصف الأعراض بدقة، السؤال عن الدواء وآثاره الجانبية، وطلب موعد متابعة.',
       objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تصف أعراضك للطبيب وتسأل عن الدواء وآثاره الجانبية بلا ارتباك.',
       vocabulary: [
-        {'id': 'w_hl_b2_01', 'en': 'symptom', 'ar': 'عرض مرضي', 'phonetic': '/ˈsɪmp.təm/', 'example': 'My main symptom is a sore throat.'},
-        {'id': 'w_hl_b2_02', 'en': 'prescription', 'ar': 'وصفة طبية', 'phonetic': '/prɪˈskrɪp.ʃən/', 'example': 'The doctor gave me a prescription.'},
+        {'id': 'w_hl_b2_01', 'en': 'vital signs', 'ar': 'العلامات الحيوية', 'phonetic': '/ˈvaɪ.təl saɪnz/', 'example': 'The nurse recorded his vital signs twice.'},
+        {'id': 'w_hl_b2_02', 'en': 'generic medicine', 'ar': 'دواء جنيس', 'phonetic': '/dʒəˈner.ɪk ˈmed.ɪ.sən/', 'example': 'The generic medicine costs half the price.'},
         {'id': 'w_hl_b2_03', 'en': 'side effect', 'ar': 'أثر جانبي', 'phonetic': '/saɪd ɪˈfekt/', 'example': 'Drowsiness is a common side effect.'},
         {'id': 'w_hl_b2_04', 'en': 'referral', 'ar': 'إحالة لطبيب مختص', 'phonetic': '/rɪˈfɜː.rəl/', 'example': 'She wrote a referral to a cardiologist.'},
         {'id': 'w_hl_b2_05', 'en': 'dosage', 'ar': 'جرعة الدواء', 'phonetic': '/ˈdəʊ.sɪdʒ/', 'example': 'Follow the dosage on the label.'},
-        {'id': 'w_hl_b2_06', 'en': 'allergy', 'ar': 'حساسية', 'phonetic': '/ˈæl.ə.dʒi/', 'example': 'I have an allergy to penicillin.'},
+        {'id': 'w_hl_b2_06', 'en': 'asthma', 'ar': 'الربو', 'phonetic': '/ˈæs.mə/', 'example': 'His asthma gets worse in cold weather.'},
         {'id': 'w_hl_b2_07', 'en': 'follow-up', 'ar': 'موعد متابعة', 'phonetic': '/ˈfɒl.əʊ.ʌp/', 'example': 'We booked a follow-up next week.'},
         {'id': 'w_hl_b2_08', 'en': 'check-up', 'ar': 'فحص دوري', 'phonetic': '/ˈtʃek.ʌp/', 'example': 'I have a yearly check-up.'},
       ],
@@ -2689,8 +2690,8 @@ class ComprehensiveCurriculumData {
       summaryAr: 'تنظيم المهام اليومية، مناقشة المصاريف، والتعامل مع مشكلة في السكن أو الفواتير.',
       objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تخطط أسبوعك وتناقش مصاريفك وتشرح مشكلة في السكن بالإنجليزية.',
       vocabulary: [
-        {'id': 'w_dl_b2_01', 'en': 'chores', 'ar': 'أعمال المنزل', 'phonetic': '/tʃɔːz/', 'example': 'I do the chores every Saturday morning.'},
-        {'id': 'w_dl_b2_02', 'en': 'commute', 'ar': 'التنقل اليومي للعمل', 'phonetic': '/kəˈmjuːt/', 'example': 'My commute takes forty minutes.'},
+        {'id': 'w_dl_b2_01', 'en': 'tidying up', 'ar': 'الترتيب والتنظيف', 'phonetic': '/ˈtaɪ.di ɪŋ ʌp/', 'example': 'Tidying up takes twenty minutes on Saturdays.'},
+        {'id': 'w_dl_b2_02', 'en': 'peak time', 'ar': 'وقت الذروة', 'phonetic': '/piːk taɪm/', 'example': 'Travelling at peak time doubles the journey.'},
         {'id': 'w_dl_b2_03', 'en': 'errand', 'ar': 'مهمة قصيرة خارج البيت', 'phonetic': '/ˈer.ənd/', 'example': 'I have a few errands to run downtown.'},
         {'id': 'w_dl_b2_04', 'en': 'overdue', 'ar': 'متأخر عن الموعد', 'phonetic': '/ˌəʊ.vəˈdjuː/', 'example': 'The electricity bill is overdue.'},
         {'id': 'w_dl_b2_05', 'en': 'landlord', 'ar': 'صاحب الملك', 'phonetic': '/ˈlænd.lɔːd/', 'example': 'I called the landlord about the leak.'},
@@ -2758,7 +2759,6 @@ class ComprehensiveCurriculumData {
       objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تدير أزمة فالسفر، تطالب بالتعويض، وتناقش السياحة المستدامة بموقف واضح.',
       vocabulary: [
         {'id': 'w_tr_31', 'en': 'sustainable tourism', 'ar': 'السياحة المستدامة', 'phonetic': '/səˈsteɪ.nə.bəl ˈtʊə.rɪ.zəm/', 'example': 'Sustainable tourism protects delicate local ecosystems.'},
-        {'id': 'w_tr_32', 'en': 'compensation', 'ar': 'تعويض مالي عن التأخير', 'phonetic': '/ˌkɒm.pənˈseɪ.ʃən/', 'example': 'Passengers claimed compensation after the six-hour cancellation.'},
         {'id': 'w_tr_33', 'en': 'reimbursement', 'ar': 'استرداد النفقات المدفوعة', 'phonetic': '/ˌriː.ɪmˈbɜːs.mənt/', 'example': 'Keep receipts for full hotel reimbursement.'},
         {'id': 'w_tr_34', 'en': 'diplomatic', 'ar': 'دبلوماسي / لبق في التفاوض', 'phonetic': '/ˌdɪp.ləˈmæt.ɪk/', 'example': 'A diplomatic tone resolves disputes faster at the desk.'},
         {'id': 'w_tr_35', 'en': 'unforeseen', 'ar': 'غير متوقع / طارئ', 'phonetic': '/ˌʌn.fɔːˈsiːn/', 'example': 'The carrier cited unforeseen airspace restrictions.'},
@@ -2820,12 +2820,9 @@ class ComprehensiveCurriculumData {
       summaryAr: 'صياغة المقترحات الاستراتيجية، الموازنة بين التكلفة والأثر، وإدارة التوافق المهني لمستوى C1.',
       objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تصيغ مقترح استراتيجي، توازن بين التكلفة والأثر، وتدير أصحاب المصلحة.',
       vocabulary: [
-        {'id': 'w_wk_31', 'en': 'stakeholder', 'ar': 'صاحب مصلحة / جهة معنية', 'phonetic': '/ˈsteɪkˌhəʊl.dər/', 'example': 'Align key stakeholders before finalizing the roadmap.'},
-        {'id': 'w_wk_32', 'en': 'consensus', 'ar': 'إجماع وتوافق في الآراء', 'phonetic': '/kənˈsen.səs/', 'example': 'The committee reached a consensus on Q4 targets.'},
         {'id': 'w_wk_33', 'en': 'feasibility', 'ar': 'الجدوى وإمكانية التنفيذ', 'phonetic': '/ˌfiː.zəˈbɪl.ə.ti/', 'example': 'We conducted a thorough feasibility study first.'},
         {'id': 'w_wk_34', 'en': 'mitigate', 'ar': 'يخفف من حدة المخاطر', 'phonetic': '/ˈmɪt.ɪ.ɡeɪt/', 'example': 'Phased launches mitigate operational risk.'},
         {'id': 'w_wk_35', 'en': 'benchmark', 'ar': 'معيار مرجعي للقياس', 'phonetic': '/ˈbentʃ.mɑːk/', 'example': 'Industry benchmarks guide our quality standards.'},
-        {'id': 'w_wk_36', 'en': 'leverage', 'ar': 'يستثمر ميزة بفاعلية', 'phonetic': '/ˈlev.ər.ɪdʒ/', 'example': 'Let us leverage existing data to trim overhead.'},
         {'id': 'w_wk_37', 'en': 'deliverable', 'ar': 'مخرَج أو تسليم مشروعي', 'phonetic': '/dɪˈlɪv.ər.ə.bəl/', 'example': 'Every milestone ends with a measurable deliverable.'},
         {'id': 'w_wk_38', 'en': 'contingency', 'ar': 'خطة طوارئ بديلة', 'phonetic': '/kənˈtɪn.dʒən.si/', 'example': 'Always budget a ten-percent contingency reserve.'},
         {'id': 'w_cx_9229', 'en': 'mandate', 'ar': 'التفويض', 'phonetic': '/ˈmændeɪt/', 'example': 'The board gave the team a clear mandate. Our mandate is to cut costs without losing quality.'},
@@ -2951,7 +2948,6 @@ class ComprehensiveCurriculumData {
         {'id': 'w_st_33', 'en': 'synthesis', 'ar': 'تركيب ودمج الأفكار العلمية', 'phonetic': '/ˈsɪn.θə.sɪs/', 'example': 'A strong literature review offers critical synthesis.'},
         {'id': 'w_st_34', 'en': 'corroborate', 'ar': 'يدعم ويؤكد بالأدلة', 'phonetic': '/kəˈrɒb.ə.reɪt/', 'example': 'Multiple studies corroborate the retention benefit.'},
         {'id': 'w_st_35', 'en': 'nuance', 'ar': 'فارق دقيق في المعنى', 'phonetic': '/ˈnjuː.ɑːns/', 'example': 'Academic writing demands attention to nuance.'},
-        {'id': 'w_st_36', 'en': 'methodology', 'ar': 'منهجية البحث العلمي', 'phonetic': '/ˌmeθ.əˈdɒl.ə.dʒi/', 'example': 'Detail your sampling methodology clearly.'},
         {'id': 'w_st_37', 'en': 'implication', 'ar': 'دلالة أو أثر مستنتج', 'phonetic': '/ˌɪm.plɪˈkeɪ.ʃən/', 'example': 'Discuss the pedagogical implications of these findings.'},
         {'id': 'w_st_38', 'en': 'peer-reviewed', 'ar': 'محكّم علمياً من أقران التخصص', 'phonetic': '/ˌpɪə.rɪˈvjuːd/', 'example': 'Cite peer-reviewed journals whenever possible.'},
         {'id': 'w_cx_9237', 'en': 'bias', 'ar': 'التحيز', 'phonetic': '/ˈbaɪəs/', 'example': 'The study had a clear selection bias. Check every source for bias.'},
