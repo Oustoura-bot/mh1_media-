@@ -213,6 +213,41 @@ class LocalSessionService {
     return session;
   }
 
+  /// كيحدّث كلمة المرور المحلية لكاع الحسابات اللي عندهم هاد الإيميل.
+  /// كيتنادى بعد إعادة تعيين كلمة المرور فالسيرفر، باش الدخول المحلي
+  /// (بلا إنترنت) يقبل الكلمة الجديدة.
+  Future<bool> updateLocalPasswordByEmail({
+    required String email,
+    required String password,
+  }) async {
+    final normalizedEmail = email.trim().toLowerCase();
+    if (normalizedEmail.isEmpty || password.isEmpty) return false;
+
+    final profiles = await getAllSavedProfiles();
+    final matched = profiles.where(
+      (p) => p.email.trim().toLowerCase() == normalizedEmail,
+    );
+    if (matched.isEmpty) return false;
+
+    final hash = PasswordHasher.hash(password);
+    for (final profile in matched) {
+      await saveUserProfile(profile.copyWith(passwordHash: hash));
+    }
+    return true;
+  }
+
+  /// كيحدّث كلمة المرور المحلية لحساب واحد بمعرّفه.
+  Future<bool> updateLocalPasswordForUser({
+    required String userId,
+    required String password,
+  }) async {
+    if (userId.isEmpty || password.isEmpty) return false;
+    final profile = await getUserProfile(userId);
+    if (profile == null) return false;
+    await saveUserProfile(profile.copyWith(passwordHash: PasswordHasher.hash(password)));
+    return true;
+  }
+
   /// تسجيل الدخول إلى حساب محلي موجود عبر معرفه (Profile Switcher)
   Future<ActiveUserSession?> loginLocalUser(String userId) async {
     final profile = await getUserProfile(userId);

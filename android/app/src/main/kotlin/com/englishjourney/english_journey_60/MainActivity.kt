@@ -20,6 +20,10 @@ class MainActivity : FlutterActivity() {
     /** طلب فتح شاشة معينة جا من الودجت قبل ما يكون Flutter واجد. */
     private var pendingTarget: String? = null
 
+    /** روابط الإيميل (تأكيد الحساب / إعادة كلمة المرور) قبل ما يكون Flutter واجد. */
+    private var authLinkSink: EventChannel.EventSink? = null
+    private var pendingAuthLink: String? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
@@ -53,6 +57,24 @@ class MainActivity : FlutterActivity() {
             },
         )
 
+        // 2.1) روابط الإيميل: تأكيد الحساب وإعادة كلمة المرور (befahm://auth-callback#...).
+        EventChannel(messenger, "befahm/authlink").setStreamHandler(
+            object : EventChannel.StreamHandler {
+                override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
+                    authLinkSink = events
+                    val link = pendingAuthLink
+                    if (link != null) {
+                        events?.success(link)
+                        pendingAuthLink = null
+                    }
+                }
+
+                override fun onCancel(arguments: Any?) {
+                    authLinkSink = null
+                }
+            },
+        )
+
         // 3) وضع «الظل الصوتي»: تسجيل صوت المتعلم فملف m4a.
         val recorder = ShadowingRecorder(applicationContext)
         shadowingRecorder = recorder
@@ -77,11 +99,23 @@ class MainActivity : FlutterActivity() {
         }
 
         pendingTarget = intent?.getStringExtra(WordOfDayWidgetProvider.EXTRA_OPEN_TARGET)
+        pendingAuthLink = authLinkFrom(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+
+        // رابط إيميل جديد (تأكيد حساب ولا إعادة كلمة مرور).
+        authLinkFrom(intent)?.let { link ->
+            val authSink = authLinkSink
+            if (authSink != null) {
+                authSink.success(link)
+            } else {
+                pendingAuthLink = link
+            }
+        }
+
         val target = intent.getStringExtra(WordOfDayWidgetProvider.EXTRA_OPEN_TARGET) ?: return
         val sink = launchSink
         if (sink != null) {
@@ -89,6 +123,12 @@ class MainActivity : FlutterActivity() {
         } else {
             pendingTarget = target
         }
+    }
+
+    /** كيفك رابط الإيميل من الـintent إلا كان ديال التطبيق. */
+    private fun authLinkFrom(intent: Intent?): String? {
+        val data = intent?.dataString ?: return null
+        return if (data.startsWith("befahm://")) data else null
     }
 
     override fun onDestroy() {

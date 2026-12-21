@@ -36,6 +36,9 @@ dependencies:
   # Local Preferences & Key-Value
   shared_preferences: ^2.3.3
 
+  # جلسة الحساب السحابي (رموز الدخول) فـAndroid Keystore
+  flutter_secure_storage: ^9.2.2
+
   # Audio playback, Speech-to-Text, TTS & Runtime Permissions
   audioplayers: ^6.1.0
   flutter_tts: ^4.2.2

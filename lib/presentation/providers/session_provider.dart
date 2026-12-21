@@ -6,11 +6,29 @@ import '../../core/services/supabase_account_store.dart';
 import '../../core/services/supabase_auth_client.dart';
 import '../../data/datasources/local/drift/app_database.dart';
 import '../../data/providers/database_provider.dart';
+import '../../data/repositories/placement_sync.dart';
 import '../../data/repositories/supabase_progress_sync.dart';
 
 final localSessionServiceProvider = Provider<LocalSessionService>((ref) {
   return LocalSessionService();
 });
+
+/// نتيجة محاولة إنشاء الحساب السحابي مع التسجيل المحلي.
+class CloudSignupResult {
+  const CloudSignupResult({
+    required this.session,
+    this.needsEmailConfirmation = false,
+    this.cloudErrorAr,
+  });
+
+  final ActiveUserSession session;
+
+  /// true إلا كان الحساب السحابي كيتسنى تأكيد الإيميل.
+  final bool needsEmailConfirmation;
+
+  /// رسالة عربية ملي فشل الاتصال بالسحابة (الحساب المحلي كيبقى خدام).
+  final String? cloudErrorAr;
+}
 
 class SessionNotifier extends StateNotifier<ActiveUserSession> {
   final LocalSessionService _service;
@@ -31,7 +49,10 @@ class SessionNotifier extends StateNotifier<ActiveUserSession> {
     return session;
   }
 
-  Future<ActiveUserSession> register({
+  /// تسجيل حساب محلي (كيتخدم بلا إنترنت)، ومن بعد محاولة حساب سحابي بنفس المعلومات.
+  /// إلا طلب السيرفر تأكيد الإيميل، الحساب المحلي كيبقى خدام والواجهة كتوري
+  /// «أكّد الإيميل ومن بعد دخل».
+  Future<CloudSignupResult> register({
     required String displayName,
     String email = '',
     String password = '',
@@ -46,92 +67,137 @@ class SessionNotifier extends StateNotifier<ActiveUserSession> {
       totalDays: totalDays,
     );
     state = session;
-    await _registerCloudAccount(
-      email: email,
-      password: password,
-      displayName: displayName,
-    );
-    return session;
-  }
 
-  /// كيصاوب حساب سحابي بنفس المعلومات، بلا ما يوقف التسجيل المحلي إلا فشل.
-  Future<void> _registerCloudAccount({
-    required String email,
-    required String password,
-    required String displayName,
-  }) async {
     final client = SupabaseAuthClient.instance;
     if (!client.isEnabled || email.trim().isEmpty || password.isEmpty) {
-      return;
+      return CloudSignupResult(session: session);
     }
+
     try {
       final account = await client.signUp(
         email: email,
         password: password,
         displayName: displayName,
       );
-      await SupabaseAccountStore.save(account);
+      if (account.isSignedIn) {
+        await SupabaseAccountStore.save(account);
+        return CloudSignupResult(session: session);
+      }
+      // تأكيد الإيميل مفعّل: ما كاينش جلسة دابا.
+      return CloudSignupResult(session: session, needsEmailConfirmation: true);
+    } on SupabaseAuthException catch (e) {
+      return CloudSignupResult(session: session, cloudErrorAr: e.messageAr);
     } catch (_) {
-      // الحساب المحلي كيبقى خدام حتى إلا فشل الاتصال بالسحابة.
+      // بلا إنترنت: الحساب المحلي كيبقى خدام.
+      return CloudSignupResult(session: session);
     }
   }
 
+  /// تسجيل الدخول: محلياً أولاً (باش يخدم بلا إنترنت)، ومن بعد السحابة.
+  /// إلا ما كانش حساب محلي بهاد الإيميل (مثلاً بعد مسح التطبيق) كنصاوبو
+  /// من الحساب السحابي وكنجيبو التقدم من السيرفر.
   Future<ActiveUserSession> loginWithEmailPassword({
     required String email,
     required String password,
   }) async {
-    final session = await _service.loginWithEmailPassword(
-      email: email,
-      password: password,
-    );
-    state = session;
-    await _restoreCloudProgress(email: email, password: password);
-    return session;
+    ActiveUserSession? localSession;
+    Object? localError;
+    try {
+      localSession = await _service.loginWithEmailPassword(
+        email: email,
+        password: password,
+      );
+    } catch (e) {
+      localError = e;
+    }
+
+    final client = SupabaseAuthClient.instance;
+    if (!client.isEnabled) {
+      if (localSession != null) {
+        state = localSession;
+        return localSession;
+      }
+      throw localError is LocalAuthException
+          ? localError
+          : const LocalAuthException('تعذر تسجيل الدخول محلياً');
+    }
+
+    SupabaseAccount account;
+    try {
+      account = await client.signIn(email: email, password: password);
+    } on SupabaseAuthException catch (e) {
+      // بلا إنترنت ولا السيرفر ما جاوبش: إلا كان الحساب المحلي صحيح كنكملو.
+      if (localSession != null) {
+        state = localSession;
+        return localSession;
+      }
+      throw e;
+    } catch (_) {
+      if (localSession != null) {
+        state = localSession;
+        return localSession;
+      }
+      throw localError is LocalAuthException
+          ? localError
+          : const LocalAuthException('تعذر الاتصال بالسيرفر، تحقق من الإنترنت');
+    }
+
+    // مسح التطبيق: ما كاينش حساب محلي، كنصاوبو واحد من الحساب السحابي.
+    final ActiveUserSession activeSession = localSession ??
+        await _restoreLocalProfileFromCloud(
+          account: account,
+          email: email,
+          password: password,
+        );
+
+    state = activeSession;
+    await SupabaseAccountStore.save(account);
+    await _adoptAccountName(client, account, activeSession.profile?.userId);
+    await syncNow(account: account, userId: activeSession.profile?.userId);
+    return activeSession;
   }
 
-  /// كيدخل للسيرفر ويجيب التقدم اللي كان محفوظ تماك (مثلاً بعد مسح التطبيق).
-  Future<void> _restoreCloudProgress({
+  /// كيصاوب حساب محلي من الحساب السحابي (بعد مسح التطبيق ولا جهاز جديد).
+  Future<ActiveUserSession> _restoreLocalProfileFromCloud({
+    required SupabaseAccount account,
     required String email,
     required String password,
   }) async {
-    final client = SupabaseAuthClient.instance;
-    if (!client.isEnabled || email.trim().isEmpty || password.isEmpty) {
-      return;
+    final name = await SupabaseAuthClient.instance.fetchDisplayName(account: account);
+
+    final existing = (await _service.getAllSavedProfiles())
+        .where((p) => p.email.trim().toLowerCase() == email.trim().toLowerCase())
+        .toList();
+    if (existing.isNotEmpty) {
+      // الحساب كاين محلياً بكلمة مرور قديمة: السيرفر هو المرجع دابا.
+      final profile = existing.first;
+      await _service.updateLocalPasswordForUser(
+        userId: profile.userId,
+        password: password,
+      );
+      final session = await _service.loginLocalUser(profile.userId);
+      if (session != null) return session;
     }
-    final userId = state.profile?.userId;
-    if (userId == null) {
-      return;
-    }
-    try {
-      final account = await client.signIn(email: email, password: password);
-      await SupabaseAccountStore.save(account);
-      await _adoptAccountName(client, account, userId);
-      final AppDatabase db = await DatabaseManager.instance.databaseAsync;
-      final sync = SupabaseProgressSync(db, client: client);
-      // أولاً كنجيبو اللي فالسيرفر، ومن بعد كنرفعو اللي عندنا محلياً،
-      // باش الجهاز الجديد يلقى التقدم والجهاز القديم ما يضيعش اللي دار.
-      await sync.pull(account: account, userId: userId);
-      await sync.push(account: account, userId: userId);
-    } catch (_) {
-      // بلا إنترنت: كنكملو محلياً والتزامن كيعاود من بعد.
-    }
+
+    return _service.registerLocalUser(
+      displayName: name.isEmpty ? 'المتعلم' : name,
+      email: email,
+      password: password,
+    );
   }
 
-  /// الاسم كيتاخد من الحساب المسجل إلا كان مختلف على المحلي،
-  /// باش الحوارات كتعرض الاسم الصحيح حتى على جهاز جديد.
+  /// كيجيب الاسم من الحساب السحابي إلا كان مختلف على المحلي.
   Future<void> _adoptAccountName(
     SupabaseAuthClient client,
     SupabaseAccount account,
-    String userId,
+    String? userId,
   ) async {
+    if (userId == null || userId.isEmpty) return;
     final accountName = await client.fetchDisplayName(account: account);
     final profile = state.profile;
-    if (accountName.isEmpty || profile == null) {
-      return;
-    }
-    if (profile.displayName.trim() == accountName) {
-      return;
-    }
+    if (accountName.isEmpty || profile == null) return;
+    if (profile.displayName.trim() == accountName) return;
+
     final updated = profile.copyWith(displayName: accountName);
     await _service.saveUserProfile(updated);
     state = ActiveUserSession(
@@ -139,6 +205,53 @@ class SessionNotifier extends StateNotifier<ActiveUserSession> {
       profile: updated,
       activeSessionToken: state.activeSessionToken,
     );
+  }
+
+  /// كيجدد رمز الوصول إلا كان خاصو. كيرجع false إلا سالات الجلسة
+  /// (فهاد الحالة كنرجعو لشاشة الدخول بلا ما نمسحو التقدم المحلي).
+  Future<bool> ensureCloudSessionFresh() async {
+    final account = await SupabaseAccountStore.load();
+    if (account == null) return false;
+    if (account.accessToken.isEmpty && account.refreshToken.isEmpty) return false;
+    if (account.accessToken.isNotEmpty && account.refreshToken.isEmpty) {
+      return true;
+    }
+
+    try {
+      final renewed =
+          await SupabaseAuthClient.instance.refreshSession(account.refreshToken);
+      await SupabaseAccountStore.save(renewed);
+      return true;
+    } catch (_) {
+      await SupabaseAccountStore.clear();
+      return false;
+    }
+  }
+
+  /// مزامنة كاملة: جيب من السيرفر، ادمج، ومن بعد رفع.
+  Future<void> syncNow({SupabaseAccount? account, String? userId}) async {
+    final resolvedAccount = account ?? await SupabaseAccountStore.load();
+    final resolvedUserId = userId ?? state.profile?.userId;
+    if (resolvedAccount == null || resolvedUserId == null) return;
+    if (!resolvedAccount.isSignedIn) return;
+
+    try {
+      final AppDatabase db = await DatabaseManager.instance.databaseAsync;
+      final sync = SupabaseProgressSync(db);
+
+      // 1) جيب من السيرفر ودمج «الأكبر كيربح» فالتقدم اليومي والدروس وبطاقات لايتنر.
+      await sync.pull(account: resolvedAccount, userId: resolvedUserId);
+
+      // 2) نفس الشي لاختبار تحديد المستوى (محفوظ فالإعدادات المحلية).
+      final placement = PlacementSync();
+      await placement.pull(account: resolvedAccount, userId: resolvedUserId);
+
+      // 3) رفع النسخة المدمجة، باش الجوج يبقاو متساويين.
+      await sync.push(account: resolvedAccount, userId: resolvedUserId);
+      await placement.push(account: resolvedAccount, userId: resolvedUserId);
+    } catch (_) {
+      // بلا إنترنت ولا السيرفر طايح: التطبيق كيبقى خدام محلياً.
+    }
   }
 
   Future<bool> login(String userId) async {
@@ -162,12 +275,21 @@ class SessionNotifier extends StateNotifier<ActiveUserSession> {
   }
 
   Future<void> signOut() async {
+    final account = await SupabaseAccountStore.load();
+    if (account != null && account.isSignedIn) {
+      try {
+        await SupabaseAuthClient.instance.signOut(account);
+      } catch (_) {
+        // ما كاين ما نديرو.
+      }
+    }
     await SupabaseAccountStore.clear();
     await _service.signOut();
     state = const ActiveUserSession(status: LocalSessionStatus.signedOut);
   }
 
   Future<void> deleteAccount() async {
+    await SupabaseAccountStore.clear();
     await _service.deleteCurrentUserData();
     state = const ActiveUserSession(status: LocalSessionStatus.newUser);
   }

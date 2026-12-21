@@ -9,6 +9,9 @@ import '../screens/about_screen.dart';
 import '../screens/achievements_screen.dart';
 import '../screens/auth/guest_screen.dart';
 import '../screens/auth/login_screen.dart';
+import '../screens/auth/confirm_email_screen.dart';
+import '../screens/auth/forgot_password_screen.dart';
+import '../screens/auth/reset_password_screen.dart';
 import '../screens/splash_screen.dart';
 import '../screens/auth/register_screen.dart';
 import '../screens/daily_time_selection_screen.dart';
@@ -338,6 +341,26 @@ class AppRouter {
         path: '/guest',
         name: 'guest',
         builder: (context, state) => const GuestScreen(),
+      ),
+      GoRoute(
+        path: '/confirm-email',
+        name: 'confirm-email',
+        builder: (context, state) => ConfirmEmailScreen(
+          email: state.uri.queryParameters['email'] ?? '',
+          state: state.uri.queryParameters['state'] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: '/forgot-password',
+        name: 'forgot-password',
+        builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: '/reset-password',
+        name: 'reset-password',
+        builder: (context, state) => ResetPasswordScreen(
+          state: state.uri.queryParameters['state'] ?? '',
+        ),
       ),
     ],
   );
