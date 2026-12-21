@@ -75,6 +75,8 @@ void main() {
       email: 'push-none@example.com',
       password: 'secret123',
     );
+    // الحالة محفوظة فمفتاح واحد للجهاز: كنرجعوها «ما بداش» قبل الفحص.
+    await UserSessionRepository().setPlacementStatus(PlacementStatus.notStarted);
 
     final sent = await PlacementSync(client: client())
         .push(account: account, userId: session.profile!.userId);

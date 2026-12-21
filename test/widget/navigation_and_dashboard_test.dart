@@ -157,7 +157,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('BeFahm'), findsWidgets);
-      expect(find.text('إنشاء حساب محلي'), findsWidgets);
+      expect(find.text('إنشاء حساب'), findsWidgets);
       expect(find.text('إنشاء الحساب وبدء الرحلة'), findsOneWidget);
     });
 
