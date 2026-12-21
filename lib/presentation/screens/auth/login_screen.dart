@@ -243,6 +243,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
               ],
 
+              const SizedBox(height: 6),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton(
+                  onPressed: _isLoading ? null : () => context.push('/forgot-password'),
+                  child: const Text(
+                    'نسيت كلمة المرور؟',
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+
               const SizedBox(height: 20),
               SizedBox(
                 height: 50,

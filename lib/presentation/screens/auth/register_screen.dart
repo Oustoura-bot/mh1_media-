@@ -57,7 +57,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     });
 
     try {
-      await ref.read(sessionProvider.notifier).register(
+      final result = await ref.read(sessionProvider.notifier).register(
             displayName: name,
             email: email,
             password: password,
@@ -69,6 +69,19 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       ref.read(onboardingProvider.notifier).setDailyMinutes(_selectedMinutes);
 
       if (!mounted) return;
+
+      // تأكيد الإيميل مفعّل: الحساب المحلي خدام، ولكن السحابي كيتسنى التأكيد.
+      if (result.needsEmailConfirmation) {
+        context.go('/confirm-email?email=${Uri.encodeComponent(email)}');
+        return;
+      }
+
+      if (result.cloudErrorAr != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(result.cloudErrorAr!)),
+        );
+      }
+
       context.go('/placement-test');
     } on LocalAuthException catch (e) {
       if (!mounted) return;
@@ -90,7 +103,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('إنشاء حساب محلي'),
+        title: const Text('إنشاء حساب'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded),
           onPressed: () {
@@ -139,7 +152,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               const SizedBox(height: 6),
               const Center(
                 child: Text(
-                  'حساب محلي آمن 100% أوفلاين',
+                  'حسابك وتقدمك كيبقاو',
                   style: TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 19,
@@ -150,7 +163,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               const SizedBox(height: 4),
               const Center(
                 child: Text(
-                  'تُحفظ بياناتك وتقدمك على جهازك مع إمكانية المزامنة الاختيارية لاحقاً',
+                  'حتى إلا مسحت التطبيق، دخل بنفس الإيميل وتلقى تقدمك. وكيخدم حتى بلا إنترنت.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: AppColors.textSecondary,

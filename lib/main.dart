@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/theme/app_theme.dart';
+import 'core/services/auth_link_service.dart';
 import 'core/services/offline_tts_service.dart';
 import 'core/services/study_reminder_coordinator.dart';
 import 'presentation/navigation/app_launch_service.dart';
@@ -15,6 +16,8 @@ void main() async {
   StudyReminderCoordinator.refresh();
   // ودجت «كلمة اليوم»: زر «راجع دابا» كيوصل هنا باش نحلو جلسة المراجعة.
   AppLaunchService.start();
+  // روابط الإيميل (تأكيد الحساب / إعادة كلمة المرور) كتوصل هنا.
+  AuthLinkService.start();
   ErrorWidget.builder = (FlutterErrorDetails details) {
     return StartupErrorScreen(message: details.exceptionAsString());
   };
