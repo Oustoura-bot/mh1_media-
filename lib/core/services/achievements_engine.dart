@@ -6,6 +6,8 @@
 /// (وعدد الكلمات المتقنة كيتزاد من نظام لايتنر اللي كاين).
 library;
 
+import '../utils/calendar_date.dart';
+
 /// فئة الإنجاز: كيفاش كيتجمع الرقم اللي كيقاس بيه.
 enum AchievementCategory { time, streak, consistency, lessons, words }
 
@@ -511,15 +513,15 @@ class AchievementsEngine {
     if (qualifying.isEmpty) return 0;
     final byDay = <DateTime, bool>{for (final day in qualifying) day.day: true};
 
-    var cursor = today;
+    var cursor = CalendarDate.dayOnly(today);
     if (byDay[cursor] != true) {
-      cursor = cursor.subtract(const Duration(days: 1));
+      cursor = CalendarDate.addDays(cursor, -1);
     }
 
     var streak = 0;
     while (byDay[cursor] == true) {
       streak += 1;
-      cursor = cursor.subtract(const Duration(days: 1));
+      cursor = CalendarDate.addDays(cursor, -1);
     }
     return streak;
   }

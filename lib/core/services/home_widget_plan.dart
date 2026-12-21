@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../../domain/models/progress_models.dart';
+import '../utils/calendar_date.dart';
 
 /// يوم واحد من برنامج ودجت «كلمة اليوم».
 class HomeWidgetDay {
@@ -102,7 +103,7 @@ class HomeWidgetPlan {
         final word = orderedWords[index % orderedWords.length];
         days.add(
           HomeWidgetDay(
-            dateKey: dateKeyFor(today.add(Duration(days: index))),
+            dateKey: dateKeyFor(CalendarDate.addDays(today, index)),
             word: word['en'] ?? '',
             meaning: word['ar'] ?? '',
           ),
