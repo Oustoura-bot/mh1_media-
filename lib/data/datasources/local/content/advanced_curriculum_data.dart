@@ -1,4 +1,4 @@
-/// دروس المستوى العالي (B1 و B2) — 22 درساً زايدين باش المتعلم اللي عندو B1
+/// دروس المستوى العالي (B1 و B2) — 30 درساً زايدين باش المتعلم اللي عندو B1
 /// يلقى مساراً كاملاً فمستواه (60 درساً بلا تكرار) بدل ما يعاود من النهار 45.
 ///
 /// كل درس فيه: هدف قابل للقياس، 8–10 كلمات مع النطق والمثال، عبارات،
@@ -779,6 +779,281 @@ class AdvancedCurriculumData {
       coreWordCount: 8,
     ),
     // ==========================================
+    // B1 EXTRA — 12. RESTAURANT: takeaway and delivery
+    // ==========================================
+    const CurriculumLessonData(
+      id: 'lsn_res_b1_3',
+      topicKey: 'restaurant',
+      topicNameAr: 'المطاعم وتناول الطعام',
+      topicNameEn: 'Restaurant & Dining',
+      lessonNumber: 6,
+      cefrLevel: 'B1',
+      titleAr: 'الطلب للتوصيل أو الاستلام: مشاكل الطلبية',
+      titleEn: 'Takeaway and Delivery: When the Order Goes Wrong',
+      summaryAr: 'كيفاش تطلب أونلاين، تتبع الطلبية، وتتكلم مع المطعم ملي ينقص شي حاجة.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تطلب ماكلة للتوصيل أو الاستلام بالإنجليزية، وتتفق على حل ملي ينقص شي حاجة فالطلبية.',
+      vocabulary: [
+        {'id': 'w_res_b1x_11', 'en': 'delivery fee', 'ar': 'مصاريف التوصيل', 'phonetic': '/dɪˈlɪv.ər.i fiː/', 'example': 'The delivery fee is free over twenty euros.'},
+        {'id': 'w_res_b1x_12', 'en': 'order online', 'ar': 'يطلب أونلاين', 'phonetic': '/ˈɔː.dər ˌɒnˈlaɪn/', 'example': 'You can order online until eleven at night.'},
+        {'id': 'w_res_b1x_13', 'en': 'collection', 'ar': 'الاستلام من المطعم', 'phonetic': '/kəˈlek.ʃən/', 'example': 'Collection is ready in fifteen minutes.'},
+        {'id': 'w_res_b1x_14', 'en': 'estimated time', 'ar': 'الوقت المتوقع', 'phonetic': '/ˈes.tɪ.meɪ.tɪd taɪm/', 'example': 'The estimated time for delivery is forty minutes.'},
+        {'id': 'w_res_b1x_15', 'en': 'missing item', 'ar': 'حاجة ناقصة فالطلبية', 'phonetic': '/ˈmɪs.ɪŋ ˈaɪ.təm/', 'example': 'There is a missing item in my order.'},
+        {'id': 'w_res_b1x_16', 'en': 'scooter', 'ar': 'سكوتر التوصيل', 'phonetic': '/ˈskuː.tər/', 'example': 'The scooter rider called from the gate.'},
+        {'id': 'w_res_b1x_17', 'en': 'packaging', 'ar': 'التغليف', 'phonetic': '/ˈpæk.ɪ.dʒɪŋ/', 'example': 'The packaging kept the food warm.'},
+        {'id': 'w_res_b1x_18', 'en': 'reorder', 'ar': 'يعاود يطلب نفس الشي', 'phonetic': '/ˌriːˈɔː.dər/', 'example': 'I reorder the same dish every Friday.'},
+      ],
+      phrases: [
+        {'en': 'I ordered twenty minutes ago and the app still says preparing.', 'ar': 'طلبت من عشرين دقيقة والتطبيق مازال كيقول كيتوجد.'},
+        {'en': 'One item is missing from the bag.', 'ar': 'حاجة وحدة ناقصة من الشنطة.'},
+        {'en': 'Can I collect it instead of waiting for delivery?', 'ar': 'واش نقدر نجي ناخدو بلاصة ما نتسنى التوصيل؟'},
+        {'en': 'Could you send the missing dish with the next driver?', 'ar': 'واش تقدر تصيفط الطبق الناقص مع السواق الجاي؟'},
+      ],
+      dialogue: [
+        {'speaker': 'Customer', 'en': 'Hello, I ordered two dishes and a salad twenty minutes ago.', 'ar': 'السلام، طلبت جوج أطباق وسلطة من عشرين دقيقة.'},
+        {'speaker': 'Restaurant', 'en': 'Let me check the order. The kitchen is finishing it now.', 'ar': 'خليني نشوف الطلبية. المطبخ كيساليها دابا.'},
+        {'speaker': 'Customer', 'en': 'The app said the estimated time was thirty minutes. Is that still right?', 'ar': 'التطبيق قال الوقت المتوقع تلاتين دقيقة. واش مازال هكاك؟'},
+        {'speaker': 'Restaurant', 'en': 'It is closer to forty tonight because we are very busy.', 'ar': 'قريب من أربعين هاد الليلة حيت حنا مشغولين بزاف.'},
+        {'speaker': 'Customer', 'en': 'Then I would rather collect it. Is collection possible now?', 'ar': 'إذن نفضل نجي ناخدو. واش الاستلام ممكن دابا؟'},
+        {'speaker': 'Restaurant', 'en': 'Of course, and I will remove the delivery fee from the bill.', 'ar': 'طبعاً، وغادي نحيد مصاريف التوصيل من الحساب.'},
+        {'speaker': 'Customer', 'en': 'Thank you. Also, last week there was a missing item in my order.', 'ar': 'شكراً. حتى الأسبوع اللي فات كانت حاجة ناقصة فالطلبية ديالي.'},
+        {'speaker': 'Restaurant', 'en': 'I am sorry about that. Did you call us on the same evening?', 'ar': 'سمح لينا على هادشي. واش عيطتي لينا نفس الليلة؟'},
+        {'speaker': 'Customer', 'en': 'I did, and the driver came back with the dish, so it was fine.', 'ar': 'إيه، والسواق رجع بالطبق، إذن كان مزيان.'},
+        {'speaker': 'Restaurant', 'en': 'Good. Your order is ready in ten minutes, and the packaging will keep it warm.', 'ar': 'مزيان. الطلبية غادي تكون واجدة ف عشر دقايق، والتغليف غادي يخليها سخونة.'},
+        {'speaker': 'Customer', 'en': 'Perfect. I will reorder the same thing next week, it was excellent.', 'ar': 'مزيان. غادي نعاود نطلب نفس الحاجة الأسبوع الجاي، كانت ممتازة.'},
+      ],
+      exercises: [
+        {
+          'question': 'What do you call the money added for bringing the food to your door?',
+          'options': ['The delivery fee', 'The collection', 'The packaging', 'The estimated time'],
+          'correctIndex': 0,
+          'explanation': 'delivery fee هي مصاريف التوصيل.'
+        },
+        {
+          'question': 'The bag arrived without the drink you paid for. What is it?',
+          'options': ['A missing item', 'A reorder', 'A driver', 'A collection'],
+          'correctIndex': 0,
+          'explanation': 'missing item = حاجة ناقصة فالطلبية.'
+        },
+      ],
+      usageNotesAr: [
+        '"takeaway" بالبريطاني و"takeout" بالأمريكي، و"collection" هي الاستلام من المحل.',
+        '"delivery" هي التوصيل، و"delivery fee" مصاريفو.',
+        '"reorder" كتعني تعاود نفس الطلبية.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I command a pizza yesterday.', 'right': 'I ordered a pizza yesterday.', 'whyAr': 'فالمطعم كنقولو "order" ماشي "command".'},
+        {'wrong': 'The delivery is free of charge fee.', 'right': 'The delivery is free.', 'whyAr': '"free" كافية، بلا "fee" زايدة.'},
+      ],
+      coreWordCount: 6,
+    ),
+
+    // ==========================================
+    // B1 EXTRA — 13. HOTEL: late arrival and early check-in
+    // ==========================================
+    const CurriculumLessonData(
+      id: 'lsn_ht_b1_3',
+      topicKey: 'hotel',
+      topicNameAr: 'الفنادق والإقامة',
+      topicNameEn: 'Hotel & Accommodation',
+      lessonNumber: 7,
+      cefrLevel: 'B1',
+      titleAr: 'الوصول متأخر والخروج بكري: تنظيم الوقت مع الفندق',
+      titleEn: 'Late Arrival and Early Check-in: Planning Your Times',
+      summaryAr: 'كيفاش تخبر الفندق بوصولك المتأخر، تسول على دخول بكري، وتخلي الحقيبة عندهم.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تنظم مع الفندق وصولك المتأخر أو دخولك البكري، وتسول على تخزين الحقائب.',
+      vocabulary: [
+        {'id': 'w_ht_b1x_11', 'en': 'late arrival', 'ar': 'وصول متأخر', 'phonetic': '/leɪt əˈraɪ.vəl/', 'example': 'I sent an email about my late arrival at midnight.'},
+        {'id': 'w_ht_b1x_12', 'en': 'early check-in', 'ar': 'دخول بكري للغرفة', 'phonetic': '/ˈɜː.li ˈtʃek ɪn/', 'example': 'Early check-in is possible from eleven in the morning.'},
+        {'id': 'w_ht_b1x_13', 'en': 'reservation number', 'ar': 'رقم الحجز', 'phonetic': '/ˌrez.əˈveɪ.ʃən ˈnʌm.bər/', 'example': 'Give the receptionist your reservation number.'},
+        {'id': 'w_ht_b1x_14', 'en': 'ID card', 'ar': 'بطاقة الهوية', 'phonetic': '/ˌaɪˈdiː kɑːd/', 'example': 'They asked for my passport and my ID card.'},
+        {'id': 'w_ht_b1x_15', 'en': 'bag drop', 'ar': 'نقطة تسليم الشنط', 'phonetic': '/bæɡ drɒp/', 'example': 'The bag drop is next to reception.'},
+        {'id': 'w_ht_b1x_16', 'en': 'breakfast included', 'ar': 'الفطور داخل فالثمن', 'phonetic': '/ˈbrek.fəst ɪnˈkluː.dɪd/', 'example': 'Breakfast included in the rate until ten thirty.'},
+        {'id': 'w_ht_b1x_17', 'en': 'quiet room', 'ar': 'غرفة هادية', 'phonetic': '/ˈkwaɪ.ət ruːm/', 'example': 'Could you give me a quiet room away from the street?'},
+        {'id': 'w_ht_b1x_18', 'en': 'taxi booking', 'ar': 'حجز طاكسي', 'phonetic': '/ˈtæk.si ˈbʊk.ɪŋ/', 'example': 'The taxi booking is for five in the morning.'},
+      ],
+      phrases: [
+        {'en': 'My train arrives after midnight, will the reception stay open?', 'ar': 'التران كيوصل من بعد نص الليل، واش الاستقبال غادي يبقى مفتوح؟'},
+        {'en': 'Is there any chance of an early check-in?', 'ar': 'واش كاين شي احتمال ندخل بكري للغرفة؟'},
+        {'en': 'Could you keep our bags until the afternoon?', 'ar': 'واش تقدر تخلي لينا الشنط حتى بعد الزوال؟'},
+        {'en': 'A quiet room on a high floor would be perfect.', 'ar': 'غرفة هادية فطابق عالي غادي تكون مثالية.'},
+      ],
+      dialogue: [
+        {'speaker': 'Guest', 'en': 'Hello, I have a reservation for tonight but my train arrives at half past midnight.', 'ar': 'السلام، عندي حجز لهاد الليلة ولكن التران ديالي كيوصل فنص الليل ونص.'},
+        {'speaker': 'Receptionist', 'en': 'That is fine. Reception is open all night, and I will mark your late arrival.', 'ar': 'هاداك مزيان. الاستقبال مفتوح طول الليل، وغادي نسجل وصولك المتأخر.'},
+        {'speaker': 'Guest', 'en': 'Thank you. Can you confirm the reservation number you have?', 'ar': 'شكراً. واش تقدر تأكد رقم الحجز اللي عندكم؟'},
+        {'speaker': 'Receptionist', 'en': 'I have four one seven two, under the name in your email.', 'ar': 'عندي أربعة واحد سبعة جوج، بالاسم اللي فالإيميل ديالك.'},
+        {'speaker': 'Guest', 'en': 'That is correct. And is breakfast included in the rate?', 'ar': 'هاداك صحيح. وواش الفطور داخل فالثمن؟'},
+        {'speaker': 'Receptionist', 'en': 'Breakfast included from seven until ten thirty, and we can prepare a box if you leave early.', 'ar': 'الفطور داخل من سبعة حتى عشر ونص، ونقدر نحضرو ليك علبة إلا خرجتي بكري.'},
+        {'speaker': 'Guest', 'en': 'We leave at six, so a box would help. Could you also book a taxi?', 'ar': 'كنخرجو ف ستة، إذن العلبة غادي تعاون. واش تقدر تحجز لينا طاكسي حتى هو؟'},
+        {'speaker': 'Receptionist', 'en': 'The taxi booking is noted for quarter to six. Do you need luggage storage after that?', 'ar': 'حجز الطاكسي مسجل على السادسة إلا ربع. واش محتاج تخزين الحقائب من بعد؟'},
+        {'speaker': 'Guest', 'en': 'No, we take everything with us. Is early check-in possible tomorrow instead?', 'ar': 'لا، كناخدو كولشي معانا. واش الدخول البكري ممكن غدا بلاصة هادشي؟'},
+        {'speaker': 'Receptionist', 'en': 'Tomorrow yes, from eleven, if the room is ready and you bring your ID card.', 'ar': 'غدا إيه، من الحداش، إلا كانت الغرفة واجدة وجبتي بطاقة الهوية.'},
+        {'speaker': 'Guest', 'en': 'Great, and one last thing: we would prefer a quiet room on a high floor.', 'ar': 'مزيان، وحاجة أخيرة: كنفضل غرفة هادية فطابق عالي.'},
+      ],
+      exercises: [
+        {
+          'question': 'You arrive at the hotel at 1 a.m. What did you arrange?',
+          'options': ['A late arrival', 'An early check-in', 'A taxi booking', 'Luggage storage'],
+          'correctIndex': 0,
+          'explanation': 'late arrival = وصول متأخر، وخاصك تخبر الفندق بيه.'
+        },
+        {
+          'question': 'You check out at 11 a.m. but your flight is at night. What do you need?',
+          'options': ['Luggage storage', 'A quiet room', 'A reservation number', 'Breakfast included'],
+          'correctIndex': 0,
+          'explanation': 'luggage storage كتخليك تخلي الشنط من بعد الخروج.'
+        },
+      ],
+      usageNotesAr: [
+        '"check-in" هو الدخول، و"check-out" هو الخروج من الغرفة.',
+        '"late arrival" كتقال للفندق قبل ما توصل، ماشي ملي كتوصل.',
+        '"breakfast included" كتعني الفطور داخل فالثمن.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I will arrive in the midnight.', 'right': 'I will arrive at midnight.', 'whyAr': 'كنقولو "at midnight" بلا "the".'},
+        {'wrong': 'Can I do check-in early?', 'right': 'Can I check in early?', 'whyAr': 'الفعل هو "check in" ماشي "do check-in".'},
+      ],
+      coreWordCount: 6,
+    ),
+
+    // ==========================================
+    // B1 EXTRA — 14. SHOPPING: sales, sizes and stock
+    // ==========================================
+    const CurriculumLessonData(
+      id: 'lsn_sh_b1_3',
+      topicKey: 'shopping',
+      topicNameAr: 'التسوق والمتاجر',
+      topicNameEn: 'Shopping & Stores',
+      lessonNumber: 7,
+      cefrLevel: 'B1',
+      titleAr: 'التخفيضات والمقاسات: كيفاش تشري بلا ما تغلط',
+      titleEn: 'Sales, Sizes and Stock: Buying Without Mistakes',
+      summaryAr: 'كيفاش تسول على المقاس، تعرف واش السلعة كاينة، وتستعمل التخفيضات والاستلام من المحل.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تسول على المقاس والتوفر، وتستعمل التخفيضات والاستلام من المحل بالإنجليزية.',
+      vocabulary: [
+        {'id': 'w_sh_b1x_11', 'en': 'flash sale', 'ar': 'تخفيضات خاطفة', 'phonetic': '/flæʃ seɪl/', 'example': 'The flash sale lasts only six hours.'},
+        {'id': 'w_sh_b1x_12', 'en': 'size chart', 'ar': 'جدول المقاسات', 'phonetic': '/saɪz tʃɑːt/', 'example': 'Check the size chart before you order online.'},
+        {'id': 'w_sh_b1x_13', 'en': 'limited edition', 'ar': 'إصدار محدود', 'phonetic': '/ˈlɪm.ɪ.tɪd ɪˈdɪʃ.ən/', 'example': 'This colour is a limited edition.'},
+        {'id': 'w_sh_b1x_14', 'en': 'best seller', 'ar': 'الأكثر مبيعاً', 'phonetic': '/ˌbest ˈsel.ər/', 'example': 'The best seller is the black jacket.'},
+        {'id': 'w_sh_b1x_15', 'en': 'back in stock', 'ar': 'رجع للمخزن', 'phonetic': '/bæk ɪn stɒk/', 'example': 'The shoes are back in stock in size forty two.'},
+        {'id': 'w_sh_b1x_16', 'en': 'click and collect', 'ar': 'اطلب أونلاين واستلم من المحل', 'phonetic': '/ˌklɪk ən kəˈlekt/', 'example': 'Click and collect is ready in two hours.'},
+        {'id': 'w_sh_b1x_17', 'en': 'delivery slot', 'ar': 'وقت التوصيل المختار', 'phonetic': '/dɪˈlɪv.ər.i slɒt/', 'example': 'The first delivery slot is between nine and eleven.'},
+        {'id': 'w_sh_b1x_18', 'en': 'return label', 'ar': 'ملصق الإرجاع', 'phonetic': '/rɪˈtɜːn ˈleɪ.bəl/', 'example': 'Print the return label and put it on the box.'},
+      ],
+      phrases: [
+        {'en': 'Do you have this in a medium?', 'ar': 'واش عندكم هادي بمقاس متوسط؟'},
+        {'en': 'Is the blue one still available in the sale?', 'ar': 'واش الأزرق مازال كاين فالتخفيضات؟'},
+        {'en': 'I would rather use click and collect than wait for delivery.', 'ar': 'نفضل نستعمل الاستلام من المحل بدل ما نتسنى التوصيل.'},
+        {'en': 'Could you check the size chart for me?', 'ar': 'واش تقدر تشوف ليا جدول المقاسات؟'},
+      ],
+      dialogue: [
+        {'speaker': 'Customer', 'en': 'I saw this jacket online and it is a best seller, but the size is unclear.', 'ar': 'شفت هاد الجاكيط أونلاين وهو الأكثر مبيعاً، ولكن المقاس ماشي واضح.'},
+        {'speaker': 'Assistant', 'en': 'The size chart on the page is accurate, and the fit is normal.', 'ar': 'جدول المقاسات فالموقع دقيق، والمقاس عادي.'},
+        {'speaker': 'Customer', 'en': 'Do you have it here in medium, or only online?', 'ar': 'واش عندكم هنا بمقاس متوسط، ولا غير أونلاين؟'},
+        {'speaker': 'Assistant', 'en': 'Medium is out of stock in the shop, but it is back in stock online on Monday.', 'ar': 'المتوسط ما بقاش فالمحل، ولكن كيرجع للمخزن أونلاين نهار الاثنين.'},
+        {'speaker': 'Customer', 'en': 'Is the price in the sale the same online and in the shop?', 'ar': 'الثمن فالتخفيضات هو هو أونلاين وفالمحل؟'},
+        {'speaker': 'Assistant', 'en': 'It is, and the sale ends on Sunday evening.', 'ar': 'إيه، والتخفيضات كتسالي الأحد فالليل.'},
+        {'speaker': 'Customer', 'en': 'Then I will order it online with click and collect. Is that faster?', 'ar': 'إذن غادي نطلبو أونلاين مع الاستلام من المحل. واش هادشي أسرع؟'},
+        {'speaker': 'Assistant', 'en': 'Much faster. Click and collect is ready in two hours, delivery takes two days.', 'ar': 'أسرع بزاف. الاستلام من المحل كيكون واجد ف جوج سوايع، والتوصيل كياخد جوج أيام.'},
+        {'speaker': 'Customer', 'en': 'Can I choose a delivery slot if I change my mind?', 'ar': 'واش نقدر نختار وقت التوصيل إلا بدلت رأيي؟'},
+        {'speaker': 'Assistant', 'en': 'Yes, any delivery slot after tomorrow. And if it does not fit, use the return label inside the box.', 'ar': 'إيه، أي وقت توصيل من بعد غدا. وإلا ما جاكش، استعمل ملصق الإرجاع اللي داخل العلبة.'},
+        {'speaker': 'Customer', 'en': 'Is the limited edition colour also in medium?', 'ar': 'واش اللون ديال الإصدار المحدود كاين حتى هو بالمقاس المتوسط؟'},
+      ],
+      exercises: [
+        {
+          'question': 'You order online and pick the item up at the shop. What is that called?',
+          'options': ['Click and collect', 'A delivery slot', 'A return label', 'A size chart'],
+          'correctIndex': 0,
+          'explanation': 'click and collect = تطلب أونلاين وتستلم من المحل.'
+        },
+        {
+          'question': 'The item was sold out and now it is available again. What is it?',
+          'options': ['Back in stock', 'A best seller', 'A limited edition', 'On sale'],
+          'correctIndex': 0,
+          'explanation': 'back in stock = رجع للمخزن.'
+        },
+      ],
+      usageNotesAr: [
+        '"sale" كتعني تخفيضات، و"on sale" = كاين فالتخفيضات.',
+        '"size chart" هي جدول المقاسات، و"fit" هي كيفاش كيجي اللباس.',
+        '"delivery slot" هو الوقت اللي كتختار للتوصيل.',
+      ],
+      commonMistakes: [
+        {'wrong': 'Do you have this in medium size number?', 'right': 'Do you have this in a medium?', 'whyAr': 'كنقولو "in a medium" بلا "size number".'},
+        {'wrong': 'The jacket is in sale.', 'right': 'The jacket is on sale.', 'whyAr': 'التعبير هو "on sale".'},
+      ],
+      coreWordCount: 6,
+    ),
+
+    // ==========================================
+    // B1 EXTRA — 15. HEALTH: sleep, stress and habits
+    // ==========================================
+    const CurriculumLessonData(
+      id: 'lsn_hl_b1_3',
+      topicKey: 'health',
+      topicNameAr: 'الصحة والعيادة',
+      topicNameEn: 'Health & Fitness',
+      lessonNumber: 7,
+      cefrLevel: 'B1',
+      titleAr: 'النوم والتوتر: عادات صحية بالكلام',
+      titleEn: 'Sleep, Stress and Habits: Talking About How You Feel',
+      summaryAr: 'كيفاش تحكي على النوم والتوتر والعادات اليومية، وتسول على نصائح بسيطة من الطبيب.',
+      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تحكي على النوم والتوتر بالإنجليزية، وتشرح العادات اللي بغيتي تبدل.',
+      vocabulary: [
+        {'id': 'w_hl_b1x_11', 'en': 'insomnia', 'ar': 'الأرق (صعوبة النوم)', 'phonetic': '/ɪnˈsɒm.ni.ə/', 'example': 'The stress at work gave him insomnia.'},
+        {'id': 'w_hl_b1x_12', 'en': 'stress', 'ar': 'التوتر والضغط النفسي', 'phonetic': '/stres/', 'example': 'Too much stress affects your sleep.'},
+        {'id': 'w_hl_b1x_13', 'en': 'screen time', 'ar': 'الوقت فالشاشة', 'phonetic': '/skriːn taɪm/', 'example': 'Reduce your screen time before bed.'},
+        {'id': 'w_hl_b1x_14', 'en': 'caffeine', 'ar': 'الكافيين', 'phonetic': '/ˈkæf.iːn/', 'example': 'Caffeine after four in the afternoon keeps me awake.'},
+        {'id': 'w_hl_b1x_15', 'en': 'water intake', 'ar': 'كمية الماء فاليوم', 'phonetic': '/ˈwɔː.tər ˈɪn.teɪk/', 'example': 'Keep your water intake steady during the day.'},
+        {'id': 'w_hl_b1x_16', 'en': 'bedtime routine', 'ar': 'روتين قبل النوم', 'phonetic': '/ˈbed.taɪm ruːˈtiːn/', 'example': 'A calm bedtime routine helps you fall asleep faster.'},
+        {'id': 'w_hl_b1x_17', 'en': 'stretch', 'ar': 'يتمدد', 'phonetic': '/stretʃ/', 'example': 'Stretch your back for five minutes every hour.'},
+        {'id': 'w_hl_b1x_18', 'en': 'meal plan', 'ar': 'خطة الأكل فالأسبوع', 'phonetic': '/miːl plæn/', 'example': 'A simple meal plan is easier than counting calories.'},
+      ],
+      phrases: [
+        {'en': 'I fall asleep late and wake up tired.', 'ar': 'كنعس بكري وكنفيق عيان.'},
+        {'en': 'How much screen time is too much before bed?', 'ar': 'شحال من وقت فالشاشة كيكون بزاف قبل النوم؟'},
+        {'en': 'I feel tense at the end of the week.', 'ar': 'كنحس بالتوتر فآخر الأسبوع.'},
+        {'en': 'Could you suggest one change I can start with?', 'ar': 'واش تقدر تقترح عليا تبديل واحد نبدا بيه؟'},
+      ],
+      dialogue: [
+        {'speaker': 'Patient', 'en': 'I have had insomnia for about a month and I feel tired all day.', 'ar': 'عندي الأرق شي شهر وكنحس بالعيادة النهار كامل.'},
+        {'speaker': 'Doctor', 'en': 'How many hours do you sleep on a normal night?', 'ar': 'شحال من ساعة كتنعس فالليلة العادية؟'},
+        {'speaker': 'Patient', 'en': 'Five or six, and I wake up two or three times.', 'ar': 'خمسة ولا ستة، وكنفيق جوج ولا تلات مرات.'},
+        {'speaker': 'Doctor', 'en': 'Do you use your phone in bed, and how much caffeine do you drink?', 'ar': 'واش كتستعمل التيليفون فالنعاس، وشحال من كافيين كتشرب؟'},
+        {'speaker': 'Patient', 'en': 'I read on my phone for an hour, and I drink three coffees, the last one at six.', 'ar': 'كنقرا فالتيليفون شي ساعة، وكنشرب تلات قهاوي، الأخيرة ف ستة.'},
+        {'speaker': 'Doctor', 'en': 'The screen time and the late caffeine explain most of it, honestly.', 'ar': 'الوقت فالشاشة والكافيين المتأخر كيفسرو أغلب المشكل بصراحة.'},
+        {'speaker': 'Patient', 'en': 'Should I stop coffee completely?', 'ar': 'واش خاصني نحبس القهوة بالكامل؟'},
+        {'speaker': 'Doctor', 'en': 'No. Keep the morning one, and stop caffeine after two in the afternoon.', 'ar': 'لا. خلي ديال الصباح، وحبس الكافيين من بعد جوج فالعشية.'},
+        {'speaker': 'Patient', 'en': 'And what about exercise? I do not have much time.', 'ar': 'وبالنسبة للرياضة؟ ما عنديش بزاف ديال الوقت.'},
+        {'speaker': 'Doctor', 'en': 'A twenty-minute workout and some stretching are enough, with better hydration and a balanced diet.', 'ar': 'حصة عشرين دقيقة وشي تمدد كافيين، مع شرب ماء أكثر وأكل متوازن.'},
+        {'speaker': 'Patient', 'en': 'I will start with the screen time this week and tell you in a month.', 'ar': 'غادي نبدا بالوقت فالشاشة هاد الأسبوع ونقول ليك من بعد شهر.'},
+      ],
+      exercises: [
+        {
+          'question': 'What is insomnia?',
+          'options': ['Difficulty falling or staying asleep', 'A pain in the back', 'A balanced diet', 'A short workout'],
+          'correctIndex': 0,
+          'explanation': 'insomnia هو الأرق: صعوبة النوم ولا الاستمرار فيه.'
+        },
+        {
+          'question': 'The doctor says caffeine after two is a problem. What does she suggest?',
+          'options': ['Keep only the morning coffee', 'Stop all drinks', 'Drink coffee at six', 'Sleep in the afternoon'],
+          'correctIndex': 0,
+          'explanation': 'نصيحتها: قهوة الصباح فقط، وبلا كافيين من بعد جوج.'
+        },
+      ],
+      usageNotesAr: [
+        '"stress" اسم، و"stressed" صفة: "I am stressed".',
+        '"fall asleep" = تعس، و"wake up" = تفيق.',
+        '"screen time" كتجمع الوقت فالهاتف والتلفاز والحاسوب.',
+      ],
+      commonMistakes: [
+        {'wrong': 'I have insomnia since one month.', 'right': 'I have had insomnia for a month.', 'whyAr': 'مع المدة كنستعملو المضارع التام و"for".'},
+        {'wrong': 'I am stress these days.', 'right': 'I am stressed these days.', 'whyAr': 'الصفة هي "stressed".'},
+      ],
+      coreWordCount: 6,
+    ),
+    // ==========================================
     // B2 EXTRA — 1. TRAVEL: claims, liability and the small print
     // ==========================================
     const CurriculumLessonData(
@@ -1517,281 +1792,6 @@ class AdvancedCurriculumData {
         {'wrong': 'I have a strong track of record.', 'right': 'I have a strong track record.', 'whyAr': 'التعبير الثابت هو "track record".'},
         {'wrong': 'My line manager is responsible of my team.', 'right': 'My line manager is responsible for my team.', 'whyAr': 'كنقولو "responsible for".'},
       ],
-    ),
-    // ==========================================
-    // B1 EXTRA — 12. RESTAURANT: takeaway and delivery
-    // ==========================================
-    const CurriculumLessonData(
-      id: 'lsn_res_b1_3',
-      topicKey: 'restaurant',
-      topicNameAr: 'المطاعم وتناول الطعام',
-      topicNameEn: 'Restaurant & Dining',
-      lessonNumber: 6,
-      cefrLevel: 'B1',
-      titleAr: 'الطلب للتوصيل أو الاستلام: مشاكل الطلبية',
-      titleEn: 'Takeaway and Delivery: When the Order Goes Wrong',
-      summaryAr: 'كيفاش تطلب أونلاين، تتبع الطلبية، وتتكلم مع المطعم ملي ينقص شي حاجة.',
-      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تطلب ماكلة للتوصيل أو الاستلام بالإنجليزية، وتتفق على حل ملي ينقص شي حاجة فالطلبية.',
-      vocabulary: [
-        {'id': 'w_res_b1x_11', 'en': 'delivery fee', 'ar': 'مصاريف التوصيل', 'phonetic': '/dɪˈlɪv.ər.i fiː/', 'example': 'The delivery fee is free over twenty euros.'},
-        {'id': 'w_res_b1x_12', 'en': 'order online', 'ar': 'يطلب أونلاين', 'phonetic': '/ˈɔː.dər ˌɒnˈlaɪn/', 'example': 'You can order online until eleven at night.'},
-        {'id': 'w_res_b1x_13', 'en': 'collection', 'ar': 'الاستلام من المطعم', 'phonetic': '/kəˈlek.ʃən/', 'example': 'Collection is ready in fifteen minutes.'},
-        {'id': 'w_res_b1x_14', 'en': 'estimated time', 'ar': 'الوقت المتوقع', 'phonetic': '/ˈes.tɪ.meɪ.tɪd taɪm/', 'example': 'The estimated time for delivery is forty minutes.'},
-        {'id': 'w_res_b1x_15', 'en': 'missing item', 'ar': 'حاجة ناقصة فالطلبية', 'phonetic': '/ˈmɪs.ɪŋ ˈaɪ.təm/', 'example': 'There is a missing item in my order.'},
-        {'id': 'w_res_b1x_16', 'en': 'scooter', 'ar': 'سكوتر التوصيل', 'phonetic': '/ˈskuː.tər/', 'example': 'The scooter rider called from the gate.'},
-        {'id': 'w_res_b1x_17', 'en': 'packaging', 'ar': 'التغليف', 'phonetic': '/ˈpæk.ɪ.dʒɪŋ/', 'example': 'The packaging kept the food warm.'},
-        {'id': 'w_res_b1x_18', 'en': 'reorder', 'ar': 'يعاود يطلب نفس الشي', 'phonetic': '/ˌriːˈɔː.dər/', 'example': 'I reorder the same dish every Friday.'},
-      ],
-      phrases: [
-        {'en': 'I ordered twenty minutes ago and the app still says preparing.', 'ar': 'طلبت من عشرين دقيقة والتطبيق مازال كيقول كيتوجد.'},
-        {'en': 'One item is missing from the bag.', 'ar': 'حاجة وحدة ناقصة من الشنطة.'},
-        {'en': 'Can I collect it instead of waiting for delivery?', 'ar': 'واش نقدر نجي ناخدو بلاصة ما نتسنى التوصيل؟'},
-        {'en': 'Could you send the missing dish with the next driver?', 'ar': 'واش تقدر تصيفط الطبق الناقص مع السواق الجاي؟'},
-      ],
-      dialogue: [
-        {'speaker': 'Customer', 'en': 'Hello, I ordered two dishes and a salad twenty minutes ago.', 'ar': 'السلام، طلبت جوج أطباق وسلطة من عشرين دقيقة.'},
-        {'speaker': 'Restaurant', 'en': 'Let me check the order. The kitchen is finishing it now.', 'ar': 'خليني نشوف الطلبية. المطبخ كيساليها دابا.'},
-        {'speaker': 'Customer', 'en': 'The app said the estimated time was thirty minutes. Is that still right?', 'ar': 'التطبيق قال الوقت المتوقع تلاتين دقيقة. واش مازال هكاك؟'},
-        {'speaker': 'Restaurant', 'en': 'It is closer to forty tonight because we are very busy.', 'ar': 'قريب من أربعين هاد الليلة حيت حنا مشغولين بزاف.'},
-        {'speaker': 'Customer', 'en': 'Then I would rather collect it. Is collection possible now?', 'ar': 'إذن نفضل نجي ناخدو. واش الاستلام ممكن دابا؟'},
-        {'speaker': 'Restaurant', 'en': 'Of course, and I will remove the delivery fee from the bill.', 'ar': 'طبعاً، وغادي نحيد مصاريف التوصيل من الحساب.'},
-        {'speaker': 'Customer', 'en': 'Thank you. Also, last week there was a missing item in my order.', 'ar': 'شكراً. حتى الأسبوع اللي فات كانت حاجة ناقصة فالطلبية ديالي.'},
-        {'speaker': 'Restaurant', 'en': 'I am sorry about that. Did you call us on the same evening?', 'ar': 'سمح لينا على هادشي. واش عيطتي لينا نفس الليلة؟'},
-        {'speaker': 'Customer', 'en': 'I did, and the driver came back with the dish, so it was fine.', 'ar': 'إيه، والسواق رجع بالطبق، إذن كان مزيان.'},
-        {'speaker': 'Restaurant', 'en': 'Good. Your order is ready in ten minutes, and the packaging will keep it warm.', 'ar': 'مزيان. الطلبية غادي تكون واجدة ف عشر دقايق، والتغليف غادي يخليها سخونة.'},
-        {'speaker': 'Customer', 'en': 'Perfect. I will reorder the same thing next week, it was excellent.', 'ar': 'مزيان. غادي نعاود نطلب نفس الحاجة الأسبوع الجاي، كانت ممتازة.'},
-      ],
-      exercises: [
-        {
-          'question': 'What do you call the money added for bringing the food to your door?',
-          'options': ['The delivery fee', 'The collection', 'The packaging', 'The estimated time'],
-          'correctIndex': 0,
-          'explanation': 'delivery fee هي مصاريف التوصيل.'
-        },
-        {
-          'question': 'The bag arrived without the drink you paid for. What is it?',
-          'options': ['A missing item', 'A reorder', 'A driver', 'A collection'],
-          'correctIndex': 0,
-          'explanation': 'missing item = حاجة ناقصة فالطلبية.'
-        },
-      ],
-      usageNotesAr: [
-        '"takeaway" بالبريطاني و"takeout" بالأمريكي، و"collection" هي الاستلام من المحل.',
-        '"delivery" هي التوصيل، و"delivery fee" مصاريفو.',
-        '"reorder" كتعني تعاود نفس الطلبية.',
-      ],
-      commonMistakes: [
-        {'wrong': 'I command a pizza yesterday.', 'right': 'I ordered a pizza yesterday.', 'whyAr': 'فالمطعم كنقولو "order" ماشي "command".'},
-        {'wrong': 'The delivery is free of charge fee.', 'right': 'The delivery is free.', 'whyAr': '"free" كافية، بلا "fee" زايدة.'},
-      ],
-      coreWordCount: 6,
-    ),
-
-    // ==========================================
-    // B1 EXTRA — 13. HOTEL: late arrival and early check-in
-    // ==========================================
-    const CurriculumLessonData(
-      id: 'lsn_ht_b1_3',
-      topicKey: 'hotel',
-      topicNameAr: 'الفنادق والإقامة',
-      topicNameEn: 'Hotel & Accommodation',
-      lessonNumber: 7,
-      cefrLevel: 'B1',
-      titleAr: 'الوصول متأخر والخروج بكري: تنظيم الوقت مع الفندق',
-      titleEn: 'Late Arrival and Early Check-in: Planning Your Times',
-      summaryAr: 'كيفاش تخبر الفندق بوصولك المتأخر، تسول على دخول بكري، وتخلي الحقيبة عندهم.',
-      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تنظم مع الفندق وصولك المتأخر أو دخولك البكري، وتسول على تخزين الحقائب.',
-      vocabulary: [
-        {'id': 'w_ht_b1x_11', 'en': 'late arrival', 'ar': 'وصول متأخر', 'phonetic': '/leɪt əˈraɪ.vəl/', 'example': 'I sent an email about my late arrival at midnight.'},
-        {'id': 'w_ht_b1x_12', 'en': 'early check-in', 'ar': 'دخول بكري للغرفة', 'phonetic': '/ˈɜː.li ˈtʃek ɪn/', 'example': 'Early check-in is possible from eleven in the morning.'},
-        {'id': 'w_ht_b1x_13', 'en': 'reservation number', 'ar': 'رقم الحجز', 'phonetic': '/ˌrez.əˈveɪ.ʃən ˈnʌm.bər/', 'example': 'Give the receptionist your reservation number.'},
-        {'id': 'w_ht_b1x_14', 'en': 'ID card', 'ar': 'بطاقة الهوية', 'phonetic': '/ˌaɪˈdiː kɑːd/', 'example': 'They asked for my passport and my ID card.'},
-        {'id': 'w_ht_b1x_15', 'en': 'bag drop', 'ar': 'نقطة تسليم الشنط', 'phonetic': '/bæɡ drɒp/', 'example': 'The bag drop is next to reception.'},
-        {'id': 'w_ht_b1x_16', 'en': 'breakfast included', 'ar': 'الفطور داخل فالثمن', 'phonetic': '/ˈbrek.fəst ɪnˈkluː.dɪd/', 'example': 'Breakfast included in the rate until ten thirty.'},
-        {'id': 'w_ht_b1x_17', 'en': 'quiet room', 'ar': 'غرفة هادية', 'phonetic': '/ˈkwaɪ.ət ruːm/', 'example': 'Could you give me a quiet room away from the street?'},
-        {'id': 'w_ht_b1x_18', 'en': 'taxi booking', 'ar': 'حجز طاكسي', 'phonetic': '/ˈtæk.si ˈbʊk.ɪŋ/', 'example': 'The taxi booking is for five in the morning.'},
-      ],
-      phrases: [
-        {'en': 'My train arrives after midnight, will the reception stay open?', 'ar': 'التران كيوصل من بعد نص الليل، واش الاستقبال غادي يبقى مفتوح؟'},
-        {'en': 'Is there any chance of an early check-in?', 'ar': 'واش كاين شي احتمال ندخل بكري للغرفة؟'},
-        {'en': 'Could you keep our bags until the afternoon?', 'ar': 'واش تقدر تخلي لينا الشنط حتى بعد الزوال؟'},
-        {'en': 'A quiet room on a high floor would be perfect.', 'ar': 'غرفة هادية فطابق عالي غادي تكون مثالية.'},
-      ],
-      dialogue: [
-        {'speaker': 'Guest', 'en': 'Hello, I have a reservation for tonight but my train arrives at half past midnight.', 'ar': 'السلام، عندي حجز لهاد الليلة ولكن التران ديالي كيوصل فنص الليل ونص.'},
-        {'speaker': 'Receptionist', 'en': 'That is fine. Reception is open all night, and I will mark your late arrival.', 'ar': 'هاداك مزيان. الاستقبال مفتوح طول الليل، وغادي نسجل وصولك المتأخر.'},
-        {'speaker': 'Guest', 'en': 'Thank you. Can you confirm the reservation number you have?', 'ar': 'شكراً. واش تقدر تأكد رقم الحجز اللي عندكم؟'},
-        {'speaker': 'Receptionist', 'en': 'I have four one seven two, under the name in your email.', 'ar': 'عندي أربعة واحد سبعة جوج، بالاسم اللي فالإيميل ديالك.'},
-        {'speaker': 'Guest', 'en': 'That is correct. And is breakfast included in the rate?', 'ar': 'هاداك صحيح. وواش الفطور داخل فالثمن؟'},
-        {'speaker': 'Receptionist', 'en': 'Breakfast included from seven until ten thirty, and we can prepare a box if you leave early.', 'ar': 'الفطور داخل من سبعة حتى عشر ونص، ونقدر نحضرو ليك علبة إلا خرجتي بكري.'},
-        {'speaker': 'Guest', 'en': 'We leave at six, so a box would help. Could you also book a taxi?', 'ar': 'كنخرجو ف ستة، إذن العلبة غادي تعاون. واش تقدر تحجز لينا طاكسي حتى هو؟'},
-        {'speaker': 'Receptionist', 'en': 'The taxi booking is noted for quarter to six. Do you need luggage storage after that?', 'ar': 'حجز الطاكسي مسجل على السادسة إلا ربع. واش محتاج تخزين الحقائب من بعد؟'},
-        {'speaker': 'Guest', 'en': 'No, we take everything with us. Is early check-in possible tomorrow instead?', 'ar': 'لا، كناخدو كولشي معانا. واش الدخول البكري ممكن غدا بلاصة هادشي؟'},
-        {'speaker': 'Receptionist', 'en': 'Tomorrow yes, from eleven, if the room is ready and you bring your ID card.', 'ar': 'غدا إيه، من الحداش، إلا كانت الغرفة واجدة وجبتي بطاقة الهوية.'},
-        {'speaker': 'Guest', 'en': 'Great, and one last thing: we would prefer a quiet room on a high floor.', 'ar': 'مزيان، وحاجة أخيرة: كنفضل غرفة هادية فطابق عالي.'},
-      ],
-      exercises: [
-        {
-          'question': 'You arrive at the hotel at 1 a.m. What did you arrange?',
-          'options': ['A late arrival', 'An early check-in', 'A taxi booking', 'Luggage storage'],
-          'correctIndex': 0,
-          'explanation': 'late arrival = وصول متأخر، وخاصك تخبر الفندق بيه.'
-        },
-        {
-          'question': 'You check out at 11 a.m. but your flight is at night. What do you need?',
-          'options': ['Luggage storage', 'A quiet room', 'A reservation number', 'Breakfast included'],
-          'correctIndex': 0,
-          'explanation': 'luggage storage كتخليك تخلي الشنط من بعد الخروج.'
-        },
-      ],
-      usageNotesAr: [
-        '"check-in" هو الدخول، و"check-out" هو الخروج من الغرفة.',
-        '"late arrival" كتقال للفندق قبل ما توصل، ماشي ملي كتوصل.',
-        '"breakfast included" كتعني الفطور داخل فالثمن.',
-      ],
-      commonMistakes: [
-        {'wrong': 'I will arrive in the midnight.', 'right': 'I will arrive at midnight.', 'whyAr': 'كنقولو "at midnight" بلا "the".'},
-        {'wrong': 'Can I do check-in early?', 'right': 'Can I check in early?', 'whyAr': 'الفعل هو "check in" ماشي "do check-in".'},
-      ],
-      coreWordCount: 6,
-    ),
-
-    // ==========================================
-    // B1 EXTRA — 14. SHOPPING: sales, sizes and stock
-    // ==========================================
-    const CurriculumLessonData(
-      id: 'lsn_sh_b1_3',
-      topicKey: 'shopping',
-      topicNameAr: 'التسوق والمتاجر',
-      topicNameEn: 'Shopping & Stores',
-      lessonNumber: 7,
-      cefrLevel: 'B1',
-      titleAr: 'التخفيضات والمقاسات: كيفاش تشري بلا ما تغلط',
-      titleEn: 'Sales, Sizes and Stock: Buying Without Mistakes',
-      summaryAr: 'كيفاش تسول على المقاس، تعرف واش السلعة كاينة، وتستعمل التخفيضات والاستلام من المحل.',
-      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تسول على المقاس والتوفر، وتستعمل التخفيضات والاستلام من المحل بالإنجليزية.',
-      vocabulary: [
-        {'id': 'w_sh_b1x_11', 'en': 'flash sale', 'ar': 'تخفيضات خاطفة', 'phonetic': '/flæʃ seɪl/', 'example': 'The flash sale lasts only six hours.'},
-        {'id': 'w_sh_b1x_12', 'en': 'size chart', 'ar': 'جدول المقاسات', 'phonetic': '/saɪz tʃɑːt/', 'example': 'Check the size chart before you order online.'},
-        {'id': 'w_sh_b1x_13', 'en': 'limited edition', 'ar': 'إصدار محدود', 'phonetic': '/ˈlɪm.ɪ.tɪd ɪˈdɪʃ.ən/', 'example': 'This colour is a limited edition.'},
-        {'id': 'w_sh_b1x_14', 'en': 'best seller', 'ar': 'الأكثر مبيعاً', 'phonetic': '/ˌbest ˈsel.ər/', 'example': 'The best seller is the black jacket.'},
-        {'id': 'w_sh_b1x_15', 'en': 'back in stock', 'ar': 'رجع للمخزن', 'phonetic': '/bæk ɪn stɒk/', 'example': 'The shoes are back in stock in size forty two.'},
-        {'id': 'w_sh_b1x_16', 'en': 'click and collect', 'ar': 'اطلب أونلاين واستلم من المحل', 'phonetic': '/ˌklɪk ən kəˈlekt/', 'example': 'Click and collect is ready in two hours.'},
-        {'id': 'w_sh_b1x_17', 'en': 'delivery slot', 'ar': 'وقت التوصيل المختار', 'phonetic': '/dɪˈlɪv.ər.i slɒt/', 'example': 'The first delivery slot is between nine and eleven.'},
-        {'id': 'w_sh_b1x_18', 'en': 'return label', 'ar': 'ملصق الإرجاع', 'phonetic': '/rɪˈtɜːn ˈleɪ.bəl/', 'example': 'Print the return label and put it on the box.'},
-      ],
-      phrases: [
-        {'en': 'Do you have this in a medium?', 'ar': 'واش عندكم هادي بمقاس متوسط؟'},
-        {'en': 'Is the blue one still available in the sale?', 'ar': 'واش الأزرق مازال كاين فالتخفيضات؟'},
-        {'en': 'I would rather use click and collect than wait for delivery.', 'ar': 'نفضل نستعمل الاستلام من المحل بدل ما نتسنى التوصيل.'},
-        {'en': 'Could you check the size chart for me?', 'ar': 'واش تقدر تشوف ليا جدول المقاسات؟'},
-      ],
-      dialogue: [
-        {'speaker': 'Customer', 'en': 'I saw this jacket online and it is a best seller, but the size is unclear.', 'ar': 'شفت هاد الجاكيط أونلاين وهو الأكثر مبيعاً، ولكن المقاس ماشي واضح.'},
-        {'speaker': 'Assistant', 'en': 'The size chart on the page is accurate, and the fit is normal.', 'ar': 'جدول المقاسات فالموقع دقيق، والمقاس عادي.'},
-        {'speaker': 'Customer', 'en': 'Do you have it here in medium, or only online?', 'ar': 'واش عندكم هنا بمقاس متوسط، ولا غير أونلاين؟'},
-        {'speaker': 'Assistant', 'en': 'Medium is out of stock in the shop, but it is back in stock online on Monday.', 'ar': 'المتوسط ما بقاش فالمحل، ولكن كيرجع للمخزن أونلاين نهار الاثنين.'},
-        {'speaker': 'Customer', 'en': 'Is the price in the sale the same online and in the shop?', 'ar': 'الثمن فالتخفيضات هو هو أونلاين وفالمحل؟'},
-        {'speaker': 'Assistant', 'en': 'It is, and the sale ends on Sunday evening.', 'ar': 'إيه، والتخفيضات كتسالي الأحد فالليل.'},
-        {'speaker': 'Customer', 'en': 'Then I will order it online with click and collect. Is that faster?', 'ar': 'إذن غادي نطلبو أونلاين مع الاستلام من المحل. واش هادشي أسرع؟'},
-        {'speaker': 'Assistant', 'en': 'Much faster. Click and collect is ready in two hours, delivery takes two days.', 'ar': 'أسرع بزاف. الاستلام من المحل كيكون واجد ف جوج سوايع، والتوصيل كياخد جوج أيام.'},
-        {'speaker': 'Customer', 'en': 'Can I choose a delivery slot if I change my mind?', 'ar': 'واش نقدر نختار وقت التوصيل إلا بدلت رأيي؟'},
-        {'speaker': 'Assistant', 'en': 'Yes, any delivery slot after tomorrow. And if it does not fit, use the return label inside the box.', 'ar': 'إيه، أي وقت توصيل من بعد غدا. وإلا ما جاكش، استعمل ملصق الإرجاع اللي داخل العلبة.'},
-        {'speaker': 'Customer', 'en': 'Is the limited edition colour also in medium?', 'ar': 'واش اللون ديال الإصدار المحدود كاين حتى هو بالمقاس المتوسط؟'},
-      ],
-      exercises: [
-        {
-          'question': 'You order online and pick the item up at the shop. What is that called?',
-          'options': ['Click and collect', 'A delivery slot', 'A return label', 'A size chart'],
-          'correctIndex': 0,
-          'explanation': 'click and collect = تطلب أونلاين وتستلم من المحل.'
-        },
-        {
-          'question': 'The item was sold out and now it is available again. What is it?',
-          'options': ['Back in stock', 'A best seller', 'A limited edition', 'On sale'],
-          'correctIndex': 0,
-          'explanation': 'back in stock = رجع للمخزن.'
-        },
-      ],
-      usageNotesAr: [
-        '"sale" كتعني تخفيضات، و"on sale" = كاين فالتخفيضات.',
-        '"size chart" هي جدول المقاسات، و"fit" هي كيفاش كيجي اللباس.',
-        '"delivery slot" هو الوقت اللي كتختار للتوصيل.',
-      ],
-      commonMistakes: [
-        {'wrong': 'Do you have this in medium size number?', 'right': 'Do you have this in a medium?', 'whyAr': 'كنقولو "in a medium" بلا "size number".'},
-        {'wrong': 'The jacket is in sale.', 'right': 'The jacket is on sale.', 'whyAr': 'التعبير هو "on sale".'},
-      ],
-      coreWordCount: 6,
-    ),
-
-    // ==========================================
-    // B1 EXTRA — 15. HEALTH: sleep, stress and habits
-    // ==========================================
-    const CurriculumLessonData(
-      id: 'lsn_hl_b1_3',
-      topicKey: 'health',
-      topicNameAr: 'الصحة والعيادة',
-      topicNameEn: 'Health & Fitness',
-      lessonNumber: 7,
-      cefrLevel: 'B1',
-      titleAr: 'النوم والتوتر: عادات صحية بالكلام',
-      titleEn: 'Sleep, Stress and Habits: Talking About How You Feel',
-      summaryAr: 'كيفاش تحكي على النوم والتوتر والعادات اليومية، وتسول على نصائح بسيطة من الطبيب.',
-      objectiveAr: 'هدف الدرس: بعد هذا الدرس تقدر تحكي على النوم والتوتر بالإنجليزية، وتشرح العادات اللي بغيتي تبدل.',
-      vocabulary: [
-        {'id': 'w_hl_b1x_11', 'en': 'insomnia', 'ar': 'الأرق (صعوبة النوم)', 'phonetic': '/ɪnˈsɒm.ni.ə/', 'example': 'The stress at work gave him insomnia.'},
-        {'id': 'w_hl_b1x_12', 'en': 'stress', 'ar': 'التوتر والضغط النفسي', 'phonetic': '/stres/', 'example': 'Too much stress affects your sleep.'},
-        {'id': 'w_hl_b1x_13', 'en': 'screen time', 'ar': 'الوقت فالشاشة', 'phonetic': '/skriːn taɪm/', 'example': 'Reduce your screen time before bed.'},
-        {'id': 'w_hl_b1x_14', 'en': 'caffeine', 'ar': 'الكافيين', 'phonetic': '/ˈkæf.iːn/', 'example': 'Caffeine after four in the afternoon keeps me awake.'},
-        {'id': 'w_hl_b1x_15', 'en': 'water intake', 'ar': 'كمية الماء فاليوم', 'phonetic': '/ˈwɔː.tər ˈɪn.teɪk/', 'example': 'Keep your water intake steady during the day.'},
-        {'id': 'w_hl_b1x_16', 'en': 'bedtime routine', 'ar': 'روتين قبل النوم', 'phonetic': '/ˈbed.taɪm ruːˈtiːn/', 'example': 'A calm bedtime routine helps you fall asleep faster.'},
-        {'id': 'w_hl_b1x_17', 'en': 'stretch', 'ar': 'يتمدد', 'phonetic': '/stretʃ/', 'example': 'Stretch your back for five minutes every hour.'},
-        {'id': 'w_hl_b1x_18', 'en': 'meal plan', 'ar': 'خطة الأكل فالأسبوع', 'phonetic': '/miːl plæn/', 'example': 'A simple meal plan is easier than counting calories.'},
-      ],
-      phrases: [
-        {'en': 'I fall asleep late and wake up tired.', 'ar': 'كنعس بكري وكنفيق عيان.'},
-        {'en': 'How much screen time is too much before bed?', 'ar': 'شحال من وقت فالشاشة كيكون بزاف قبل النوم؟'},
-        {'en': 'I feel tense at the end of the week.', 'ar': 'كنحس بالتوتر فآخر الأسبوع.'},
-        {'en': 'Could you suggest one change I can start with?', 'ar': 'واش تقدر تقترح عليا تبديل واحد نبدا بيه؟'},
-      ],
-      dialogue: [
-        {'speaker': 'Patient', 'en': 'I have had insomnia for about a month and I feel tired all day.', 'ar': 'عندي الأرق شي شهر وكنحس بالعيادة النهار كامل.'},
-        {'speaker': 'Doctor', 'en': 'How many hours do you sleep on a normal night?', 'ar': 'شحال من ساعة كتنعس فالليلة العادية؟'},
-        {'speaker': 'Patient', 'en': 'Five or six, and I wake up two or three times.', 'ar': 'خمسة ولا ستة، وكنفيق جوج ولا تلات مرات.'},
-        {'speaker': 'Doctor', 'en': 'Do you use your phone in bed, and how much caffeine do you drink?', 'ar': 'واش كتستعمل التيليفون فالنعاس، وشحال من كافيين كتشرب؟'},
-        {'speaker': 'Patient', 'en': 'I read on my phone for an hour, and I drink three coffees, the last one at six.', 'ar': 'كنقرا فالتيليفون شي ساعة، وكنشرب تلات قهاوي، الأخيرة ف ستة.'},
-        {'speaker': 'Doctor', 'en': 'The screen time and the late caffeine explain most of it, honestly.', 'ar': 'الوقت فالشاشة والكافيين المتأخر كيفسرو أغلب المشكل بصراحة.'},
-        {'speaker': 'Patient', 'en': 'Should I stop coffee completely?', 'ar': 'واش خاصني نحبس القهوة بالكامل؟'},
-        {'speaker': 'Doctor', 'en': 'No. Keep the morning one, and stop caffeine after two in the afternoon.', 'ar': 'لا. خلي ديال الصباح، وحبس الكافيين من بعد جوج فالعشية.'},
-        {'speaker': 'Patient', 'en': 'And what about exercise? I do not have much time.', 'ar': 'وبالنسبة للرياضة؟ ما عنديش بزاف ديال الوقت.'},
-        {'speaker': 'Doctor', 'en': 'A twenty-minute workout and some stretching are enough, with better hydration and a balanced diet.', 'ar': 'حصة عشرين دقيقة وشي تمدد كافيين، مع شرب ماء أكثر وأكل متوازن.'},
-        {'speaker': 'Patient', 'en': 'I will start with the screen time this week and tell you in a month.', 'ar': 'غادي نبدا بالوقت فالشاشة هاد الأسبوع ونقول ليك من بعد شهر.'},
-      ],
-      exercises: [
-        {
-          'question': 'What is insomnia?',
-          'options': ['Difficulty falling or staying asleep', 'A pain in the back', 'A balanced diet', 'A short workout'],
-          'correctIndex': 0,
-          'explanation': 'insomnia هو الأرق: صعوبة النوم ولا الاستمرار فيه.'
-        },
-        {
-          'question': 'The doctor says caffeine after two is a problem. What does she suggest?',
-          'options': ['Keep only the morning coffee', 'Stop all drinks', 'Drink coffee at six', 'Sleep in the afternoon'],
-          'correctIndex': 0,
-          'explanation': 'نصيحتها: قهوة الصباح فقط، وبلا كافيين من بعد جوج.'
-        },
-      ],
-      usageNotesAr: [
-        '"stress" اسم، و"stressed" صفة: "I am stressed".',
-        '"fall asleep" = تعس، و"wake up" = تفيق.',
-        '"screen time" كتجمع الوقت فالهاتف والتلفاز والحاسوب.',
-      ],
-      commonMistakes: [
-        {'wrong': 'I have insomnia since one month.', 'right': 'I have had insomnia for a month.', 'whyAr': 'مع المدة كنستعملو المضارع التام و"for".'},
-        {'wrong': 'I am stress these days.', 'right': 'I am stressed these days.', 'whyAr': 'الصفة هي "stressed".'},
-      ],
-      coreWordCount: 6,
     ),
     // ==========================================
     // B2 EXTRA — 12. RESTAURANT: booking for a group
