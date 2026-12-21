@@ -56,6 +56,16 @@ class _ReadingPracticeScreenState extends State<ReadingPracticeScreen> {
   String? _messageAr;
   bool _starting = false;
 
+  /// آخر نص سمعه المحرك (نهائي ولا مؤقت) — كنستعملوه ملي كنوقف التسجيل.
+  String _lastTranscript = '';
+  double _lastConfidence = -1;
+
+  /// ما سمعناش كلام واضح فهاد المحاولة: ما كنسجلوش نتيجة، كنقولو «عاود».
+  bool _heardNothing = false;
+
+  /// خطأ حقيقي من محرك التعرف (ماشي جواب غالط): ما كنحسبوهش غلطات.
+  String? _speechErrorAr;
+
   @override
   void initState() {
     super.initState();
@@ -122,13 +132,16 @@ class _ReadingPracticeScreenState extends State<ReadingPracticeScreen> {
   Future<void> _toggleRecording() async {
     if (_recording) {
       await _speech.stop();
-      _finishSentence(_partial, confidence: -1);
+      final transcript = _lastTranscript.isNotEmpty ? _lastTranscript : _partial;
+      _finishSentence(transcript, confidence: _lastConfidence);
       return;
     }
     if (_starting) return;
     setState(() {
       _starting = true;
       _messageAr = null;
+      _speechErrorAr = null;
+      _heardNothing = false;
     });
 
     final allowed = await _ensurePermission();
@@ -143,7 +156,16 @@ class _ReadingPracticeScreenState extends State<ReadingPracticeScreen> {
 
     final ready = await _speech.initialize(onError: (message) {
       if (!mounted) return;
-      setState(() => _messageAr = message);
+      // خطأ من المحرك (ما كاينش تعرف، ما سمعناش...) = ما كايناش نتيجة،
+      // ماشي كل الكلمات غالطة.
+      _stopTicker();
+      setState(() {
+        _recording = false;
+        _starting = false;
+        _speechErrorAr = message;
+        _heardNothing = true;
+        _partial = '';
+      });
     });
     if (!mounted) return;
     if (!ready) {
@@ -160,6 +182,10 @@ class _ReadingPracticeScreenState extends State<ReadingPracticeScreen> {
       _elapsed = Duration.zero;
       _levels = <double>[];
       _partial = '';
+      _lastTranscript = '';
+      _lastConfidence = -1;
+      _heardNothing = false;
+      _speechErrorAr = null;
       _results.remove(_index);
     });
     _startTicker();
@@ -193,6 +219,8 @@ class _ReadingPracticeScreenState extends State<ReadingPracticeScreen> {
       if (isFinal) _finishSentence('', confidence: confidence);
       return;
     }
+    _lastTranscript = cleaned;
+    _lastConfidence = confidence;
     if (!isFinal) {
       setState(() => _partial = cleaned);
       return;
@@ -204,14 +232,41 @@ class _ReadingPracticeScreenState extends State<ReadingPracticeScreen> {
     final sentence = _currentSentence;
     _stopTicker();
     if (!mounted || sentence == null) return;
+
+    // خطأ من المحرك (تعرف ماشي متوفر، ما سمعناش، ولا صلاحية): ما كايناش نتيجة.
+    final error = _speechErrorAr;
+    if (error != null) {
+      setState(() {
+        _recording = false;
+        _partial = '';
+        _heardNothing = true;
+      });
+      return;
+    }
+
+    final result = ReadingAlignmentEngine.align(
+      sentence: sentence.en,
+      transcript: transcript,
+      confidence: confidence,
+    );
+
+    // ما سمعناش حتى كلام، ولا النص المسموع ما عندو شي حاجة مشتركة مع الجملة:
+    // ما كنحسبوش نتيجة، وما كنكتبوش فالسجل — كنقولو للمتعلم يعاود.
+    if (result.heardNothing) {
+      setState(() {
+        _recording = false;
+        _partial = '';
+        _heardNothing = true;
+        _messageAr = null;
+      });
+      return;
+    }
+
     setState(() {
       _recording = false;
       _partial = '';
-      _results[_index] = ReadingAlignmentEngine.align(
-        sentence: sentence.en,
-        transcript: transcript,
-        confidence: confidence,
-      );
+      _heardNothing = false;
+      _results[_index] = result;
     });
   }
 
@@ -289,6 +344,10 @@ class _ReadingPracticeScreenState extends State<ReadingPracticeScreen> {
       _levels = <double>[];
       _partial = '';
       _messageAr = null;
+      _speechErrorAr = null;
+      _heardNothing = false;
+      _lastTranscript = '';
+      _lastConfidence = -1;
     });
   }
 
@@ -300,6 +359,10 @@ class _ReadingPracticeScreenState extends State<ReadingPracticeScreen> {
       _levels = <double>[];
       _partial = '';
       _messageAr = null;
+      _speechErrorAr = null;
+      _heardNothing = false;
+      _lastTranscript = '';
+      _lastConfidence = -1;
     });
   }
 
@@ -480,6 +543,9 @@ class _ReadingPracticeScreenState extends State<ReadingPracticeScreen> {
       if (result != null) ...[
         const SizedBox(height: 12),
         _buildResultCard(result),
+      ] else if (_heardNothing) ...[
+        const SizedBox(height: 12),
+        _buildNoSpeechCard(),
       ],
       const SizedBox(height: 12),
       _buildLegend(),
@@ -526,6 +592,82 @@ class _ReadingPracticeScreenState extends State<ReadingPracticeScreen> {
             decorationColor: AppColors.primary,
           ),
         ),
+      ),
+    );
+  }
+
+  /// حالة «ما سمعناش»: ما كايناش نتيجة، غير رسالة واضحة وزر إعادة.
+  Widget _buildNoSpeechCard() {
+    final heard = _lastTranscript.trim();
+    return Container(
+      key: const Key('reading-no-speech'),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.hearing_disabled_rounded, color: AppColors.primary, size: 22),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  _speechErrorAr ?? 'ما سمعتش مزيان، عاود',
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.bold,
+                    height: 1.5,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'ما تسجلتش حتى نتيجة فهاد المحاولة، وما كاين حتى غلطة محسوبة. '
+            'قرّب من الميكروفون، انطق الجملة كاملة، وعاود.',
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 11.5, height: 1.7),
+          ),
+          if (heard.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppColors.background,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                'سمعت: "$heard"',
+                textDirection: TextDirection.ltr,
+                textAlign: TextAlign.left,
+                style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5),
+              ),
+            ),
+          ],
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 44,
+            child: ElevatedButton.icon(
+              key: const Key('reading-retry-button'),
+              onPressed: _starting ? null : _toggleRecording,
+              icon: const Icon(Icons.mic_rounded, size: 18),
+              label: const Text(
+                'عاود سجّل',
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.background,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -595,6 +737,36 @@ class _ReadingPracticeScreenState extends State<ReadingPracticeScreen> {
               ),
             ],
           ),
+          // النص اللي سمعو المحرك بالضبط: باش المتعلم يشوف واش التطبيق سمعو
+          // مزيان ولا سمع شي حاجة أخرى، بدل ما يخمن.
+          if (result.transcript.trim().isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Container(
+              key: const Key('reading-heard-text'),
+              width: double.infinity,
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppColors.background,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'سمعت:',
+                    style: TextStyle(color: AppColors.textSecondary, fontSize: 10),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '"${result.transcript.trim()}"',
+                    textDirection: TextDirection.ltr,
+                    textAlign: TextAlign.left,
+                    style: const TextStyle(color: AppColors.textPrimary, fontSize: 12.5, height: 1.6),
+                  ),
+                ],
+              ),
+            ),
+          ],
           if (result.wordsToRetry.isNotEmpty) ...[
             const SizedBox(height: 12),
             const Text(
@@ -721,7 +893,7 @@ class _ReadingPracticeScreenState extends State<ReadingPracticeScreen> {
                       ),
                     ),
                     Text(
-                      '$_overallPercent%',
+                      _results.isEmpty ? '—' : '$_overallPercent%',
                       style: const TextStyle(
                         color: AppColors.textPrimary,
                         fontSize: 22,
@@ -745,11 +917,15 @@ class _ReadingPracticeScreenState extends State<ReadingPracticeScreen> {
                 child: Row(
                   children: [
                     Icon(
-                      (_results[i]?.wrongCount ?? 1) == 0
-                          ? Icons.check_circle_rounded
-                          : Icons.error_outline_rounded,
+                      _results[i] == null
+                          ? Icons.remove_circle_outline_rounded
+                          : (_results[i]!.wrongCount == 0
+                              ? Icons.check_circle_rounded
+                              : Icons.error_outline_rounded),
                       size: 15,
-                      color: (_results[i]?.wrongCount ?? 1) == 0 ? _correctColor : AppColors.alert,
+                      color: _results[i] == null
+                          ? AppColors.textSecondary
+                          : (_results[i]!.wrongCount == 0 ? _correctColor : AppColors.alert),
                     ),
                     const SizedBox(width: 6),
                     Expanded(
@@ -760,7 +936,8 @@ class _ReadingPracticeScreenState extends State<ReadingPracticeScreen> {
                       ),
                     ),
                     Text(
-                      '${_results[i]?.scorePercent ?? 0}%',
+                      // جملة ما تسجلتش (ما سمعناش): ما كنعطيوهاش 0% كأنها غالطة.
+                      _results[i] == null ? 'ما تسجلش' : '${_results[i]!.scorePercent}%',
                       style: const TextStyle(color: AppColors.textPrimary, fontSize: 11.5),
                     ),
                   ],
