@@ -494,47 +494,50 @@ class _PodcastEpisodeScreenState extends State<PodcastEpisodeScreen> {
                     ],
                   ),
                   const SizedBox(height: 6),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      IconButton(
-                        onPressed: _restart,
-                        icon: const Icon(Icons.replay_rounded,
-                            color: AppColors.textSecondary, size: 22),
-                        tooltip: 'من اللول',
-                      ),
-                      const SizedBox(width: 10),
-                      InkWell(
-                        borderRadius: BorderRadius.circular(40),
-                        onTap: _togglePlay,
-                        child: Container(
-                          width: 62,
-                          height: 62,
-                          decoration: BoxDecoration(
-                            color: AppColors.primary,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            _playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                            color: Colors.white,
-                            size: 32,
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        IconButton(
+                          onPressed: _restart,
+                          icon: const Icon(Icons.replay_rounded,
+                              color: AppColors.textSecondary, size: 22),
+                          tooltip: 'من اللول',
+                        ),
+                        const SizedBox(width: 10),
+                        InkWell(
+                          borderRadius: BorderRadius.circular(40),
+                          onTap: _togglePlay,
+                          child: Container(
+                            width: 62,
+                            height: 62,
+                            decoration: BoxDecoration(
+                              color: AppColors.primary,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              _playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                              color: Colors.white,
+                              size: 32,
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      IconButton(
-                        onPressed: () => _setRate(_rate == 1.0 ? 0.75 : 1.0),
-                        icon: Text(
-                          _rate == 1.0 ? '1x' : '0.75x',
-                          style: const TextStyle(
-                            color: AppColors.primary,
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
+                        const SizedBox(width: 10),
+                        IconButton(
+                          onPressed: () => _setRate(_rate == 1.0 ? 0.75 : 1.0),
+                          icon: Text(
+                            _rate == 1.0 ? '1x' : '0.75x',
+                            style: const TextStyle(
+                              color: AppColors.primary,
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
+                          tooltip: 'السرعة',
                         ),
-                        tooltip: 'السرعة',
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: 8),

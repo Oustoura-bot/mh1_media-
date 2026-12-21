@@ -318,23 +318,25 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'مراجعة الكلمات المتباعدة (لايتنر)',
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
+                  Expanded(
+                    child: const Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'مراجعة الكلمات المتباعدة (لايتنر)',
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                      ),
-                      SizedBox(height: 2),
-                      Text(
-                        'الذاكرة طويلة المدى عبر 5 صناديق ذكية',
-                        style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
-                      ),
-                    ],
+                        SizedBox(height: 2),
+                        Text(
+                          'الذاكرة طويلة المدى عبر 5 صناديق ذكية',
+                          style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                        ),
+                      ],
+                    ),
                   ),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -640,7 +642,11 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
     return Column(
       children: [
         Expanded(
-          child: GestureDetector(
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: GestureDetector(
             onTap: () => FocusScope.of(context).unfocus(),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 250),
@@ -728,7 +734,7 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
                       ),
                     ],
                   ),
-                  const Spacer(),
+                  const SizedBox(height: 18),
 
                   if (_clozeMode) ...[
                     Directionality(
@@ -996,7 +1002,7 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
                       style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
                     ),
                   ],
-                  const Spacer(),
+                  const SizedBox(height: 18),
 
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -1014,6 +1020,9 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
                     ],
                   ),
                 ],
+              ),
+            ),
+          ),
               ),
             ),
           ),
