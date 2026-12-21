@@ -182,10 +182,17 @@ jobs:
           BN=$((9000 + GITHUB_RUN_NUMBER))
           echo "PREVIEW_BUILD_NUMBER=$BN" >> "$GITHUB_ENV"
 
-          flutter build apk --release --build-number=$BN
+          # الحساب السحابي (Supabase) مفعّل فنسخ المعاينة: مفتاح publishable عمومي،
+          # وRLS هي اللي كتحمي البيانات. التطبيق كيبقى خدام بلا إنترنت بلا هاد الجوج.
+          SUPABASE_DEFINES=(
+            --dart-define=MH1_SUPABASE_URL=https://yfhfqzuejsfrtmryhksa.supabase.co
+            --dart-define=MH1_SUPABASE_ANON_KEY=sb_publishable_azBf4zAwYmCRgp8uKNyFVg_BoT3Kois
+          )
+
+          flutter build apk --release --build-number=$BN "${SUPABASE_DEFINES[@]}"
           mv build/app/outputs/flutter-apk/app-release.apk "befahm-preview-universal-$BN.apk"
 
-          flutter build apk --release --target-platform android-arm64 --build-number=$BN
+          flutter build apk --release --target-platform android-arm64 --build-number=$BN "${SUPABASE_DEFINES[@]}"
           mv build/app/outputs/flutter-apk/app-release.apk "befahm-preview-arm64-$BN.apk"
 
       # حارس أمان: حتى إلا رجع شي حد ومرّر المفتاح بالغلط، البناء كيفشل
