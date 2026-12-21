@@ -1578,7 +1578,7 @@ class AdvancedCurriculumData {
       usageNotesAr: [
         '"takeaway" بالبريطاني و"takeout" بالأمريكي، و"collection" هي الاستلام من المحل.',
         '"delivery" هي التوصيل، و"delivery fee" مصاريفو.',
-        '"reorder" كتعني تعاود نفس الطلبية.",
+        '"reorder" كتعني تعاود نفس الطلبية.',
       ],
       commonMistakes: [
         {'wrong': 'I command a pizza yesterday.', 'right': 'I ordered a pizza yesterday.', 'whyAr': 'فالمطعم كنقولو "order" ماشي "command".'},
