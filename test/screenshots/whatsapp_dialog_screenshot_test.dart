@@ -11,7 +11,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../lib/core/services/connectivity_service.dart';
 import '../../lib/core/theme/app_theme.dart';
 import '../../lib/presentation/providers/network_status_provider.dart';
-import '../../lib/presentation/screens/main_shell_screen.dart';
+import '../../lib/presentation/screens/plan_dashboard_screen.dart';
+import '../../lib/presentation/widgets/custom_bottom_nav.dart';
+import '../../lib/presentation/widgets/custom_top_bar.dart';
+import '../../lib/presentation/providers/navigation_provider.dart';
 import '../../lib/presentation/widgets/whatsapp_channel_dialog.dart';
 
 /// render حقيقي لنافذة قناة واتساب فوق الشاشة الرئيسية الحقيقية (ماشي خلفية خاوية)
@@ -61,7 +64,7 @@ void main() {
             builder: (context, child) => RepaintBoundary(key: key, child: child!),
             home: const Directionality(
               textDirection: TextDirection.rtl,
-              child: MainShellScreen(),
+              child: _HomeLikeShell(),
             ),
           ),
         ),
@@ -81,6 +84,25 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       await _capture(tester, key, 'whatsapp_dialog_${entry.key}');
     });
+  }
+}
+
+/// الشاشة الرئيسية الحقيقية (الخطة) بشريطها العلوي والسفلي، بلا قاعدة بيانات:
+/// MainShellScreen كتفتح Drift وpath_provider اللي ما كايناش فبيئة الاختبار.
+class _HomeLikeShell extends StatelessWidget {
+  const _HomeLikeShell();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: const CustomTopBar(onMenuPressed: null),
+      body: const PlanDashboardScreen(),
+      bottomNavigationBar: CustomBottomNav(
+        currentTab: MainTab.plan,
+        onTabSelected: (_) {},
+      ),
+    );
   }
 }
 
