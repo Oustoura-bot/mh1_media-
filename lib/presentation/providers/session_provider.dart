@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/services/connectivity_service.dart';
 import '../../core/enums/cefr_level.dart';
 import '../../domain/models/session_models.dart';
 import '../../core/services/local_session_service.dart';
@@ -72,6 +76,10 @@ class SessionNotifier extends StateNotifier<ActiveUserSession> {
     if (!client.isEnabled || email.trim().isEmpty || password.isEmpty) {
       return CloudSignupResult(session: session);
     }
+    // بلا إنترنت: ما كنتسناوش الشبكة، الحساب المحلي كيبقى خدام.
+    if (!await ConnectivityService().hasInternetConnection()) {
+      return CloudSignupResult(session: session);
+    }
 
     try {
       final account = await client.signUp(
@@ -122,21 +130,27 @@ class SessionNotifier extends StateNotifier<ActiveUserSession> {
           : const LocalAuthException('تعذر تسجيل الدخول محلياً');
     }
 
+    // الحساب المحلي صحيح: كندخلو دغيا بلا ما نسنو الشبكة، والحساب السحابي
+    // والمزامنة كيدورو فالخلفية.
+    if (localSession != null) {
+      state = localSession;
+      unawaited(_syncCloudInBackground(email: email, password: password));
+      return localSession;
+    }
+
+    // ما كاينش حساب محلي (مثلاً بعد مسح التطبيق): خاصنا السحابة باش نعاودو نبنيوه.
+    if (!await ConnectivityService().hasInternetConnection()) {
+      throw localError is LocalAuthException
+          ? localError
+          : const LocalAuthException('تعذر الاتصال بالسيرفر، تحقق من الإنترنت');
+    }
+
     SupabaseAccount account;
     try {
       account = await client.signIn(email: email, password: password);
     } on SupabaseAuthException catch (e) {
-      // بلا إنترنت ولا السيرفر ما جاوبش: إلا كان الحساب المحلي صحيح كنكملو.
-      if (localSession != null) {
-        state = localSession;
-        return localSession;
-      }
       throw e;
     } catch (_) {
-      if (localSession != null) {
-        state = localSession;
-        return localSession;
-      }
       throw localError is LocalAuthException
           ? localError
           : const LocalAuthException('تعذر الاتصال بالسيرفر، تحقق من الإنترنت');
@@ -155,6 +169,23 @@ class SessionNotifier extends StateNotifier<ActiveUserSession> {
     await _adoptAccountName(client, account, activeSession.profile?.userId);
     await syncNow(account: account, userId: activeSession.profile?.userId);
     return activeSession;
+  }
+
+  /// كيدير الدخول السحابي والمزامنة فالخلفية بلا ما يعطّل الواجهة.
+  /// أي فشل كيتسكت (بلا إنترنت، السيرفر طايح...) والتطبيق كيبقى محلياً.
+  Future<void> _syncCloudInBackground({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final client = SupabaseAuthClient.instance;
+      final account = await client.signIn(email: email, password: password);
+      await SupabaseAccountStore.save(account);
+      await _adoptAccountName(client, account, state.profile?.userId);
+      await syncNow(account: account, userId: state.profile?.userId);
+    } catch (_) {
+      // ما كاين ما نديرو: الحساب المحلي هو الأساس.
+    }
   }
 
   /// كيصاوب حساب محلي من الحساب السحابي (بعد مسح التطبيق ولا جهاز جديد).
