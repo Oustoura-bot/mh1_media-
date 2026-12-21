@@ -7,6 +7,7 @@ import '../../data/providers/database_provider.dart';
 import '../../data/repositories/user_session_repository.dart';
 import '../../data/repositories/weekly_stats_repository.dart';
 import '../widgets/custom_top_bar.dart';
+import '../../core/utils/calendar_date.dart';
 
 /// الهدف الأسبوعي والإحصائيات: دقائق هاد الأسبوع، الدقة، الكلمات الجديدة،
 /// أحسن نهار، وهدف بالأيام كيختارو المستخدم.
@@ -96,7 +97,7 @@ class _WeeklyGoalScreenState extends ConsumerState<WeeklyGoalScreen> {
                   const SizedBox(height: 4),
                   Text(
                     'الأسبوع من ${_shortDate(stats.weekStart)} حتى '
-                    '${_shortDate(stats.weekStart.add(const Duration(days: 6)))}',
+                    '${_shortDate(CalendarDate.addDays(stats.weekStart, 6))}',
                     style: const TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 12,

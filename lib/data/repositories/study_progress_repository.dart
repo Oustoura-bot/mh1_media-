@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../core/services/achievements_engine.dart';
 import '../datasources/local/drift/app_database.dart';
+import '../../core/utils/calendar_date.dart';
 
 /// قراءة وكتابة وقت الدراسة اليومي فجدول `daily_progress` اللي كاين من قبل.
 ///
@@ -78,7 +79,7 @@ class StudyProgressRepository {
     int days = historyDays,
   }) async {
     final now = today ?? DateTime.now();
-    final cutoff = dateYmdOf(now.subtract(Duration(days: days)));
+    final cutoff = dateYmdOf(CalendarDate.addDays(now, -days));
     final rows = await (_db.select(_db.dailyProgressTable)
           ..where((t) => t.userId.equals(userId) & t.dateYmd.isBiggerOrEqualValue(cutoff))
           ..orderBy([(t) => OrderingTerm(expression: t.dateYmd)]))

@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../datasources/local/drift/app_database.dart';
 import 'study_progress_repository.dart';
+import '../../core/utils/calendar_date.dart';
 
 /// نهار واحد من الأسبوع.
 class WeeklyDay {
@@ -82,11 +83,8 @@ class WeeklyStatsRepository {
   static const int minGoalDays = 2;
   static const int maxGoalDays = 7;
 
-  /// بداية الأسبوع: الاثنين 00:00.
-  static DateTime startOfWeek(DateTime day) {
-    final date = DateTime(day.year, day.month, day.day);
-    return date.subtract(Duration(days: date.weekday - DateTime.monday));
-  }
+  /// بداية الأسبوع: الاثنين 00:00 (حساب تقويمي، كيتأثرش بتبديل التوقيت).
+  static DateTime startOfWeek(DateTime day) => CalendarDate.startOfWeek(day);
 
   Future<int> loadGoalDays() async {
     final prefs = await SharedPreferences.getInstance();
@@ -106,7 +104,7 @@ class WeeklyStatsRepository {
   }) async {
     final moment = now ?? DateTime.now();
     final weekStart = startOfWeek(moment);
-    final weekEnd = weekStart.add(const Duration(days: 7));
+    final weekEnd = CalendarDate.addDays(weekStart, 7);
     final startYmd = StudyProgressRepository.dateYmdOf(weekStart);
     final endYmd = StudyProgressRepository.dateYmdOf(weekEnd);
 
@@ -123,7 +121,7 @@ class WeeklyStatsRepository {
 
     final days = <WeeklyDay>[];
     for (var i = 0; i < 7; i++) {
-      final date = weekStart.add(Duration(days: i));
+      final date = CalendarDate.addDays(weekStart, i);
       final row = byDate[StudyProgressRepository.dateYmdOf(date)];
       days.add(
         WeeklyDay(

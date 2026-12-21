@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
 import '../../domain/models/progress_models.dart';
+import '../utils/calendar_date.dart';
 
 /// سؤال فاختبار الأسبوع: نعطيه المعنى بالعربية ونختارو الكلمة الإنجليزية.
 class WeeklyQuizQuestion {
@@ -46,7 +47,7 @@ class WeeklyReviewQuizService {
     DateTime? now,
   }) {
     final today = now ?? DateTime.now();
-    final weekAgo = today.subtract(const Duration(days: 7));
+    final weekAgo = CalendarDate.addDays(today, -7);
     final all = cards.toList();
     if (all.isEmpty) return const [];
 
