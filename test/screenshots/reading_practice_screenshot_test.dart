@@ -11,13 +11,15 @@ import '../../lib/core/services/reading_speech_engine.dart';
 import '../../lib/core/theme/app_theme.dart';
 import '../../lib/presentation/screens/reading_practice_screen.dart';
 
-/// محرك صوت وهمي: كيرجع جملة فيها غلطة وحدة وكلمة قريبة، باش التلوين يبان
-/// فالتصويرة (بلا ميكروفون وبلا موديل ف الاختبار).
+/// محرك صوت وهمي: كيرجع نص محدد (ولا ما يرجع والو) باش نصوّرو الحالتين
+/// بلا ميكروفون وبلا موديل ف الاختبار.
 class _FakeReadingEngine implements ReadingSpeechEngine {
-  _FakeReadingEngine(this.transcript);
+  _FakeReadingEngine(this.transcript, {this.errorAr});
 
   final String transcript;
+  final String? errorAr;
   bool _listening = false;
+  ReadingSpeechErrorCallback? _onError;
 
   @override
   bool get isListening => _listening;
@@ -29,8 +31,10 @@ class _FakeReadingEngine implements ReadingSpeechEngine {
   Future<bool> initialize({
     ReadingSpeechErrorCallback? onError,
     void Function(String status)? onStatus,
-  }) async =>
-      true;
+  }) async {
+    _onError = onError;
+    return true;
+  }
 
   @override
   Future<bool> start({
@@ -42,6 +46,12 @@ class _FakeReadingEngine implements ReadingSpeechEngine {
     _listening = true;
     onLevel?.call(2.0);
     onLevel?.call(6.0);
+    final error = errorAr;
+    if (error != null) {
+      _listening = false;
+      _onError?.call(error);
+      return true;
+    }
     onResult(transcript, true, 0.78);
     _listening = false;
     return true;
@@ -66,55 +76,93 @@ void main() {
     await _loadFont('MaterialIcons', const ['fonts/MaterialIcons-Regular.otf'], fromSdk: true);
   });
 
-  testWidgets('reading practice screen colors words and renders to a PNG', (tester) async {
-    tester.view.physicalSize = const Size(1080, 2400);
-    tester.view.devicePixelRatio = 2.6;
-    addTearDown(tester.view.reset);
+  testWidgets('reading practice: no speech state renders to a PNG', (tester) async {
+    await _capture(
+      tester,
+      engine: _FakeReadingEngine(''),
+      fileName: 'reading_practice_no_speech.png',
+    );
 
-    final boundaryKey = GlobalKey();
-    final engine = _FakeReadingEngine('I wake up at seven every morin');
+    expect(find.byKey(const Key('reading-no-speech')), findsOneWidget);
+    expect(find.text('ما سمعتش مزيان، عاود'), findsOneWidget);
+    expect(find.byKey(const Key('reading-score')), findsNothing);
+    expect(find.byKey(const Key('reading-retry-button')), findsOneWidget);
+  });
 
-    await tester.runAsync(() async {
-      await tester.pumpWidget(
-        RepaintBoundary(
-          key: boundaryKey,
-          child: MaterialApp(
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.darkTheme,
-            home: Directionality(
-              textDirection: TextDirection.rtl,
-              child: ReadingPracticeScreen(
-                storyId: 'story_a1_01',
-                speechEngine: engine,
-                ensureMicPermission: () async => true,
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-      await tester.tap(find.byKey(const Key('reading-record-button')));
-      await tester.pump();
-      await Future<void>.delayed(const Duration(milliseconds: 400));
-      await tester.pump();
-    });
+  testWidgets('reading practice: real result renders to a PNG', (tester) async {
+    await _capture(
+      tester,
+      engine: _FakeReadingEngine('I sleep at seven every morin'),
+      fileName: 'reading_practice_result.png',
+    );
 
     expect(find.byKey(const Key('reading-words')), findsOneWidget);
     expect(find.byKey(const Key('reading-score')), findsOneWidget);
     expect(find.textContaining('غلطة'), findsWidgets);
-
-    late Uint8List bytes;
-    await tester.runAsync(() async {
-      final boundary = boundaryKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
-      final image = await boundary.toImage(pixelRatio: 2.0);
-      final data = await image.toByteData(format: ui.ImageByteFormat.png);
-      bytes = Uint8List.view(data!.buffer);
-    });
-
-    final dir = Directory('build/screenshots')..createSync(recursive: true);
-    File('${dir.path}/reading_practice.png').writeAsBytesSync(bytes);
-    expect(bytes.length, greaterThan(10000));
   });
+
+  testWidgets('reading practice: recognizer error renders to a PNG', (tester) async {
+    await _capture(
+      tester,
+      engine: _FakeReadingEngine(
+        '',
+        errorAr: 'ما سمعناش كلام واضح. عاود الجملة بصوت عادي وقريب من الميكروفون.',
+      ),
+      fileName: 'reading_practice_no_match.png',
+    );
+
+    expect(find.byKey(const Key('reading-no-speech')), findsOneWidget);
+    expect(find.byKey(const Key('reading-score')), findsNothing);
+  });
+}
+
+Future<void> _capture(
+  WidgetTester tester, {
+  required ReadingSpeechEngine engine,
+  required String fileName,
+}) async {
+  tester.view.physicalSize = const Size(1080, 2400);
+  tester.view.devicePixelRatio = 2.6;
+  addTearDown(tester.view.reset);
+
+  final boundaryKey = GlobalKey();
+
+  await tester.runAsync(() async {
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: boundaryKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.darkTheme,
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: ReadingPracticeScreen(
+              storyId: 'story_a1_01',
+              speechEngine: engine,
+              ensureMicPermission: () async => true,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('reading-record-button')));
+    await tester.pump();
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    await tester.pump();
+  });
+
+  late Uint8List bytes;
+  await tester.runAsync(() async {
+    final boundary = boundaryKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
+    final image = await boundary.toImage(pixelRatio: 2.0);
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    bytes = Uint8List.view(data!.buffer);
+  });
+
+  final dir = Directory('build/screenshots')..createSync(recursive: true);
+  File('${dir.path}/$fileName').writeAsBytesSync(bytes);
+  expect(bytes.length, greaterThan(10000));
 }
 
 Future<void> _loadFont(String family, List<String> assets, {bool fromSdk = false}) async {
