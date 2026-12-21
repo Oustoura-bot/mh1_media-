@@ -33,18 +33,20 @@ class AboutScreen extends StatelessWidget {
           children: [
             const Icon(Icons.chevron_left, color: AppColors.accent, size: 18),
             const SizedBox(width: 10),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Text(name,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                        color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 13)),
-                const SizedBox(height: 2),
-                Text(role,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 11)),
-              ],
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Text(name,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                          color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 13)),
+                  const SizedBox(height: 2),
+                  Text(role,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 11)),
+                ],
+              ),
             ),
             const SizedBox(width: 12),
             Icon(icon, color: AppColors.accent, size: 20),

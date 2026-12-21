@@ -445,12 +445,14 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
                           ),
                         ),
                       ),
-                      Text(
-                        todayLesson.topicNameAr,
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                      Flexible(
+                        child: Text(
+                          todayLesson.topicNameAr,
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ],
@@ -850,12 +852,14 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
             children: [
               Icon(Icons.insights_rounded, color: AppColors.primary, size: 18),
               SizedBox(width: 8),
-              Text(
-                'المسار المتوقع لمستوى CEFR',
-                style: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.bold,
+              Expanded(
+                child: Text(
+                  'المسار المتوقع لمستوى CEFR',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],

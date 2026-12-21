@@ -282,14 +282,16 @@ class _WeeklyGoalScreenState extends ConsumerState<WeeklyGoalScreen> {
               const Icon(Icons.local_fire_department_rounded,
                   size: 18, color: AppColors.primary),
               const SizedBox(width: 8),
-              Text(
-                best == null
-                    ? 'أحسن نهار: —'
-                    : 'أحسن نهار: ${_dayNames[best.date.weekday - 1]} • ${best.minutes} د',
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
+              Expanded(
+                child: Text(
+                  best == null
+                      ? 'أحسن نهار: —'
+                      : 'أحسن نهار: ${_dayNames[best.date.weekday - 1]} • ${best.minutes} د',
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],
