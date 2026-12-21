@@ -74,6 +74,7 @@ flutter:
     - assets/audio/words/
     - assets/audio/podcast/
     - assets/audio/sentences/
+    - assets/audio/placement/
   fonts:
     - family: Tajawal
       fonts:

@@ -4,7 +4,8 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/enums/skill_type.dart';
 import '../../domain/models/assessment_models.dart';
-import '../../core/services/offline_tts_service.dart';
+import '../../core/services/placement_audio_assets.dart';
+import '../../core/services/speech_service.dart';
 import '../providers/adaptive_quiz_provider.dart';
 import 'quiz_result_screen.dart';
 
@@ -225,13 +226,24 @@ class PlacementTestScreen extends ConsumerWidget {
                                 foregroundColor: AppColors.primaryTurquoise,
                               ),
                               icon: const Icon(Icons.volume_up_rounded, size: 22),
-                              onPressed: () {
+                              onPressed: () async {
                                 final textToSpeak = question.contextParagraphEn ?? question.questionTextEn;
-                                OfflineTtsService().speak(textToSpeak);
+                                // 1. تسجيل مرفق مع التطبيق (نفس الصوت الموحد)،
+                                // 2. وإلا محرك النطق المدمج فالهاتف كـfallback.
+                                final asset = await PlacementAudioAssets.resolve(question.id);
+                                final ok = await SpeechService().playOrSpeak(
+                                  textToSpeak,
+                                  audioAssetPath: asset,
+                                );
+                                if (!context.mounted) return;
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('تشغيل النطق الصوتي بالإنجليزية دون إنترنت...'),
-                                    duration: Duration(milliseconds: 1500),
+                                  SnackBar(
+                                    content: Text(
+                                      ok
+                                          ? 'تشغيل سؤال الاستماع...'
+                                          : SpeechService.getOfflineTtsGuidanceAr(),
+                                    ),
+                                    duration: const Duration(milliseconds: 2000),
                                   ),
                                 );
                               },
