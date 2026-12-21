@@ -17,7 +17,7 @@ void main() {
 
   setUpAll(() async {
     await _loadFont('Tajawal', const ['assets/fonts/Tajawal-Regular.ttf', 'assets/fonts/Tajawal-Bold.ttf']);
-    await _loadFont('MaterialIcons', const [], fromSdk: true);
+    await _loadFont('MaterialIcons', const ['fonts/MaterialIcons-Regular.otf'], fromSdk: true);
   });
 
   setUp(() {
