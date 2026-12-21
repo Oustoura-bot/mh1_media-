@@ -30,6 +30,7 @@ import '../screens/podcast_screen.dart';
 import '../screens/podcast_episode_screen.dart';
 import '../screens/reading_practice_screen.dart';
 import '../screens/lesson_screen.dart';
+import '../screens/lessons_topics_screen.dart';
 import '../screens/listening_pronunciation_screen.dart';
 import '../screens/main_shell_screen.dart';
 import '../screens/offline_tutor_screen.dart';
@@ -54,7 +55,8 @@ import '../screens/welcome_screen.dart';
 
 /// مسارات GoRouter لجميع شاشات تطبيق BeFahm
 class AppRouter {
-  static final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
+  static final GlobalKey<NavigatorState> rootNavigatorKey =
+      GlobalKey<NavigatorState>();
 
   static final GoRouter router = GoRouter(
     navigatorKey: rootNavigatorKey,
@@ -86,7 +88,9 @@ class AppRouter {
         } else if (loc == '/') {
           final step = prefs.getString(stepKey);
           // لا نعيد شاشة الترحيب لمستخدم مسجّل: نكمل من آخر خطوة أو من البداية
-          return (step != null && onboardingSteps.contains(step)) ? step : '/placement-test';
+          return (step != null && onboardingSteps.contains(step))
+              ? step
+              : '/placement-test';
         }
       }
 
@@ -96,7 +100,8 @@ class AppRouter {
       }
 
       // 3. منع إعادة فتح اختبار تحديد المستوى بعد إنهائه إلا عبر إذن صريح من الإعدادات (?retake=true)
-      if (loc == '/placement-test' && placementStatus == PlacementStatus.completed) {
+      if (loc == '/placement-test' &&
+          placementStatus == PlacementStatus.completed) {
         final isRetake = state.uri.queryParameters['retake'] == 'true';
         if (!isRetake) {
           return '/home';
@@ -225,6 +230,11 @@ class AppRouter {
         path: '/vocabulary',
         name: 'vocabulary',
         builder: (context, state) => const VocabularyScreen(),
+      ),
+      GoRoute(
+        path: '/lessons-topics',
+        name: 'lessons-topics',
+        builder: (context, state) => const LessonsTopicsScreen(),
       ),
       GoRoute(
         path: '/mastery-quiz',
