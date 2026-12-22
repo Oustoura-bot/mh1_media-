@@ -18,6 +18,10 @@ class _FakeLeitner extends LeitnerNotifier {
   _FakeLeitner(LeitnerState value) {
     state = value;
   }
+
+  /// بلا قاعدة بيانات فهاد الاختبار: ما كنقراوش من الديسك.
+  @override
+  Future<void> loadCardsForActiveUser() async {}
 }
 
 Future<void> _loadIconFont() async {
