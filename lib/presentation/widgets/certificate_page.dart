@@ -54,11 +54,6 @@ class CertificatePage extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             child: Stack(
               children: [
-                Positioned.fill(
-                  child: CustomPaint(
-                    painter: _PaperOrnamentPainter(gold: AppColors.primary),
-                  ),
-                ),
                 Padding(
                   // safe margin: 44/1000 من العرض (~62px فـA4 حقيقي).
                   padding: EdgeInsets.symmetric(horizontal: 44 * unit, vertical: 34 * unit),
@@ -86,24 +81,30 @@ class CertificatePage extends StatelessWidget {
                     ],
                   ),
                 ),
-                // إطار مزدوج خفيف.
+                // إطار مزدوج: خط ذهبي 3px (inset 24) + خط رفيع 1px (inset 34).
                 Positioned.fill(
                   child: IgnorePointer(
                     child: Container(
-                      margin: EdgeInsets.all(16 * unit),
+                      margin: EdgeInsets.all(24 * unit),
                       decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(4 * unit),
                         border: Border.all(
-                          color: AppColors.primary.withValues(alpha: 0.75),
-                          width: math.max(0.9, 1.6 * unit),
+                          color: AppColors.primary,
+                          width: math.max(1.2, 3 * unit),
                         ),
                       ),
-                      child: Container(
-                        margin: EdgeInsets.all(4 * unit),
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                            color: AppColors.primary.withValues(alpha: 0.35),
-                            width: math.max(0.5, 0.7 * unit),
-                          ),
+                    ),
+                  ),
+                ),
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: Container(
+                      margin: EdgeInsets.all(34 * unit),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(3 * unit),
+                        border: Border.all(
+                          color: AppColors.primary.withValues(alpha: 0.55),
+                          width: math.max(0.6, 1 * unit),
                         ),
                       ),
                     ),
@@ -168,8 +169,8 @@ class CertificatePage extends StatelessWidget {
         SizedBox(height: 6 * unit),
         Center(
           child: SizedBox(
-            width: 240 * unit,
-            height: 34 * unit,
+            width: 300 * unit,
+            height: 44 * unit,
             child: CustomPaint(painter: _LaurelPainter(gold: AppColors.primary)),
           ),
         ),
@@ -547,139 +548,66 @@ class _SealPainter extends CustomPainter {
   bool shouldRepaint(covariant _SealPainter oldDelegate) => oldDelegate.color != color;
 }
 
-/// زخرفة الورقة: خطوط شعاعية ذهبية خفيفة من الزاوية اليسرى السفلى + قوس
-/// رفيع فوق على اليمين. ما كتغطيش النص.
-class _PaperOrnamentPainter extends CustomPainter {
-  const _PaperOrnamentPainter({required this.gold});
-
-  final Color gold;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final unit = size.width / 1000;
-    _cornerArabesques(canvas, size, unit);
-
-    final paint = Paint()
-      ..color = gold.withValues(alpha: 0.13)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(0.6, size.width * 0.0011);
-
-    final origin = Offset(0, size.height);
-    final radius = size.width * 0.5;
-    for (var i = 0; i <= 22; i++) {
-      final angle = -math.pi / 2 * (i / 22) - 0.06;
-      canvas.drawLine(
-        origin,
-        Offset(
-          origin.dx + radius * math.cos(angle),
-          origin.dy + radius * math.sin(angle),
-        ),
-        paint,
-      );
-    }
-
-    final arcPaint = Paint()
-      ..color = gold.withValues(alpha: 0.2)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(0.7, size.width * 0.0014);
-    canvas.drawArc(
-      Rect.fromCircle(center: Offset(size.width, 0), radius: size.width * 0.3),
-      math.pi * 0.55,
-      math.pi * 0.7,
-      false,
-      arcPaint,
-    );
-  }
-
-  /// أرابيسك خفيف فالزوايا الأربعة: خطين + قوس صغير، بحال الشهادات الكلاسيكية.
-  void _cornerArabesques(Canvas canvas, Size size, double unit) {
-    final paint = Paint()
-      ..color = gold.withValues(alpha: 0.55)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(0.8, 1.1 * unit)
-      ..strokeCap = StrokeCap.round;
-
-    final inset = 26 * unit;
-    final len = 74 * unit;
-
-    final soft = Paint()
-      ..color = gold.withValues(alpha: 0.3)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(0.5, 0.7 * unit);
-
-    void corner(Offset origin, double dx, double dy) {
-      // خطين على شكل زاوية + زاوية صغيرة داخلية (إطار مزدوج).
-      canvas.drawLine(origin, origin + Offset(dx * len, 0), paint);
-      canvas.drawLine(origin, origin + Offset(0, dy * len), paint);
-      final inner = origin + Offset(dx * 12 * unit, dy * 12 * unit);
-      canvas.drawLine(inner, inner + Offset(dx * len * 0.55, 0), soft);
-      canvas.drawLine(inner, inner + Offset(0, dy * len * 0.55), soft);
-    }
-
-    corner(Offset(inset, inset), 1, 1);
-    corner(Offset(size.width - inset, inset), -1, 1);
-    corner(Offset(inset, size.height - inset), 1, -1);
-    corner(Offset(size.width - inset, size.height - inset), -1, -1);
-  }
-
-  @override
-  bool shouldRepaint(covariant _PaperOrnamentPainter oldDelegate) => oldDelegate.gold != gold;
-}
-
-/// غار (laurel) رفيع تحت العنوان: فرعين متناظرين بوريقات صغيرة.
+/// غار (laurel) حقيقي: جوج أغصان متناظرين، 5 ورقات لكل واحد.
 class _LaurelPainter extends CustomPainter {
   const _LaurelPainter({required this.gold});
 
   final Color gold;
 
+  static const int leavesPerBranch = 5;
+
   @override
   void paint(Canvas canvas, Size size) {
-    final branch = Paint()
-      ..color = gold.withValues(alpha: 0.85)
+    final stem = Paint()
+      ..color = gold.withValues(alpha: 0.9)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(0.7, size.height * 0.045)
+      ..strokeWidth = math.max(0.8, size.height * 0.035)
       ..strokeCap = StrokeCap.round;
 
     final leaf = Paint()..color = gold.withValues(alpha: 0.85);
 
-    final center = Offset(size.width / 2, size.height);
-    final reach = size.width * 0.42;
+    final cx = size.width / 2;
+    final baseY = size.height * 0.96;
+    final tipY = size.height * 0.06;
+    final reach = size.width * 0.46;
+
+    Offset pointAt(Offset p0, Offset p1, Offset p2, double t) {
+      final mt = 1 - t;
+      return Offset(
+        mt * mt * p0.dx + 2 * mt * t * p1.dx + t * t * p2.dx,
+        mt * mt * p0.dy + 2 * mt * t * p1.dy + t * t * p2.dy,
+      );
+    }
 
     for (final dir in const [-1.0, 1.0]) {
-      final path = Path()
-        ..moveTo(center.dx, center.dy)
-        ..cubicTo(
-          center.dx + dir * reach * 0.45,
-          center.dy - size.height * 0.25,
-          center.dx + dir * reach * 0.85,
-          center.dy - size.height * 0.6,
-          center.dx + dir * reach,
-          center.dy - size.height * 0.95,
-        );
-      canvas.drawPath(path, branch);
+      final p0 = Offset(cx + dir * size.width * 0.02, baseY);
+      final p1 = Offset(cx + dir * reach * 0.42, baseY - size.height * 0.02);
+      final p2 = Offset(cx + dir * reach, tipY);
 
-      // وريقات على طول الفرع.
-      for (var i = 1; i <= 4; i++) {
-        final t = i / 4.5;
-        final p = Offset(
-          center.dx + dir * reach * t,
-          center.dy - size.height * (0.55 * t + 0.15 * t * t),
-        );
+      final path = Path()
+        ..moveTo(p0.dx, p0.dy)
+        ..quadraticBezierTo(p1.dx, p1.dy, p2.dx, p2.dy);
+      canvas.drawPath(path, stem);
+
+      for (var i = 0; i < leavesPerBranch; i++) {
+        final t = 0.2 + (i / (leavesPerBranch - 1)) * 0.72;
+        final p = pointAt(p0, p1, p2, t);
+        final tangent = pointAt(p0, p1, p2, math.min(1.0, t + 0.02)) - p;
+        final angle = math.atan2(tangent.dy, tangent.dx) - dir * 0.85;
         canvas.save();
         canvas.translate(p.dx, p.dy);
-        canvas.rotate(dir * (0.6 + t));
+        canvas.rotate(angle);
         canvas.drawOval(
           Rect.fromCenter(
             center: Offset.zero,
-            width: size.height * 0.34,
-            height: size.height * 0.14,
+            width: size.height * 0.42,
+            height: size.height * 0.2,
           ),
           leaf,
         );
         canvas.restore();
       }
     }
-
   }
 
   @override
