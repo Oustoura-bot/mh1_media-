@@ -27,10 +27,8 @@ void main() {
       'assets/fonts/candidates/IBMPlexSansArabic-Regular.ttf',
       'assets/fonts/candidates/IBMPlexSansArabic-Bold.ttf',
     ]);
-    await _load('CairoAr', const [
-      'assets/fonts/candidates/Cairo-Regular.ttf',
-      'assets/fonts/candidates/Cairo-Bold.ttf',
-    ]);
+    // Cairo فـgoogle/fonts غير variable font، إذن الوزن كيتحدد بـfontVariations.
+    await _load('CairoAr', const ['assets/fonts/candidates/CairoVar.ttf']);
     await _icons();
   });
 
@@ -68,7 +66,10 @@ class _HomeA extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text('3 / 5', style: _aNum()),
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: Text('3 / 5', style: _aNum()),
+              ),
               const SizedBox(width: 8),
               Padding(
                 padding: const EdgeInsets.only(bottom: 5),
@@ -237,7 +238,10 @@ class _HomeB extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text('3 / 5', style: _bNum()),
+                    Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Text('3 / 5', style: _bNum()),
+                    ),
                     const SizedBox(width: 8),
                     Padding(
                       padding: const EdgeInsets.only(bottom: 4),
@@ -530,6 +534,7 @@ TextStyle _bTitle() => const TextStyle(
       fontFamily: _cairo,
       fontSize: 24,
       fontWeight: FontWeight.w700,
+      fontVariations: [ui.FontVariation('wght', 700)],
       height: 1.35,
       color: _text,
     );
@@ -538,6 +543,7 @@ TextStyle _bSection() => const TextStyle(
       fontFamily: _cairo,
       fontSize: 17,
       fontWeight: FontWeight.w600,
+      fontVariations: [ui.FontVariation('wght', 600)],
       height: 1.4,
       color: _text,
     );
@@ -546,6 +552,7 @@ TextStyle _bRowTitle() => const TextStyle(
       fontFamily: _cairo,
       fontSize: 14.5,
       fontWeight: FontWeight.w500,
+      fontVariations: [ui.FontVariation('wght', 500)],
       height: 1.5,
       color: _text,
     );
@@ -554,6 +561,7 @@ TextStyle _bCaption() => const TextStyle(
       fontFamily: _cairo,
       fontSize: 11.5,
       fontWeight: FontWeight.w500,
+      fontVariations: [ui.FontVariation('wght', 500)],
       height: 1.6,
       letterSpacing: 0.2,
       color: _muted,
@@ -563,6 +571,7 @@ TextStyle _bNum() => const TextStyle(
       fontFamily: _cairo,
       fontSize: 26,
       fontWeight: FontWeight.w700,
+      fontVariations: [ui.FontVariation('wght', 700)],
       height: 1.2,
       color: _text,
       fontFeatures: [ui.FontFeature.tabularFigures()],
@@ -695,6 +704,7 @@ Widget _bButton(String label) => Container(
           fontFamily: _cairo,
           fontSize: 15,
           fontWeight: FontWeight.w700,
+          fontVariations: [ui.FontVariation('wght', 700)],
           color: Color(0xFF131521),
         ),
       ),
