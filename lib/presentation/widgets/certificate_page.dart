@@ -601,23 +601,19 @@ class _PaperOrnamentPainter extends CustomPainter {
 
     final inset = 26 * unit;
     final len = 74 * unit;
-    final arcR = 22 * unit;
+
+    final soft = Paint()
+      ..color = gold.withValues(alpha: 0.3)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = math.max(0.5, 0.7 * unit);
 
     void corner(Offset origin, double dx, double dy) {
-      // خطين على شكل زاوية.
+      // خطين على شكل زاوية + زاوية صغيرة داخلية (إطار مزدوج).
       canvas.drawLine(origin, origin + Offset(dx * len, 0), paint);
       canvas.drawLine(origin, origin + Offset(0, dy * len), paint);
-      // قوس رفيع كيدور مع الزاوية من الداخل.
-      final arcPaint = Paint()
-        ..color = gold.withValues(alpha: 0.4)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = math.max(0.6, 0.8 * unit);
-      final cornerCenter = origin + Offset(dx * len * 0.9, dy * len * 0.9);
-      final rect = Rect.fromCircle(center: cornerCenter, radius: arcR * 1.6);
-      final double startAngle = dx > 0
-          ? (dy > 0 ? math.pi : math.pi * 1.5)
-          : (dy > 0 ? math.pi * 0.5 : 0.0);
-      canvas.drawArc(rect, startAngle, math.pi * 0.5, false, arcPaint);
+      final inner = origin + Offset(dx * 12 * unit, dy * 12 * unit);
+      canvas.drawLine(inner, inner + Offset(dx * len * 0.55, 0), soft);
+      canvas.drawLine(inner, inner + Offset(0, dy * len * 0.55), soft);
     }
 
     corner(Offset(inset, inset), 1, 1);
