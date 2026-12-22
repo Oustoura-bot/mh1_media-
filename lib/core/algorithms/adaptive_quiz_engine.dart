@@ -167,6 +167,26 @@ class AdaptiveQuizEngine {
     return results;
   }
 
+  /// المدى اللي ممكن يكون فيه المستوى الحقيقي، بلا ما نبدلو العتبات.
+  ///
+  /// [answeredQuestions] هو عدد الأسئلة اللي تجاوبو فعلاً: كل جواب كيسوى
+  /// 100/answeredQuestions فالنسبة. كنشوفو واش هاد المقدار بوحدو كيقدر يعبر
+  /// عتبة: إلا قدر، جواب واحد كيبدل المستوى، والمستوى كيبان بمدى ماشي برقم واحد.
+  static ({CefrLevel level, CefrLevel low, CefrLevel high, bool oneAnswerFlips})
+      confidenceBand({
+    required double percentage,
+    required int answeredQuestions,
+  }) {
+    final level = _estimateCefrFromPercentage(percentage);
+    if (answeredQuestions <= 0) {
+      return (level: level, low: level, high: level, oneAnswerFlips: true);
+    }
+    final step = 100.0 / answeredQuestions;
+    final low = _estimateCefrFromPercentage((percentage - step).clamp(0.0, 100.0));
+    final high = _estimateCefrFromPercentage((percentage + step).clamp(0.0, 100.0));
+    return (level: level, low: low, high: high, oneAnswerFlips: low != high);
+  }
+
   static CefrLevel _estimateCefrFromPercentage(double percentage) {
     if (percentage >= 85) return CefrLevel.b2;
     if (percentage >= 65) return CefrLevel.b1;
