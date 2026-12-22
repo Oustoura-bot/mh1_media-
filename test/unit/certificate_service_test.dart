@@ -16,7 +16,7 @@ void main() {
 
   test('البيانات كتتبنى بالسمية والمستوى والنتائج', () {
     final data = CertificateService.build(
-      learnerName: 'محي ايت مبارك',
+      learnerName: 'موح ايت مبارك',
       levelCode: 'A2',
       completedDays: 60,
       totalDays: 60,
@@ -24,14 +24,14 @@ void main() {
       wordsMastered: 340,
       finishedAt: DateTime(2026, 12, 22),
     );
-    expect(data.learnerName, 'محي ايت مبارك');
+    expect(data.learnerName, 'موح ايت مبارك');
     expect(data.levelCode, 'A2');
     expect(data.wordsMastered, 340);
     expect(data.dateLabel, '22/12/2026');
     expect(data.serial, startsWith('BE-2026-'));
   });
 
-  test('سمية خاوية كتولي «المتعلم»', () {
+  test('سمية خاوية كتولي «متعلم BeFahm»', () {
     final data = CertificateService.build(
       learnerName: '   ',
       levelCode: 'A1',
@@ -40,13 +40,13 @@ void main() {
       streakDays: 0,
       wordsMastered: 0,
     );
-    expect(data.learnerName, 'المتعلم');
+    expect(data.learnerName, 'متعلم BeFahm');
   });
 
   test('الرقم التسلسلي ثابت لنفس الاسم والنهار', () {
-    final a = CertificateService.serialFor(name: 'محي', date: DateTime(2026, 12, 22));
-    final b = CertificateService.serialFor(name: 'محي', date: DateTime(2026, 12, 22));
-    final c = CertificateService.serialFor(name: 'محي', date: DateTime(2026, 12, 23));
+    final a = CertificateService.serialFor(name: 'موح', date: DateTime(2026, 12, 22));
+    final b = CertificateService.serialFor(name: 'موح', date: DateTime(2026, 12, 22));
+    final c = CertificateService.serialFor(name: 'موح', date: DateTime(2026, 12, 23));
     expect(a, b);
     expect(a == c, isFalse);
   });

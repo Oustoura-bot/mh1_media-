@@ -54,7 +54,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     final data = CertificateService.build(
-      learnerName: 'محي ايت مبارك',
+      learnerName: 'موح ايت مبارك',
       levelCode: 'A2',
       completedDays: 60,
       totalDays: 60,
@@ -90,7 +90,7 @@ void main() {
       await precacheImage(const AssetImage('assets/images/novapro_logo.png'), ctx);
     });
     await tester.pumpAndSettle();
-    expect(find.text('محي ايت مبارك'), findsOneWidget);
+    expect(find.text('موح ايت مبارك'), findsOneWidget);
     expect(find.textContaining('BE-2026-'), findsOneWidget);
     expect(find.text('شهادة إتمام'), findsOneWidget);
     // شريط الأرقام + الختم.

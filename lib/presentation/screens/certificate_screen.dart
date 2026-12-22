@@ -58,7 +58,7 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
         totalDays: state.totalPlanDays,
       )) {
         _data = CertificateService.build(
-          learnerName: profile?.displayName ?? 'المتعلم',
+          learnerName: profile?.displayName ?? CertificateService.fallbackLearnerName,
           levelCode: profile?.currentCefrLevel.code ?? 'A1',
           completedDays: state.completedDaysCount,
           totalDays: state.totalPlanDays,

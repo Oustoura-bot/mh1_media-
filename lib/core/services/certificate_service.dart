@@ -40,6 +40,9 @@ class CertificateService {
   /// عدد الأيام اللي خاصين للشهادة (المسار الافتراضي).
   static const int requiredDays = 60;
 
+  /// السمية اللي كتتحط ملي الحساب ما عندوش display name.
+  static const String fallbackLearnerName = 'متعلم BeFahm';
+
   /// شرط الشهادة: إكمال **دورة 60 يوم كاملة**.
   ///
   /// كنطلبوجوج حوايج: المستخدم كمّل كل أيام خطته، والخطة نفسها 60 يوم
@@ -60,7 +63,7 @@ class CertificateService {
     DateTime? finishedAt,
   }) {
     final date = finishedAt ?? DateTime.now();
-    final name = learnerName.trim().isEmpty ? 'المتعلم' : learnerName.trim();
+    final name = learnerName.trim().isEmpty ? fallbackLearnerName : learnerName.trim();
     return CertificateData(
       learnerName: name,
       levelCode: levelCode,
