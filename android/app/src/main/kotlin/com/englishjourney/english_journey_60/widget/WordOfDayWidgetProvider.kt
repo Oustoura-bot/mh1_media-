@@ -45,6 +45,7 @@ class WordOfDayWidgetProvider : AppWidgetProvider() {
         private const val FLUTTER_PREFS = "FlutterSharedPreferences"
         private const val KEY_WORD = "flutter.befahm_widget_word"
         private const val KEY_MEANING = "flutter.befahm_widget_meaning"
+        private const val KEY_EXAMPLE = "flutter.befahm_widget_example"
         private const val KEY_DUE = "flutter.befahm_widget_due"
         private const val KEY_SCHEDULE = "flutter.befahm_widget_schedule"
 
@@ -52,6 +53,7 @@ class WordOfDayWidgetProvider : AppWidgetProvider() {
             val prefs = context.getSharedPreferences(FLUTTER_PREFS, Context.MODE_PRIVATE)
             var word = prefs.getString(KEY_WORD, null).orEmpty()
             var meaning = prefs.getString(KEY_MEANING, null).orEmpty()
+            var example = prefs.getString(KEY_EXAMPLE, null).orEmpty()
 
             val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
             val schedule = prefs.getString(KEY_SCHEDULE, null)
@@ -63,6 +65,7 @@ class WordOfDayWidgetProvider : AppWidgetProvider() {
                         if (day.optString("d") == today) {
                             word = day.optString("w", word)
                             meaning = day.optString("m", meaning)
+                            example = day.optString("e", example)
                             break
                         }
                     }
@@ -73,6 +76,7 @@ class WordOfDayWidgetProvider : AppWidgetProvider() {
             if (word.isBlank()) {
                 word = context.getString(R.string.widget_default_word)
                 meaning = context.getString(R.string.widget_default_meaning)
+                example = context.getString(R.string.widget_default_example)
             }
 
             val dueCount = readInt(prefs.all[KEY_DUE])
@@ -81,6 +85,11 @@ class WordOfDayWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(
                 R.id.widget_meaning,
                 meaning.ifBlank { context.getString(R.string.widget_due_none) },
+            )
+            views.setTextViewText(R.id.widget_example, example)
+            views.setViewVisibility(
+                R.id.widget_example,
+                if (example.isBlank()) android.view.View.GONE else android.view.View.VISIBLE,
             )
             views.setTextViewText(
                 R.id.widget_title,
