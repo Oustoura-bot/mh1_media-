@@ -222,7 +222,7 @@ void main() {
     expect(result.wrongCount, 0);
   });
 
-  test('ثقة ضعيفة كتولي مشكوك فيها ماشي صحيحة', () {
+  test('ثقة ضعيفة كتولي مشكوك فيها، وما كتعطيش 100%', () {
     final result = ReadingAlignmentEngine.align(
       sentence: sentence,
       transcript: 'I wake up at seven every morning',
@@ -231,7 +231,9 @@ void main() {
     expect(result.correctCount, 0);
     expect(result.uncertainCount, 7);
     expect(result.wrongCount, 0);
-    expect(result.scorePercent, 100);
+    // قبل: 100% حيت المشكوك فيه ما كيتحسبش، فالمقام كيبقى 0.
+    expect(result.hasScore, isFalse);
+    expect(result.scorePercent, 0);
   });
 
   test('ثقة عالية كتبقى صحيحة', () {
@@ -271,14 +273,24 @@ void main() {
     expect(result.scorePercent, 0);
   });
 
-  test('جملة كلها غالطة كتتحسب 0% محسوبة، ماشي بلا نتيجة', () {
+  test('كلام ما عندو حتى علاقة بالجملة = ما تسجلش، ماشي 0%', () {
     final result = ReadingAlignmentEngine.align(
       sentence: sentence,
       transcript: 'we walk down to the shop today',
     );
-    expect(result.correctCount, 0);
-    expect(result.countedCount, 7);
-    expect(result.hasScore, isTrue);
+    expect(result.heardNothing, isTrue);
+    expect(result.hasScore, isFalse);
     expect(result.scorePercent, 0);
+  });
+
+  test('غلطة وحدة فسبعة كتتحسب 86% كيف كانت', () {
+    final result = ReadingAlignmentEngine.align(
+      sentence: sentence,
+      transcript: 'I wake up at six every morning',
+    );
+    expect(result.correctCount, 6);
+    expect(result.wrongCount, 1);
+    expect(result.hasScore, isTrue);
+    expect(result.scorePercent, 86);
   });
 }
