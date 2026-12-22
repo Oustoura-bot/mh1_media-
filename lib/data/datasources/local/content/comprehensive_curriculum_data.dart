@@ -1,8 +1,13 @@
 /// مكتبة المنهج التعليمي الشاملة لـ BeFahm
-/// تضم 10 مواضيع رئيسية، 30 درساً تعليمياً، أكثر من 300 كلمة مفردة،
-/// أكثر من 100 عبارة عملية، و 30 حواراً واقعياً كاملاً، تغطي مستويات CEFR من Pre-A1 إلى B2.
+///
+/// الأعداد ما كتكتبش هنا بشكل ثابت: كتتحسب من المحتوى وكيتحقق منها
+/// فـ`test/unit/lesson_catalog_test.dart` (عدد الدروس، عدد مستويات CEFR،
+/// وعدد أيام المسار). هاد التعليق كان كيقول 30 درساً و«أكثر من 100 عبارة»
+/// و«من Pre-A1 إلى B2» حتى بقا المحتوى 100 درس ووصل حتى C1، فولى كيكذب.
+///
 /// تعمل 100% بدون اتصال بالإنترنت (Offline First) ومصممة للتخزين المباشر في Drift SQLite.
 
+import '../../../../core/enums/cefr_level.dart';
 import 'advanced_curriculum_data.dart';
 import 'basics_curriculum_data.dart';
 
@@ -3048,6 +3053,25 @@ class ComprehensiveCurriculumData {
       default:
         return rawTopic.trim().toLowerCase();
     }
+  }
+
+  /// نفس الدروس ولكن مرتبة بالمستوى (A1 قبل A2 قبل B1...) ومن بعد بالموضوع.
+  ///
+  /// لائحة [allLessons] مرتبة حسب الموضوع: كل موضوع كيجيب A1 ومن بعد A2 ومن
+  /// بعد B1، ودروس الأساسيات (A1) كتجي فآخر اللائحة من بعد C1. هاد الترتيب
+  /// مزيان للاختيار اليومي، ولكن ملي كتعرض الدروس كمسار واحد كيخلط المستويات.
+  static List<CurriculumLessonData> get lessonsByLevel {
+    final indexed = allLessons.indexed.toList()
+      ..sort((a, b) {
+        final byLevel = CefrLevel.fromString(a.$2.cefrLevel)
+            .orderIndex
+            .compareTo(CefrLevel.fromString(b.$2.cefrLevel).orderIndex);
+        if (byLevel != 0) return byLevel;
+        final byTopic = a.$2.topicKey.compareTo(b.$2.topicKey);
+        if (byTopic != 0) return byTopic;
+        return a.$1.compareTo(b.$1);
+      });
+    return [for (final entry in indexed) entry.$2];
   }
 
   /// جلب الدروس بحسب الموضوع (مع دعم تطبيع المجالات الفرعية)
