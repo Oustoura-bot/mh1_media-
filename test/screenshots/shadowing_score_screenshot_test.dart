@@ -85,7 +85,7 @@ void main() {
                     const SizedBox(height: 12),
                     ShadowingScoreCard(
                       score: make(
-                        const Duration(seconds: 3),
+                        const Duration(milliseconds: 2800),
                         const Duration(seconds: 4),
                         10,
                       ),
@@ -107,8 +107,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.textContaining('الدرجة التقريبية: قريب'), findsOneWidget);
-    expect(find.textContaining('الدرجة التقريبية: بعيد'), findsOneWidget);
+    expect(find.text('الدرجة التقريبية: قريب'), findsOneWidget);
+    expect(find.text('الدرجة التقريبية: متوسط'), findsOneWidget);
+    expect(find.text('الدرجة التقريبية: بعيد'), findsOneWidget);
     await _shot(tester, 'shadowing_score_cards');
   });
 }
