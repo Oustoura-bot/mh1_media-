@@ -55,8 +55,9 @@ class CertificatePage extends StatelessWidget {
             child: Stack(
               children: [
                 Padding(
-                  // safe margin: 44/1000 من العرض (~62px فـA4 حقيقي).
-                  padding: EdgeInsets.symmetric(horizontal: 44 * unit, vertical: 34 * unit),
+                  // safe margin داخل الإطار: 58/1000 أفقياً و46/1000 عمودياً
+                  // (≈74px × 59px فـA4 حقيقي).
+                  padding: EdgeInsets.symmetric(horizontal: 58 * unit, vertical: 46 * unit),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -174,7 +175,7 @@ class CertificatePage extends StatelessWidget {
             child: CustomPaint(painter: _LaurelPainter(gold: AppColors.primary)),
           ),
         ),
-        SizedBox(height: 4 * unit),
+        SizedBox(height: 10 * unit),
         Text(
           'تُمنح هذه الشهادة إلى',
           textAlign: TextAlign.center,
@@ -600,8 +601,8 @@ class _LaurelPainter extends CustomPainter {
         canvas.drawOval(
           Rect.fromCenter(
             center: Offset.zero,
-            width: size.height * 0.42,
-            height: size.height * 0.2,
+            width: size.height * 0.34,
+            height: size.height * 0.115,
           ),
           leaf,
         );
