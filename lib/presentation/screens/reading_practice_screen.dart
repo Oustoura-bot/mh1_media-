@@ -219,7 +219,15 @@ class _ReadingPracticeScreenState extends State<ReadingPracticeScreen> {
     if (!mounted) return;
     final cleaned = text.trim();
     if (cleaned.isEmpty) {
-      if (isFinal) _finishSentence('', confidence: confidence);
+      // بعض الأجهزة كتسالي بالنتيجة النهائية خاوية حتى ملي كانت عندها
+      // نتائج مؤقتة فيها الكلام كامل. فهاد الحالة كنحسبو آخر نص مؤقت
+      // اللي سمعناه، ماشي نص خاوي — وإلا كنخسرو قراءة صحيحة.
+      if (isFinal) {
+        _finishSentence(
+          _lastTranscript,
+          confidence: _lastConfidence >= 0 ? _lastConfidence : confidence,
+        );
+      }
       return;
     }
     _lastTranscript = cleaned;
@@ -236,6 +244,9 @@ class _ReadingPracticeScreenState extends State<ReadingPracticeScreen> {
     _stopTicker();
     if (!mounted || sentence == null) return;
 
+    // إلا وصلنا نص خاوي ولكن سمعنا شي حاجة قبيل، كنحسبو اللي سمعناه.
+    final spoken = transcript.trim().isEmpty ? _lastTranscript.trim() : transcript;
+
     // خطأ من المحرك (تعرف ماشي متوفر، ما سمعناش، ولا صلاحية): ما كايناش نتيجة.
     final error = _speechErrorAr;
     if (error != null) {
@@ -249,7 +260,7 @@ class _ReadingPracticeScreenState extends State<ReadingPracticeScreen> {
 
     final result = ReadingAlignmentEngine.align(
       sentence: sentence.en,
-      transcript: transcript,
+      transcript: spoken,
       confidence: confidence,
     );
 

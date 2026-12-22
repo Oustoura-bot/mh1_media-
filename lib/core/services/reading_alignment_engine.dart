@@ -364,8 +364,8 @@ class ReadingAlignmentEngine {
       );
     }
 
-    final targetCanon = [for (final token in target) _canonical(token.normalized)];
-    final spokenCanon = [for (final token in spoken) _canonical(token.normalized)];
+    final targetWords = [for (final token in target) _compareWord(token)];
+    final spokenWords = [for (final token in spoken) _compareWord(token)];
 
     final n = target.length;
     final m = spoken.length;
@@ -378,7 +378,7 @@ class ReadingAlignmentEngine {
     }
     for (var i = 1; i <= n; i++) {
       for (var j = 1; j <= m; j++) {
-        final pair = cost[i - 1][j - 1] + _pairCost(targetCanon[i - 1], spokenCanon[j - 1]);
+        final pair = cost[i - 1][j - 1] + _pairCost(targetWords[i - 1], spokenWords[j - 1]);
         final delete = cost[i - 1][j] + _gapCost;
         final insert = cost[i][j - 1] + _gapCost;
         var best = pair;
@@ -390,20 +390,24 @@ class ReadingAlignmentEngine {
 
     final statuses = List<ReadingWordResult?>.filled(n, null);
     final extras = <String>[];
+    var contractionExtras = 0;
     // شحال من كلمة عندها شي علاقة بالهدف (تطابق، خطأ صغير، ولا قريبة).
     var meaningfulMatches = 0;
     var i = n;
     var j = m;
     while (i > 0 || j > 0) {
       if (i > 0 && j > 0) {
-        final pair = _pairCost(targetCanon[i - 1], spokenCanon[j - 1]);
+        final pair = _pairCost(targetWords[i - 1], spokenWords[j - 1]);
         if ((cost[i][j] - (cost[i - 1][j - 1] + pair)).abs() < 1e-9) {
-          if (_isNear(targetCanon[i - 1], spokenCanon[j - 1])) meaningfulMatches++;
+          if (_sameWord(targetWords[i - 1], spokenWords[j - 1]) ||
+              _isNear(targetWords[i - 1].canon, spokenWords[j - 1].canon)) {
+            meaningfulMatches++;
+          }
           statuses[i - 1] = _classify(
             raw: target[i - 1].raw,
             heardRaw: spoken[j - 1].raw,
-            targetNorm: targetCanon[i - 1],
-            heardNorm: spokenCanon[j - 1],
+            target: targetWords[i - 1],
+            heard: spokenWords[j - 1],
             confidence: confidence,
           );
           i--;
@@ -412,7 +416,7 @@ class ReadingAlignmentEngine {
         }
       }
       if (i > 0 && (j == 0 || (cost[i][j] - (cost[i - 1][j] + _gapCost)).abs() < 1e-9)) {
-        final missingNorm = targetCanon[i - 1];
+        final missingNorm = targetWords[i - 1].canon;
         statuses[i - 1] = ReadingWordResult(
           word: target[i - 1].raw,
           // كلمة وظيفية قصيرة ضاعت من النص: مشكوك فيها، ماشي غلطة.
@@ -424,7 +428,13 @@ class ReadingAlignmentEngine {
         continue;
       }
       if (j > 0) {
-        extras.add(spoken[j - 1].raw);
+        // كلمة زايدة من توسيع اختصار (مثلاً «can't» مقابل «can»): كتزيد معنى
+        // ماشي فالجملة، فكتتحسب غلطة. غيرها من الكلمات الزايدة ما كتتحسبش.
+        if (spoken[j - 1].fromContraction) {
+          contractionExtras++;
+        } else {
+          extras.add(spoken[j - 1].raw);
+        }
         j--;
         continue;
       }
@@ -436,7 +446,7 @@ class ReadingAlignmentEngine {
         statuses[k] ??
             ReadingWordResult(
               word: target[k].raw,
-              status: _functionCanon.contains(targetCanon[k])
+              status: _functionCanon.contains(targetWords[k].canon)
                   ? ReadingWordStatus.uncertain
                   : ReadingWordStatus.wrong,
             ),
@@ -458,29 +468,27 @@ class ReadingAlignmentEngine {
       confidence: confidence,
       extraWords: extras.reversed.toList(growable: false),
       words: words,
+      contractionExtras: contractionExtras,
     );
   }
 
   static ReadingWordResult _classify({
     required String raw,
     required String heardRaw,
-    required String targetNorm,
-    required String heardNorm,
+    required _CompareWord target,
+    required _CompareWord heard,
     required double confidence,
   }) {
     // 0 ولا أقل = المحرك ما عطاناش ثقة، ماشي «ثقة ضعيفة».
     final hasConfidence = confidence > 0;
-    final lowConfidence = hasConfidence && confidence < lowConfidenceThreshold;
-    // خطأ حرف واحد فكلمة من 4 حروف ولا أكثر = مقبول، ماشي غلطة.
-    if (targetNorm == heardNorm || _isSmallSlip(targetNorm, heardNorm)) {
-      if (lowConfidence) {
-        return ReadingWordResult(
-          word: raw,
-          status: ReadingWordStatus.uncertain,
-          heard: heardRaw,
-          confidence: confidence,
-        );
-      }
+    final targetNorm = target.canon;
+    final heardNorm = heard.canon;
+
+    // الثقة اللي كيرجعها المحرك على الجملة كاملة ماشي على كل كلمة: ما
+    // كتخليش الكلمة اللي تطابقات بالضبط تولي «مشكوك فيها»، حيت هادشي كيخلي
+    // قراءة صحيحة كاملة بلا نتيجة على أجهزة كترجع ثقة ضعيفة.
+    // كلمة تطابقت (ولا اختصار كيرجع لأصلو، ولا خطأ حرف واحد) = صحيحة.
+    if (_sameWord(target, heard) || _isSmallSlip(targetNorm, heardNorm)) {
       return ReadingWordResult(
         word: raw,
         status: ReadingWordStatus.correct,
@@ -495,33 +503,28 @@ class ReadingAlignmentEngine {
         confidence: hasConfidence ? confidence : null,
       );
     }
-    // ثقة ضعيفة فالمحرك: الكلمة اللي ما تطابقاتش كتولي مشكوك فيها،
-    // ماشي غلطة مؤكدة (يمكن المحرك سمع حاجة أخرى).
-    if (lowConfidence) {
-      return ReadingWordResult(
-        word: raw,
-        status: ReadingWordStatus.uncertain,
-        heard: heardRaw,
-        confidence: confidence,
-      );
-    }
-    // كلمة وظيفية (a / the / to...) مبدلة بكلمة أخرى: تسامح.
-    if (_functionCanon.contains(targetNorm) || _functionCanon.contains(heardNorm)) {
-      return ReadingWordResult(
-        word: raw,
-        status: ReadingWordStatus.uncertain,
-        heard: heardRaw,
-        confidence: hasConfidence ? confidence : null,
-      );
-    }
+    // الثقة ما كتخبيش الغلط: الأجهزة كترجع ثقة ضعيفة (0.3) على قراءة
+    // صحيحة، فما كنستعملوهاش باش نبدلو حالة الكلمة. كتبقى غير معطى
+    // كيتسجل فـ[ReadingWordResult.confidence].
+    // ملاحظة: الكلمة الوظيفية اللي ضاعت كاملة من النص المسموع كتولي
+    // «مشكوك فيها» (فالفرع اللي فوق)، ولكن اللي تبدلت بكلمة أخرى (I'll
+    // مقابل I) كتتحسب غلطة، حيت المتعلم قال كلمة مخالفة ماشي ما قالش والو.
     return ReadingWordResult(word: raw, status: ReadingWordStatus.wrong, heard: heardRaw);
   }
 
-  static double _pairCost(String a, String b) {
-    if (a == b) return 0;
-    if (_isNear(a, b)) return _nearCost;
+  static double _pairCost(_CompareWord a, _CompareWord b) {
+    if (_sameWord(a, b)) return 0;
+    if (_isNear(a.canon, b.canon)) return _nearCost;
     return _substitutionCost;
   }
+
+  /// كلمة جاهزة للمقارنة: الشكل المطبع.
+  static _CompareWord _compareWord(ReadingToken token) {
+    return _CompareWord(canon: _canonical(token.normalized));
+  }
+
+  /// واش الكلمتين نفس الشي بالضبط بعد التطبيع.
+  static bool _sameWord(_CompareWord a, _CompareWord b) => a.canon == b.canon;
 
   /// خطأ صغير مقبول: حرف واحد فكلمة من 4 حروف ولا أكثر (ولا جوج فكلمة طويلة
   /// من 8 حروف ولا أكثر). هاد الحالة كتتحسب صحيحة، ماشي غلطة.
@@ -594,9 +597,85 @@ class ReadingAlignmentEngine {
       if (raw.trim().isEmpty) continue;
       final normalized = normalizeWord(raw);
       if (normalized.isEmpty) continue;
+      final expansion = _contractionExpansion(normalized, raw);
+      if (expansion != null) {
+        for (final word in expansion) {
+          tokens.add(
+            ReadingToken(raw: word, normalized: word, fromContraction: true),
+          );
+        }
+        continue;
+      }
       tokens.add(ReadingToken(raw: raw, normalized: normalized));
     }
     return tokens;
+  }
+
+  /// الاختصارات اللي هي نفس الكلمة مكتوبة قصيرة: don't = do not،
+  /// I'm = I am، it's = it is، we're = we are.
+  ///
+  /// ماشي كل اختصار: «I'll» ماشي «I» و«can't» ماشي «can» — هادوك كيبقاو
+  /// كلمات مخالفين وكيتحسبو غلطة.
+  static const Map<String, List<String>> _contractionWords = <String, List<String>>{
+    // n't = not
+    'dont': ['do', 'not'],
+    'doesnt': ['does', 'not'],
+    'didnt': ['did', 'not'],
+    'cant': ['can', 'not'],
+    'wont': ['will', 'not'],
+    'isnt': ['is', 'not'],
+    'arent': ['are', 'not'],
+    'wasnt': ['was', 'not'],
+    'werent': ['were', 'not'],
+    'havent': ['have', 'not'],
+    'hasnt': ['has', 'not'],
+    'hadnt': ['had', 'not'],
+    'couldnt': ['could', 'not'],
+    'wouldnt': ['would', 'not'],
+    'shouldnt': ['should', 'not'],
+    'mustnt': ['must', 'not'],
+    // 'm = am
+    'im': ['i', 'am'],
+    // 's = is (غير إلا كانت مكتوبة بالفوطة، حيت «its» و«hes» كلمات أخرى)
+    'its': ['it', 'is'],
+    'thats': ['that', 'is'],
+    'whats': ['what', 'is'],
+    'theres': ['there', 'is'],
+    'heres': ['here', 'is'],
+    'hes': ['he', 'is'],
+    'shes': ['she', 'is'],
+    'whos': ['who', 'is'],
+    // 're = are (بالفوطة فقط، حيت «were» كلمة أخرى)
+    'were': ['we', 'are'],
+    'theyre': ['they', 'are'],
+    'youre': ['you', 'are'],
+  };
+
+  /// الاختصارات اللي ما كتوسعش إلا كانت مكتوبة بالفوطة فالأصل، حيت بلا فوطة
+  /// كتولي كلمة عادية («its» ماشي «it is»، «were» ماشي «we are»).
+  static const Set<String> _apostropheOnlyContractions = <String>{
+    'its',
+    'thats',
+    'whats',
+    'theres',
+    'heres',
+    'hes',
+    'shes',
+    'whos',
+    'im',
+    'were',
+    'theyre',
+    'youre',
+  };
+
+  static List<String>? _contractionExpansion(String normalized, String raw) {
+    final expansion = _contractionWords[normalized];
+    if (expansion == null) return null;
+    if (_apostropheOnlyContractions.contains(normalized) &&
+        !(raw.contains("'") || raw.contains('\u2019'))) {
+      return null;
+    }
+    return expansion;
   }
 
   static String normalizeWord(String word) {
@@ -617,10 +696,18 @@ class ReadingAlignmentEngine {
 }
 
 class ReadingToken {
-  const ReadingToken({required this.raw, required this.normalized});
+  const ReadingToken({
+    required this.raw,
+    required this.normalized,
+    this.fromContraction = false,
+  });
 
   final String raw;
   final String normalized;
+
+  /// الكلمة جات من توسيع اختصار (don't ← do not). إلا كانت وحدها زايدة
+  /// فالنص المسموع، كتتحسب غلطة حيت كتزيد معنى ماشي فالجملة.
+  final bool fromContraction;
 }
 
 enum ReadingWordStatus { correct, uncertain, wrong }
@@ -665,6 +752,7 @@ class SentenceReadingResult {
     required this.extraWords,
     required this.confidence,
     this.heardNothing = false,
+    this.contractionExtras = 0,
   });
 
   /// ما سمعناش كلام (ولا النص المسموع ما عندو شي حاجة مشتركة مع الجملة):
@@ -695,11 +783,15 @@ class SentenceReadingResult {
   /// واش هاد المحاولة ما تسجلتش حيت ما سمعناش كلام واضح.
   final bool heardNothing;
 
+  /// كلمات زايدة جات من توسيع اختصار (can't مقابل can): كتتحسب غلطة.
+  final int contractionExtras;
+
   int get correctCount => words.where((word) => word.status == ReadingWordStatus.correct).length;
 
   int get uncertainCount => words.where((word) => word.status == ReadingWordStatus.uncertain).length;
 
-  int get wrongCount => words.where((word) => word.status == ReadingWordStatus.wrong).length;
+  int get wrongCount =>
+      words.where((word) => word.status == ReadingWordStatus.wrong).length + contractionExtras;
 
   /// الكلمات اللي كتتحسب فالنسبة.
   int get countedCount => correctCount + wrongCount;
@@ -736,4 +828,11 @@ class SentenceReadingResult {
     }
     return out;
   }
+}
+
+/// كلمة جاهزة للمقارنة: الشكل المطبع، وأصل الاختصار إلا كانت اختصار.
+class _CompareWord {
+  const _CompareWord({required this.canon});
+
+  final String canon;
 }

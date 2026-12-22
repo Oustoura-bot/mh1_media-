@@ -17,10 +17,13 @@ class _FakeReadingEngine implements ReadingSpeechEngine {
   @override
   bool usedNetworkRecogniser = false;
 
-  _FakeReadingEngine(this.transcript, {this.errorAr});
+  _FakeReadingEngine(this.transcript, {this.errorAr, this.emptyFinal = false});
 
   final String transcript;
   final String? errorAr;
+
+  /// بحال الهاتف: النص كامل كاين فنتيجة مؤقتة، والنتيجة النهائية خاوية.
+  final bool emptyFinal;
   bool _listening = false;
   ReadingSpeechErrorCallback? _onError;
 
@@ -55,7 +58,12 @@ class _FakeReadingEngine implements ReadingSpeechEngine {
       _onError?.call(error);
       return true;
     }
-    onResult(transcript, true, 0.78);
+    if (emptyFinal) {
+      onResult(transcript, false, 0.3);
+      onResult('', true, 0.3);
+    } else {
+      onResult(transcript, true, 0.78);
+    }
     _listening = false;
     return true;
   }
@@ -104,6 +112,25 @@ void main() {
     expect(find.textContaining('غلطة'), findsWidgets);
   });
 
+  testWidgets('reading practice: the reported sentence scores, and renders', (tester) async {
+    // تقرير 22 دجنبر: النص المسموع كان صحيح تقريباً (I'll ...) والنتيجة
+    // النهائية وصلات خاوية، فالتطبيق قال «ما سمعتش». دابا خاصها تعطي 100%.
+    await _capture(
+      tester,
+      engine: _FakeReadingEngine(
+        "I'll make coffee and I eat bread with cheese",
+        emptyFinal: true,
+      ),
+      fileName: 'reading_practice_user_sentence.png',
+      skipSentences: 1,
+    );
+
+    expect(find.byKey(const Key('reading-no-speech')), findsNothing);
+    expect(find.byKey(const Key('reading-score')), findsOneWidget);
+    // «I'll» فبلاصة «I» كتتحسب غلطة (قرار المستعمل)، فـ8 من 9 = 89%.
+    expect(find.text('89%'), findsOneWidget);
+  });
+
   testWidgets('reading practice: recognizer error renders to a PNG', (tester) async {
     await _capture(
       tester,
@@ -123,6 +150,7 @@ Future<void> _capture(
   WidgetTester tester, {
   required ReadingSpeechEngine engine,
   required String fileName,
+  int skipSentences = 0,
 }) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.6;
@@ -149,6 +177,10 @@ Future<void> _capture(
       ),
     );
     await tester.pump();
+    for (var i = 0; i < skipSentences; i++) {
+      await tester.tap(find.text('تخطى'));
+      await tester.pump();
+    }
     await tester.tap(find.byKey(const Key('reading-record-button')));
     await tester.pump();
     await Future<void>.delayed(const Duration(milliseconds: 400));
