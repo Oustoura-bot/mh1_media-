@@ -2784,7 +2784,7 @@ class ComprehensiveCurriculumData {
         {'speaker': 'Traveler', 'en': 'Will meal vouchers and written documentation be issued for my expense claim?', 'ar': 'هل ستُصدر قسائم وجبات ووثيقة خطية لمطالبة النفقات؟'},
         {'speaker': 'Supervisor', 'en': 'Yes, everything has been logged and attached to your revised itinerary.', 'ar': 'نعم، تم تسجيل كل شيء وإرفاقه بخطة رحلتك المحدّثة.'},
         {'speaker': 'Traveler', 'en': 'What compensation am I entitled to under the passenger rules?', 'ar': 'شنو التعويض اللي عندي الحق فيه حسب قواعد المسافرين؟'},
-        {'speaker': 'Supervisor', 'en': 'Two hundred and fifty euros if you arrive more than three hours late.', 'ar': 'ميتين وخمسين يورو إلا وصلتي متأخر بأكثر من ثلاث ساعات.'},
+        {'speaker': 'Supervisor', 'en': 'On a short flight, two hundred and fifty euros if you arrive more than three hours late.', 'ar': 'فالرحلات القصيرة، ميتين وخمسين يورو إلا وصلتي متأخر بأكثر من تلات سوايع.'},
         {'speaker': 'Traveler', 'en': 'Where do I submit the claim, and what proof is required?', 'ar': 'فين كنقدم المطالبة، وشنو الإثبات المطلوب؟'},
         {'speaker': 'Supervisor', 'en': 'Online, with the cancelled boarding pass and the receipts for meals and taxis.', 'ar': 'أونلاين، مع بطاقة الصعود الملغاة وفواتير الماكلة والطاكسيات.'},
         {'speaker': 'Traveler', 'en': 'Will my luggage follow the new route automatically?', 'ar': 'واش الحقائب غادي تتبع المسار الجديد أوتوماتيكياً؟'},
