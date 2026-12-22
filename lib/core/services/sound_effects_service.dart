@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,7 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///   TTS ولا تشغيل الكلمات.
 /// - عندها toggle محفوظ فالتخزين (`ej60_sound_effects`، ON افتراضياً).
 class SoundEffectsService {
-  SoundEffectsService({AudioPlayer? player}) : _player = player ?? AudioPlayer();
+  SoundEffectsService({AudioPlayer? player}) : _player = player;
 
   static const String prefsKey = 'ej60_sound_effects';
 
@@ -27,9 +29,12 @@ class SoundEffectsService {
     tapAsset,
   ];
 
-  final AudioPlayer _player;
+  AudioPlayer? _player;
   bool _configured = false;
   bool _lastEnabled = true;
+
+  /// فالاختبارات ما كنلمسوش البلوجين: AudioPlayer كيطلق قناة ماشي موجودة.
+  static bool get _isFlutterTest => Platform.environment['FLUTTER_TEST'] == 'true';
 
   static SoundEffectsService? _instance;
   static SoundEffectsService get instance => _instance ??= SoundEffectsService();
@@ -53,10 +58,10 @@ class SoundEffectsService {
   }
 
   Future<void> _configure() async {
-    if (_configured) return;
+    if (_configured || _isFlutterTest) return;
     _configured = true;
     try {
-      await _player.setAudioContext(
+      await _player!.setAudioContext(
         AudioContext(
           android: const AudioContextAndroid(
             isSpeakerphoneOn: false,
@@ -65,14 +70,12 @@ class SoundEffectsService {
             usageType: AndroidUsageType.assistanceSonification,
             audioFocus: AndroidAudioFocus.none,
           ),
-          iOS: AudioContextIOS(
-            category: AVAudioSessionCategory.ambient,
-            options: const {AVAudioSessionOptions.mixWithOthers},
-          ),
+          // ambient: كيحترم الصامت وكيخلط مع صوت آخر بلا ما يقطع TTS.
+          iOS: AudioContextIOS(category: AVAudioSessionCategory.ambient),
         ),
       );
-      await _player.setReleaseMode(ReleaseMode.stop);
-      await _player.setPlayerMode(PlayerMode.lowLatency);
+      await _player!.setReleaseMode(ReleaseMode.stop);
+      await _player!.setPlayerMode(PlayerMode.lowLatency);
     } catch (error) {
       debugPrint('SoundEffectsService configure error: $error');
     }
@@ -81,11 +84,12 @@ class SoundEffectsService {
   Future<void> play(String assetPath) async {
     final isEnabled = await enabled();
     _lastEnabled = isEnabled;
-    if (!isEnabled) return;
+    if (!isEnabled || _isFlutterTest) return;
+    _player ??= AudioPlayer();
     await _configure();
     try {
-      await _player.stop();
-      await _player.play(
+      await _player!.stop();
+      await _player!.play(
         AssetSource(assetPath.replaceFirst('assets/', '')),
         volume: 0.7,
       );
@@ -104,7 +108,7 @@ class SoundEffectsService {
 
   Future<void> dispose() async {
     try {
-      await _player.dispose();
+      await _player?.dispose();
     } catch (_) {}
   }
 }
