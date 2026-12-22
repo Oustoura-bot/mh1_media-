@@ -379,6 +379,28 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
               ),
               const SizedBox(height: 12),
 
+              // شنو كنغلط فيه: تجميع الأخطاء + درس تدريب عليهم
+              SizedBox(
+                height: 40,
+                child: OutlinedButton.icon(
+                  onPressed: () => context.push('/mistakes'),
+                  icon: const Icon(Icons.report_problem_rounded, size: 16, color: AppColors.primary),
+                  label: const Text(
+                    'شنو كنغلط فيه',
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: AppColors.borderTurquoise),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+
               // اختبار قصير بعد أسبوع: قياس الاحتفاظ ماشي غير التقييم الذاتي
               SizedBox(
                 height: 40,
