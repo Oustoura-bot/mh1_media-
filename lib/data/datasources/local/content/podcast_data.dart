@@ -18,7 +18,7 @@ class PodcastData {
       level: 'A1',
       titleEn: 'Lesson 7: What Are You Doing?',
       titleAr: 'شنو كديري دابا؟',
-      summaryAr: 'حوار قصير فالمكتب: أنا كتسول الناس شنو كيديرو فهاد اللحظة، بجمل قصيرة فالمضارع المستمر.',
+      summaryAr: 'حوار قصير فالمكتب: كنسول الناس شنو كيديرو فهاد اللحظة، بجمل قصيرة فالمضارع المستمر.',
       assetPath: 'audio/podcast/a1_07.ogg',
       durationSeconds: 150,
       sourceLabel: 'VOA Learning English',

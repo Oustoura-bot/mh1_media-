@@ -47,7 +47,7 @@ class AdvancedCurriculumData {
         {'speaker': 'Passenger', 'en': 'Is the transfer to the hotel included, or do I pay for the taxi?', 'ar': 'واش النقل للفندق داخل، ولا أنا اللي كنخلص الطاكسي؟'},
         {'speaker': 'Agent', 'en': 'The shuttle is free and it leaves every thirty minutes from door three.', 'ar': 'الحافلة مجانية وكتخرج كل تلاتين دقيقة من الباب رقم تلاتة.'},
         {'speaker': 'Passenger', 'en': 'Am I entitled to compensation as well, or only to the hotel?', 'ar': 'واش عندي الحق حتى فالتعويض، ولا غير الفندق؟'},
-        {'speaker': 'Agent', 'en': 'Because the delay is over three hours and it is not a strike, you can claim two hundred and fifty euros.', 'ar': 'حيت التأخير فوق تلات سوايع وماشي إضراب، تقدر تطالب بميتين وخمسين يورو.'},
+        {'speaker': 'Agent', 'en': 'Because the delay is over three hours, it is not a strike, and this is a short flight, you can claim two hundred and fifty euros.', 'ar': 'حيت التأخير فوق تلات سوايع، وماشي إضراب، والرحلة قصيرة، تقدر تطالب بميتين وخمسين يورو.'},
         {'speaker': 'Passenger', 'en': 'How do I file that claim, and what documents do I need?', 'ar': 'كيفاش ندير هاد المطالبة، وشنو الوثائق اللي خاصني؟'},
         {'speaker': 'Agent', 'en': 'Fill in this form, attach your boarding pass and the baggage tag, and keep the reference number.', 'ar': 'عمر هاد الاستمارة، أرفق بطاقة الصعود ولصيقة الأمتعة، وحافظ على رقم الملف.'},
         {'speaker': 'Passenger', 'en': 'One more thing: my suitcase went to Madrid. Where do I follow that up?', 'ar': 'حاجة أخرة: الحقيبة ديالي مشات لمدريد. فين نتبع هادشي؟'},

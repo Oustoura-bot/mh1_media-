@@ -308,7 +308,7 @@ class ProductionExerciseBank {
           'كوّن جملة واحدة بالإنجليزية فيها الكلمتين: vegetarian و allergy.',
       situationAr: 'شرح للويتر النظام الغذائي ديال صاحبك.',
       requiredWords: ['vegetarian', 'allergy'],
-      sampleAnswers: ['She is vegetarian and she has a nuts allergy.'],
+      sampleAnswers: ['She is vegetarian and she has a nut allergy.'],
       checklistAr: _sentenceChecklist,
     ),
     ProductionPrompt(
