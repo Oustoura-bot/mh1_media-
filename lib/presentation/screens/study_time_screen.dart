@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/services/study_reminder_service.dart';
 import '../../core/services/study_reminder_settings.dart';
+import '../../core/services/study_time_history.dart';
 import '../../core/theme/app_theme.dart';
+import '../widgets/study_time_suggestion_card.dart';
 import '../../data/providers/study_achievements_provider.dart';
 import '../../data/repositories/user_session_repository.dart';
 
@@ -27,6 +29,9 @@ class _StudyTimeScreenState extends ConsumerState<StudyTimeScreen> {
   bool _saving = false;
   bool _permissionAllowed = true;
 
+  /// الوقت المقترح من عادة المستخدم (آخر 14 يوم). null إلا ما كانش معطيات.
+  StudyTimeSuggestion? _suggestion;
+
   @override
   void initState() {
     super.initState();
@@ -37,10 +42,12 @@ class _StudyTimeScreenState extends ConsumerState<StudyTimeScreen> {
     final service = ref.read(studyReminderServiceProvider);
     final settings = await service.loadSettings();
     final allowed = await service.notificationsAllowed();
+    final suggestion = await StudyTimeHistory.suggestion();
     if (!mounted) return;
     setState(() {
       _settings = settings;
       _permissionAllowed = allowed;
+      _suggestion = suggestion;
       _loading = false;
     });
   }
@@ -100,6 +107,21 @@ class _StudyTimeScreenState extends ConsumerState<StudyTimeScreen> {
         presetKey: StudyReminderSettings.presetKeyFor(picked.hour, picked.minute),
       );
     });
+  }
+
+  /// كتطبق الوقت المقترح بضغطة وحدة وكتحفظ.
+  Future<void> _applySuggestion(StudyTimeSuggestion suggestion) async {
+    setState(() {
+      _settings = _settings.copyWith(
+        hour: suggestion.hour,
+        minute: suggestion.minute,
+        presetKey: StudyReminderSettings.presetKeyFor(
+          suggestion.hour,
+          suggestion.minute,
+        ),
+      );
+    });
+    await _save();
   }
 
   Future<void> _save() async {
@@ -187,6 +209,16 @@ class _StudyTimeScreenState extends ConsumerState<StudyTimeScreen> {
                     'كنصيفطو ليك تذكير كل نهار فديك الوقيتة بالضبط، وإلا ما دخلتيش كنشجعوك باش ما تفوتش نهار.',
                     style: AppTypography.caption,
                   ),
+                  if (_suggestion != null) ...[
+                    const SizedBox(height: 14),
+                    StudyTimeSuggestionCard(
+                      suggestion: _suggestion!,
+                      alreadySelected: _settings.hour == _suggestion!.hour &&
+                          _settings.minute == _suggestion!.minute,
+                      busy: _saving,
+                      onApply: () => _applySuggestion(_suggestion!),
+                    ),
+                  ],
                   const SizedBox(height: 18),
                   ...studyTimePresets.map(_buildPresetCard),
                   const SizedBox(height: 10),

@@ -6,6 +6,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/services/offline_tts_service.dart';
 import '../../core/services/curriculum_service.dart';
 import '../../core/services/lesson_lookup.dart';
+import '../../core/services/study_time_history.dart';
 import '../../core/services/dialogue_personalizer.dart';
 import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
 import '../providers/onboarding_provider.dart';
@@ -34,6 +35,8 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
+    // بداية جلسة: كنسجلو الساعة باش نقترحو «الوقت الذكي» من بعد.
+    StudyTimeHistory.recordSessionStart();
   }
 
   @override
