@@ -10,7 +10,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../lib/core/theme/app_theme.dart';
 import '../../lib/presentation/screens/about_screen.dart';
 
-/// render حقيقي: صفحة «حول التطبيق» + نافذة المطورين (بلا لوغو، والنصوص فالوسط).
+/// render حقيقي لصفحة «حول التطبيق» على المقاسين 360x800 و411x891:
+/// 1) القائمة، 2) نافذة المطورين محلولة، 3) الحالة بعد ما كتسدّ النافذة.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -23,39 +24,50 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('about page and developers dialog render', (tester) async {
-    tester.view.physicalSize = const Size(1080, 2400);
-    tester.view.devicePixelRatio = 2.6;
-    addTearDown(tester.view.reset);
+  final screens = <String, Size>{
+    '360x800': const Size(360, 800),
+    '411x891': const Size(411, 891),
+  };
 
-    final key = GlobalKey();
-    await tester.runAsync(() async {
-      await tester.pumpWidget(
-        RepaintBoundary(
-          key: key,
-          child: MaterialApp(
+  for (final entry in screens.entries) {
+    testWidgets('about renders on ${entry.key}', (tester) async {
+      tester.view.physicalSize = entry.value * 2.0;
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(tester.view.reset);
+
+      final key = GlobalKey();
+      await tester.runAsync(() async {
+        await tester.pumpWidget(
+          MaterialApp(
             debugShowCheckedModeBanner: false,
             theme: AppTheme.darkTheme,
+            builder: (context, child) => RepaintBoundary(key: key, child: child!),
             home: const Directionality(
               textDirection: TextDirection.rtl,
               child: AboutScreen(),
             ),
           ),
-        ),
-      );
-      await Future<void>.delayed(const Duration(milliseconds: 400));
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+        await tester.pump();
+      });
+
+      // 1) القائمة وحدها
+      await _capture(tester, key, 'about_${entry.key}');
+
+      // 2) نافذة معلومات المطورين محلولة فوق شاشة خاوية (بلا تراكم)
+      await tester.tap(find.text('معلومات جميع مطورين التطبيق'));
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await _capture(tester, key, 'developers_${entry.key}');
+
+      // 3) بعد ما كتسدّ النافذة: القائمة كترجع
+      await tester.tapAt(const Offset(6, 6));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await _capture(tester, key, 'about_after_close_${entry.key}');
     });
-
-    await _capture(tester, key, 'about_page');
-
-    // open the developers dialog
-    await tester.tap(find.text('معلومات جميع مطورين التطبيق'));
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.pump(const Duration(milliseconds: 300));
-
-    await _capture(tester, key, 'developers_dialog');
-  });
+  }
 }
 
 Future<void> _capture(WidgetTester tester, GlobalKey key, String name) async {
