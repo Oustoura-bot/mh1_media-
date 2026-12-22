@@ -455,7 +455,7 @@ TextStyle _aNum() => const TextStyle(
       fontWeight: FontWeight.w700,
       height: 1.2,
       color: _text,
-      fontFeatures: [FontFeature.tabularFigures()],
+      fontFeatures: [ui.FontFeature.tabularFigures()],
     );
 
 Widget _aHairline() => Container(height: 1, color: const Color(0x14FFFFFF));
@@ -565,7 +565,7 @@ TextStyle _bNum() => const TextStyle(
       fontWeight: FontWeight.w700,
       height: 1.2,
       color: _text,
-      fontFeatures: [FontFeature.tabularFigures()],
+      fontFeatures: [ui.FontFeature.tabularFigures()],
     );
 
 Widget _bCard({required Widget child}) => Container(
