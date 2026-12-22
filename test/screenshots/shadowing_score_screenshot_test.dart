@@ -107,8 +107,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.textContaining('قريب'), findsOneWidget);
-    expect(find.textContaining('بعيد'), findsOneWidget);
+    expect(find.textContaining('الدرجة التقريبية: قريب'), findsOneWidget);
+    expect(find.textContaining('الدرجة التقريبية: بعيد'), findsOneWidget);
     await _shot(tester, 'shadowing_score_cards');
   });
 }
