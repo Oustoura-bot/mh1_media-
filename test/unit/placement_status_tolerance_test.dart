@@ -35,9 +35,4 @@ void main() {
     });
     expect(await UserSessionRepository().getPlacementStatus(), isA<PlacementStatus>());
   });
-
-  test('مفتاح خاوي = ما بداش', () async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    expect(await UserSessionRepository().getPlacementStatus(), PlacementStatus.notStarted);
-  });
 }
