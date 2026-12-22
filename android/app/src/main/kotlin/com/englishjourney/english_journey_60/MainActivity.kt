@@ -90,6 +90,7 @@ class MainActivity : FlutterActivity() {
                 } catch (error: Exception) {
                     result.error("stop_failed", error.message, null)
                 }
+                "amplitude" -> result.success(recorder.maxAmplitude())
                 "cancel" -> {
                     recorder.cancel()
                     result.success(true)
