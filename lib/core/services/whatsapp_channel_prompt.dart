@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// بعد التسجيل، و«تجاهل» كتساليها بصفة نهائية. سطر «حول» كيبقى دايماً باش
 /// يرجع ليها إلا بغا. الحفظ محلي (SharedPreferences) ومربوط بالمستخدم.
 class WhatsappChannelPrompt {
-  const WhatsappChannelPrompt._();
+  const WhatsappChannelPrompt();
 
   static const String _prefix = 'befahm_whatsapp_prompt_shown_v1_';
 
