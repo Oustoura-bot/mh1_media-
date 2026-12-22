@@ -33,10 +33,15 @@ class WhatsappChannelDialog extends StatelessWidget {
         // سطح مصمت 100%: بلا tint ديال Material 3 وبلا أي شفافية، باش حتى
         // حاجة من اللي مورا النافذة ما تبان من داخل البطاقة.
         surfaceTintColor: Colors.transparent,
-        shadowColor: Colors.black,
-        elevation: 8,
+        shadowColor: Colors.transparent,
+        elevation: 0,
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          // نفس حدّ بطاقة "حول التطبيق": بلا هالة سوداء ثقيلة، والحدّ هو اللي
+          // كيفصل البطاقة على الخلفية.
+          side: const BorderSide(color: AppColors.border),
+        ),
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: AppColors.surface,
