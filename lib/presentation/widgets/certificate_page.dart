@@ -45,7 +45,6 @@ class CertificatePage extends StatelessWidget {
           // كل القياسات نسبية من عرض الصفحة، باش نفس الشكل يبان فالهاتف
           // وفالصورة المصدرة.
           final w = constraints.maxWidth;
-          final h = constraints.maxHeight;
           final unit = w / 1000; // 1000 = العرض المرجعي
           return Container(
             decoration: BoxDecoration(
