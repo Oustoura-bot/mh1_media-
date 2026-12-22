@@ -55,9 +55,9 @@ class CertificatePage extends StatelessWidget {
             child: Stack(
               children: [
                 Padding(
-                  // safe margin داخل الإطار: 58/1000 أفقياً و46/1000 عمودياً
-                  // (≈74px × 59px فـA4 حقيقي).
-                  padding: EdgeInsets.symmetric(horizontal: 58 * unit, vertical: 46 * unit),
+                  // safe margin داخل الإطار: 58/1000 أفقياً و40/1000 عمودياً
+                  // (≈74px × 51px فـA4 حقيقي).
+                  padding: EdgeInsets.symmetric(horizontal: 58 * unit, vertical: 40 * unit),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
