@@ -127,7 +127,8 @@ void main() {
 
     expect(find.byKey(const Key('reading-no-speech')), findsNothing);
     expect(find.byKey(const Key('reading-score')), findsOneWidget);
-    expect(find.text('100%'), findsOneWidget);
+    // «I'll» فبلاصة «I» كتتحسب غلطة (قرار المستعمل)، فـ8 من 9 = 89%.
+    expect(find.text('89%'), findsOneWidget);
   });
 
   testWidgets('reading practice: recognizer error renders to a PNG', (tester) async {

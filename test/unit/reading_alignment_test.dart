@@ -193,14 +193,16 @@ void main() {
     expect(result.scorePercent, 100);
   });
 
-  test('ثقة ضعيفة فالمحرك كتحول الغلط لمشكوك فيه', () {
+  test('ثقة ضعيفة ما كتخبيش الغلط', () {
+    // الأجهزة كترجع 0.3 على قراءة صحيحة، فالثقة ما كتقلبش الغلط
+    // لـ«مشكوك فيها» — وإلا كل خطأ كيختفي على الهاتف.
     final result = ReadingAlignmentEngine.align(
       sentence: 'My sister drinks tea, not coffee.',
       transcript: 'My sister drinks milk, not coffee',
       confidence: 0.25,
     );
-    expect(result.wrongCount, 0);
-    expect(result.uncertainCount, greaterThan(0));
+    expect(result.wrongCount, 1);
+    expect(result.correctCount, 5);
   });
 
   test('النقطة وحجم الحرف ما كيأثروش', () {
@@ -213,13 +215,20 @@ void main() {
     expect(result.scorePercent, 100);
   });
 
-  test('الاختصارات: don\u2019t = dont', () {
-    final result = ReadingAlignmentEngine.align(
+  test('الاختصارات: don\u2019t = do not = dont', () {
+    final spelled = ReadingAlignmentEngine.align(
       sentence: "I don't drink coffee.",
       transcript: 'i dont drink coffee',
     );
-    expect(result.correctCount, 4);
-    expect(result.wrongCount, 0);
+    expect(spelled.correctCount, 5);
+    expect(spelled.wrongCount, 0);
+
+    final expanded = ReadingAlignmentEngine.align(
+      sentence: "I don't drink coffee.",
+      transcript: 'I do not drink coffee',
+    );
+    expect(expanded.correctCount, 5);
+    expect(expanded.wrongCount, 0);
   });
 
   test('ثقة ضعيفة ما كتحيدش الكلمات اللي تطابقات بالضبط', () {
@@ -280,27 +289,28 @@ void main() {
 
   // تقرير المستعمل 22 دجنبر: النص المسموع كان صحيح تقريباً ولكن ما تعطاتش
   // حتى نتيجة. هاد الجوج اختبارات كيمنعو رجوع المشكل.
-  test('«I\'ll make coffee and I eat bread with cheese» كتعطي 100%', () {
+  test('جملة المستعمل: «I\'ll» فبلاصة «I» = 8 صحيحة وغلطة وحدة (89%)', () {
     final result = ReadingAlignmentEngine.align(
       sentence: 'I make coffee and I eat bread with cheese.',
       transcript: "I'll make coffee and I eat bread with cheese",
     );
     expect(result.heardNothing, isFalse);
     expect(result.hasScore, isTrue);
-    expect(result.correctCount, 9);
-    expect(result.wrongCount, 0);
-    expect(result.scorePercent, 100);
+    expect(result.correctCount, 8);
+    expect(result.wrongCount, 1);
+    expect(result.scorePercent, 89);
   });
 
-  test('نفس الجملة بثقة ضعيفة (0.3) كتبقى 100%', () {
+  test('نفس الجملة بثقة ضعيفة (0.3) كتبقى 89% (الغلط ما كيتخباش)', () {
     final result = ReadingAlignmentEngine.align(
       sentence: 'I make coffee and I eat bread with cheese.',
       transcript: "I'll make coffee and I eat bread with cheese",
       confidence: 0.3,
     );
     expect(result.hasScore, isTrue);
-    expect(result.correctCount, 9);
-    expect(result.scorePercent, 100);
+    expect(result.correctCount, 8);
+    expect(result.wrongCount, 1);
+    expect(result.scorePercent, 89);
   });
 
   test('الاختصار والنقطة فآخر الجملة ما كيكسروش المقارنة', () {
@@ -308,26 +318,51 @@ void main() {
       sentence: "I don't drink coffee.",
       transcript: "I don't drink coffee",
     );
-    expect(apostrophe.correctCount, 4);
+    expect(apostrophe.correctCount, 5);
     expect(apostrophe.wrongCount, 0);
     expect(apostrophe.hasScore, isTrue);
 
     final trailingPeriod = ReadingAlignmentEngine.align(
       sentence: 'I make coffee and I eat bread with cheese.',
-      transcript: "I'll make coffee and I eat bread with cheese.",
+      transcript: 'I make coffee and I eat bread with cheese.',
     );
     expect(trailingPeriod.correctCount, 9);
     expect(trailingPeriod.wrongCount, 0);
   });
 
-  test('«I\'ll» كتتحسب «I» (اختصار كيرجع لأصلو)', () {
+  test('«I\'ll» ماشي «I»: كتتحسب غلطة (قرار المستعمل)', () {
     final result = ReadingAlignmentEngine.align(
-      sentence: 'I will go home.',
-      transcript: "I'll go home",
+      sentence: 'I make coffee and I eat bread with cheese.',
+      transcript: "I'll make coffee and I eat bread with cheese",
     );
-    expect(result.wrongCount, 0);
+    expect(result.wrongCount, 1);
+    expect(result.scorePercent, 89);
+  });
+
+  test('«can\'t» ماشي «can»: كتتحسب غلطة', () {
+    final result = ReadingAlignmentEngine.align(
+      sentence: 'I can swim.',
+      transcript: "I can't swim",
+    );
+    expect(result.wrongCount, 1);
     expect(result.correctCount, 3);
-    expect(result.uncertainCount, 1);
+  });
+
+  test('الاختصارات الحقيقية (نفس الكلمة مكتوبة قصيرة) ما كتتحسبش غلطات', () {
+    final pairs = <String, String>{
+      "I don't drink coffee.": 'I do not drink coffee',
+      "I'm happy today.": 'I am happy today',
+      "It's cold today.": 'It is cold today',
+      "We're going home.": 'We are going home',
+    };
+    for (final entry in pairs.entries) {
+      final result = ReadingAlignmentEngine.align(
+        sentence: entry.key,
+        transcript: entry.value,
+      );
+      expect(result.wrongCount, 0, reason: entry.key);
+      expect(result.hasScore, isTrue, reason: entry.key);
+    }
   });
 
   test('كلام ما عندو حتى علاقة بالجملة = ما تسجلش، ماشي 0%', () {

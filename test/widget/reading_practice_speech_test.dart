@@ -181,12 +181,17 @@ void main() {
     await tester.pumpWidget(_wrap(engine));
     await tester.pumpAndSettle();
 
+    // الجملة 2 فالقصة هي اللي فالتقرير.
+    await tester.tap(find.text('تخطى'));
+    await tester.pumpAndSettle();
+
     await tester.tap(find.byKey(const Key('reading-record-button')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('reading-no-speech')), findsNothing);
     expect(find.byKey(const Key('reading-score')), findsOneWidget);
-    expect(find.text('100%'), findsOneWidget);
+    // «I'll» فبلاصة «I» = غلطة وحدة، ماشي 100%.
+    expect(find.text('89%'), findsOneWidget);
     expect(find.byKey(const Key('reading-heard-text')), findsOneWidget);
   });
 
