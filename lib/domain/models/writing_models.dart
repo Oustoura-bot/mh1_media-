@@ -27,6 +27,9 @@ class ParagraphTask {
   final String id;
   final CefrLevel level;
 
+  /// عنوان قصير كيبان فليستة المواضيع (بحال «عائلتي»، «ماتش البارح»).
+  final String titleShortAr;
+
   /// الموضوع بالعربية: هادشي اللي كيتقرا للمتعلم.
   final String topicAr;
 
@@ -62,6 +65,7 @@ class ParagraphTask {
   const ParagraphTask({
     required this.id,
     required this.level,
+    required this.titleShortAr,
     required this.topicAr,
     required this.topicEn,
     required this.guideAr,

@@ -8,7 +8,7 @@ import '../../lib/data/datasources/local/content/paragraph_writing_data.dart';
 /// موضوعات «كتابة فقرة»: البنية، المستويات، والكلمات — والكلمات كلها من
 /// مفردات التطبيق باش المتعلم يعرفها من الدروس.
 void main() {
-  test('one topic per level from A1 to C1, in order', () {
+  test('ten topics per level from A1 to C1, in order', () {
     expect(ParagraphWritingData.levels, [
       CefrLevel.a1,
       CefrLevel.a2,
@@ -16,10 +16,15 @@ void main() {
       CefrLevel.b2,
       CefrLevel.c1,
     ]);
-    expect(ParagraphWritingData.tasks.length, ParagraphWritingData.levels.length);
+    expect(ParagraphWritingData.tasks.length, 50);
     for (final level in ParagraphWritingData.levels) {
-      expect(ParagraphWritingData.forLevel(level), isNotNull,
-          reason: 'ما كاين حتى موضوع لـ${level.code}');
+      final topics = ParagraphWritingData.topicsForLevel(level);
+      expect(topics.length, 10, reason: level.code);
+      expect(ParagraphWritingData.forLevel(level), same(topics.first));
+      for (final topic in topics) {
+        expect(topic.level, level);
+        expect(topic.titleShortAr.trim(), isNotEmpty, reason: topic.id);
+      }
     }
     // C2 ما عندوش موضوع، وهادشي متوقع.
     expect(ParagraphWritingData.forLevel(CefrLevel.c2), isNull);

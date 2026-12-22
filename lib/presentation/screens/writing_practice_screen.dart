@@ -27,6 +27,9 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
   final UserSessionRepository _session = UserSessionRepository();
 
   CefrLevel _level = CefrLevel.a1;
+
+  /// الموضوع المختار داخل المستوى (0 حتى 9).
+  int _topicIndex = 0;
   ParagraphEvaluation? _evaluation;
   bool _saved = false;
   bool _loading = true;
@@ -45,7 +48,17 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
     super.dispose();
   }
 
-  ParagraphTask? get _task => ParagraphWritingData.forLevel(_level);
+  List<ParagraphTask> get _topics =>
+      ParagraphWritingData.topicsForLevel(_level);
+
+  ParagraphTask? get _task {
+    final topics = _topics;
+    if (topics.isEmpty) return null;
+    final index = _topicIndex < 0
+        ? 0
+        : (_topicIndex >= topics.length ? topics.length - 1 : _topicIndex);
+    return topics[index];
+  }
 
   Future<void> _load() async {
     var userId = 'user_guest_01';
@@ -78,6 +91,16 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
     if (_level == level) return;
     setState(() {
       _level = level;
+      _topicIndex = 0;
+      _evaluation = null;
+      _saved = false;
+    });
+  }
+
+  void _selectTopic(int index) {
+    if (_topicIndex == index) return;
+    setState(() {
+      _topicIndex = index;
       _evaluation = null;
       _saved = false;
     });
@@ -177,6 +200,8 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
                   ),
                   const SizedBox(height: 14),
                   _buildLevelFilters(),
+                  const SizedBox(height: 10),
+                  _buildTopicPicker(),
                   const SizedBox(height: 14),
                   if (task == null)
                     const AppEmptyState(
@@ -220,6 +245,68 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
             _levelChip(level),
           ],
         ],
+      ),
+    );
+  }
+
+  /// ليستة المواضيع ديال المستوى المختار: 10 مواضيع، وكل واحد كيتحفظ بوحدو.
+  Widget _buildTopicPicker() {
+    final topics = _topics;
+    if (topics.isEmpty) return const SizedBox.shrink();
+    return SizedBox(
+      height: 30,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: topics.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 6),
+        itemBuilder: (context, index) {
+          final task = topics[index];
+          final selected = index == _topicIndex;
+          return GestureDetector(
+            onTap: () => _selectTopic(index),
+            child: Container(
+              key: Key('writing-topic-$index'),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+              decoration: BoxDecoration(
+                color: selected
+                    ? AppColors.primaryTurquoiseGlow
+                    : AppColors.surface,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: selected ? AppColors.primary : AppColors.border,
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '${index + 1}',
+                    style: TextStyle(
+                      color: selected
+                          ? AppColors.primary
+                          : AppColors.textSecondary,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: AppTypography.fontLatin,
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    task.titleShortAr,
+                    style: TextStyle(
+                      color: selected
+                          ? AppColors.textPrimary
+                          : AppColors.textSecondary,
+                      fontSize: 11,
+                      fontWeight:
+                          selected ? FontWeight.bold : FontWeight.normal,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }

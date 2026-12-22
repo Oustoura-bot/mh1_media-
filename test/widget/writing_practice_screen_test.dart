@@ -43,6 +43,10 @@ void main() {
       expect(find.byKey(Key('writing-level-$level')), findsOneWidget);
     }
     expect(find.text('القالب ديال الفقرة'), findsOneWidget);
+    // ليستة المواضيع كتبدا من الموضوع الأول (الباقي كيتسكرولو).
+    for (var i = 0; i < 3; i++) {
+      expect(find.byKey(Key('writing-topic-$i')), findsOneWidget);
+    }
     expect(tester.takeException(), isNull);
   });
 
@@ -54,6 +58,13 @@ void main() {
     await tester.tap(find.byKey(const Key('writing-level-A1')));
     await tester.pump();
     expect(find.text('كتب فقرة على عائلتك'), findsOneWidget);
+
+    // موضوع آخر فنفس المستوى: الموضوع كيتبدل مع الليستة.
+    await tester.tap(find.byKey(const Key('writing-topic-1')));
+    await tester.pump();
+    expect(find.text('كتب فقرة على ماتش شفتيه البارح'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('writing-topic-0')));
+    await tester.pump();
 
     await tester.enterText(
       find.byKey(const Key('writing-input')),
