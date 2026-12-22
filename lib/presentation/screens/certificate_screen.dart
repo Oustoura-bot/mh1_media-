@@ -7,10 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:pdf/pdf.dart';
-import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
+import '../../core/services/certificate_pdf.dart';
 import '../../core/services/certificate_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/repositories/user_session_repository.dart';
@@ -83,9 +82,10 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
           _certificateKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
       if (boundary == null) throw StateError('no_certificate');
       final image = await boundary.toImage(pixelRatio: 3.0);
-      final pngBytes = await image.toByteData(format: ui.ImageByteFormat.png);
-      if (pngBytes == null) throw StateError('no_bytes');
-      final bytes = pngBytes.buffer.asUint8List();
+      final pngData = await image.toByteData(format: ui.ImageByteFormat.png);
+      final rawData = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+      if (pngData == null || rawData == null) throw StateError('no_bytes');
+      final bytes = pngData.buffer.asUint8List();
 
       final dir = await getTemporaryDirectory();
       final base = 'befahm-certificate-${data.serial}';
@@ -93,7 +93,13 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
       await pngFile.writeAsBytes(bytes);
 
       final pdfFile = File(p.join(dir.path, '$base.pdf'));
-      await pdfFile.writeAsBytes(await _buildPdf(bytes));
+      await pdfFile.writeAsBytes(
+        CertificatePdf.fromRgba(
+          rgba: rawData.buffer.asUint8List(),
+          width: image.width,
+          height: image.height,
+        ),
+      );
 
       await Share.shareXFiles(
         [
@@ -110,22 +116,6 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
     } finally {
       if (mounted) setState(() => _sharing = false);
     }
-  }
-
-  /// PDF: صفحة A4 أفقية فيها صورة الشهادة كاملة (بلا ما يتقطع حتى حرف).
-  Future<List<int>> _buildPdf(List<int> pngBytes) async {
-    final doc = pw.Document();
-    final image = pw.MemoryImage(pngBytes);
-    doc.addPage(
-      pw.Page(
-        pageFormat: PdfPageFormat.a4.landscape,
-        margin: pw.EdgeInsets.zero,
-        build: (context) => pw.Center(
-          child: pw.Image(image, fit: pw.BoxFit.contain),
-        ),
-      ),
-    );
-    return doc.save();
   }
 
   @override

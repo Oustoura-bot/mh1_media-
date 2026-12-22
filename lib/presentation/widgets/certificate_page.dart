@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../../core/config/certificate_config.dart';
 import '../../core/services/certificate_service.dart';
 import '../../core/theme/app_theme.dart';
 
@@ -15,8 +16,9 @@ class CertificatePage extends StatelessWidget {
     super.key,
     required this.data,
     this.qrData,
-    this.signatureName = 'محمد ايت مبارك',
-    this.signatureRole = 'مؤسس BeFahm',
+    this.signatureName = 'mouh ait mbark',
+    this.signatureRole = 'المؤسس',
+    this.issuerName = 'novaPro لتطوير التطبيقات',
   });
 
   final CertificateData data;
@@ -26,9 +28,12 @@ class CertificatePage extends StatelessWidget {
   final String signatureName;
   final String signatureRole;
 
+  /// الجهة اللي كتشهد (الشركة)، ماشي التطبيق.
+  final String issuerName;
+
   static const double aspectRatio = 1.4142; // A4 landscape
 
-  String get _qrPayload => qrData ?? 'BeFahm certificate ${data.serial}';
+  String get _qrPayload => qrData ?? CertificateConfig.verifyUrl(_verificationCode);
   String get _verificationCode => CertificateService.verificationCodeFor(data.serial);
 
   @override
@@ -104,8 +109,10 @@ class CertificatePage extends StatelessWidget {
                       ),
                       SizedBox(height: 10 * unit),
                       Text(
-                        'لإتمامه ${data.completedDays} يوماً من «رحلة الإنجليزية 60 يوماً»، '
-                        'وإتقانه ${data.wordsMastered} كلمة، ووصوله إلى مستوى ${data.levelCode}.',
+                        'تشهد شركة $issuerName بأن السيد ${data.learnerName} قد أكمل مسار '
+                        '«رحلة الإنجليزية 60 يوماً» (${data.completedDays} يوماً)، '
+                        'وأتقن ${data.wordsMastered} كلمة، ووصل إلى مستوى ${data.levelCode} '
+                        'حسب تقييم المنصة.',
                         textAlign: TextAlign.center,
                         style: AppTypography.body.copyWith(
                           color: AppColors.textSecondary,
@@ -154,6 +161,12 @@ class CertificatePage extends StatelessWidget {
                                   color: AppColors.textSecondary,
                                   fontSize: 11 * unit,
                                 ),
+                              ),
+                              SizedBox(height: 4 * unit),
+                              Image.asset(
+                                'assets/images/novapro_logo.png',
+                                height: 16 * unit,
+                                fit: BoxFit.contain,
                               ),
                             ],
                           ),
