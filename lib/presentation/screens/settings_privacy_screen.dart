@@ -59,7 +59,6 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
   /// كنحافظو على موضع السكرول بين التحديثات.
   final ScrollController _scrollController = ScrollController();
   bool _isSyncingNow = false;
-  int _pendingSyncCount = 0;
   DateTime? _lastSyncedAt;
 
   /// آخر نسخة احتياطية تصدرت من هاد الجهاز (ولا null إلا ما كانتش).
@@ -70,7 +69,6 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
 
   static const String _lastBackupKey = 'ej60_last_backup_at';
   static const String _lastSyncOkKey = 'ej60_last_sync_ok';
-  int _cachedRemoteCount = 0;
 
   @override
   void initState() {
@@ -118,9 +116,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
       _darkMode = (settings['darkMode'] as bool?) ?? true;
       _micSettings = micSettings;
       _retakeInfo = retake;
-      _pendingSyncCount = pendingSync.length;
       _lastSyncedAt = lastSynced;
-      _cachedRemoteCount = remoteCached.length;
       _lastBackupAt = lastBackupRaw == null ? null : DateTime.tryParse(lastBackupRaw);
       _lastSyncOk = lastSyncOk;
       _isLoading = false;
@@ -308,9 +304,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
     if (!mounted) return;
     setState(() {
       _isSyncingNow = false;
-      _pendingSyncCount = syncResult.pendingCount;
       _lastSyncedAt = syncResult.lastSyncedAt ?? DateTime.now();
-      _cachedRemoteCount = fetchResult.totalCachedCount;
       _lastSyncOk = ok;
     });
     ScaffoldMessenger.of(context).showSnackBar(
