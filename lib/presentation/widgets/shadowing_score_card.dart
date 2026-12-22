@@ -18,6 +18,7 @@ class ShadowingScoreCard extends StatelessWidget {
       ShadowingBand.close => AppColors.primary,
       ShadowingBand.medium => AppColors.accentAmber,
       ShadowingBand.far => AppColors.alert,
+      null => AppColors.textSecondary,
     };
     return Container(
       padding: const EdgeInsets.all(14),
@@ -32,26 +33,29 @@ class ShadowingScoreCard extends StatelessWidget {
           Row(
             children: [
               Icon(
-                score.band == ShadowingBand.close
-                    ? Icons.check_circle_rounded
-                    : Icons.speed_rounded,
+                !score.hasVoice
+                    ? Icons.mic_off_rounded
+                    : (score.band == ShadowingBand.close
+                        ? Icons.check_circle_rounded
+                        : Icons.speed_rounded),
                 color: color,
                 size: 18,
               ),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  'الدرجة التقريبية: ${score.band.labelAr}',
+                  score.hasVoice ? 'إيقاعك: ${score.band!.labelAr}' : 'ما سمعتش صوت',
                   style: AppTypography.body.copyWith(
                     color: color,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
-              Text(
-                '${score.wordsPerMinute} كلمة/دقيقة',
-                style: AppTypography.caption.copyWith(color: AppColors.textSecondary),
-              ),
+              if (score.hasVoice)
+                Text(
+                  '${score.wordsPerMinute} كلمة/دقيقة',
+                  style: AppTypography.caption.copyWith(color: AppColors.textSecondary),
+                ),
             ],
           ),
           const SizedBox(height: 6),
@@ -64,7 +68,7 @@ class ShadowingScoreCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'هادي مقارنة تقريبية للمدة والإيقاع (ماشي تقييم نطق).',
+            'هادي مقارنة للإيقاع والمدة فقط — ماشي تقييم نطق.',
             style: AppTypography.caption.copyWith(color: AppColors.textMuted),
           ),
         ],

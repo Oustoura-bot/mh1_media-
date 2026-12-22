@@ -1,11 +1,10 @@
-/// درجة تقريبية لتسجيل «الظل الصوتي» — محلية، بلا إنترنت وبلا أي خدمة خارجية.
+/// درجة تقريبية لـ**إيقاع** تسجيل «الظل الصوتي» — محلية، بلا إنترنت.
 ///
-/// هادشي **ماشي** تقييم نطق حقيقي: كنقارنو غير المدة والإيقاع (كلمات فالدقيقة)
-/// وواش التسجيل فيه صوت فعلاً. الهدف: يعرف المتعلم واش قريب من سرعة النموذج
-/// ولا بعيد، بجملة سبب وحدة بالدارجة.
+/// هادشي ماشي تقييم نطق: كنقارنو غير مدة الهضرة (بلا السكات ديال البداية
+/// والنهاية) مع مدة النموذج، وواش التسجيل فيه صوت فعلاً.
 library;
 
-/// مستوى القرب من النموذج.
+/// مستوى القرب من إيقاع النموذج.
 enum ShadowingBand {
   close('قريب'),
   medium('متوسط'),
@@ -16,79 +15,88 @@ enum ShadowingBand {
   final String labelAr;
 }
 
-/// نتيجة المقارنة التقريبية.
+/// نتيجة المقارنة التقريبية للإيقاع.
 class ShadowingScore {
   const ShadowingScore({
+    required this.hasVoice,
     required this.band,
     required this.reasonAr,
     required this.wordsPerMinute,
     required this.durationRatio,
   });
 
-  final ShadowingBand band;
+  /// واش سمعنا صوت حقيقي فالتسجيل.
+  final bool hasVoice;
+
+  /// مستوى الإيقاع (null إلا ما كانش صوت).
+  final ShadowingBand? band;
 
   /// جملة وحدة بالدارجة كتشرح علاش هاد النتيجة.
   final String reasonAr;
 
-  /// سرعة الكلام فالتسجيل (كلمة/دقيقة)، مقربة.
+  /// سرعة الكلام فمدة الهضرة (كلمة/دقيقة).
   final int wordsPerMinute;
 
-  /// مدة التسجيل ÷ مدة النموذج.
+  /// مدة الهضرة ÷ مدة النموذج.
   final double durationRatio;
+
+  /// تسجيل بلا صوت: ما كاين حتى درجة.
+  static const ShadowingScore noVoice = ShadowingScore(
+    hasVoice: false,
+    band: null,
+    reasonAr: 'ما سمعتش صوت فالتسجيل. عاود سجّل وقارب من الميكروفون.',
+    wordsPerMinute: 0,
+    durationRatio: 0,
+  );
 }
 
 class ShadowingScoreService {
   const ShadowingScoreService._();
 
-  /// أقل مدة كنقبلوها: أقل من ثانية ما فيهاش جملة.
-  static const Duration minDuration = Duration(seconds: 1);
+  /// تحت هاد المدة ما كاين حتى جملة.
+  static const Duration minSpeech = Duration(milliseconds: 400);
 
-  /// ملف أصغر من هادشي كيتحسب صامت (m4a صامت كيبقى صغير بزاف).
-  static const int minBytes = 1500;
+  /// «قريب»: واسعة بزاف، حيت الإيقاع البشري كيتبدل.
+  static const double closeLow = 0.6;
+  static const double closeHigh = 1.6;
 
-  /// حدود السرعة الطبيعية فالإنجليزية (كلمة/دقيقة).
-  static const int slowWpm = 85;
-  static const int fastWpm = 200;
+  /// «متوسط»: بعيد شوية ولكن مازال معقول.
+  static const double mediumLow = 0.45;
+  static const double mediumHigh = 2.0;
 
-  /// حدود المدة مقارنة مع النموذج.
-  static const double closeLow = 0.75;
-  static const double closeHigh = 1.35;
-  static const double mediumLow = 0.5;
-  static const double mediumHigh = 1.6;
-
-  /// كترجع null إلا ما كانش تسجيل صالح (صامت ولا قصير بزاف).
-  static ShadowingScore? evaluate({
+  /// كتحسب الدرجة من **مدة الهضرة** (ماشي مدة الملف كامل).
+  static ShadowingScore evaluate({
     required int wordCount,
-    required Duration userDuration,
+    required Duration speechDuration,
     required Duration modelDuration,
-    required int fileBytes,
+    required bool hasVoice,
   }) {
-    if (wordCount <= 0) return null;
-    if (userDuration < minDuration || fileBytes < minBytes) return null;
-    if (modelDuration <= Duration.zero) return null;
+    if (!hasVoice || wordCount <= 0) return ShadowingScore.noVoice;
+    if (speechDuration < minSpeech) return ShadowingScore.noVoice;
+    if (modelDuration <= Duration.zero) return ShadowingScore.noVoice;
 
-    final ratio = userDuration.inMilliseconds / modelDuration.inMilliseconds;
-    final minutes = userDuration.inMilliseconds / 60000;
+    final ratio = speechDuration.inMilliseconds / modelDuration.inMilliseconds;
+    final minutes = speechDuration.inMilliseconds / 60000;
     final wpm = minutes <= 0 ? 0 : (wordCount / minutes).round();
 
-    var band = ShadowingBand.close;
-    var reason = 'الإيقاع قريب من النموذج. عاود مرة وحدة وسمع الفرق.';
-
-    if (ratio < closeLow) {
-      band = ratio < mediumLow ? ShadowingBand.far : ShadowingBand.medium;
-      reason = 'كنت سريع على النموذج — جرّب توقف شوية بين الكلمات.';
-    } else if (ratio > closeHigh) {
-      band = ratio > mediumHigh ? ShadowingBand.far : ShadowingBand.medium;
-      reason = 'التسجيل طويل على النموذج — جرّب تمشي بنفس السرعة بلا توقفات.';
-    } else if (wpm > fastWpm) {
-      band = ShadowingBand.medium;
-      reason = 'السرعة عالية ($wpm كلمة فالدقيقة) — النموذج أهدى شوية.';
-    } else if (wpm > 0 && wpm < slowWpm) {
-      band = ShadowingBand.medium;
-      reason = 'التسجيل بطيء ($wpm كلمة فالدقيقة) — جرّب تقرأ بطلاقة أكثر.';
+    if (ratio >= closeLow && ratio <= closeHigh) {
+      return ShadowingScore(
+        hasVoice: true,
+        band: ShadowingBand.close,
+        reasonAr: 'إيقاعك قريب من النموذج. عاود مرة وحدة وسمع الفرق.',
+        wordsPerMinute: wpm,
+        durationRatio: ratio,
+      );
     }
 
+    final clearlyOff = ratio < mediumLow || ratio > mediumHigh;
+    final band = clearlyOff ? ShadowingBand.far : ShadowingBand.medium;
+    final reason = ratio < closeLow
+        ? 'كنت سريع على النموذج — جرّب توقف شوية بين الكلمات.'
+        : 'كنت بطيء على النموذج — جرّب تمشي بنفس سرعة النموذج بلا توقفات.';
+
     return ShadowingScore(
+      hasVoice: true,
       band: band,
       reasonAr: reason,
       wordsPerMinute: wpm,

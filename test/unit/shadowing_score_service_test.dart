@@ -3,77 +3,57 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../lib/core/services/shadowing_score_service.dart';
 
 void main() {
-  const model = Duration(seconds: 4);
-  const words = 10;
+  const model = Duration(milliseconds: 1500); // «Hello, how are you?»
+  const words = 4;
 
-  ShadowingScore? score({
-    Duration user = const Duration(seconds: 4),
+  ShadowingScore evaluate({
+    Duration speech = const Duration(milliseconds: 1500),
     Duration modelDuration = model,
-    int bytes = 20000,
+    bool hasVoice = true,
     int wordCount = words,
   }) =>
       ShadowingScoreService.evaluate(
         wordCount: wordCount,
-        userDuration: user,
+        speechDuration: speech,
         modelDuration: modelDuration,
-        fileBytes: bytes,
+        hasVoice: hasVoice,
       );
 
-  test('تسجيل بنفس مدة النموذج = قريب', () {
-    final result = score();
-    expect(result, isNotNull);
-    expect(result!.band, ShadowingBand.close);
+  test('هضرة بنفس مدة النموذج = إيقاع قريب', () {
+    final result = evaluate();
+    expect(result.hasVoice, isTrue);
+    expect(result.band, ShadowingBand.close);
     expect(result.reasonAr.isNotEmpty, isTrue);
-    expect(result.wordsPerMinute, 150);
+    expect(result.wordsPerMinute, 160);
   });
 
-  test('تسجيل سريع بزاف على النموذج = بعيد وسببو واضح', () {
-    final result = score(user: const Duration(seconds: 1, milliseconds: 500));
-    expect(result!.band, ShadowingBand.far);
-    expect(result.reasonAr, contains('سريع'));
+  test('تسجيل فيه سكات فالبداية والنهاية (بعد ما تحيد) = قريب', () {
+    final result = evaluate(speech: const Duration(milliseconds: 1600));
+    expect(result.band, ShadowingBand.close);
   });
 
-  test('تسجيل طويل بزاف على النموذج = بعيد', () {
-    final result = score(user: const Duration(seconds: 8));
-    expect(result!.band, ShadowingBand.far);
-    expect(result.reasonAr, contains('طويل'));
+  test('سريع بزاف = بعيد، وبطيء بزاف = بعيد', () {
+    expect(evaluate(speech: const Duration(milliseconds: 600)).band, ShadowingBand.far);
+    expect(evaluate(speech: const Duration(milliseconds: 3200)).band, ShadowingBand.far);
   });
 
-  test('شوية أسرع من النموذج = متوسط', () {
-    final result = score(user: const Duration(seconds: 2, milliseconds: 800));
-    expect(result!.band, ShadowingBand.medium);
+  test('شوية بعيد = متوسط', () {
+    expect(evaluate(speech: const Duration(milliseconds: 800)).band, ShadowingBand.medium);
   });
 
-  test('تسجيل صامت (ملف صغير) = بلا نتيجة، ماشي درجة غالطة', () {
-    expect(score(bytes: 400), isNull);
+  test('بلا صوت = ما كاين حتى درجة', () {
+    final result = evaluate(hasVoice: false);
+    expect(result.hasVoice, isFalse);
+    expect(result.band, isNull);
+    expect(result.reasonAr, contains('ما سمعتش صوت'));
   });
 
-  test('تسجيل قصير بزاف (أقل من ثانية) = بلا نتيجة', () {
-    expect(score(user: const Duration(milliseconds: 700)), isNull);
+  test('هضرة قصيرة بزاف = بلا درجة', () {
+    expect(evaluate(speech: const Duration(milliseconds: 200)).hasVoice, isFalse);
   });
 
-  test('نموذج بمدة صفر = بلا نتيجة', () {
-    expect(score(modelDuration: Duration.zero), isNull);
-  });
-
-  test('إيقاع بطيء بزاف كينقص للدرجة المتوسطة', () {
-    final result = score(
-      user: const Duration(seconds: 9),
-      modelDuration: const Duration(seconds: 9),
-      wordCount: 6,
-    );
-    expect(result!.band, ShadowingBand.medium);
-    expect(result.wordsPerMinute, lessThan(85));
-  });
-
-  test('حدود المدة: 0.75 و1.35 مازال قريب', () {
-    expect(score(user: const Duration(seconds: 3))!.band, ShadowingBand.close);
-    expect(
-      score(
-        user: const Duration(milliseconds: 5400),
-        modelDuration: const Duration(seconds: 4),
-      )!.band,
-      ShadowingBand.close,
-    );
+  test('حدود «قريب» واسعة: 0.6 و1.6 مازال قريب', () {
+    expect(evaluate(speech: const Duration(milliseconds: 900)).band, ShadowingBand.close);
+    expect(evaluate(speech: const Duration(milliseconds: 2400)).band, ShadowingBand.close);
   });
 }
