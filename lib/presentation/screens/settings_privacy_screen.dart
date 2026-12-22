@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../core/services/privacy_settings.dart';
+import '../../core/services/sound_effects_service.dart';
 import '../../core/services/speech_service.dart';
 import '../../core/services/study_reminder_settings.dart';
 import '../../core/services/sync_service.dart';
@@ -43,6 +44,9 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
   final VoiceTutorRepository _voiceRepo = VoiceTutorRepository();
 
   bool _autoPlayAudio = true;
+
+  /// المؤثرات الصوتية (صحيحة/غالطة/نهاية/ضغطة) — ON افتراضياً.
+  bool _soundEffects = true;
   double _speechRate = 1.0;
   bool _darkMode = true;
   bool _offlineOnly = false;
@@ -104,6 +108,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
     final prefs = await SharedPreferences.getInstance();
     final lastBackupRaw = prefs.getString(_lastBackupKey);
     final lastSyncOk = prefs.getBool(_lastSyncOkKey) ?? true;
+    final soundEffects = prefs.getBool(SoundEffectsService.prefsKey) ?? true;
     if (!mounted) return;
     setState(() {
       _reminder = reminder;
@@ -117,6 +122,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
       _lastSyncedAt = lastSynced;
       _lastBackupAt = lastBackupRaw == null ? null : DateTime.tryParse(lastBackupRaw);
       _lastSyncOk = lastSyncOk;
+      _soundEffects = soundEffects;
       _isLoading = false;
       _loadedOnce = true;
     });
@@ -574,7 +580,13 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
     return SizedBox(
       height: 46,
       child: OutlinedButton.icon(
-        onPressed: onPressed,
+        onPressed: onPressed == null
+            ? null
+            : () {
+                // ضغطة زر خفيفة (كتحترم الصامت والـtoggle).
+                SoundEffectsService.instance.tap();
+                onPressed();
+              },
         icon: Icon(icon, size: 17, color: tint),
         label: Text(
           label,
@@ -843,6 +855,20 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
               onChanged: (val) {
                 setState(() => _autoPlayAudio = val);
                 _persistSettings(autoPlayAudio: val);
+              },
+            ),
+          ),
+          _settingRow(
+            title: 'المؤثرات الصوتية',
+            subtitle: 'أصوات قصيرة للجواب الصحيح والغلط ونهاية الدرس — كتحترم الصامت',
+            control: _switchControl(
+              value: _soundEffects,
+              onChanged: (val) async {
+                setState(() => _soundEffects = val);
+                await SoundEffectsService.instance.setEnabled(val);
+                if (val) {
+                  await SoundEffectsService.instance.tap();
+                }
               },
             ),
           ),
