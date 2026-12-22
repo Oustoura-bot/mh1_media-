@@ -94,9 +94,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
   Future<void> _loadSettings() async {
     final settings = await _sessionRepo.getUserSettings();
     final retake = await _sessionRepo.checkRetakeEligibility();
-    final pendingSync = await _syncService.getPendingRecords();
     final lastSynced = await _syncService.getLastSyncedAt();
-    final remoteCached = await _remoteContentRepo.getCachedRemoteVocabulary();
     final userId = await _sessionRepo.getActiveUserId();
     final micSettings = await _voiceRepo.getMicrophoneSettings(userId);
     final offlineOnly = await PrivacySettings.offlineOnly();
