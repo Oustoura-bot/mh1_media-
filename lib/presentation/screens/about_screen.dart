@@ -238,7 +238,8 @@ class _AboutScreenState extends State<AboutScreen> {
         null,
         'قناة التطبيق على واتساب',
         () => showWhatsappChannelDialog(context),
-        iconWidget: const BefahmWhatsappMark(size: 20),
+        // فـ20dp الفقاعة والسمّاعة كيدوبو، فالسمّاعة وحدها هي اللي كتقرا.
+        iconWidget: const BefahmWhatsappHandset(size: 20),
       ),
       _AboutItem(Icons.settings_rounded, 'الإعدادات', () => context.push('/settings')),
     ];

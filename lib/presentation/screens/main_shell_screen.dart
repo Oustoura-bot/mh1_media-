@@ -12,6 +12,8 @@ import '../../data/repositories/user_session_repository.dart';
 import '../../domain/models/progress_models.dart';
 import '../providers/leitner_provider.dart';
 import '../providers/onboarding_provider.dart';
+import '../../core/services/whatsapp_channel_prompt.dart';
+import '../widgets/whatsapp_channel_dialog.dart';
 import '../providers/selected_lesson_provider.dart';
 import '../providers/selected_lessons_topic_provider.dart';
 import '../providers/tutor_provider.dart';
@@ -47,7 +49,22 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
     // أول تحديث للودجت بعد ما يتزاد فالشاشة الرئيسية (ما كيديرش والو إلا ما كانش مضاف).
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _syncHomeWidget(ref.read(leitnerProvider));
+      _maybeShowWhatsappChannelPrompt();
     });
+  }
+
+  /// نافذة قناة واتساب: كتبان مرة وحدة فأول دخول للرئيسية من بعد التسجيل.
+  /// «تجاهل» كتساليها نهائياً، وسطر «حول» كيبقى كيرجع ليها.
+  Future<void> _maybeShowWhatsappChannelPrompt() async {
+    if (!mounted) return;
+    final profile = ref.read(sessionProvider).profile;
+    if (profile == null || profile.planStartedAt == null) return;
+    const prompt = WhatsappChannelPrompt();
+    if (!await prompt.shouldShow(profile.userId)) return;
+    if (!mounted) return;
+    await prompt.markShown(profile.userId);
+    if (!mounted) return;
+    await showWhatsappChannelDialog(context);
   }
 
   /// كيكتب كلمة اليوم وعدد المستحق فودجت الشاشة الرئيسية.

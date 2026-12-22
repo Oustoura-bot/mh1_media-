@@ -6,6 +6,9 @@ import 'befahm_whatsapp_mark.dart';
 
 /// نافذة "قناة واتساب": بطاقة كحلية مدوّرة، أيقونة واتساب فوق، عنوان، شرح،
 /// وزرّين (متابعة / تجاهل). نفس قواعد الهندسة: سطح واحد، scrim واحد، RTL.
+/// شنو دار المستخدم فالنافذة: تبع القناة ولا تجاهلها.
+enum WhatsappPromptChoice { followed, dismissed }
+
 class WhatsappChannelDialog extends StatelessWidget {
   const WhatsappChannelDialog({super.key});
 
@@ -18,7 +21,7 @@ class WhatsappChannelDialog extends StatelessWidget {
       mode: LaunchMode.externalApplication,
     );
     if (!context.mounted) return;
-    if (ok) Navigator.of(context).pop();
+    if (ok) Navigator.of(context).pop(WhatsappPromptChoice.followed);
   }
 
   @override
@@ -99,7 +102,8 @@ class WhatsappChannelDialog extends StatelessWidget {
                     backgroundColor: Colors.transparent,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
-                  onPressed: () => Navigator.of(context).pop(),
+                  onPressed: () =>
+                      Navigator.of(context).pop(WhatsappPromptChoice.dismissed),
                   child: const Text(
                     'تجاهل',
                     style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
@@ -115,8 +119,8 @@ class WhatsappChannelDialog extends StatelessWidget {
   }
 }
 
-Future<void> showWhatsappChannelDialog(BuildContext context) {
-  return showDialog<void>(
+Future<WhatsappPromptChoice?> showWhatsappChannelDialog(BuildContext context) {
+  return showDialog<WhatsappPromptChoice>(
     context: context,
     builder: (_) => const WhatsappChannelDialog(),
   );
