@@ -64,16 +64,25 @@ class CertificatePage extends StatelessWidget {
                   padding: EdgeInsets.symmetric(horizontal: 44 * unit, vertical: 34 * unit),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      _header(unit),
-                      SizedBox(height: 16 * unit),
-                      _titleBlock(unit),
-                      SizedBox(height: 18 * unit),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _header(unit),
+                          SizedBox(height: 18 * unit),
+                          _titleBlock(unit),
+                        ],
+                      ),
                       _middleBand(unit),
-                      const Spacer(),
-                      _bottomRow(unit, w),
-                      SizedBox(height: 14 * unit),
-                      _footerLine(unit),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _bottomRow(unit, w),
+                          SizedBox(height: 16 * unit),
+                          _footerLine(unit),
+                        ],
+                      ),
                     ],
                   ),
                 ),
@@ -156,7 +165,15 @@ class CertificatePage extends StatelessWidget {
             letterSpacing: 2.4 * unit,
           ),
         ),
-        SizedBox(height: 10 * unit),
+        SizedBox(height: 6 * unit),
+        Center(
+          child: SizedBox(
+            width: 190 * unit,
+            height: 26 * unit,
+            child: CustomPaint(painter: _LaurelPainter(gold: AppColors.primary)),
+          ),
+        ),
+        SizedBox(height: 4 * unit),
         Text(
           'تُمنح هذه الشهادة إلى',
           textAlign: TextAlign.center,
@@ -217,6 +234,10 @@ class CertificatePage extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
+        Transform.rotate(
+          angle: -0.1,
+          child: _Seal(unit: unit, text: 'BeFahm · ${data.finishedAt.year}'),
+        ),
         const Spacer(),
         Container(
           padding: EdgeInsets.symmetric(vertical: 14 * unit, horizontal: 26 * unit),
@@ -240,10 +261,6 @@ class CertificatePage extends StatelessWidget {
           ),
         ),
         const Spacer(),
-        Transform.rotate(
-          angle: -0.12,
-          child: _Seal(unit: unit, text: 'BeFahm · ${data.finishedAt.year}'),
-        ),
       ],
     );
   }
@@ -477,6 +494,9 @@ class _PaperOrnamentPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final unit = size.width / 1000;
+    _cornerArabesques(canvas, size, unit);
+
     final paint = Paint()
       ..color = gold.withValues(alpha: 0.13)
       ..style = PaintingStyle.stroke
@@ -509,6 +529,103 @@ class _PaperOrnamentPainter extends CustomPainter {
     );
   }
 
+  /// أرابيسك خفيف فالزوايا الأربعة: خطين + قوس صغير، بحال الشهادات الكلاسيكية.
+  void _cornerArabesques(Canvas canvas, Size size, double unit) {
+    final paint = Paint()
+      ..color = gold.withValues(alpha: 0.55)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = math.max(0.8, 1.1 * unit)
+      ..strokeCap = StrokeCap.round;
+
+    final inset = 26 * unit;
+    final len = 74 * unit;
+    final arcR = 22 * unit;
+
+    void corner(Offset origin, double dx, double dy) {
+      // خطين على شكل زاوية.
+      canvas.drawLine(origin, origin + Offset(dx * len, 0), paint);
+      canvas.drawLine(origin, origin + Offset(0, dy * len), paint);
+      // قوس صغير كيدور من الداخل.
+      final rect = Rect.fromCircle(
+        center: origin + Offset(dx * (len * 0.42), dy * (len * 0.42)),
+        radius: arcR,
+      );
+      canvas.drawArc(rect, 0, math.pi * 2, false, paint..color = gold.withValues(alpha: 0.35));
+      paint.color = gold.withValues(alpha: 0.55);
+    }
+
+    corner(Offset(inset, inset), 1, 1);
+    corner(Offset(size.width - inset, inset), -1, 1);
+    corner(Offset(inset, size.height - inset), 1, -1);
+    corner(Offset(size.width - inset, size.height - inset), -1, -1);
+  }
+
   @override
   bool shouldRepaint(covariant _PaperOrnamentPainter oldDelegate) => oldDelegate.gold != gold;
+}
+
+/// غار (laurel) رفيع تحت العنوان: فرعين متناظرين بوريقات صغيرة.
+class _LaurelPainter extends CustomPainter {
+  const _LaurelPainter({required this.gold});
+
+  final Color gold;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final branch = Paint()
+      ..color = gold.withValues(alpha: 0.85)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = math.max(0.7, size.height * 0.045)
+      ..strokeCap = StrokeCap.round;
+
+    final leaf = Paint()..color = gold.withValues(alpha: 0.85);
+
+    final center = Offset(size.width / 2, size.height);
+    final reach = size.width * 0.42;
+
+    for (final dir in const [-1.0, 1.0]) {
+      final path = Path()
+        ..moveTo(center.dx, center.dy)
+        ..cubicTo(
+          center.dx + dir * reach * 0.45,
+          center.dy - size.height * 0.25,
+          center.dx + dir * reach * 0.85,
+          center.dy - size.height * 0.6,
+          center.dx + dir * reach,
+          center.dy - size.height * 0.95,
+        );
+      canvas.drawPath(path, branch);
+
+      // وريقات على طول الفرع.
+      for (var i = 1; i <= 4; i++) {
+        final t = i / 4.5;
+        final p = Offset(
+          center.dx + dir * reach * t,
+          center.dy - size.height * (0.55 * t + 0.15 * t * t),
+        );
+        canvas.save();
+        canvas.translate(p.dx, p.dy);
+        canvas.rotate(dir * (0.6 + t));
+        canvas.drawOval(
+          Rect.fromCenter(
+            center: Offset.zero,
+            width: size.height * 0.34,
+            height: size.height * 0.14,
+          ),
+          leaf,
+        );
+        canvas.restore();
+      }
+    }
+
+    // نقطة صغيرة فالوسط.
+    canvas.drawCircle(
+      Offset(size.width / 2, size.height * 0.18),
+      math.max(0.8, size.height * 0.05),
+      leaf,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _LaurelPainter oldDelegate) => oldDelegate.gold != gold;
 }
