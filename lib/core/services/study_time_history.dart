@@ -1,7 +1,5 @@
 import 'dart:convert';
 
-import 'package:drift/drift.dart';
-
 import '../../data/datasources/local/drift/app_database.dart';
 import '../../data/providers/database_provider.dart';
 
