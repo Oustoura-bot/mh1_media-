@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../providers/onboarding_provider.dart';
 import '../../../core/enums/placement_status.dart';
 import '../../../core/services/local_session_service.dart';
+import '../../../core/services/supabase_auth_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/user_session_repository.dart';
 import '../../../domain/models/session_models.dart';
@@ -23,11 +24,38 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _isLoading = false;
   String? _errorMessage;
 
+  /// رمز الخطأ (مثلاً `email_not_confirmed`) باش نعرضو الإجراء المناسب.
+  String? _errorCode;
+
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
+  }
+
+  /// صيفط رابط تأكيد جديد للحساب اللي مازال ما تأكدش.
+  Future<void> _resendConfirmationEmail() async {
+    final email = _emailController.text.trim();
+    if (email.isEmpty) return;
+    setState(() => _isLoading = true);
+    try {
+      await SupabaseAuthClient.instance.resendConfirmation(email: email);
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('صيفطناه. شوف الإيميل ولا Spam.'),
+          duration: Duration(seconds: 4),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _errorMessage = 'ما قدرناش نصيفطو الرابط دابا. عاود من بعد شي دقيقة.';
+      });
+    }
   }
 
   Future<void> _navigateAfterLogin(LocalUserProfile? profile) async {
@@ -65,6 +93,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     setState(() {
       _isLoading = true;
       _errorMessage = null;
+      _errorCode = null;
     });
 
     try {
@@ -79,12 +108,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       setState(() {
         _isLoading = false;
         _errorMessage = e.messageAr;
+        _errorCode = e.code;
       });
     } catch (_) {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
-        _errorMessage = 'حدث خطأ غير متوقع أثناء تسجيل الدخول المحلي';
+        // آخر حل: حتى هاد الحالة كتعطي رسالة مفهومة، بلا أي استثناء خام.
+        _errorMessage = 'تعذر تسجيل الدخول. تحقق من الإيميل وكلمة المرور، '
+            'ولا استعمل «نسيت كلمة المرور» باش تصاوب كلمة جديدة.';
       });
     }
   }
@@ -217,6 +249,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
               if (_errorMessage != null) ...[
                 const SizedBox(height: 14),
+                if (_errorCode == 'email_not_confirmed') ...[
+                  SizedBox(
+                    height: 44,
+                    child: OutlinedButton.icon(
+                      onPressed: _isLoading ? null : _resendConfirmationEmail,
+                      icon: const Icon(Icons.mark_email_unread_rounded, size: 18),
+                      label: const Text(
+                        'صيفط رابط التأكيد مرة أخرى',
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(

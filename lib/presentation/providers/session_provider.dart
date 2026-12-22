@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/services/connectivity_service.dart';
@@ -125,9 +126,7 @@ class SessionNotifier extends StateNotifier<ActiveUserSession> {
         state = localSession;
         return localSession;
       }
-      throw localError is LocalAuthException
-          ? localError
-          : const LocalAuthException('تعذر تسجيل الدخول محلياً');
+      throw _asAuthException(localError);
     }
 
     // الحساب المحلي صحيح: كندخلو دغيا بلا ما نسنو الشبكة، والحساب السحابي
@@ -140,16 +139,16 @@ class SessionNotifier extends StateNotifier<ActiveUserSession> {
 
     // ما كاينش حساب محلي (مثلاً بعد مسح التطبيق): خاصنا السحابة باش نعاودو نبنيوه.
     if (!await ConnectivityService().hasInternetConnection()) {
-      throw localError is LocalAuthException
-          ? localError
-          : const LocalAuthException('تعذر الاتصال بالسيرفر، تحقق من الإنترنت');
+      throw _asAuthException(localError,
+          fallback: 'تعذر الاتصال بالسيرفر، تحقق من الإنترنت');
     }
 
     SupabaseAccount account;
     try {
       account = await client.signIn(email: email, password: password);
     } on SupabaseAuthException catch (e) {
-      throw e;
+      // أخطاء السحابة كتوصل للشاشة كرسالة مفهومة، ماشي كاستثناء خام.
+      throw LocalAuthException(_cloudLoginMessageAr(e), code: e.code);
     } catch (_) {
       throw localError is LocalAuthException
           ? localError
@@ -333,6 +332,36 @@ class SessionNotifier extends StateNotifier<ActiveUserSession> {
       activeSessionToken: state.activeSessionToken,
     );
   }
+}
+
+/// رسالة مفهومة لخطأ دخول سحابي، وفيها الطريق الصحيح للمستخدم.
+String _cloudLoginMessageAr(SupabaseAuthException error) {
+  final status = error.statusCode;
+  final code = error.code ?? '';
+  if (code == 'email_not_confirmed') {
+    return 'الحساب ديالك مازال ما تأكدش. شوف الإيميل ديالك وكليكي على الرابط، '
+        'ولا صيفط رابط جديد.';
+  }
+  if (status == 400 || status == 401 || code == 'invalid_credentials') {
+    return 'الإيميل ولا كلمة المرور ما تطابقوش. تحقق منهم، ولا استعمل '
+        '«نسيت كلمة المرور» باش تصاوب كلمة جديدة.';
+  }
+  if (error.messageAr.trim().isNotEmpty) return error.messageAr;
+  return 'تعذر تسجيل الدخول دابا. تحقق من الإنترنت وعاود المحاولة.';
+}
+
+/// كتحول أي خطأ غير متوقع لخطأ دخول مقروء، وكتسجل النوع الحقيقي فالسجل
+/// باش نعرفو شنو وقع بدل «خطأ غير متوقع» بلا سبب.
+LocalAuthException _asAuthException(
+  Object? error, {
+  String fallback = 'تعذر تسجيل الدخول محلياً',
+}) {
+  if (error is LocalAuthException) return error;
+  if (error != null) {
+    // السجل كيحمل النوع الحقيقي، والشاشة كتاخد رسالة إنسانية بلا مصطلحات.
+    debugPrint('Local login failed: ${error.runtimeType}: $error');
+  }
+  return LocalAuthException(fallback);
 }
 
 final sessionProvider = StateNotifierProvider<SessionNotifier, ActiveUserSession>((ref) {
