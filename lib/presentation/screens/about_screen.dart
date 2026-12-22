@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/config/about_links.dart';
 import '../../core/theme/app_theme.dart';
+import '../widgets/befahm_whatsapp_mark.dart';
 import '../widgets/whatsapp_channel_dialog.dart';
 
 /// شاشة "حول التطبيق": المطورون، إعادة التشغيل، التواصل، المشاركة، الخروج، الإعدادات
@@ -50,7 +51,8 @@ class _AboutScreenState extends State<AboutScreen> {
 
   /// صف واحد: أيقونة يمين + عنوان حدّاها + سهم يسار، بنفس الهندسة فكل مكان.
   Widget _row({
-    required IconData icon,
+    IconData? icon,
+    Widget? iconWidget,
     required Widget label,
     required VoidCallback onTap,
     required Color iconColor,
@@ -68,7 +70,7 @@ class _AboutScreenState extends State<AboutScreen> {
             padding: const EdgeInsets.symmetric(horizontal: _rowPadding),
             child: Row(
               children: [
-                Icon(icon, color: iconColor, size: 20),
+                iconWidget ?? Icon(icon, color: iconColor, size: 20),
                 const SizedBox(width: _iconLabelGap),
                 Expanded(child: label),
                 const SizedBox(width: _labelChevronGap),
@@ -86,6 +88,7 @@ class _AboutScreenState extends State<AboutScreen> {
       padding: EdgeInsets.only(bottom: gap),
       child: _row(
         icon: it.icon,
+        iconWidget: it.iconWidget,
         iconColor: AppColors.primary,
         onTap: it.onTap,
         height: height,
@@ -231,7 +234,13 @@ class _AboutScreenState extends State<AboutScreen> {
       _AboutItem(Icons.headset_mic_rounded, 'للتواصل أو الإبلاغ عن مشكلة', () => _contact(context)),
       _AboutItem(Icons.ios_share_rounded, 'مشاركة التطبيق مع الآخرين', _share),
       _AboutItem(Icons.logout_rounded, 'خروج من التطبيق', () => SystemNavigator.pop()),
-      _AboutItem(Icons.chat_rounded, 'قناة التطبيق على واتساب', () => showWhatsappChannelDialog(context)),
+      _AboutItem(
+        null,
+        'قناة التطبيق على واتساب',
+        () => showWhatsappChannelDialog(context),
+        // فـ20dp الفقاعة والسمّاعة كيدوبو، فالسمّاعة وحدها هي اللي كتقرا.
+        iconWidget: const BefahmWhatsappHandset(size: 20),
+      ),
       _AboutItem(Icons.settings_rounded, 'الإعدادات', () => context.push('/settings')),
     ];
 
@@ -297,8 +306,11 @@ class _AboutScreenState extends State<AboutScreen> {
 }
 
 class _AboutItem {
-  final IconData icon;
+  final IconData? icon;
+
+  /// علامة مرسومة بدل الأيقونة (حالياً غير علامة قناة واتساب).
+  final Widget? iconWidget;
   final String title;
   final VoidCallback onTap;
-  const _AboutItem(this.icon, this.title, this.onTap);
+  const _AboutItem(this.icon, this.title, this.onTap, {this.iconWidget});
 }
