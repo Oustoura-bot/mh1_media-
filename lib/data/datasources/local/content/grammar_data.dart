@@ -143,7 +143,7 @@ class GrammarData {
       titleEn: 'Past simple',
       summaryAr: 'لحاجة سالات وخلاص: البارح، العام اللي فات، قبل ساعة.',
       explanationAr: [
-        'الماضي البسيط للحوايج اللي كملو فالماضي. الأفعال المنتظمة كتاخد ed: work → worked، play → played. وكاينين أفعال شاذة خاصك تحفظهم: go → went، eat → ate، see → saw.',
+        'الماضي البسيط للحوايج اللي كملو فالماضي. الأفعال المنتظمة كتاخد ed: work إلى worked، play إلى played. وكاينين أفعال شاذة خاصك تحفظهم: go إلى went، eat إلى ate، see إلى saw.',
         'النفي والسؤال بـ did + الفعل فالمصدر: I did not go، Did you see him? ملاحظة مهمة: من بعد did الفعل كيرجع للمصدر، ما كيبقاش فالماضي.',
       ],
       examples: [
@@ -490,8 +490,8 @@ class GrammarData {
       titleEn: 'Plurals',
       summaryAr: 'كيفاش تدير الجمع: s، es، والأفعال الشاذة.',
       explanationAr: [
-        'الأصل ساهل: زيد s: book → books، car → cars. إلا كانت الكلمة كتسالي بـ s, sh, ch, x, z زيد es: box → boxes، watch → watches.',
-        'إلا كانت كتسالي بحرف ساكن + y، بدل y بـ ies: city → cities. وكاينين جمع شاذ خاصك تحفظو: man → men، child → children، woman → women، foot → feet.',
+        'الأصل ساهل: زيد s: book إلى books، car إلى cars. إلا كانت الكلمة كتسالي بـ s, sh, ch, x, z زيد es: box إلى boxes، watch إلى watches.',
+        'إلا كانت كتسالي بحرف ساكن + y، بدل y بـ ies: city إلى cities. وكاينين جمع شاذ خاصك تحفظو: man إلى men، child إلى children، woman إلى women، foot إلى feet.',
       ],
       examples: [
         GrammarExample(en: "I have two brothers.", ar: 'عندي جوج خوت.'),
@@ -711,7 +711,7 @@ class GrammarData {
       explanationAr: [
         'للصفات القصيرة زيد er + than: cheaper than، taller than. للصفات الطويلة استعمل more: more expensive than، more difficult than.',
         'للتفضيل (الأحسن/الأكبر): the + er للقصيرة (the biggest)، the most للطويلة (the most beautiful).',
-        'حوايج شاذة: good → better → the best، bad → worse → the worst.',
+        'حوايج شاذة: good إلى better إلى the best، bad إلى worse إلى the worst.',
       ],
       examples: [
         GrammarExample(en: "This car is cheaper than that one.", ar: 'هاد الطوموبيل رخاص من ديك.'),
@@ -842,7 +842,7 @@ class GrammarData {
       summaryAr: 'كيفاش تحدد شحال من مرة، وكيفاش كتوقع الحاجة.',
       explanationAr: [
         'ظروف التكرار: always (دايماً)، usually (غالباً)، often (بزاف من المرات)، sometimes (مرة مرة)، never (عمر)، والبلاصة ديالهم قبل الفعل الرئيسي: I always drink tea.',
-        'ظروف الكيفية كتجاوب على «كيفاش» وغالباً كتسالي بـ ly: quick → quickly، slow → slowly، careful → carefully. كيجيو من بعد الفعل: She speaks slowly.',
+        'ظروف الكيفية كتجاوب على «كيفاش» وغالباً كتسالي بـ ly: quick إلى quickly، slow إلى slowly، careful إلى carefully. كيجيو من بعد الفعل: She speaks slowly.',
         'مع فعل الكينونة، الظرف كيجي من بعد الفعل: He is always late (ماشي He always is late).',
       ],
       examples: [
@@ -885,7 +885,7 @@ class GrammarData {
       titleEn: 'Adjective order',
       summaryAr: 'ملي كتجي أكثر من صفة قبل الاسم، الترتيب ماشي حر.',
       explanationAr: [
-        'الترتيب المعتاد: الرأي (beautiful) → الحجم (big) → العمر (old) → اللون (red) → الأصل (Italian) → المادة (wooden) → الاسم. مثلاً: a beautiful big old red Italian wooden chair.',
+        'الترتيب المعتاد: الرأي (beautiful) إلى الحجم (big) إلى العمر (old) إلى اللون (red) إلى الأصل (Italian) إلى المادة (wooden) إلى الاسم. مثلاً: a beautiful big old red Italian wooden chair.',
         'ما تحتاجش تحفظ كلشي. حاجة وحدة كافية: الرأي كيجي أولاً، واللون قريب من الاسم. و3 صفات فجملة وحدة كافيين.',
         'ما كتحطش فاصلة بين الصفات: a big red car (ماشي a big, red car).',
       ],

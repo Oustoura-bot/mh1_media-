@@ -433,7 +433,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '✗ ${mistake['wrong'] ?? ''}  →  ✓ ${mistake['right'] ?? ''}',
+                      '✗ ${mistake['wrong'] ?? ''}  -  ✓ ${mistake['right'] ?? ''}',
                       style: const TextStyle(
                         color: AppColors.textWhite,
                         fontSize: 11,

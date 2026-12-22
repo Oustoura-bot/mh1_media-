@@ -1040,7 +1040,7 @@ class BasicsCurriculumData {
         {'question': 'Yesterday means:', 'options': ['أمس', 'غداً', 'اليوم', 'الآن'], 'correctIndex': 0, 'explanation': 'Yesterday هي أمس.'},
       ],
       usageNotesAr: [
-        'الماضي: go → went، buy → bought.',
+        'الماضي: go إلى went، buy إلى bought.',
         'السؤال فالماضي كيبدا بـ"Did".',
       ],
       commonMistakes: [

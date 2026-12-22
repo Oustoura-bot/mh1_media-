@@ -302,6 +302,8 @@ class AppTheme {
       useMaterial3: true,
       brightness: Brightness.dark,
       fontFamily: AppTypography.fontArabic,
+      // Cairo ما فيهش رموز IPA: NotoSansIPA كيتستعمل غير ملي كينقص الحرف.
+      fontFamilyFallback: const <String>[AppTypography.fontIpa],
       scaffoldBackgroundColor: AppColors.background,
       canvasColor: AppColors.background,
       cardColor: AppColors.surface,
