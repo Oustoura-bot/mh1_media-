@@ -168,8 +168,8 @@ class CertificatePage extends StatelessWidget {
         SizedBox(height: 6 * unit),
         Center(
           child: SizedBox(
-            width: 190 * unit,
-            height: 26 * unit,
+            width: 240 * unit,
+            height: 34 * unit,
             child: CustomPaint(painter: _LaurelPainter(gold: AppColors.primary)),
           ),
         ),
@@ -229,7 +229,7 @@ class CertificatePage extends StatelessWidget {
     );
   }
 
-  /// شريط الأرقام (وسط) + الختم الدائري (يسار).
+  /// شريط الأرقام (وسط) + الختم الدائري (يمين).
   Widget _middleBand(double unit) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -238,8 +238,9 @@ class CertificatePage extends StatelessWidget {
           angle: -0.1,
           child: _Seal(unit: unit, text: 'BeFahm · ${data.finishedAt.year}'),
         ),
-        const Spacer(),
-        Container(
+        SizedBox(width: 26 * unit),
+        Expanded(
+          child: Container(
           padding: EdgeInsets.symmetric(vertical: 14 * unit, horizontal: 26 * unit),
           decoration: BoxDecoration(
             color: AppColors.primary.withValues(alpha: 0.06),
@@ -250,7 +251,7 @@ class CertificatePage extends StatelessWidget {
             ),
           ),
           child: Row(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               _stat('${data.completedDays}', 'يوم إتمام', unit),
               _divider(unit),
@@ -259,8 +260,8 @@ class CertificatePage extends StatelessWidget {
               _stat(data.levelCode, 'مستوى', unit),
             ],
           ),
+          ),
         ),
-        const Spacer(),
       ],
     );
   }
@@ -306,6 +307,8 @@ class CertificatePage extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         _signatureBlock(unit),
+        SizedBox(width: 26 * unit),
+        _OfficialStamp(unit: unit),
         const Spacer(),
         _qrBlock(unit, pageWidth),
       ],
@@ -396,6 +399,65 @@ class CertificatePage extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// ختم بيضاوي صغير (official stamp) حد التوقيع، بلون كحلي فاتح.
+class _OfficialStamp extends StatelessWidget {
+  const _OfficialStamp({required this.unit});
+
+  final double unit;
+
+  @override
+  Widget build(BuildContext context) {
+    return Transform.rotate(
+      angle: -0.08,
+      child: Container(
+        width: 104 * unit,
+        height: 58 * unit,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.all(Radius.elliptical(52 * unit, 29 * unit)),
+          border: Border.all(
+            color: AppColors.certificateInk.withValues(alpha: 0.45),
+            width: math.max(0.7, 1.4 * unit),
+          ),
+        ),
+        padding: EdgeInsets.all(2.4 * unit),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.all(Radius.elliptical(50 * unit, 27 * unit)),
+            border: Border.all(
+              color: AppColors.certificateInk.withValues(alpha: 0.3),
+              width: math.max(0.4, 0.7 * unit),
+            ),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                'BeFahm',
+                textDirection: TextDirection.ltr,
+                style: AppTypography.caption.copyWith(
+                  color: AppColors.certificateInk.withValues(alpha: 0.75),
+                  fontSize: 11 * unit,
+                  fontWeight: FontWeight.w900,
+                  fontFamily: AppTypography.fontLatin,
+                ),
+              ),
+              SizedBox(height: 1 * unit),
+              Text(
+                'تم التحقق',
+                style: AppTypography.caption.copyWith(
+                  color: AppColors.certificateInk.withValues(alpha: 0.7),
+                  fontSize: 8.5 * unit,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -545,13 +607,17 @@ class _PaperOrnamentPainter extends CustomPainter {
       // خطين على شكل زاوية.
       canvas.drawLine(origin, origin + Offset(dx * len, 0), paint);
       canvas.drawLine(origin, origin + Offset(0, dy * len), paint);
-      // قوس صغير كيدور من الداخل.
-      final rect = Rect.fromCircle(
-        center: origin + Offset(dx * (len * 0.42), dy * (len * 0.42)),
-        radius: arcR,
-      );
-      canvas.drawArc(rect, 0, math.pi * 2, false, paint..color = gold.withValues(alpha: 0.35));
-      paint.color = gold.withValues(alpha: 0.55);
+      // قوس رفيع كيدور مع الزاوية من الداخل.
+      final arcPaint = Paint()
+        ..color = gold.withValues(alpha: 0.4)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = math.max(0.6, 0.8 * unit);
+      final cornerCenter = origin + Offset(dx * len * 0.9, dy * len * 0.9);
+      final rect = Rect.fromCircle(center: cornerCenter, radius: arcR * 1.6);
+      final startAngle = dx > 0
+          ? (dy > 0 ? math.pi : math.pi * 1.5)
+          : (dy > 0 ? math.pi * 0.5 : 0);
+      canvas.drawArc(rect, startAngle, math.pi * 0.5, false, arcPaint);
     }
 
     corner(Offset(inset, inset), 1, 1);
@@ -618,12 +684,6 @@ class _LaurelPainter extends CustomPainter {
       }
     }
 
-    // نقطة صغيرة فالوسط.
-    canvas.drawCircle(
-      Offset(size.width / 2, size.height * 0.18),
-      math.max(0.8, size.height * 0.05),
-      leaf,
-    );
   }
 
   @override
