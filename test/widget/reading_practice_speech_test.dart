@@ -7,6 +7,9 @@ import '../../lib/presentation/screens/reading_practice_screen.dart';
 
 /// محرك صوت وهمي: كيرجع نص محدد (ولا خطأ محدد) فبلاصة الميكروفون.
 class _ScriptedReadingEngine implements ReadingSpeechEngine {
+  @override
+  bool usedNetworkRecogniser = false;
+
   _ScriptedReadingEngine({this.transcripts = const <String>[], this.errorAr});
 
   /// النصوص اللي كترجع فكل محاولة (بالترتيب). نص خاوي = ما سمعناش.

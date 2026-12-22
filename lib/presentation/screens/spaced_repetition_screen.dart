@@ -206,6 +206,21 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
   /// كتسول عليه مرة أخرى قبل ما تبدل موعد المراجعة.
   Future<void> _confirmPromotion(ReviewCard card, String correctWord) async {
     final typed = _typed.text.trim();
+    // الترقية خاصها دليل: كتابة الكلمة ولا نطق مقاس. «عرفتها» بلا ما يكتب
+    // والو ما كترقّيش البطاقة — التقييم الذاتي بوحدو ماشي كافٍ.
+    if (typed.isEmpty) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'باش نرقّيو الكلمة، كتبها ولا سمعها الأول. إلا ما عرفتهاش، اختار «نسيتها».',
+          ),
+          backgroundColor: AppColors.surface,
+          duration: Duration(seconds: 3),
+        ),
+      );
+      return;
+    }
     if (typed.isNotEmpty && !_isTypedCorrect(correctWord, typed)) {
       final go = await showDialog<bool>(
         context: context,

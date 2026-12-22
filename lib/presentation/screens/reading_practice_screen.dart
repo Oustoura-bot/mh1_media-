@@ -63,6 +63,9 @@ class _ReadingPracticeScreenState extends State<ReadingPracticeScreen> {
   /// ما سمعناش كلام واضح فهاد المحاولة: ما كنسجلوش نتيجة، كنقولو «عاود».
   bool _heardNothing = false;
 
+  /// واش قلنا للمستخدم بلي التعرف دار على الشبكة فهاد الجلسة؟
+  bool _onlineNoticeShown = false;
+
   /// خطأ حقيقي من محرك التعرف (ماشي جواب غالط): ما كنحسبوهش غلطات.
   String? _speechErrorAr;
 
@@ -268,6 +271,24 @@ class _ReadingPracticeScreenState extends State<ReadingPracticeScreen> {
       _heardNothing = false;
       _results[_index] = result;
     });
+    _noteIfRecognisedOnline();
+  }
+
+  /// إلا دار التعرف على الشبكة (حزمة الجهاز ما توفراتش و«بلا اتصال» مطفي)،
+  /// كنقولوها للمستخدم فالحين — ماشي نسكتو عليها.
+  void _noteIfRecognisedOnline() {
+    if (_onlineNoticeShown || !_speech.usedNetworkRecogniser) return;
+    _onlineNoticeShown = true;
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'هاد المحاولة تعرفات على الشبكة (ماشي فالجهاز)، حيت حزمة التعرف المحلي ما توفراتش.',
+        ),
+        backgroundColor: AppColors.surface,
+        duration: Duration(seconds: 4),
+      ),
+    );
   }
 
   Future<void> _openManualEntry() async {

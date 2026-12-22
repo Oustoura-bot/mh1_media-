@@ -4,6 +4,8 @@ import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
+import 'privacy_settings.dart';
+
 typedef PartialTranscriptCallback = void Function(String partialText);
 typedef FinalTranscriptCallback = void Function(String finalText);
 typedef SpeechErrorCallback = void Function(String errorMessageAr);
@@ -43,6 +45,9 @@ class SpeechToTextPluginAdapter implements SpeechRecognizerAdapter {
   bool _triedFallback = false;
   bool _currentOnDevice = false;
 
+  /// واش آخر تعرف دار على الشبكة (ماشي فالجهاز)؟
+  bool usedNetworkRecogniser = false;
+
   static bool _isNetworkLikeError(String code) {
     final lower = code.toLowerCase();
     return lower.contains('network') || lower.contains('server');
@@ -69,9 +74,17 @@ class SpeechToTextPluginAdapter implements SpeechRecognizerAdapter {
             final shouldRetryOnNetwork = _currentOnDevice;
             if (shouldRetryOnDevice || shouldRetryOnNetwork) {
               _triedFallback = true;
-              _startListen(onDevice: shouldRetryOnDevice).catchError((_) {
-                onError?.call(_mapErrorToAr(error.errorMsg));
-              });
+              unawaited(PrivacySettings.offlineOnly().then((offlineOnly) {
+                // وضع «بلا اتصال» كيحكم: ما كنرجعوش للشبكة حتى إلا فشل الجهاز.
+                if (offlineOnly && shouldRetryOnNetwork) {
+                  onError?.call(offlinePackMissingMessageAr);
+                  return;
+                }
+                if (shouldRetryOnNetwork) usedNetworkRecogniser = true;
+                _startListen(onDevice: shouldRetryOnDevice).catchError((_) {
+                  onError?.call(_mapErrorToAr(error.errorMsg));
+                });
+              }));
               return;
             }
           }

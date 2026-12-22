@@ -14,6 +14,9 @@ import '../../lib/presentation/screens/reading_practice_screen.dart';
 /// محرك صوت وهمي: كيرجع نص محدد (ولا ما يرجع والو) باش نصوّرو الحالتين
 /// بلا ميكروفون وبلا موديل ف الاختبار.
 class _FakeReadingEngine implements ReadingSpeechEngine {
+  @override
+  bool usedNetworkRecogniser = false;
+
   _FakeReadingEngine(this.transcript, {this.errorAr});
 
   final String transcript;
