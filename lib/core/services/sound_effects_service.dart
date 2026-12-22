@@ -64,8 +64,6 @@ class SoundEffectsService {
             contentType: AndroidContentType.sonification,
             usageType: AndroidUsageType.assistanceSonification,
             audioFocus: AndroidAudioFocus.none,
-            // كيحترم الصامت/الاهتزاز ديال النظام.
-            respectSilence: true,
           ),
           iOS: AudioContextIOS(
             category: AVAudioSessionCategory.ambient,
