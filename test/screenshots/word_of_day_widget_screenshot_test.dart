@@ -95,7 +95,8 @@ class _WordOfDayWidgetPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      // Cairo أعلى شوية من Tajawal: padding 10 باش المحتوى يدخل فـ250x110.
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(18),
