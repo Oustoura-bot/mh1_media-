@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../core/services/privacy_settings.dart';
 import '../../core/services/speech_service.dart';
@@ -58,9 +59,16 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
   /// كنحافظو على موضع السكرول بين التحديثات.
   final ScrollController _scrollController = ScrollController();
   bool _isSyncingNow = false;
-  int _pendingSyncCount = 0;
   DateTime? _lastSyncedAt;
-  int _cachedRemoteCount = 0;
+
+  /// آخر نسخة احتياطية تصدرت من هاد الجهاز (ولا null إلا ما كانتش).
+  DateTime? _lastBackupAt;
+
+  /// واش آخر مزامنة نجحت؟ (لون السطر: أخضر ولا برتقالي)
+  bool _lastSyncOk = true;
+
+  static const String _lastBackupKey = 'ej60_last_backup_at';
+  static const String _lastSyncOkKey = 'ej60_last_sync_ok';
 
   @override
   void initState() {
@@ -86,15 +94,16 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
   Future<void> _loadSettings() async {
     final settings = await _sessionRepo.getUserSettings();
     final retake = await _sessionRepo.checkRetakeEligibility();
-    final pendingSync = await _syncService.getPendingRecords();
     final lastSynced = await _syncService.getLastSyncedAt();
-    final remoteCached = await _remoteContentRepo.getCachedRemoteVocabulary();
     final userId = await _sessionRepo.getActiveUserId();
     final micSettings = await _voiceRepo.getMicrophoneSettings(userId);
     final offlineOnly = await PrivacySettings.offlineOnly();
     final reminderService = ref.read(studyReminderServiceProvider);
     final reminder = await reminderService.loadSettings();
     final reminderAllowed = await reminderService.notificationsAllowed();
+    final prefs = await SharedPreferences.getInstance();
+    final lastBackupRaw = prefs.getString(_lastBackupKey);
+    final lastSyncOk = prefs.getBool(_lastSyncOkKey) ?? true;
     if (!mounted) return;
     setState(() {
       _reminder = reminder;
@@ -105,9 +114,9 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
       _darkMode = (settings['darkMode'] as bool?) ?? true;
       _micSettings = micSettings;
       _retakeInfo = retake;
-      _pendingSyncCount = pendingSync.length;
       _lastSyncedAt = lastSynced;
-      _cachedRemoteCount = remoteCached.length;
+      _lastBackupAt = lastBackupRaw == null ? null : DateTime.tryParse(lastBackupRaw);
+      _lastSyncOk = lastSyncOk;
       _isLoading = false;
       _loadedOnce = true;
     });
@@ -129,6 +138,10 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
       return;
     }
     if (!mounted) return;
+    final backupAt = DateTime.now();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_lastBackupKey, backupAt.toIso8601String());
+    if (mounted) setState(() => _lastBackupAt = backupAt);
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -283,11 +296,14 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
     final syncResult = await _syncService.syncNow();
     final fetchResult = await _remoteContentRepo.fetchAndCacheLessons();
     if (!mounted) return;
+    final ok = syncResult.syncedToCloud || syncResult.pendingCount == 0;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_lastSyncOkKey, ok);
+    if (!mounted) return;
     setState(() {
       _isSyncingNow = false;
-      _pendingSyncCount = syncResult.pendingCount;
-      _lastSyncedAt = syncResult.lastSyncedAt ?? _lastSyncedAt;
-      _cachedRemoteCount = fetchResult.totalCachedCount;
+      _lastSyncedAt = syncResult.lastSyncedAt ?? DateTime.now();
+      _lastSyncOk = ok;
     });
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -551,8 +567,10 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
     required String label,
     required VoidCallback? onPressed,
     Color? color,
+    Color? labelColor,
   }) {
     final tint = color ?? AppColors.textPrimary;
+    final textTint = labelColor ?? tint;
     return SizedBox(
       height: 46,
       child: OutlinedButton.icon(
@@ -560,12 +578,50 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
         icon: Icon(icon, size: 17, color: tint),
         label: Text(
           label,
-          style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: tint),
+          style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: textTint),
         ),
         style: OutlinedButton.styleFrom(
           backgroundColor: const Color(0xFF1B1E2B),
           side: BorderSide(color: color == null ? AppColors.border : color.withValues(alpha: 0.55)),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        ),
+      ),
+    );
+  }
+
+  /// «اليوم 08:12» إلا كان نفس النهار، وإلا التاريخ مع الوقت.
+  String _formatWhen(DateTime value) {
+    final local = value.toLocal();
+    final now = DateTime.now();
+    final hm = '${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
+    final sameDay = local.year == now.year && local.month == now.month && local.day == now.day;
+    if (sameDay) return 'اليوم $hm';
+    final ymd =
+        '${local.year}-${local.month.toString().padLeft(2, '0')}-${local.day.toString().padLeft(2, '0')}';
+    return '$ymd $hm';
+  }
+
+  /// سطر رابط داخل الكارت: نفس هندسة السطور، بلا زخرفة.
+  Widget _linkRow(String label, VoidCallback onTap) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 9),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            const Icon(Icons.chevron_left_rounded, size: 18, color: AppColors.textSecondary),
+          ],
         ),
       ),
     );
@@ -902,6 +958,21 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
               ),
             ],
           ),
+          const SizedBox(height: 8),
+          // سطر حالة النسخة الاحتياطية: ارتفاع ثابت باش الصفحة ما تبدلش طولها.
+          SizedBox(
+            height: 16,
+            child: Center(
+              child: Text(
+                _lastBackupAt == null
+                    ? 'ما كاين حتى نسخة احتياطية'
+                    : 'آخر نسخة: ${_formatWhen(_lastBackupAt!)}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: AppColors.textSecondary, fontSize: 10.5),
+              ),
+            ),
+          ),
           const SizedBox(height: 10),
           SizedBox(
             height: 46,
@@ -936,12 +1007,18 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
             child: Center(
               child: Text(
                 _lastSyncedAt != null
-                    ? 'آخر مزامنة: ${_lastSyncedAt!.toLocal().toString().substring(0, 16)} • قيد الانتظار: $_pendingSyncCount • كلمات إضافية: $_cachedRemoteCount'
-                    : 'سجلات محلية بانتظار المزامنة: $_pendingSyncCount • كلمات إضافية مخزنة: $_cachedRemoteCount',
+                    ? 'آخر مزامنة: ${_formatWhen(_lastSyncedAt!)}'
+                    : 'ما كاين حتى مزامنة دابا',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 10.5),
+                style: TextStyle(
+                  color: _lastSyncedAt == null
+                      ? AppColors.textSecondary
+                      : (_lastSyncOk ? AppColors.primary : AppColors.accentAmber),
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ),
@@ -996,7 +1073,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
             ),
           ),
           _noteBox(
-            'سياسة الخصوصية الصوتية: لا يطلب التطبيق إذن الميكروفون إلا عند الضغط على «ابدأ التحدث»، ولا يخزّن ملفات صوتية دائمة. عند تفعيل المساعد الذكي Online يُرسل النص المحوّل فقط لخادم الوسيط الآمن دون أي مفتاح سري في التطبيق.',
+            'النص الكامل لسياسة الخصوصية تحط فشاشة «سياسة الخصوصية» (الحساب والتطبيق ← سياسة الخصوصية).',
           ),
           const SizedBox(height: 12),
           Row(
@@ -1025,6 +1102,27 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
     );
   }
 
+  /// تأكيد قبل الخروج: بلا ما نمسحو داتا، ولكن خاص المستخدم يعرف بلي غادي
+  /// يحتاج يعاود يدخل بالإيميل وكلمة السر.
+  void _confirmLogout(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => CustomModalDialog(
+        title: 'تسجيل الخروج؟',
+        description: 'غادي تحتاج تعاود تدخل بالإيميل وكلمة السر.',
+        primaryButtonText: 'خروج',
+        primaryButtonColor: AppColors.error,
+        onPrimaryPressed: () async {
+          Navigator.of(ctx).pop();
+          await ref.read(sessionProvider.notifier).signOut();
+          if (context.mounted) context.go('/login');
+        },
+        secondaryButtonText: 'إلغاء',
+        onSecondaryPressed: () => Navigator.of(ctx).pop(),
+      ),
+    );
+  }
+
   Widget _accountCard(BuildContext context) {
     return _card(
       child: Column(
@@ -1036,16 +1134,18 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
             'BeFahm • الإصدار 1.0.0 • يعمل بكامل وظائفه أوفلاين ويدعم المزامنة أونلاين',
             style: TextStyle(color: AppColors.textSecondary, fontSize: 11, height: 1.5),
           ),
+          const SizedBox(height: 6),
+          _linkRow('المطورون', () => context.push('/about')),
+          _linkRow('سياسة الخصوصية', () => context.push('/privacy')),
+          _linkRow('شروط الاستخدام', () => context.push('/terms')),
           const SizedBox(height: 12),
           _outlineButton(
             icon: Icons.logout_rounded,
             label: 'تسجيل الخروج',
-            onPressed: () async {
-              await ref.read(sessionProvider.notifier).signOut();
-              if (context.mounted) {
-                context.go('/login');
-              }
-            },
+            // خطر، ولكن أخف من «حذف جميع بياناتي»: نص أحمر وإطار رمادي.
+            color: AppColors.border,
+            labelColor: AppColors.error,
+            onPressed: () => _confirmLogout(context),
           ),
           const SizedBox(height: 10),
           _outlineButton(

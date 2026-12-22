@@ -111,6 +111,19 @@ void main() {
     // 3) حذف محاولات النطق
     await _tapAndClose(tester, boundaryKey, 'حذف محاولات النطق', 'settings_spacing_03_attempts');
 
+    // 4) تسجيل الخروج: الديالوغ، ومن بعد «إلغاء» (بلا خروج فعلي).
+    final logout = find.text('تسجيل الخروج');
+    await tester.scrollUntilVisible(logout, 200, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+    _logPosition(tester, 'before_logout');
+    await tester.tap(logout, warnIfMissed: false);
+    await tester.pumpAndSettle();
+    await _capture(tester, boundaryKey, 'settings_spacing_04_logout_dialog');
+    await tester.tap(find.text('إلغاء'));
+    await tester.pumpAndSettle();
+    _logPosition(tester, 'after_logout_cancel');
+    await _capture(tester, boundaryKey, 'settings_spacing_05_logout_cancelled');
+
     // لتحت بزاف: واش كيبقى فراغ من بعد آخر كارت؟
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -3000));
     await tester.pumpAndSettle();

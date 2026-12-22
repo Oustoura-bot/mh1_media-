@@ -42,6 +42,7 @@ import '../screens/profile_screen.dart';
 import '../screens/production_practice_screen.dart';
 import '../screens/pronunciation_practice_screen.dart';
 import '../screens/quiz_result_screen.dart';
+import '../screens/legal_text_screen.dart';
 import '../screens/settings_privacy_screen.dart';
 import '../screens/shadowing_screen.dart';
 import '../screens/weekly_goal_screen.dart';
@@ -321,6 +322,16 @@ class AppRouter {
         path: '/shadowing',
         name: 'shadowing',
         builder: (context, state) => const ShadowingScreen(),
+      ),
+      GoRoute(
+        path: '/privacy',
+        name: 'privacy',
+        builder: (context, state) => LegalTextScreen.privacy(),
+      ),
+      GoRoute(
+        path: '/terms',
+        name: 'terms',
+        builder: (context, state) => LegalTextScreen.terms(),
       ),
       GoRoute(
         path: '/settings',
