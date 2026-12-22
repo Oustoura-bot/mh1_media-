@@ -30,6 +30,7 @@ import '../screens/podcast_screen.dart';
 import '../screens/podcast_episode_screen.dart';
 import '../screens/reading_practice_screen.dart';
 import '../screens/lesson_screen.dart';
+import '../screens/mistakes_screen.dart';
 import '../screens/lessons_topics_screen.dart';
 import '../screens/listening_pronunciation_screen.dart';
 import '../screens/main_shell_screen.dart';
@@ -166,6 +167,11 @@ class AppRouter {
         path: '/lesson',
         name: 'lesson',
         builder: (context, state) => const LessonScreen(),
+      ),
+      GoRoute(
+        path: '/mistakes',
+        name: 'mistakes',
+        builder: (context, state) => const MistakesScreen(),
       ),
       GoRoute(
         path: '/extra-practice',
