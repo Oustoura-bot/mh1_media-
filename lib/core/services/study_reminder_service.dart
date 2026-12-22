@@ -107,6 +107,15 @@ abstract class LocalNotificationsAdapter {
     required bool exact,
   });
 
+  /// كيبرمج إشعار مرة وحدة فوقت محدد (بلا تكرار).
+  Future<void> scheduleOnce({
+    required int id,
+    required String title,
+    required String body,
+    required DateTime fireAt,
+    required bool exact,
+  });
+
   Future<void> cancel(int id);
 }
 
@@ -238,6 +247,46 @@ class FlutterLocalNotificationsAdapter implements LocalNotificationsAdapter {
           ? AndroidScheduleMode.exactAllowWhileIdle
           : AndroidScheduleMode.inexactAllowWhileIdle,
       matchDateTimeComponents: DateTimeComponents.time,
+    );
+  }
+
+  @override
+  Future<void> scheduleOnce({
+    required int id,
+    required String title,
+    required String body,
+    required DateTime fireAt,
+    required bool exact,
+  }) async {
+    await initialize();
+    final when = tz.TZDateTime(
+      tz.local,
+      fireAt.year,
+      fireAt.month,
+      fireAt.day,
+      fireAt.hour,
+      fireAt.minute,
+    );
+    final details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        channelId,
+        channelName,
+        channelDescription: channelDescription,
+        importance: Importance.high,
+        priority: Priority.high,
+        styleInformation: BigTextStyleInformation(body),
+      ),
+      iOS: const DarwinNotificationDetails(),
+    );
+    await _plugin.zonedSchedule(
+      id,
+      title,
+      body,
+      when,
+      details,
+      androidScheduleMode: exact
+          ? AndroidScheduleMode.exactAllowWhileIdle
+          : AndroidScheduleMode.inexactAllowWhileIdle,
     );
   }
 
