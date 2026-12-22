@@ -82,10 +82,23 @@ void main() {
         ),
       ),
     );
+    // اللوجوهات: خاصنا نحملوهم بيدينا داخل runAsync، وإلا كيبانو خاويين
+    // فالصورة (فبيئة الاختبار ما كاينش decoder خدام فالتزامن).
+    await tester.runAsync(() async {
+      final ctx = tester.element(find.byType(CertificatePage));
+      await precacheImage(const AssetImage('assets/images/befahm_logo.png'), ctx);
+      await precacheImage(const AssetImage('assets/images/novapro_logo.png'), ctx);
+    });
     await tester.pumpAndSettle();
     expect(find.text('محي ايت مبارك'), findsOneWidget);
     expect(find.textContaining('BE-2026-'), findsOneWidget);
     expect(find.text('شهادة إتمام'), findsOneWidget);
+    // شريط الأرقام + الختم.
+    expect(find.text('60'), findsOneWidget);
+    expect(find.text('340'), findsOneWidget);
+    expect(find.text('A2'), findsOneWidget);
+    expect(find.text('تم التحقق'), findsOneWidget);
+    expect(find.byType(Image), findsNWidgets(2));
     await _shot(tester, 'certificate_page');
   });
 }
