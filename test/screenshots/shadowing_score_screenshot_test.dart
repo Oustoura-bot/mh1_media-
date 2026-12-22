@@ -85,7 +85,7 @@ void main() {
                     const SizedBox(height: 12),
                     ShadowingScoreCard(
                       score: make(
-                        const Duration(milliseconds: 2800),
+                        const Duration(seconds: 2),
                         const Duration(seconds: 4),
                         10,
                       ),
