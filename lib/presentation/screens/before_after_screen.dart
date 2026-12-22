@@ -35,7 +35,7 @@ class _BeforeAfterScreenState extends State<BeforeAfterScreen> {
   final BeforeAfterService _service = BeforeAfterService();
   final NativeRecorderService _recorder = NativeRecorderService();
   final MicrophonePermissionService _permission = MicrophonePermissionService();
-  final AudioPlayer _player = AudioPlayer();
+  AudioPlayer? _player;
 
   BeforeAfterState _state = const BeforeAfterState();
   bool _loading = true;
@@ -52,7 +52,7 @@ class _BeforeAfterScreenState extends State<BeforeAfterScreen> {
 
   @override
   void dispose() {
-    _player.dispose();
+    _player?.dispose();
     if (_recording) _recorder.cancel();
     super.dispose();
   }
@@ -153,9 +153,10 @@ class _BeforeAfterScreenState extends State<BeforeAfterScreen> {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      await _player.stop();
-      await _player.play(DeviceFileSource(path));
-      await _player.onPlayerComplete.first.timeout(const Duration(seconds: 20));
+      final player = _player ??= AudioPlayer();
+      await player.stop();
+      await player.play(DeviceFileSource(path));
+      await player.onPlayerComplete.first.timeout(const Duration(seconds: 20));
     } catch (_) {
       // ما قدرناش نشغلو الملف.
     }
