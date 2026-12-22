@@ -30,9 +30,20 @@ class WhatsappChannelDialog extends StatelessWidget {
       child: Dialog(
         insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
         backgroundColor: AppColors.surface,
+        // سطح مصمت 100%: بلا tint ديال Material 3 وبلا أي شفافية، باش حتى
+        // حاجة من اللي مورا النافذة ما تبان من داخل البطاقة.
+        surfaceTintColor: Colors.transparent,
+        shadowColor: Colors.black,
+        elevation: 8,
+        clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -100,7 +111,8 @@ class WhatsappChannelDialog extends StatelessWidget {
                   ),
                 ),
               ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
