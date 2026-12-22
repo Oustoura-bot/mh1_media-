@@ -7,7 +7,7 @@ import '../../core/config/certificate_config.dart';
 import '../../core/services/certificate_service.dart';
 import '../../core/theme/app_theme.dart';
 
-/// صفحة شهادة إكمال الدورة: A4 أفقية (نسبة 1.414)، بهوية BeFahm.
+/// صفحة شهادة إكمال الدورة: A4 أفقية (نسبة 1.414)، ورق فاتح بحال المرجع.
 ///
 /// نفس الـwidget كيتستعمل فالشاشة وكيتصدر كصورة (PNG) وكصفحة PDF، إذن
 /// اللي كيشوفه المتعلم هو بالضبط اللي كيتشارك.
@@ -17,7 +17,7 @@ class CertificatePage extends StatelessWidget {
     required this.data,
     this.qrData,
     this.signatureName = 'mouh ait mbark',
-    this.signatureRole = 'المؤسس',
+    this.signatureRole = 'المؤسس، novaPro لتطوير التطبيقات',
     this.issuerName = 'novaPro لتطوير التطبيقات',
   });
 
@@ -48,44 +48,53 @@ class CertificatePage extends StatelessWidget {
           final unit = w / 1000; // 1000 = العرض المرجعي
           return Container(
             decoration: BoxDecoration(
-              color: AppColors.background,
-              borderRadius: BorderRadius.circular(14 * unit),
+              color: AppColors.certificatePaper,
+              borderRadius: BorderRadius.circular(6 * unit),
             ),
             clipBehavior: Clip.antiAlias,
             child: Stack(
               children: [
                 Positioned.fill(
                   child: CustomPaint(
-                    painter: _CertificateOrnamentPainter(
-                      color: AppColors.primary.withValues(alpha: 0.22),
-                    ),
+                    painter: _PaperOrnamentPainter(gold: AppColors.primary),
                   ),
                 ),
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 46 * unit, vertical: 34 * unit),
+                  // safe margin: 44/1000 من العرض (~62px فـA4 حقيقي).
+                  padding: EdgeInsets.symmetric(horizontal: 44 * unit, vertical: 34 * unit),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       _header(unit),
-                      const Spacer(),
+                      SizedBox(height: 16 * unit),
+                      _titleBlock(unit),
+                      SizedBox(height: 18 * unit),
                       _middleBand(unit),
                       const Spacer(),
-                      _footerRow(unit, w),
+                      _bottomRow(unit, w),
                       SizedBox(height: 14 * unit),
                       _footerLine(unit),
                     ],
                   ),
                 ),
-                // إطار داخلي رفيع
+                // إطار مزدوج خفيف.
                 Positioned.fill(
                   child: IgnorePointer(
                     child: Container(
-                      margin: EdgeInsets.all(14 * unit),
+                      margin: EdgeInsets.all(16 * unit),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10 * unit),
                         border: Border.all(
-                          color: AppColors.primary.withValues(alpha: 0.35),
-                          width: math.max(0.8, 1.2 * unit),
+                          color: AppColors.primary.withValues(alpha: 0.75),
+                          width: math.max(0.9, 1.6 * unit),
+                        ),
+                      ),
+                      child: Container(
+                        margin: EdgeInsets.all(4 * unit),
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                            color: AppColors.primary.withValues(alpha: 0.35),
+                            width: math.max(0.5, 0.7 * unit),
+                          ),
                         ),
                       ),
                     ),
@@ -99,35 +108,61 @@ class CertificatePage extends StatelessWidget {
     );
   }
 
+  /// هيدر: BeFahm (يمين) + novaPro مع سطر صغير (يسار).
   Widget _header(double unit) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Image.asset(
+          'assets/images/befahm_logo.png',
+          height: 46 * unit,
+          fit: BoxFit.contain,
+        ),
+        const Spacer(),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Image.asset(
+              'assets/images/novapro_logo.png',
+              height: 24 * unit,
+              fit: BoxFit.contain,
+            ),
+            SizedBox(height: 3 * unit),
+            Text(
+              'novaPro لتطوير التطبيقات',
+              style: AppTypography.caption.copyWith(
+                color: AppColors.certificateInkSoft,
+                fontSize: 10.5 * unit,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _titleBlock(double unit) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
-          child: Image.asset(
-            'assets/images/befahm_logo.png',
-            height: 40 * unit,
-            fit: BoxFit.contain,
-          ),
-        ),
-        SizedBox(height: 12 * unit),
         Text(
           'شهادة إتمام',
           textAlign: TextAlign.center,
           style: AppTypography.title.copyWith(
-            color: AppColors.textPrimary,
-            fontSize: 44 * unit,
+            color: AppColors.certificateInk,
+            fontSize: 42 * unit,
             fontWeight: FontWeight.w900,
-            letterSpacing: 1.2 * unit,
+            letterSpacing: 2.4 * unit,
           ),
         ),
-        SizedBox(height: 6 * unit),
+        SizedBox(height: 10 * unit),
         Text(
           'تُمنح هذه الشهادة إلى',
           textAlign: TextAlign.center,
           style: AppTypography.body.copyWith(
-            color: AppColors.textSecondary,
-            fontSize: 14 * unit,
+            color: AppColors.certificateInkSoft,
+            fontSize: 13 * unit,
           ),
         ),
         SizedBox(height: 8 * unit),
@@ -136,19 +171,27 @@ class CertificatePage extends StatelessWidget {
           textAlign: TextAlign.center,
           style: AppTypography.title.copyWith(
             color: AppColors.primary,
-            fontSize: 36 * unit,
+            fontSize: 34 * unit,
             fontWeight: FontWeight.w900,
           ),
         ),
-        SizedBox(height: 14 * unit),
-        // الفقرة مقسومة على 3 سطور، بخط أكبر وتهويدة مريحة.
+        SizedBox(height: 10 * unit),
+        Center(
+          child: Container(
+            width: 220 * unit,
+            height: math.max(1, 1.4 * unit),
+            color: AppColors.primary.withValues(alpha: 0.55),
+          ),
+        ),
+        SizedBox(height: 16 * unit),
+        // فقرة الشهادة: 3 سطور مركزية، خط أكبر وتهويدة مريحة.
         Text(
           'تشهد شركة $issuerName',
           textAlign: TextAlign.center,
           style: _paragraphStyle(unit),
         ),
         Text(
-          'بأن السيد ${data.learnerName} قد أكمل مسار «رحلة الإنجليزية 60 يوماً» كاملاً،',
+          'بأن السيد ${data.learnerName} قد أكمل مسار «رحلة الإنجليزية 60 يوماً»،',
           textAlign: TextAlign.center,
           style: _paragraphStyle(unit),
         ),
@@ -163,46 +206,43 @@ class CertificatePage extends StatelessWidget {
 
   TextStyle _paragraphStyle(double unit) {
     return AppTypography.body.copyWith(
-      color: AppColors.textSecondary,
-      fontSize: 16 * unit,
+      color: AppColors.certificateInkSoft,
+      fontSize: 15 * unit,
       height: 1.9,
     );
   }
 
-  /// شريط الأرقام (أيام / كلمات / مستوى) + الختم الدائري.
+  /// شريط الأرقام (وسط) + الختم الدائري (يسار).
   Widget _middleBand(double unit) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Expanded(
-          child: Container(
-            padding: EdgeInsets.symmetric(vertical: 16 * unit, horizontal: 18 * unit),
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.06),
-              borderRadius: BorderRadius.circular(12 * unit),
-              border: Border.all(
-                color: AppColors.primary.withValues(alpha: 0.28),
-                width: math.max(0.8, 1.1 * unit),
-              ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                _stat('${data.completedDays}', 'يوم', unit),
-                _divider(unit),
-                _stat('${data.wordsMastered}', 'كلمة', unit),
-                _divider(unit),
-                _stat(data.levelCode, 'المستوى', unit),
-              ],
+        const Spacer(),
+        Container(
+          padding: EdgeInsets.symmetric(vertical: 14 * unit, horizontal: 26 * unit),
+          decoration: BoxDecoration(
+            color: AppColors.primary.withValues(alpha: 0.06),
+            borderRadius: BorderRadius.circular(10 * unit),
+            border: Border.all(
+              color: AppColors.primary.withValues(alpha: 0.3),
+              width: math.max(0.6, 0.9 * unit),
             ),
           ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _stat('${data.completedDays}', 'يوم إتمام', unit),
+              _divider(unit),
+              _stat('${data.wordsMastered}', 'كلمة', unit),
+              _divider(unit),
+              _stat(data.levelCode, 'مستوى', unit),
+            ],
+          ),
         ),
-        SizedBox(width: 22 * unit),
-        _Seal(
-          unit: unit,
-          topText: 'novaPro',
-          mainText: 'تم التحقق',
-          bottomText: '${data.finishedAt.year}',
+        const Spacer(),
+        Transform.rotate(
+          angle: -0.12,
+          child: _Seal(unit: unit, text: 'BeFahm · ${data.finishedAt.year}'),
         ),
       ],
     );
@@ -210,9 +250,10 @@ class CertificatePage extends StatelessWidget {
 
   Widget _divider(double unit) {
     return Container(
-      width: 1,
-      height: 46 * unit,
-      color: AppColors.textMuted.withValues(alpha: 0.35),
+      width: math.max(0.6, 0.8 * unit),
+      height: 42 * unit,
+      margin: EdgeInsets.symmetric(horizontal: 22 * unit),
+      color: AppColors.primary.withValues(alpha: 0.35),
     );
   }
 
@@ -224,8 +265,8 @@ class CertificatePage extends StatelessWidget {
           value,
           textDirection: TextDirection.ltr,
           style: AppTypography.title.copyWith(
-            color: AppColors.primary,
-            fontSize: 30 * unit,
+            color: AppColors.certificateInk,
+            fontSize: 26 * unit,
             fontWeight: FontWeight.w900,
             fontFamily: AppTypography.fontLatin,
           ),
@@ -234,34 +275,21 @@ class CertificatePage extends StatelessWidget {
         Text(
           label,
           style: AppTypography.caption.copyWith(
-            color: AppColors.textSecondary,
-            fontSize: 12 * unit,
+            color: AppColors.certificateInkSoft,
+            fontSize: 11 * unit,
           ),
         ),
       ],
     );
   }
 
-  /// تحت: التوقيع على اليمين، الحقول فالوسط، الـQR على اليسار (ترتيب RTL).
-  Widget _footerRow(double unit, double pageWidth) {
+  /// تحت: التوقيع على اليمين، الـQR على اليسار (ترتيب RTL).
+  Widget _bottomRow(double unit, double pageWidth) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         _signatureBlock(unit),
-        SizedBox(width: 24 * unit),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              _field('تاريخ الإصدار', data.dateLabel, unit),
-              SizedBox(height: 6 * unit),
-              _field('رقم الشهادة', data.serial, unit),
-              SizedBox(height: 6 * unit),
-              _field('كود التحقق', _verificationCode, unit),
-            ],
-          ),
-        ),
-        SizedBox(width: 24 * unit),
+        const Spacer(),
         _qrBlock(unit, pageWidth),
       ],
     );
@@ -272,52 +300,47 @@ class CertificatePage extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Container(
-          width: 180 * unit,
-          height: 1,
-          color: AppColors.textSecondary.withValues(alpha: 0.6),
+          width: 200 * unit,
+          height: math.max(1, 1.2 * unit),
+          color: AppColors.certificateInk.withValues(alpha: 0.55),
         ),
-        SizedBox(height: 6 * unit),
+        SizedBox(height: 7 * unit),
         Text(
           signatureName,
           style: AppTypography.body.copyWith(
-            color: AppColors.textPrimary,
-            fontSize: 14 * unit,
+            color: AppColors.certificateInk,
+            fontSize: 15 * unit,
             fontWeight: FontWeight.w800,
             fontFamily: AppTypography.fontLatin,
           ),
         ),
+        SizedBox(height: 1 * unit),
         Text(
           signatureRole,
           style: AppTypography.caption.copyWith(
-            color: AppColors.textSecondary,
-            fontSize: 11 * unit,
+            color: AppColors.certificateInkSoft,
+            fontSize: 10.5 * unit,
           ),
-        ),
-        SizedBox(height: 6 * unit),
-        Image.asset(
-          'assets/images/novapro_logo.png',
-          height: 18 * unit,
-          fit: BoxFit.contain,
         ),
       ],
     );
   }
 
   Widget _footerLine(double unit) {
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          'BeFahm · رحلة الإنجليزية 60 يوماً',
-          style: AppTypography.caption.copyWith(
-            color: AppColors.textMuted,
-            fontSize: 10.5 * unit,
-          ),
+        Container(
+          height: math.max(0.6, 0.8 * unit),
+          color: AppColors.certificateInk.withValues(alpha: 0.18),
         ),
-        const Spacer(),
+        SizedBox(height: 8 * unit),
         Text(
-          'شهادة صادرة من التطبيق بعد إتمام ${data.totalDays} يوم',
+          'رقم الشهادة ${data.serial}   ·   تاريخ الإصدار ${data.dateLabel}   ·   رحلة الإنجليزية 60 يوماً',
+          textAlign: TextAlign.center,
+          textDirection: TextDirection.rtl,
           style: AppTypography.caption.copyWith(
-            color: AppColors.textMuted,
+            color: AppColors.certificateInkSoft,
             fontSize: 10.5 * unit,
           ),
         ),
@@ -326,7 +349,7 @@ class CertificatePage extends StatelessWidget {
   }
 
   Widget _qrBlock(double unit, double pageWidth) {
-    final size = math.min(92 * unit, pageWidth * 0.1);
+    final size = math.min(84 * unit, pageWidth * 0.09);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -334,7 +357,10 @@ class CertificatePage extends StatelessWidget {
           padding: EdgeInsets.all(4 * unit),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(6 * unit),
+            border: Border.all(
+              color: AppColors.certificateInk.withValues(alpha: 0.25),
+              width: math.max(0.5, 0.7 * unit),
+            ),
           ),
           child: QrImageView(
             data: _qrPayload,
@@ -343,38 +369,13 @@ class CertificatePage extends StatelessWidget {
             padding: EdgeInsets.zero,
           ),
         ),
-        SizedBox(height: 4 * unit),
+        SizedBox(height: 5 * unit),
         Text(
-          'امسح للتحقق',
+          'امسح للتحقق · $_verificationCode',
+          textDirection: TextDirection.rtl,
           style: AppTypography.caption.copyWith(
-            color: AppColors.textMuted,
+            color: AppColors.certificateInkSoft,
             fontSize: 9.5 * unit,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _field(String label, String value, double unit) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          '$label:',
-          style: AppTypography.caption.copyWith(
-            color: AppColors.textMuted,
-            fontSize: 11 * unit,
-          ),
-        ),
-        SizedBox(width: 6 * unit),
-        Text(
-          value,
-          textDirection: TextDirection.ltr,
-          style: AppTypography.body.copyWith(
-            color: AppColors.textPrimary,
-            fontSize: 12.5 * unit,
-            fontWeight: FontWeight.w700,
-            fontFamily: AppTypography.fontLatin,
           ),
         ),
       ],
@@ -382,23 +383,16 @@ class CertificatePage extends StatelessWidget {
   }
 }
 
-/// الختم الدائري: إطار مزدوج + نقط، وفالنص «تم التحقق» (بلا أي ادعاء اعتماد).
+/// الختم الدائري: حلقة مزدوجة + نقط، وفالنص «BeFahm · السنة».
 class _Seal extends StatelessWidget {
-  const _Seal({
-    required this.unit,
-    required this.topText,
-    required this.mainText,
-    required this.bottomText,
-  });
+  const _Seal({required this.unit, required this.text});
 
   final double unit;
-  final String topText;
-  final String mainText;
-  final String bottomText;
+  final String text;
 
   @override
   Widget build(BuildContext context) {
-    final size = 118 * unit;
+    final size = 104 * unit;
     return SizedBox(
       width: size,
       height: size,
@@ -407,44 +401,23 @@ class _Seal extends StatelessWidget {
         children: [
           Positioned.fill(
             child: CustomPaint(
-              painter: _SealPainter(color: AppColors.primary.withValues(alpha: 0.75)),
+              painter: _SealPainter(color: AppColors.primary.withValues(alpha: 0.9)),
             ),
           ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                topText,
-                textDirection: TextDirection.ltr,
-                style: AppTypography.caption.copyWith(
-                  color: AppColors.textSecondary,
-                  fontSize: 11 * unit,
-                  fontWeight: FontWeight.w800,
-                  fontFamily: AppTypography.fontLatin,
-                  letterSpacing: 0.6 * unit,
-                ),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 12 * unit),
+            child: Text(
+              text,
+              textAlign: TextAlign.center,
+              textDirection: TextDirection.ltr,
+              style: AppTypography.caption.copyWith(
+                color: AppColors.primary,
+                fontSize: 11 * unit,
+                fontWeight: FontWeight.w900,
+                fontFamily: AppTypography.fontLatin,
+                letterSpacing: 0.3 * unit,
               ),
-              SizedBox(height: 2 * unit),
-              Text(
-                mainText,
-                style: AppTypography.title.copyWith(
-                  color: AppColors.primary,
-                  fontSize: 17 * unit,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              SizedBox(height: 2 * unit),
-              Text(
-                bottomText,
-                textDirection: TextDirection.ltr,
-                style: AppTypography.caption.copyWith(
-                  color: AppColors.textMuted,
-                  fontSize: 11 * unit,
-                  fontWeight: FontWeight.w700,
-                  fontFamily: AppTypography.fontLatin,
-                ),
-              ),
-            ],
+            ),
           ),
         ],
       ),
@@ -461,7 +434,7 @@ class _SealPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final outer = size.width / 2;
-    final stroke = math.max(0.8, size.width * 0.012);
+    final stroke = math.max(0.8, size.width * 0.016);
 
     final ring = Paint()
       ..color = color
@@ -470,14 +443,13 @@ class _SealPainter extends CustomPainter {
     canvas.drawCircle(center, outer - stroke / 2, ring);
 
     final innerRing = Paint()
-      ..color = color.withValues(alpha: 0.55)
+      ..color = color.withValues(alpha: 0.6)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke * 0.7;
+      ..strokeWidth = stroke * 0.65;
     canvas.drawCircle(center, outer - size.width * 0.14, innerRing);
 
-    // نقط صغيرة بين الخيطين، بحال ختم ورقي.
-    final dot = Paint()..color = color.withValues(alpha: 0.7);
-    const dots = 24;
+    final dot = Paint()..color = color.withValues(alpha: 0.75);
+    const dots = 28;
     final dotRadius = outer - size.width * 0.075;
     for (var i = 0; i < dots; i++) {
       final angle = 2 * math.pi * i / dots;
@@ -486,7 +458,7 @@ class _SealPainter extends CustomPainter {
           center.dx + dotRadius * math.cos(angle),
           center.dy + dotRadius * math.sin(angle),
         ),
-        math.max(0.6, size.width * 0.008),
+        math.max(0.5, size.width * 0.007),
         dot,
       );
     }
@@ -496,48 +468,47 @@ class _SealPainter extends CustomPainter {
   bool shouldRepaint(covariant _SealPainter oldDelegate) => oldDelegate.color != color;
 }
 
-/// زخرفة الشهادة: خطوط شعاعية هادية من الزاوية اليسرى + هلال خفيف،
-/// بحال المرجع، بلا ما تغطي النص.
-class _CertificateOrnamentPainter extends CustomPainter {
-  const _CertificateOrnamentPainter({required this.color});
+/// زخرفة الورقة: خطوط شعاعية ذهبية خفيفة من الزاوية اليسرى السفلى + قوس
+/// رفيع فوق على اليمين. ما كتغطيش النص.
+class _PaperOrnamentPainter extends CustomPainter {
+  const _PaperOrnamentPainter({required this.gold});
 
-  final Color color;
+  final Color gold;
 
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = color
+      ..color = gold.withValues(alpha: 0.13)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(0.6, size.width * 0.0012);
+      ..strokeWidth = math.max(0.6, size.width * 0.0011);
 
     final origin = Offset(0, size.height);
-    final radius = size.width * 0.55;
-    for (var i = 0; i <= 26; i++) {
-      final angle = -math.pi / 2 * (i / 26) - 0.05;
-      final end = Offset(
-        origin.dx + radius * math.cos(angle),
-        origin.dy + radius * math.sin(angle),
+    final radius = size.width * 0.5;
+    for (var i = 0; i <= 22; i++) {
+      final angle = -math.pi / 2 * (i / 22) - 0.06;
+      canvas.drawLine(
+        origin,
+        Offset(
+          origin.dx + radius * math.cos(angle),
+          origin.dy + radius * math.sin(angle),
+        ),
+        paint,
       );
-      canvas.drawLine(origin, end, paint);
     }
 
-    final haloPaint = Paint()
-      ..color = color.withValues(alpha: 0.35)
+    final arcPaint = Paint()
+      ..color = gold.withValues(alpha: 0.2)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(0.8, size.width * 0.0015);
+      ..strokeWidth = math.max(0.7, size.width * 0.0014);
     canvas.drawArc(
-      Rect.fromCircle(
-        center: Offset(size.width, 0),
-        radius: size.width * 0.32,
-      ),
+      Rect.fromCircle(center: Offset(size.width, 0), radius: size.width * 0.3),
       math.pi * 0.55,
       math.pi * 0.7,
       false,
-      haloPaint,
+      arcPaint,
     );
   }
 
   @override
-  bool shouldRepaint(covariant _CertificateOrnamentPainter oldDelegate) =>
-      oldDelegate.color != color;
+  bool shouldRepaint(covariant _PaperOrnamentPainter oldDelegate) => oldDelegate.gold != gold;
 }

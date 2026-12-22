@@ -97,7 +97,7 @@ void main() {
     expect(find.text('60'), findsOneWidget);
     expect(find.text('340'), findsOneWidget);
     expect(find.text('A2'), findsOneWidget);
-    expect(find.text('تم التحقق'), findsOneWidget);
+    expect(find.text('BeFahm · 2026'), findsOneWidget);
     expect(find.byType(Image), findsNWidgets(2));
     await _shot(tester, 'certificate_page');
   });
