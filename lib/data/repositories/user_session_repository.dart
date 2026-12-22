@@ -36,11 +36,22 @@ class UserSessionRepository {
 
   Future<PlacementStatus> getPlacementStatus() async {
     final prefs = await _getPrefs();
-    final statusStr = prefs.getString(_keyPlacementStatus);
-    if (statusStr == null || statusStr.isEmpty) {
-      return PlacementStatus.notStarted;
+    // قراءة متسامحة: إلا كان المفتاح محفوظ بنوع آخر (bool/int من نسخة قديمة
+    // ولا من استرجاع نسخة احتياطية)، ما كنطيّحوش الدخول بـTypeError.
+    final raw = prefs.get(_keyPlacementStatus);
+    if (raw is String) {
+      if (raw.isEmpty) return PlacementStatus.notStarted;
+      return PlacementStatus.fromString(raw);
     }
-    return PlacementStatus.fromString(statusStr);
+    if (raw is bool) {
+      return raw ? PlacementStatus.completed : PlacementStatus.notStarted;
+    }
+    if (raw != null) {
+      final text = raw.toString();
+      if (text.isEmpty) return PlacementStatus.notStarted;
+      return PlacementStatus.fromString(text);
+    }
+    return PlacementStatus.notStarted;
   }
 
   Future<void> setPlacementStatus(PlacementStatus status) async {
