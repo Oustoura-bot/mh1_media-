@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -6,6 +7,7 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../data/datasources/local/drift/app_database.dart';
+import 'daily_word_source.dart';
 import 'study_reminder_settings.dart';
 
 /// خطة التذكير: فوقاش كيضرب الإشعار الأول، وواش خاص إشعار التشجيع.
@@ -321,12 +323,29 @@ class StudyReminderService {
   }
 
   /// كتطبّق الإعدادات الحالية: كتلغي القديم وكتبرمج الجديد.
+  /// كلمة اليوم للإشعار: من نفس خطة الودجت (مصدر واحد).
+  Future<DailyWord?> dailyWord({DateTime? now}) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return DailyWordSource.pickForToday(
+        prefs.getString(DailyWordSource.scheduleKey),
+        today: now ?? DateTime.now(),
+        fallbackWord: prefs.getString(DailyWordSource.wordKey) ?? '',
+        fallbackMeaning: prefs.getString(DailyWordSource.meaningKey) ?? '',
+        fallbackExample: prefs.getString(DailyWordSource.exampleKey) ?? '',
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<ReminderPlan> apply({
     required StudyReminderSettings settings,
     required int todayMinutes,
     required int goalMinutes,
     int streakDays = 0,
     DateTime? now,
+    DailyWord? word,
   }) async {
     final moment = now ?? DateTime.now();
     final plan = StudyReminderPlanner.plan(
@@ -348,10 +367,14 @@ class StudyReminderService {
     final exact = await _adapter.exactAlarmsAllowed();
 
     if (plan.daily != null) {
+      // الإشعار اليومي كيحمل كلمة اليوم (نفس اللي فالودجت) إلا كانت واجدة،
+      // وإلا كيبقى النص التشجيعي القديم.
+      final wordText = DailyWordSource.notificationText(word);
       await _adapter.scheduleDaily(
         id: dailyReminderId,
-        title: 'وقت الدرس ديالك ⏰',
-        body: '$goalMinutes دقيقة اليوم كافيين باش تزيد نهار فالمسار. نبداو دابا؟',
+        title: wordText?.title ?? 'وقت الدرس ديالك ⏰',
+        body: wordText?.body ??
+            '$goalMinutes دقيقة اليوم كافيين باش تزيد نهار فالمسار. نبداو دابا؟',
         firstFire: plan.daily!,
         exact: exact,
       );
