@@ -247,6 +247,11 @@ class ReviewCard {
   final String currentContextEn; // السياق الذي عُرضت فيه آخر مرة (definition, cloze, dialogue, pronunciation)
   final String masteryStateCode; // recognizes, usesWithHelp, writtenMastery, transferMastery, spokenApproximate
 
+  /// السياقات اللي تجربت فيها الكلمة (definition, cloze, dialogue, pronunciation).
+  /// بلا هادي المحرك كان كيعاود يعطي نفس السياقين، وحالة transferMastery
+  /// (اللي كتطلب 3 سياقات) كانت مستحيلة.
+  final List<String> testedContexts;
+
   const ReviewCard({
     required this.id,
     required this.userId,
@@ -261,6 +266,7 @@ class ReviewCard {
     required this.nextReviewAt,
     this.currentContextEn = '',
     this.masteryStateCode = 'not_started',
+    this.testedContexts = const <String>[],
   });
 
   Map<String, dynamic> toMap() {
@@ -278,6 +284,7 @@ class ReviewCard {
       'next_review_at': nextReviewAt.toIso8601String(),
       'current_context_en': currentContextEn,
       'mastery_state_code': masteryStateCode,
+      'tested_contexts': testedContexts,
     };
   }
 
@@ -296,6 +303,11 @@ class ReviewCard {
       nextReviewAt: DateTime.tryParse(map['next_review_at'] as String? ?? '') ?? DateTime.now(),
       currentContextEn: map['current_context_en'] as String? ?? '',
       masteryStateCode: map['mastery_state_code'] as String? ?? 'not_started',
+      // البطاقات القديمة ما عندهاش هاد الحقل: كتبدا بخاوي وما كتخسرش.
+      testedContexts: (map['tested_contexts'] as List<dynamic>?)
+              ?.map((value) => value.toString())
+              .toList(growable: false) ??
+          const <String>[],
     );
   }
 
