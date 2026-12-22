@@ -614,9 +614,9 @@ class _PaperOrnamentPainter extends CustomPainter {
         ..strokeWidth = math.max(0.6, 0.8 * unit);
       final cornerCenter = origin + Offset(dx * len * 0.9, dy * len * 0.9);
       final rect = Rect.fromCircle(center: cornerCenter, radius: arcR * 1.6);
-      final startAngle = dx > 0
+      final double startAngle = dx > 0
           ? (dy > 0 ? math.pi : math.pi * 1.5)
-          : (dy > 0 ? math.pi * 0.5 : 0);
+          : (dy > 0 ? math.pi * 0.5 : 0.0);
       canvas.drawArc(rect, startAngle, math.pi * 0.5, false, arcPaint);
     }
 
