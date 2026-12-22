@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/theme/app_theme.dart';
+import 'befahm_whatsapp_mark.dart';
 
 /// نافذة "قناة واتساب": بطاقة كحلية مدوّرة، أيقونة واتساب فوق، عنوان، شرح،
 /// وزرّين (متابعة / تجاهل). نفس قواعد الهندسة: سطح واحد، scrim واحد، RTL.
@@ -10,9 +11,6 @@ class WhatsappChannelDialog extends StatelessWidget {
 
   static const String channelUrl =
       'https://whatsapp.com/channel/0029VbEPZ6HKwqSbS5xgQF1D';
-
-  /// أخضر واتساب الرسمي، غير للأيقونة.
-  static const Color whatsappGreen = Color(0xFF25D366);
 
   Future<void> _follow(BuildContext context) async {
     final ok = await launchUrl(
@@ -52,15 +50,7 @@ class WhatsappChannelDialog extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 68,
-                height: 68,
-                decoration: BoxDecoration(
-                  color: whatsappGreen,
-                  borderRadius: BorderRadius.circular(22),
-                ),
-                child: const Icon(Icons.call_rounded, color: Colors.white, size: 36),
-              ),
+              const BefahmWhatsappMark(size: 68),
               const SizedBox(height: 16),
               const Text(
                 'تنبيه هام',
