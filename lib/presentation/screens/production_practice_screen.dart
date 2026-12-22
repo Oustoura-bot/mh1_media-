@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../data/datasources/local/content/production_exercise_bank.dart';
 import '../providers/selected_lesson_provider.dart';
 import '../widgets/custom_top_bar.dart';
+import '../widgets/tappable_english_text.dart';
 
 /// تدريب الإنتاج: المتعلم كيكتب جملة من عندو (ماشي كيختار من خيارات)،
 /// والتصحيح كيتم محلياً بقواعد ثابتة بلا إنترنت وبلا أي مساعد سحابي.
@@ -492,17 +493,15 @@ class _ProductionPracticeScreenState
               style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
             ),
             const SizedBox(height: 4),
-            Directionality(
-              textDirection: TextDirection.ltr,
-              child: Text(
-                feedback.correctedSentence,
-                style: const TextStyle(
-                  color: AppColors.primaryTurquoise,
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  fontFamily: AppTypography.fontLatin,
-                  height: 1.5,
-                ),
+            TappableEnglishText(
+              text: feedback.correctedSentence,
+              tapKeyPrefix: 'correction-word',
+              style: const TextStyle(
+                color: AppColors.primaryTurquoise,
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                fontFamily: AppTypography.fontLatin,
+                height: 1.5,
               ),
             ),
           ],
@@ -514,19 +513,33 @@ class _ProductionPracticeScreenState
             ),
             const SizedBox(height: 4),
             for (final sample in feedback.sampleAnswers)
-              Directionality(
-                textDirection: TextDirection.ltr,
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 3),
-                  child: Text(
-                    '• $sample',
-                    style: const TextStyle(
-                      color: AppColors.textWhite,
-                      fontSize: 12,
-                      fontFamily: AppTypography.fontLatin,
-                      height: 1.4,
+              Padding(
+                padding: const EdgeInsets.only(bottom: 3),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      '• ',
+                      style: TextStyle(
+                        color: AppColors.textWhite,
+                        fontSize: 12,
+                        fontFamily: AppTypography.fontLatin,
+                        height: 1.4,
+                      ),
                     ),
-                  ),
+                    Expanded(
+                      child: TappableEnglishText(
+                        text: sample,
+                        tapKeyPrefix: 'sample-word',
+                        style: const TextStyle(
+                          color: AppColors.textWhite,
+                          fontSize: 12,
+                          fontFamily: AppTypography.fontLatin,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
           ],
