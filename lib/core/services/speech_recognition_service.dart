@@ -4,6 +4,8 @@ import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
+import 'privacy_settings.dart';
+
 typedef PartialTranscriptCallback = void Function(String partialText);
 typedef FinalTranscriptCallback = void Function(String finalText);
 typedef SpeechErrorCallback = void Function(String errorMessageAr);
@@ -28,6 +30,9 @@ abstract class SpeechRecognizerAdapter {
   Future<void> stop();
   Future<void> cancel();
   bool get isListening;
+
+  /// واش آخر تعبئة دارت على الشبكة (ماشي فالجهاز)؟
+  bool get usedNetworkRecogniser;
 }
 
 /// التنفيذ الفعلي باستخدام حزمة speech_to_text المتوافقة مع Flutter 3.27
@@ -42,6 +47,9 @@ class SpeechToTextPluginAdapter implements SpeechRecognizerAdapter {
   void Function(String words, bool isFinal)? _lastOnResult;
   bool _triedFallback = false;
   bool _currentOnDevice = false;
+
+  /// واش آخر تعرف دار على الشبكة (ماشي فالجهاز)؟
+  bool usedNetworkRecogniser = false;
 
   static bool _isNetworkLikeError(String code) {
     final lower = code.toLowerCase();
@@ -69,9 +77,17 @@ class SpeechToTextPluginAdapter implements SpeechRecognizerAdapter {
             final shouldRetryOnNetwork = _currentOnDevice;
             if (shouldRetryOnDevice || shouldRetryOnNetwork) {
               _triedFallback = true;
-              _startListen(onDevice: shouldRetryOnDevice).catchError((_) {
-                onError?.call(_mapErrorToAr(error.errorMsg));
-              });
+              unawaited(PrivacySettings.offlineOnly().then((offlineOnly) {
+                // وضع «بلا اتصال» كيحكم: ما كنرجعوش للشبكة حتى إلا فشل الجهاز.
+                if (offlineOnly && shouldRetryOnNetwork) {
+                  onError?.call(SpeechRecognitionService.offlinePackMissingMessageAr);
+                  return;
+                }
+                if (shouldRetryOnNetwork) usedNetworkRecogniser = true;
+                _startListen(onDevice: shouldRetryOnDevice).catchError((_) {
+                  onError?.call(_mapErrorToAr(error.errorMsg));
+                });
+              }));
               return;
             }
           }
@@ -181,6 +197,9 @@ class SpeechRecognitionService {
   SpeechRecognitionService._internal(this._adapter);
 
   bool get isAvailable => _isAvailable;
+
+  /// واش آخر تعرف دار على الشبكة (ماشي فالجهاز)؟
+  bool get usedNetworkRecogniser => _adapter.usedNetworkRecogniser;
   bool get isListening => _isListening || _adapter.isListening;
   String get lastTranscript => _lastTranscript;
 

@@ -159,6 +159,16 @@ class _PronunciationPracticeScreenState
         prompt,
         finalText.isNotEmpty ? finalText : _liveTranscript,
       );
+      if (mounted && _sttService.usedNetworkRecogniser) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'هاد المحاولة تعرفات على الشبكة (ماشي فالجهاز)، حيت حزمة التعرف المحلي ما توفراتش.',
+            ),
+            duration: Duration(seconds: 4),
+          ),
+        );
+      }
       return;
     }
 

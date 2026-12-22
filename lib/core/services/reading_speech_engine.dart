@@ -5,6 +5,8 @@ import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
+import 'privacy_settings.dart';
+
 typedef ReadingTranscriptCallback = void Function(String text, bool isFinal, double confidence);
 typedef ReadingLevelCallback = void Function(double level);
 typedef ReadingSpeechErrorCallback = void Function(String messageAr);
@@ -17,6 +19,9 @@ typedef ReadingSpeechErrorCallback = void Function(String messageAr);
 abstract class ReadingSpeechEngine {
   bool get isListening;
   bool get isAvailable;
+
+  /// واش آخر تعرف دار على الشبكة (ماشي فالجهاز)؟ الواجهة كتقولها للمستخدم.
+  bool get usedNetworkRecogniser;
 
   Future<bool> initialize({
     ReadingSpeechErrorCallback? onError,
@@ -51,6 +56,9 @@ class SpeechToTextReadingEngine implements ReadingSpeechEngine {
   ReadingSpeechErrorCallback? _onError;
   bool _currentOnDevice = true;
   bool _triedNetworkFallback = false;
+
+  @override
+  bool usedNetworkRecogniser = false;
 
   /// رسالة واضحة ملي ما تكونش حزمة التعرف المحلي منصبة.
   static const String offlinePackMissingMessageAr =
@@ -158,6 +166,10 @@ class SpeechToTextReadingEngine implements ReadingSpeechEngine {
 
   /// التعرف على الجهاز ما توفرش (حزمة إنجليزية ناقصة، محرك معطل...):
   /// كنعاودو مرة وحدة بلا `onDevice` قبل ما نعلنو الفشل للمتعلم.
+  ///
+  /// ولكن وضع «بلا اتصال» كيحكم: إلا كان مفعّل، ما كنعاودوش على الشبكة
+  /// نهائياً وكنقولو للمتعلم ينصب الحزمة المحلية. وإلا، كنعاودو وكنسجلو
+  /// بلي هاد المحاولة تعرفات على الشبكة باش الواجهة تقولها.
   bool _retryOnNetwork(String errorMsg) {
     final lower = errorMsg.toLowerCase();
     final deviceProblem = lower.contains('on_device') ||
@@ -170,11 +182,18 @@ class SpeechToTextReadingEngine implements ReadingSpeechEngine {
     if (!deviceProblem) return false;
     if (!_currentOnDevice || _triedNetworkFallback || _pending == null) return false;
     _triedNetworkFallback = true;
-    _listen(onDevice: false).catchError((Object error) {
-      debugPrint('ReadingSpeechEngine network fallback error: $error');
-      _onError?.call(mapErrorToAr(errorMsg));
-      return false;
-    });
+    unawaited(PrivacySettings.offlineOnly().then((offlineOnly) {
+      if (offlineOnly) {
+        _onError?.call(offlinePackMissingMessageAr);
+        return;
+      }
+      usedNetworkRecogniser = true;
+      _listen(onDevice: false).catchError((Object error) {
+        debugPrint('ReadingSpeechEngine network fallback error: $error');
+        _onError?.call(mapErrorToAr(errorMsg));
+        return false;
+      });
+    }));
     return true;
   }
 

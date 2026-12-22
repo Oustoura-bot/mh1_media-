@@ -51,8 +51,13 @@ class WeeklyReviewQuizService {
     final all = cards.toList();
     if (all.isEmpty) return const [];
 
+    // كلمات اليوم ما كيدخلوش: الكويز الأسبوعي كيختبر اللي تعلم قبل اليوم،
+    // ماشي الكلمة اللي شافها دابا.
+    final startOfToday = DateTime(today.year, today.month, today.day);
     final pool = all
-        .where((c) => c.lastReviewedAt.isAfter(weekAgo))
+        .where((c) =>
+            c.lastReviewedAt.isAfter(weekAgo) &&
+            c.lastReviewedAt.isBefore(startOfToday))
         .toList()
       ..sort((a, b) => b.lastReviewedAt.compareTo(a.lastReviewedAt));
     if (pool.isEmpty) return const [];

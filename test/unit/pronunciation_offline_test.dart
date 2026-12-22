@@ -113,6 +113,8 @@ void main() {
 class _RecordingAdapter implements SpeechRecognizerAdapter {
   int listenCalls = 0;
   bool lastPreferOnDevice = false;
+  @override
+  bool usedNetworkRecogniser = false;
 
   @override
   bool get isListening => false;
