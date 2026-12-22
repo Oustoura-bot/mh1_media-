@@ -84,7 +84,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
-        _errorMessage = 'حدث خطأ غير متوقع أثناء تسجيل الدخول المحلي';
+        // آخر حل: حتى هاد الحالة كتعطي رسالة مفهومة، بلا أي استثناء خام.
+        _errorMessage = 'تعذر تسجيل الدخول. تحقق من الإيميل وكلمة المرور، '
+            'ولا استعمل «نسيت كلمة المرور» باش تصاوب كلمة جديدة.';
       });
     }
   }

@@ -147,7 +147,8 @@ class SessionNotifier extends StateNotifier<ActiveUserSession> {
     try {
       account = await client.signIn(email: email, password: password);
     } on SupabaseAuthException catch (e) {
-      throw e;
+      // أخطاء السحابة كتوصل للشاشة كرسالة مفهومة، ماشي كاستثناء خام.
+      throw LocalAuthException(_cloudLoginMessageAr(e));
     } catch (_) {
       throw localError is LocalAuthException
           ? localError
@@ -333,6 +334,18 @@ class SessionNotifier extends StateNotifier<ActiveUserSession> {
   }
 }
 
+/// رسالة مفهومة لخطأ دخول سحابي، وفيها الطريق الصحيح للمستخدم.
+String _cloudLoginMessageAr(SupabaseAuthException error) {
+  final status = error.statusCode;
+  final code = error.code ?? '';
+  if (status == 400 || status == 401 || code == 'invalid_credentials') {
+    return 'الإيميل ولا كلمة المرور ما تطابقوش. تحقق منهم، ولا استعمل '
+        '«نسيت كلمة المرور» باش تصاوب كلمة جديدة.';
+  }
+  if (error.messageAr.trim().isNotEmpty) return error.messageAr;
+  return 'تعذر تسجيل الدخول دابا. تحقق من الإنترنت وعاود المحاولة.';
+}
+
 /// كتحول أي خطأ غير متوقع لخطأ دخول مقروء، وكتسجل النوع الحقيقي فالسجل
 /// باش نعرفو شنو وقع بدل «خطأ غير متوقع» بلا سبب.
 LocalAuthException _asAuthException(
@@ -341,8 +354,8 @@ LocalAuthException _asAuthException(
 }) {
   if (error is LocalAuthException) return error;
   if (error != null) {
+    // السجل كيحمل النوع الحقيقي، والشاشة كتاخد رسالة إنسانية بلا مصطلحات.
     debugPrint('Local login failed: ${error.runtimeType}: $error');
-    return LocalAuthException('$fallback (${error.runtimeType})');
   }
   return LocalAuthException(fallback);
 }
