@@ -278,7 +278,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
         .where((word) => word.trim().isNotEmpty)
         .length;
     final modelDuration = model ??
-        Duration(milliseconds: (wordCount / 2.4 * 1000).round().clamp(600, 60000));
+        Duration(milliseconds: (wordCount / 2.4 * 1000).round().clamp(600, 60000).toInt());
     return ShadowingScoreService.evaluate(
       wordCount: wordCount,
       userDuration: Duration(seconds: _recordSeconds),
