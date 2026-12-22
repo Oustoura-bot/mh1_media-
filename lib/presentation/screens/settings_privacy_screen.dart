@@ -1102,6 +1102,27 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
     );
   }
 
+  /// تأكيد قبل الخروج: بلا ما نمسحو داتا، ولكن خاص المستخدم يعرف بلي غادي
+  /// يحتاج يعاود يدخل بالإيميل وكلمة السر.
+  void _confirmLogout(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => CustomModalDialog(
+        title: 'تسجيل الخروج؟',
+        description: 'غادي تحتاج تعاود تدخل بالإيميل وكلمة السر.',
+        primaryButtonText: 'خروج',
+        primaryButtonColor: AppColors.error,
+        onPrimaryPressed: () async {
+          Navigator.of(ctx).pop();
+          await ref.read(sessionProvider.notifier).signOut();
+          if (context.mounted) context.go('/login');
+        },
+        secondaryButtonText: 'إلغاء',
+        onSecondaryPressed: () => Navigator.of(ctx).pop(),
+      ),
+    );
+  }
+
   Widget _accountCard(BuildContext context) {
     return _card(
       child: Column(
@@ -1124,12 +1145,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
             // خطر، ولكن أخف من «حذف جميع بياناتي»: نص أحمر وإطار رمادي.
             color: AppColors.border,
             labelColor: AppColors.error,
-            onPressed: () async {
-              await ref.read(sessionProvider.notifier).signOut();
-              if (context.mounted) {
-                context.go('/login');
-              }
-            },
+            onPressed: () => _confirmLogout(context),
           ),
           const SizedBox(height: 10),
           _outlineButton(
