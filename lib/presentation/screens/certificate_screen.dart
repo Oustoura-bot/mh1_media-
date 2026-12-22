@@ -199,6 +199,7 @@ class CertificateCard extends StatelessWidget {
         border: Border.all(color: AppColors.primary, width: 1.5),
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
