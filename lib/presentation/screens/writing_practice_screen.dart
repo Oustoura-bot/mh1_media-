@@ -1044,12 +1044,16 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
                       children: [
                         _levelBadge(entry.level),
                         const SizedBox(width: 8),
-                        Text(
-                          '${ParagraphEvaluator.wordsLabelAr(entry.wordCount)} · '
-                          '${ParagraphEvaluator.sentencesLabelAr(entry.sentenceCount)}',
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 10.5,
+                        Flexible(
+                          child: Text(
+                            '${ParagraphEvaluator.wordsLabelAr(entry.wordCount)} · '
+                            '${ParagraphEvaluator.sentencesLabelAr(entry.sentenceCount)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 10.5,
+                            ),
                           ),
                         ),
                         const Spacer(),
