@@ -102,6 +102,7 @@ void main() {
     });
 
     await _capture(tester, boundaryKey, 'settings_spacing_00_before');
+    _logPosition(tester, 'before');
 
     // 1) إعادة اختبار تحديد المستوى
     await _tapAndClose(tester, boundaryKey, 'إعادة اختبار تحديد المستوى', 'settings_spacing_01_level');
@@ -109,6 +110,12 @@ void main() {
     await _tapAndClose(tester, boundaryKey, 'حذف جلسات الصوت', 'settings_spacing_02_voice');
     // 3) حذف محاولات النطق
     await _tapAndClose(tester, boundaryKey, 'حذف محاولات النطق', 'settings_spacing_03_attempts');
+
+    // لتحت بزاف: واش كيبقى فراغ من بعد آخر كارت؟
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -3000));
+    await tester.pumpAndSettle();
+    _logPosition(tester, 'after_drag_bottom');
+    await _capture(tester, boundaryKey, 'settings_spacing_04_bottom');
   });
 }
 
@@ -128,6 +135,23 @@ Future<void> _tapAndClose(
   await tester.tapAt(const Offset(6, 6));
   await tester.pumpAndSettle();
   await _capture(tester, boundaryKey, '${name}_closed');
+  _logPosition(tester, name);
+}
+
+/// كنطبعو موضع السكرول والحد الأقصى: باش نشوفو واش الضغط كيخليها كتقلب
+/// ولا كتخلق مساحة زايدة فالأسفل.
+void _logPosition(WidgetTester tester, String label) {
+  final finder = find.byType(Scrollable);
+  if (finder.evaluate().isEmpty) {
+    // ignore: avoid_print
+    print('scroll[$label]: no scrollable');
+    return;
+  }
+  final state = tester.state<ScrollableState>(finder.first);
+  final position = state.position;
+  // ignore: avoid_print
+  print('scroll[$label]: pixels=${position.pixels} max=${position.maxScrollExtent} '
+      'viewport=${position.viewportDimension}');
 }
 
 Future<void> _capture(WidgetTester tester, GlobalKey key, String name) async {
