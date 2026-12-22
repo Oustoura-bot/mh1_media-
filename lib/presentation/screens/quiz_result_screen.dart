@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/algorithms/adaptive_quiz_engine.dart';
+import '../../core/enums/cefr_level.dart';
 import '../../core/enums/skill_type.dart';
 import '../../core/theme/app_theme.dart';
 import '../../domain/models/assessment_models.dart';
@@ -14,7 +16,27 @@ class QuizResultScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final session = ref.watch(adaptiveQuizProvider);
+    return QuizResultView(session: ref.watch(adaptiveQuizProvider));
+  }
+}
+
+/// جسم شاشة النتيجة: منفصل على المعطيات باش يتصور فاختبار بلا مزودات.
+class QuizResultView extends ConsumerWidget {
+  const QuizResultView({super.key, required this.session});
+
+  final AdaptiveQuizSessionState session;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final answered = session.answeredQuestions.length;
+    final correct = session.answeredQuestions
+        .where((q) => session.userAnswers[q.id] == q.correctOptionIndex)
+        .length;
+    final percentage = answered == 0 ? 0.0 : (correct / answered) * 100.0;
+    final confidence = AdaptiveQuizEngine.confidenceBand(
+      percentage: percentage,
+      answeredQuestions: answered,
+    );
     final measured = session.finalSkillScores.where((s) => s.isMeasured).toList();
     final strengths = measured.where((s) => s.scorePercentage >= 70).toList();
     final needsImprovement = measured.where((s) => s.scorePercentage < 70).toList();
@@ -80,6 +102,11 @@ class QuizResultScreen extends ConsumerWidget {
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
                       ),
+                    ),
+                    const SizedBox(height: 10),
+                    _PlacementConfidenceNote(
+                      confidence: confidence,
+                      answeredQuestions: answered,
                     ),
                     const SizedBox(height: 8),
                     Text(
@@ -263,6 +290,76 @@ class QuizResultScreen extends ConsumerWidget {
       case SkillType.speaking:
         return Icons.mic_none_rounded;
     }
+  }
+}
+
+/// المدى ديال المستوى: ماشي رقم واحد، حيت الاختبار قصير.
+class _PlacementConfidenceNote extends StatelessWidget {
+  const _PlacementConfidenceNote({
+    required this.confidence,
+    required this.answeredQuestions,
+  });
+
+  final ({CefrLevel level, CefrLevel low, CefrLevel high, bool oneAnswerFlips}) confidence;
+  final int answeredQuestions;
+
+  @override
+  Widget build(BuildContext context) {
+    final range = confidence.low.code == confidence.high.code
+        ? confidence.level.code
+        : '${confidence.low.code} — ${confidence.high.code}';
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                confidence.oneAnswerFlips
+                    ? Icons.info_outline_rounded
+                    : Icons.check_circle_outline_rounded,
+                size: 15,
+                color: confidence.oneAnswerFlips
+                    ? AppColors.accentAmber
+                    : AppColors.primary,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  confidence.oneAnswerFlips
+                      ? 'المستوى تقديري: ممكن يكون $range'
+                      : 'النتيجة ثابتة فهاد الاختبار: $range',
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            confidence.oneAnswerFlips
+                ? 'جواب واحد كيقدر يبدل المستوى، والاختبار مبني على $answeredQuestions سؤال. '
+                    'المستوى كيتأكد أكثر من بعد الدروس الأولى.'
+                : 'جواب واحد ما كيبدلش المستوى، والاختبار مبني على $answeredQuestions سؤال.',
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 10.5,
+              height: 1.5,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
