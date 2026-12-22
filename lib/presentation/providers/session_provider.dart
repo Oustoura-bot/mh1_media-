@@ -148,7 +148,7 @@ class SessionNotifier extends StateNotifier<ActiveUserSession> {
       account = await client.signIn(email: email, password: password);
     } on SupabaseAuthException catch (e) {
       // أخطاء السحابة كتوصل للشاشة كرسالة مفهومة، ماشي كاستثناء خام.
-      throw LocalAuthException(_cloudLoginMessageAr(e));
+      throw LocalAuthException(_cloudLoginMessageAr(e), code: e.code);
     } catch (_) {
       throw localError is LocalAuthException
           ? localError
@@ -338,6 +338,10 @@ class SessionNotifier extends StateNotifier<ActiveUserSession> {
 String _cloudLoginMessageAr(SupabaseAuthException error) {
   final status = error.statusCode;
   final code = error.code ?? '';
+  if (code == 'email_not_confirmed') {
+    return 'الحساب ديالك مازال ما تأكدش. شوف الإيميل ديالك وكليكي على الرابط، '
+        'ولا صيفط رابط جديد.';
+  }
   if (status == 400 || status == 401 || code == 'invalid_credentials') {
     return 'الإيميل ولا كلمة المرور ما تطابقوش. تحقق منهم، ولا استعمل '
         '«نسيت كلمة المرور» باش تصاوب كلمة جديدة.';

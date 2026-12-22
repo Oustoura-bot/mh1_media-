@@ -8,7 +8,12 @@ import '../../domain/models/session_models.dart';
 /// استثناء مصادقة محلية واضح باللغة العربية
 class LocalAuthException implements Exception {
   final String messageAr;
-  const LocalAuthException(this.messageAr);
+
+  /// رمز تقني اختياري (مثلاً `email_not_confirmed`) باش الواجهة تعرف شنو
+  /// تعرض: رسالة، ولا رسالة + زر «صيفط رابط التأكيد مرة أخرى».
+  final String? code;
+
+  const LocalAuthException(this.messageAr, {this.code});
 
   @override
   String toString() => messageAr;
