@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/services/certificate_service.dart';
@@ -14,6 +16,7 @@ import '../../core/theme/app_theme.dart';
 import '../../data/repositories/user_session_repository.dart';
 import '../providers/leitner_provider.dart';
 import '../providers/session_provider.dart';
+import '../widgets/certificate_page.dart';
 import '../widgets/custom_top_bar.dart';
 
 /// شهادة إكمال المسار: كتفتح ملي يكمل المستخدم كل أيام خطته، وكتتصدّر
@@ -67,6 +70,7 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
     });
   }
 
+  /// كتصدر الشهادة كصورة PNG + كصفحة PDF (A4 أفقية) وكتشاركهم بجوج.
   Future<void> _share() async {
     final data = _data;
     if (data == null || _sharing) return;
@@ -79,24 +83,49 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
           _certificateKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
       if (boundary == null) throw StateError('no_certificate');
       final image = await boundary.toImage(pixelRatio: 3.0);
-      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-      if (bytes == null) throw StateError('no_bytes');
+      final pngBytes = await image.toByteData(format: ui.ImageByteFormat.png);
+      if (pngBytes == null) throw StateError('no_bytes');
+      final bytes = pngBytes.buffer.asUint8List();
+
       final dir = await getTemporaryDirectory();
-      final fileName = 'befahm-certificate-${data.serial}.png';
-      final file = File(p.join(dir.path, fileName));
-      await file.writeAsBytes(bytes.buffer.asUint8List());
+      final base = 'befahm-certificate-${data.serial}';
+      final pngFile = File(p.join(dir.path, '$base.png'));
+      await pngFile.writeAsBytes(bytes);
+
+      final pdfFile = File(p.join(dir.path, '$base.pdf'));
+      await pdfFile.writeAsBytes(await _buildPdf(bytes));
+
       await Share.shareXFiles(
-        [XFile(file.path, mimeType: 'image/png', name: fileName)],
-        text: 'شهادة إكمال مسار 60 يوم فـBeFahm — ${data.learnerName}',
+        [
+          XFile(pdfFile.path, mimeType: 'application/pdf', name: '$base.pdf'),
+          XFile(pngFile.path, mimeType: 'image/png', name: '$base.png'),
+        ],
+        text: 'شهادة إتمام «رحلة الإنجليزية 60 يوماً» — ${data.learnerName}',
       );
       if (!mounted) return;
-      setState(() => _message = 'تصدرت الشهادة كصورة، تقدر تشاركها ولا تخبيها.');
+      setState(() => _message = 'تصدرت الشهادة PDF (A4 أفقي) وصورة PNG. تقدر تشاركها ولا تخبيها.');
     } catch (_) {
       if (!mounted) return;
       setState(() => _message = 'ما قدرناش نصدرو الشهادة. عاود جرّب.');
     } finally {
       if (mounted) setState(() => _sharing = false);
     }
+  }
+
+  /// PDF: صفحة A4 أفقية فيها صورة الشهادة كاملة (بلا ما يتقطع حتى حرف).
+  Future<List<int>> _buildPdf(List<int> pngBytes) async {
+    final doc = pw.Document();
+    final image = pw.MemoryImage(pngBytes);
+    doc.addPage(
+      pw.Page(
+        pageFormat: PdfPageFormat.a4.landscape,
+        margin: pw.EdgeInsets.zero,
+        build: (context) => pw.Center(
+          child: pw.Image(image, fit: pw.BoxFit.contain),
+        ),
+      ),
+    );
+    return doc.save();
   }
 
   @override
@@ -124,7 +153,7 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
                     children: [
                       RepaintBoundary(
                         key: _certificateKey,
-                        child: CertificateCard(data: data),
+                        child: CertificatePage(data: data),
                       ),
                       const SizedBox(height: 16),
                       SizedBox(
@@ -179,111 +208,6 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// الشهادة نفسها (قابلة للتصدير كصورة).
-class CertificateCard extends StatelessWidget {
-  const CertificateCard({super.key, required this.data});
-
-  final CertificateData data;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-        border: Border.all(color: AppColors.primary, width: 1.5),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.workspace_premium_rounded, color: AppColors.primary, size: 26),
-              const SizedBox(width: 8),
-              Text(
-                'BeFahm',
-                style: AppTypography.subtitle.copyWith(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              const Spacer(),
-              Text(
-                data.serial,
-                style: AppTypography.caption.copyWith(color: AppColors.textMuted),
-              ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          Text(
-            'شهادة إكمال مسار اللغة الإنجليزية',
-            textAlign: TextAlign.center,
-            style: AppTypography.title.copyWith(
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            data.learnerName,
-            textAlign: TextAlign.center,
-            style: AppTypography.title.copyWith(
-              color: AppColors.primary,
-              fontSize: 24,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'كمّل ${data.completedDays} من ${data.totalDays} يوم، '
-            'ووصل لمستوى ${data.levelCode}، مع ${data.wordsMastered} كلمة متقنة.',
-            textAlign: TextAlign.center,
-            style: AppTypography.body.copyWith(
-              color: AppColors.textSecondary,
-              height: 1.6,
-            ),
-          ),
-          const SizedBox(height: 18),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              _stat('السلسلة', '${data.streakDays} يوم'),
-              _stat('المستوى', data.levelCode),
-              _stat('التاريخ', data.dateLabel),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Divider(color: AppColors.border, height: 1),
-          const SizedBox(height: 10),
-          Text(
-            'صادرة من تطبيق BeFahm — رحلة الإنجليزية 60 يوم',
-            textAlign: TextAlign.center,
-            style: AppTypography.caption.copyWith(color: AppColors.textMuted),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _stat(String label, String value) {
-    return Column(
-      children: [
-        Text(
-          value,
-          style: AppTypography.body.copyWith(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(label, style: AppTypography.caption.copyWith(color: AppColors.textMuted)),
-      ],
     );
   }
 }

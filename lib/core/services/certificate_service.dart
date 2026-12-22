@@ -73,6 +73,22 @@ class CertificateService {
     );
   }
 
+  /// كود التحقق: 6 حروف/أرقام مبنيين على الرقم التسلسلي (ثابت لكل شهادة).
+  static String verificationCodeFor(String serial) {
+    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var hash = 7;
+    for (final code in serial.codeUnits) {
+      hash = (hash * 37 + code) & 0x7fffffff;
+    }
+    final buffer = StringBuffer();
+    for (var i = 0; i < 6; i++) {
+      buffer.write(alphabet[hash % alphabet.length]);
+      hash = (hash ~/ alphabet.length) + (hash % 13) + 11;
+      if (hash == 0) hash = 19;
+    }
+    return buffer.toString();
+  }
+
   /// رقم تسلسلي قصير وثابت: BE-<سنة>-<4 أرقام من الاسم+النهار>.
   static String serialFor({required String name, required DateTime date}) {
     var hash = 0;

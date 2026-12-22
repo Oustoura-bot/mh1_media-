@@ -56,6 +56,10 @@ dependencies:
   just_audio: ^0.10.6
   archive: ^4.7.1
 
+  # شهادة الإكمال: QR + تصدير PDF (كلشي محلي، بلا إنترنت)
+  qr_flutter: ^4.1.0
+  pdf: ^3.11.1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

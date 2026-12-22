@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../lib/core/services/certificate_service.dart';
 import '../../lib/core/theme/app_theme.dart';
-import '../../lib/presentation/screens/certificate_screen.dart';
+import '../../lib/presentation/widgets/certificate_page.dart';
 
 /// render ديال شهادة الإكمال (نفس اللي كتتصدر كصورة).
 Future<void> _loadIconFont() async {
@@ -45,11 +45,12 @@ Future<void> _shot(WidgetTester tester, String name) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('certificate card renders', (tester) async {
+  testWidgets('certificate page renders landscape', (tester) async {
     await _loadFonts();
     await _loadIconFont();
-    tester.view.physicalSize = const Size(430 * 3, 932 * 3);
-    tester.view.devicePixelRatio = 3.0;
+    // صفحة A4 أفقية: 1414x1000 (نسبة 1.414) بدقة 1x.
+    tester.view.physicalSize = const Size(1414, 1000);
+    tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
     final data = CertificateService.build(
@@ -74,7 +75,7 @@ void main() {
               backgroundColor: AppColors.background,
               body: Padding(
                 padding: const EdgeInsets.all(16),
-                child: Center(child: CertificateCard(data: data)),
+                child: Center(child: CertificatePage(data: data)),
               ),
             ),
           ),
@@ -84,6 +85,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('محي ايت مبارك'), findsOneWidget);
     expect(find.textContaining('BE-2026-'), findsOneWidget);
-    await _shot(tester, 'certificate_card');
+    expect(find.text('شهادة إتمام'), findsOneWidget);
+    expect(find.text('محمد ايت مبارك'), findsOneWidget);
+    await _shot(tester, 'certificate_page');
   });
 }
