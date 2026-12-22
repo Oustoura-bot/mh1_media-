@@ -71,6 +71,7 @@ flutter:
     - assets/images/
     - assets/images/words/
     - assets/videos/
+    - assets/sounds/
     - assets/audio/words/
     - assets/audio/podcast/
     - assets/audio/sentences/

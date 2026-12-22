@@ -2,6 +2,7 @@ import '../../core/content/arabic_pronunciation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/services/sound_effects_service.dart';
 import '../widgets/word_picture.dart';
 import '../../core/enums/mastery_status.dart';
 import '../../core/services/microphone_permission_service.dart';
@@ -270,6 +271,11 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
   }
 
   Future<void> _handleReview(ReviewCard card, bool isSuccess) async {
+    if (isSuccess) {
+      SoundEffectsService.instance.correct();
+    } else {
+      SoundEffectsService.instance.wrong();
+    }
     await ref.read(leitnerProvider.notifier).recordReview(card.id, isSuccess);
     // كنسجلو أول مرة شاف فيها المتعلم الكلمة، باش الإحصائيات الأسبوعية
     // تقدر تقول بصدق شحال من كلمة جديدة تعلم.

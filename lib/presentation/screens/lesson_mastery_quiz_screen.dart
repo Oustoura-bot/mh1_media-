@@ -12,6 +12,7 @@ import '../providers/onboarding_provider.dart';
 import '../providers/plan_revision_provider.dart';
 import '../providers/session_provider.dart';
 import '../providers/selected_lesson_provider.dart';
+import '../../core/services/sound_effects_service.dart';
 import '../widgets/custom_top_bar.dart';
 
 /// الشاشة 10: شاشة اختبار إتقان الدرس (Lesson Mastery Quiz)
@@ -80,6 +81,11 @@ class _LessonMasteryQuizScreenState extends ConsumerState<LessonMasteryQuizScree
 
   /// كيسجل الجواب فالقاموس الشخصي (غير للتمارين اللي عندها كلمة إنجليزية).
   void _recordAnswer(Map<String, dynamic> question, bool correct) {
+    if (correct) {
+      SoundEffectsService.instance.correct();
+    } else {
+      SoundEffectsService.instance.wrong();
+    }
     final word = _wordOf(question);
     if (word == null) return;
     if (correct) {
@@ -446,6 +452,8 @@ class _LessonMasteryQuizScreenState extends ConsumerState<LessonMasteryQuizScree
   }
 
   Future<void> _showCompletionDialog() async {
+    // مؤثر نهاية الدرس (قصير وهادي، كيحترم الصامت).
+    SoundEffectsService.instance.complete();
     final repo = UserSessionRepository();
     final userId = await repo.getActiveUserId();
     final state = await repo.getUserLearningState();
