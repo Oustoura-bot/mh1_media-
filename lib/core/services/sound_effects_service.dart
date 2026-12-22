@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///
 /// - كلها مولّدة بـsynthesis (sine + envelope) فهاد المستودع، بلا ترخيص خارجي.
 /// - كلها أقل من 0.4 ثانية وهادية (volume منخفض فـالملف نفسو).
-/// - كتحترم وضع الصامت/الاهتزاز ديال النظام: `respectSilence: true` و
+/// - كتحترم وضع الصامت/الاهتزاز ديال النظام: `AVAudioSessionCategory.ambient` + `mixWithOthers` و
 ///   `AndroidUsageType.assistanceSonification` بلا أخذ focus، إذن ما كتقطعش
 ///   TTS ولا تشغيل الكلمات.
 /// - عندها toggle محفوظ فالتخزين (`ej60_sound_effects`، ON افتراضياً).
