@@ -70,6 +70,17 @@ class ShadowingRecorder(private val context: Context) {
         }
     }
 
+    /**
+     * أعلى amplitude مسجل من آخر مرة (0 إلا ما كانش تسجيل).
+     *
+     * كنستعملوه باش نعرفو فين كيبدا الصوت وفين كيسالي داخل التسجيل،
+     * ومنه كنحيدو السكات ديال البداية والنهاية قبل ما نحسبو الإيقاع.
+     */
+    fun maxAmplitude(): Int {
+        val active = recorder ?: return 0
+        return runCatching { active.maxAmplitude }.getOrDefault(0)
+    }
+
     /** كيلغي التسجيل وكيمسح الملف المؤقت. */
     fun cancel() {
         val active = recorder
