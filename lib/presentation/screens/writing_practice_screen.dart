@@ -180,23 +180,18 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
             : ListView(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
                 children: [
-                  const Text(
+                  Text(
                     'كتابة فقرة',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
+                    style: AppTypography.title.copyWith(
                       fontSize: 21,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                   const SizedBox(height: 6),
-                  const Text(
+                  Text(
                     'كتب 4 حتى 6 جمل بالإنجليزية على موضوع ديال مستواك. التصحيح '
                     'كيتدار فالهاتف بلا إنترنت، وكل فقرة كتتسجل فدفترك.',
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 12,
-                      height: 1.5,
-                    ),
+                    style: AppTypography.caption.copyWith(height: 1.5),
                   ),
                   const SizedBox(height: 14),
                   _buildLevelFilters(),
@@ -320,7 +315,7 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         decoration: BoxDecoration(
           color: selected ? AppColors.primary : AppColors.surface,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(AppDimens.radiusDialog),
           border: Border.all(
             color: selected ? AppColors.primary : AppColors.border,
           ),
@@ -469,7 +464,7 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppDimens.radiusCard),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -554,7 +549,7 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppDimens.radiusCard),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -572,8 +567,7 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
           Text(
             'استعمل على الأقل ${task.minKeyWords} من هاد الكلمات (دوس على الكلمة '
             'باش تزيدها فالنص).',
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: AppTypography.caption.copyWith(
               fontSize: 10.5,
               height: 1.5,
             ),
@@ -737,7 +731,7 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppDimens.radiusCard),
         border: Border.all(
           color: evaluation.failedChecks.isEmpty
               ? AppColors.primaryTurquoise
@@ -889,7 +883,7 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppDimens.radiusCard),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
