@@ -52,13 +52,13 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
 
-    ShadowingScore make(Duration user, Duration model, int words) =>
+    ShadowingScore make(Duration speech, Duration model, int words) =>
         ShadowingScoreService.evaluate(
           wordCount: words,
-          userDuration: user,
+          speechDuration: speech,
           modelDuration: model,
-          fileBytes: 40000,
-        )!;
+          hasVoice: true,
+        );
 
     await tester.pumpWidget(
       RepaintBoundary(
@@ -98,6 +98,8 @@ void main() {
                         10,
                       ),
                     ),
+                    const SizedBox(height: 12),
+                    const ShadowingScoreCard(score: ShadowingScore.noVoice),
                   ],
                 ),
               ),
@@ -107,9 +109,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('الدرجة التقريبية: قريب'), findsOneWidget);
-    expect(find.text('الدرجة التقريبية: متوسط'), findsOneWidget);
-    expect(find.text('الدرجة التقريبية: بعيد'), findsOneWidget);
+    expect(find.text('إيقاعك: قريب'), findsOneWidget);
+    expect(find.text('إيقاعك: متوسط'), findsOneWidget);
+    expect(find.text('إيقاعك: بعيد'), findsOneWidget);
+    expect(find.text('ما سمعتش صوت'), findsOneWidget);
     await _shot(tester, 'shadowing_score_cards');
   });
 }
