@@ -68,6 +68,15 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
     _loadSettings();
   }
 
+  /// كيرجع السكرول داخل الحد الأقصى من بعد ما يتبدل طول المحتوى.
+  void _clampScroll() {
+    if (!mounted || !_scrollController.hasClients) return;
+    final position = _scrollController.position;
+    if (position.pixels > position.maxScrollExtent) {
+      _scrollController.jumpTo(position.maxScrollExtent);
+    }
+  }
+
   @override
   void dispose() {
     _scrollController.dispose();
@@ -102,6 +111,9 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
       _isLoading = false;
       _loadedOnce = true;
     });
+    // إلا قصّر المحتوى (سطر تفرغ، صف تحيد)، ما كنخليوش السكرول فوق الحد
+    // الأقصى: هادشي هو اللي كان كيخلي فراغ خاوي فالأسفل.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _clampScroll());
   }
 
   /// نسخة احتياطية: كيتصدر التقدم كامل فملف JSON وكيتشارك (واتساب، تيليغرام،
@@ -318,6 +330,8 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
   @override
   @override
   Widget build(BuildContext context) {
+    // من بعد كل rebuild كنضمنو بلي السكرول مازال داخل الحد الأقصى.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _clampScroll());
     final session = ref.watch(sessionProvider);
     final profile = session.profile;
 
@@ -844,7 +858,8 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
         children: [
           _cardHeader(Icons.sync_rounded, 'المزامنة والخصوصية'),
           const SizedBox(height: 12),
-          const ConnectionStatusBanner(),
+          // ارتفاع ثابت: نص الحالة كيتبدل (سطر ولا جوج) وما خاصوش يبدل طول الصفحة.
+          const SizedBox(height: 44, child: ConnectionStatusBanner()),
           const SizedBox(height: 8),
           _settingRow(
             title: 'تفعيل المساعد الذكي عند توفر الإنترنت',

@@ -95,10 +95,6 @@ void main() {
           ),
         ),
       );
-      // أول فريم: قبل ما توصل الداتا من التخزين.
-      await tester.pump();
-      _logSections(tester, 'first_frame');
-      await _capture(tester, boundaryKey, 'settings_spacing_00_first_frame');
       await Future<void>.delayed(const Duration(milliseconds: 1200));
       await tester.pump();
       await Future<void>.delayed(const Duration(milliseconds: 600));
@@ -107,7 +103,6 @@ void main() {
 
     await _capture(tester, boundaryKey, 'settings_spacing_00_before');
     _logPosition(tester, 'before');
-    _logSections(tester, 'loaded');
 
     // 1) إعادة اختبار تحديد المستوى
     await _tapAndClose(tester, boundaryKey, 'إعادة اختبار تحديد المستوى', 'settings_spacing_01_level');
@@ -141,28 +136,6 @@ Future<void> _tapAndClose(
   await tester.pumpAndSettle();
   await _capture(tester, boundaryKey, '${name}_closed');
   _logPosition(tester, name);
-}
-
-/// وين كتوقع كل كارط: الفرق بين أول فريم وبعد التحميل كيبين أي كارط كتكبر.
-void _logSections(WidgetTester tester, String label) {
-  for (final title in <String>[
-    'خطتك',
-    'الصوت والعرض',
-    'اختبار تحديد المستوى',
-    'المزامنة والخصوصية',
-    'الميكروفون وصوتك',
-    'الحساب والتطبيق',
-    'تسجيل الخروج',
-  ]) {
-    final finder = find.text(title);
-    if (finder.evaluate().isEmpty) {
-      // ignore: avoid_print
-      print('section[$label] $title: absent');
-      continue;
-    }
-    // ignore: avoid_print
-    print('section[$label] $title: y=${tester.getTopLeft(finder.first).dy.toStringAsFixed(1)}');
-  }
 }
 
 /// كنطبعو موضع السكرول والحد الأقصى: باش نشوفو واش الضغط كيخليها كتقلب
