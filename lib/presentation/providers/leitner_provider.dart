@@ -444,6 +444,7 @@ class LeitnerNotifier extends StateNotifier<LeitnerState> {
       failureCount: card.failureCount,
       lastReviewDate: DateTime.now(),
       currentContext: card.currentContextEn,
+      testedContexts: card.testedContexts,
       currentMasteryStatus: currentMastery,
     );
 
@@ -461,6 +462,7 @@ class LeitnerNotifier extends StateNotifier<LeitnerState> {
       nextReviewAt: result.nextReviewDate,
       currentContextEn: result.nextContext,
       masteryStateCode: result.masteryStatus.code,
+      testedContexts: result.testedContexts,
     );
 
     final updatedMap = Map<String, ReviewCard>.from(state.cards);
