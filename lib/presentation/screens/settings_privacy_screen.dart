@@ -50,6 +50,13 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
   StudyReminderSettings? _reminder;
   bool _reminderNotificationsAllowed = true;
   bool _isLoading = true;
+
+  /// واش حمّلنا الإعدادات مرة على الأقل؟ (باش ما نبدلوش الشاشة بسبينر كيخلي
+  /// السكرول يطير للفوق كل مرة كيتضغط زر.)
+  bool _loadedOnce = false;
+
+  /// كنحافظو على موضع السكرول بين التحديثات.
+  final ScrollController _scrollController = ScrollController();
   bool _isSyncingNow = false;
   int _pendingSyncCount = 0;
   DateTime? _lastSyncedAt;
@@ -59,6 +66,12 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
   void initState() {
     super.initState();
     _loadSettings();
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadSettings() async {
@@ -87,6 +100,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
       _lastSyncedAt = lastSynced;
       _cachedRemoteCount = remoteCached.length;
       _isLoading = false;
+      _loadedOnce = true;
     });
   }
 
@@ -322,9 +336,12 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
         onRefreshPressed: _loadSettings,
       ),
       body: SafeArea(
-        child: _isLoading
+        // السبينر غير فأول تحميل. من بعد، الشاشة كتبقى هي هي والسكرول
+        // كيبقى فبلاصتو — قبل، كل تحديث كان كيرجع الصفحة للفوق.
+        child: (_isLoading && !_loadedOnce)
             ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
             : ListView(
+                controller: _scrollController,
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
                 children: [
                   const Text(
@@ -897,12 +914,21 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
             ),
           ),
           const SizedBox(height: 10),
-          Text(
-            _lastSyncedAt != null
-                ? 'آخر مزامنة: ${_lastSyncedAt!.toLocal().toString().substring(0, 16)} • قيد الانتظار: $_pendingSyncCount • كلمات إضافية: $_cachedRemoteCount'
-                : 'سجلات محلية بانتظار المزامنة: $_pendingSyncCount • كلمات إضافية مخزنة: $_cachedRemoteCount',
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.textSecondary, fontSize: 10.5),
+          // الارتفاع محجوز: القيم كتوصل من بعد التحميل، وبلا هادشي السطر
+          // كيظهر متأخر وكيدفع اللي تحتو (كيحس المستخدم بالشاشة كتقلب).
+          SizedBox(
+            height: 18,
+            child: Center(
+              child: Text(
+                _lastSyncedAt != null
+                    ? 'آخر مزامنة: ${_lastSyncedAt!.toLocal().toString().substring(0, 16)} • قيد الانتظار: $_pendingSyncCount • كلمات إضافية: $_cachedRemoteCount'
+                    : 'سجلات محلية بانتظار المزامنة: $_pendingSyncCount • كلمات إضافية مخزنة: $_cachedRemoteCount',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AppColors.textSecondary, fontSize: 10.5),
+              ),
+            ),
           ),
           _noteBox(
             'ملاحظة الخصوصية: بياناتك التعليمية وكلمات المرور محفوظة محلياً على جهازك. لا يتم إرسال أي نص لخادم خارجي إلا عند تفعيل المساعد المتصل وإرسال رسالة يدوياً.',
