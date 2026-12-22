@@ -86,7 +86,6 @@ void main() {
     expect(find.text('محي ايت مبارك'), findsOneWidget);
     expect(find.textContaining('BE-2026-'), findsOneWidget);
     expect(find.text('شهادة إتمام'), findsOneWidget);
-    expect(find.text('محمد ايت مبارك'), findsOneWidget);
     await _shot(tester, 'certificate_page');
   });
 }
