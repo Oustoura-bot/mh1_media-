@@ -70,6 +70,34 @@ class LeitnerState {
     return [...retry, ...LeitnerSpacedRepetition.applyDailyCap(dueCards: rest, cap: dailyReviewCap)];
   }
 
+  /// كل البطاقات المستحقة **بلا حد يومي**.
+  ///
+  /// شاشة المراجعة كتستعملها باش المتعلم يشوف ويقدر يراجع كل اللي مستحق،
+  /// ماشي غير أول 10 — الحد اليومي كيبقى للتخطيط، ماشي للعرض.
+  List<ReviewCard> get allDueCards {
+    final now = DateTime.now();
+    final endOfToday = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+    final filtered = cards.values.where((c) {
+      if (selectedHobbyFilter != 'all' && c.hobbyId != selectedHobbyFilter) {
+        return false;
+      }
+      if (filterBox > 0 && c.boxNumber != filterBox) {
+        return false;
+      }
+      return !c.nextReviewAt.isAfter(endOfToday);
+    }).toList()
+      ..sort((a, b) => a.nextReviewAt.compareTo(b.nextReviewAt));
+
+    final retry = <ReviewCard>[];
+    for (final id in retryQueue) {
+      final card = cards[id];
+      if (card != null && !retry.contains(card)) retry.add(card);
+    }
+    final rest = filtered.where((card) => !retryQueue.contains(card.id)).toList();
+    return [...retry, ...rest];
+  }
+
   /// كلمات اليوم: الكلمات الجديدة اللي مستحقة اليوم (ما تعاودوش بعد).
   List<ReviewCard> todayNewWords({int limit = 8}) {
     final now = DateTime.now();
