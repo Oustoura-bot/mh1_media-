@@ -57,12 +57,12 @@ class _BefahmWhatsappMarkPainter extends CustomPainter {
     );
 
     // 2) السمّاعة: قوس سميك + ودنين قصيرين على الجناب، مايلة شوية.
-    const startAngle = -2.35;
-    const sweep = 1.95;
-    const rotation = -0.42;
-    final handsetRadius = s * 0.165;
-    final strokeWidth = s * 0.105;
-    final ear = s * 0.085;
+    const startAngle = 2.30;
+    const sweep = 1.90;
+    const rotation = -0.90;
+    final handsetRadius = s * 0.175;
+    final strokeWidth = s * 0.110;
+    final ear = s * 0.090;
 
     final handset = Paint()
       ..color = AppColors.background
