@@ -42,6 +42,16 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
   /// الدروس اللي كمّلهم المتعلم فعلاً (باش العلامة ✓ تكون صحيحة).
   Set<String> _completedLessonIds = const <String>{};
 
+  /// واش جرّبنا نعرضو نافذة قناة واتساب فهاد الجلسة؟
+  bool _promptChecked = false;
+  ProviderSubscription<ActiveUserSession>? _sessionSub;
+
+  @override
+  void dispose() {
+    _sessionSub?.close();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -51,20 +61,32 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
       _syncHomeWidget(ref.read(leitnerProvider));
       _maybeShowWhatsappChannelPrompt();
     });
+    _listenForProfile();
   }
 
   /// نافذة قناة واتساب: كتبان مرة وحدة فأول دخول للرئيسية من بعد التسجيل.
   /// «تجاهل» كتساليها نهائياً، وسطر «حول» كيبقى كيرجع ليها.
   Future<void> _maybeShowWhatsappChannelPrompt() async {
-    if (!mounted) return;
-    final profile = ref.read(sessionProvider).profile;
-    if (profile == null || profile.planStartedAt == null) return;
-    const prompt = WhatsappChannelPrompt();
-    if (!await prompt.shouldShow(profile.userId)) return;
-    if (!mounted) return;
-    await prompt.markShown(profile.userId);
-    if (!mounted) return;
-    await showWhatsappChannelDialog(context);
+    if (!mounted || _promptChecked) return;
+    _promptChecked = true;
+    final shown = await const WhatsappPromptController().runOnce(
+      profile: ref.read(sessionProvider).profile,
+      show: () async {
+        if (!mounted) return;
+        await showWhatsappChannelDialog(context);
+      },
+    );
+    // إلا ما كانش الملف واجد دابا، كنخليو الفرصة للمرة الجاية (الاستماع
+    // للجلسة كيعاود ينادي ملي كيوصل الملف).
+    if (!shown) _promptChecked = false;
+  }
+
+  /// الجلسة كتوصل بعد أول build فاش التطبيق كيتحل من جديد، فكنستنوها.
+  void _listenForProfile() {
+    _sessionSub = ref.listenManual<ActiveUserSession>(sessionProvider,
+        (previous, next) {
+      if (next.profile != null) _maybeShowWhatsappChannelPrompt();
+    });
   }
 
   /// كيكتب كلمة اليوم وعدد المستحق فودجت الشاشة الرئيسية.
