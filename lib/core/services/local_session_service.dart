@@ -318,7 +318,19 @@ class LocalSessionService {
   /// جلب قائمة جميع الحسابات المحلية على هذا الجهاز
   Future<List<LocalUserProfile>> getAllSavedProfiles() async {
     final prefs = await _getPrefs();
-    final userIds = prefs.getStringList(_keyProfilesList) ?? [];
+    // قارئ متسامح: إلا كان المفتاح مكتوب بصيغة أخرى (نص ولا لائحة مختلطة)،
+    // ما كنخليوهش يطيّح تسجيل الدخول كامل.
+    final List<String> userIds;
+    try {
+      userIds = prefs.getStringList(_keyProfilesList) ?? const <String>[];
+    } catch (_) {
+      final raw = prefs.get(_keyProfilesList);
+      if (raw is List) {
+        userIds = raw.map((value) => value.toString()).toList(growable: false);
+      } else {
+        userIds = const <String>[];
+      }
+    }
     final List<LocalUserProfile> list = [];
 
     for (final id in userIds) {

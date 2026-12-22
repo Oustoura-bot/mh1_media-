@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/services/connectivity_service.dart';
@@ -125,9 +126,7 @@ class SessionNotifier extends StateNotifier<ActiveUserSession> {
         state = localSession;
         return localSession;
       }
-      throw localError is LocalAuthException
-          ? localError
-          : const LocalAuthException('تعذر تسجيل الدخول محلياً');
+      throw _asAuthException(localError);
     }
 
     // الحساب المحلي صحيح: كندخلو دغيا بلا ما نسنو الشبكة، والحساب السحابي
@@ -140,9 +139,8 @@ class SessionNotifier extends StateNotifier<ActiveUserSession> {
 
     // ما كاينش حساب محلي (مثلاً بعد مسح التطبيق): خاصنا السحابة باش نعاودو نبنيوه.
     if (!await ConnectivityService().hasInternetConnection()) {
-      throw localError is LocalAuthException
-          ? localError
-          : const LocalAuthException('تعذر الاتصال بالسيرفر، تحقق من الإنترنت');
+      throw _asAuthException(localError,
+          fallback: 'تعذر الاتصال بالسيرفر، تحقق من الإنترنت');
     }
 
     SupabaseAccount account;
@@ -333,6 +331,20 @@ class SessionNotifier extends StateNotifier<ActiveUserSession> {
       activeSessionToken: state.activeSessionToken,
     );
   }
+}
+
+/// كتحول أي خطأ غير متوقع لخطأ دخول مقروء، وكتسجل النوع الحقيقي فالسجل
+/// باش نعرفو شنو وقع بدل «خطأ غير متوقع» بلا سبب.
+LocalAuthException _asAuthException(
+  Object? error, {
+  String fallback = 'تعذر تسجيل الدخول محلياً',
+}) {
+  if (error is LocalAuthException) return error;
+  if (error != null) {
+    debugPrint('Local login failed: ${error.runtimeType}: $error');
+    return LocalAuthException('$fallback (${error.runtimeType})');
+  }
+  return LocalAuthException(fallback);
 }
 
 final sessionProvider = StateNotifierProvider<SessionNotifier, ActiveUserSession>((ref) {
