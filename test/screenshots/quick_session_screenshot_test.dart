@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../lib/core/theme/app_theme.dart';
 import '../../lib/data/datasources/local/content/comprehensive_curriculum_data.dart';
 import '../../lib/presentation/screens/quick_session_screen.dart';
 
@@ -48,7 +49,7 @@ Widget _frame(Widget child) => RepaintBoundary(
       child: ProviderScope(
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
-          theme: ThemeData(fontFamily: 'Tajawal'),
+          theme: AppTheme.darkTheme,
           home: child,
         ),
       ),
