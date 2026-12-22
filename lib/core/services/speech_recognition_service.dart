@@ -30,6 +30,9 @@ abstract class SpeechRecognizerAdapter {
   Future<void> stop();
   Future<void> cancel();
   bool get isListening;
+
+  /// واش آخر تعبئة دارت على الشبكة (ماشي فالجهاز)؟
+  bool get usedNetworkRecogniser;
 }
 
 /// التنفيذ الفعلي باستخدام حزمة speech_to_text المتوافقة مع Flutter 3.27
@@ -77,7 +80,7 @@ class SpeechToTextPluginAdapter implements SpeechRecognizerAdapter {
               unawaited(PrivacySettings.offlineOnly().then((offlineOnly) {
                 // وضع «بلا اتصال» كيحكم: ما كنرجعوش للشبكة حتى إلا فشل الجهاز.
                 if (offlineOnly && shouldRetryOnNetwork) {
-                  onError?.call(offlinePackMissingMessageAr);
+                  onError?.call(SpeechRecognitionService.offlinePackMissingMessageAr);
                   return;
                 }
                 if (shouldRetryOnNetwork) usedNetworkRecogniser = true;
@@ -194,6 +197,9 @@ class SpeechRecognitionService {
   SpeechRecognitionService._internal(this._adapter);
 
   bool get isAvailable => _isAvailable;
+
+  /// واش آخر تعرف دار على الشبكة (ماشي فالجهاز)؟
+  bool get usedNetworkRecogniser => _adapter.usedNetworkRecogniser;
   bool get isListening => _isListening || _adapter.isListening;
   String get lastTranscript => _lastTranscript;
 

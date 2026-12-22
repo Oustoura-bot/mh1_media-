@@ -43,6 +43,8 @@ class _FakeSttAdapter implements SpeechRecognizerAdapter {
   bool shouldInitialize;
   bool listening = false;
   bool lastPreferOnDevice = false;
+  @override
+  bool usedNetworkRecogniser = false;
   void Function(String, bool)? _onResult;
   SpeechErrorCallback? _onError;
   SpeechStatusCallback? _onStatus;
