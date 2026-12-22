@@ -67,9 +67,12 @@ void main() {
   });
 
   test('حدود المدة: 0.75 و1.35 مازال قريب', () {
-    expect(score(user: const Duration(seconds: 3)).band, ShadowingBand.close);
+    expect(score(user: const Duration(seconds: 3))!.band, ShadowingBand.close);
     expect(
-      score(user: const Duration(milliseconds: 5400), modelDuration: const Duration(seconds: 4)).band,
+      score(
+        user: const Duration(milliseconds: 5400),
+        modelDuration: const Duration(seconds: 4),
+      )!.band,
       ShadowingBand.close,
     );
   });
