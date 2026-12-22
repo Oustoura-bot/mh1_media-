@@ -122,7 +122,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
   Widget _buildLessonsTab(BuildContext context) {
     final selectedTopic = ref.watch(selectedLessonsTopicProvider);
     final lessons = selectedTopic == 'all'
-        ? ComprehensiveCurriculumData.allLessons
+        ? ComprehensiveCurriculumData.lessonsByLevel
         : ComprehensiveCurriculumData.getLessonsByTopic(selectedTopic);
     // درس اليوم الحقيقي (نفس اللي كيبان فلوحة الخطة)، ماشي كل درس رقمه
     // كيساوي رقم النهار — قبل هادشي كانو عشرة دروس كيبانو «حاليين».

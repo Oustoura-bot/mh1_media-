@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:befahm/core/enums/cefr_level.dart';
 import 'package:befahm/data/datasources/local/content/advanced_curriculum_data.dart';
 import 'package:befahm/data/datasources/local/content/basics_curriculum_data.dart';
 import 'package:befahm/data/datasources/local/content/comprehensive_curriculum_data.dart';
@@ -31,5 +32,23 @@ void main() {
     final b2 = AdvancedCurriculumData.lessons.where((l) => l.cefrLevel == 'B2');
     expect(b1.length, 15);
     expect(b2.length, 15);
+  });
+
+  test('الدروس مرتبة بالمستوى ملي كتعرضهم كمسار واحد', () {
+    final ordered = ComprehensiveCurriculumData.lessonsByLevel;
+    expect(ordered.length, ComprehensiveCurriculumData.allLessons.length);
+    expect(ordered.map((l) => l.id).toSet(), ComprehensiveCurriculumData.allLessons.map((l) => l.id).toSet());
+    final levels = ordered.map((l) => CefrLevel.fromString(l.cefrLevel).orderIndex).toList();
+    for (var i = 1; i < levels.length; i++) {
+      expect(levels[i], greaterThanOrEqualTo(levels[i - 1]),
+          reason: 'الدرس ${ordered[i].id} (${ordered[i].cefrLevel}) جا من بعد ${ordered[i - 1].id} (${ordered[i - 1].cefrLevel})');
+    }
+  });
+
+  test('ما كاين حتى درس بمستوى ما معروفش', () {
+    for (final lesson in ComprehensiveCurriculumData.allLessons) {
+      expect(CefrLevel.fromString(lesson.cefrLevel).code, isNot('Pre-A1'),
+          reason: 'الدرس ${lesson.id} عندو مستوى «${lesson.cefrLevel}» ما تعرفش');
+    }
   });
 }
