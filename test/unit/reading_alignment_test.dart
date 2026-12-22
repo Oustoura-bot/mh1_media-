@@ -222,18 +222,18 @@ void main() {
     expect(result.wrongCount, 0);
   });
 
-  test('ثقة ضعيفة كتولي مشكوك فيها، وما كتعطيش 100%', () {
+  test('ثقة ضعيفة ما كتحيدش الكلمات اللي تطابقات بالضبط', () {
+    // الثقة اللي كيرجعها المحرك على الجملة ماشي على كل كلمة: أجهزة حقيقية
+    // كترجع 0.3 على قراءة صحيحة، وما خاصهاش تحيد النتيجة كاملة.
     final result = ReadingAlignmentEngine.align(
       sentence: sentence,
       transcript: 'I wake up at seven every morning',
       confidence: 0.2,
     );
-    expect(result.correctCount, 0);
-    expect(result.uncertainCount, 7);
-    expect(result.wrongCount, 0);
-    // قبل: 100% حيت المشكوك فيه ما كيتحسبش، فالمقام كيبقى 0.
-    expect(result.hasScore, isFalse);
-    expect(result.scorePercent, 0);
+    expect(result.correctCount, 7);
+    expect(result.uncertainCount, 0);
+    expect(result.hasScore, isTrue);
+    expect(result.scorePercent, 100);
   });
 
   test('ثقة عالية كتبقى صحيحة', () {
@@ -262,15 +262,72 @@ void main() {
   });
 
   test('كل الكلمات مشكوك فيها = ما كاينة حتى نتيجة، ماشي 100%', () {
-    final result = ReadingAlignmentEngine.align(
+    // حالة نظرية: ما تأكداتش حتى كلمة (كلها مشكوك فيها) — ما كنعطيوش 100%.
+    const result = SentenceReadingResult(
       sentence: sentence,
       transcript: 'I wake up at seven every morning',
+      words: [
+        ReadingWordResult(word: 'I', status: ReadingWordStatus.uncertain),
+        ReadingWordResult(word: 'wake', status: ReadingWordStatus.uncertain),
+      ],
+      extraWords: <String>[],
       confidence: 0.2,
     );
-    expect(result.uncertainCount, 7);
     expect(result.countedCount, 0);
     expect(result.hasScore, isFalse);
     expect(result.scorePercent, 0);
+  });
+
+  // تقرير المستعمل 22 دجنبر: النص المسموع كان صحيح تقريباً ولكن ما تعطاتش
+  // حتى نتيجة. هاد الجوج اختبارات كيمنعو رجوع المشكل.
+  test('«I\'ll make coffee and I eat bread with cheese» كتعطي 100%', () {
+    final result = ReadingAlignmentEngine.align(
+      sentence: 'I make coffee and I eat bread with cheese.',
+      transcript: "I'll make coffee and I eat bread with cheese",
+    );
+    expect(result.heardNothing, isFalse);
+    expect(result.hasScore, isTrue);
+    expect(result.correctCount, 9);
+    expect(result.wrongCount, 0);
+    expect(result.scorePercent, 100);
+  });
+
+  test('نفس الجملة بثقة ضعيفة (0.3) كتبقى 100%', () {
+    final result = ReadingAlignmentEngine.align(
+      sentence: 'I make coffee and I eat bread with cheese.',
+      transcript: "I'll make coffee and I eat bread with cheese",
+      confidence: 0.3,
+    );
+    expect(result.hasScore, isTrue);
+    expect(result.correctCount, 9);
+    expect(result.scorePercent, 100);
+  });
+
+  test('الاختصار والنقطة فآخر الجملة ما كيكسروش المقارنة', () {
+    final apostrophe = ReadingAlignmentEngine.align(
+      sentence: "I don't drink coffee.",
+      transcript: "I don't drink coffee",
+    );
+    expect(apostrophe.correctCount, 4);
+    expect(apostrophe.wrongCount, 0);
+    expect(apostrophe.hasScore, isTrue);
+
+    final trailingPeriod = ReadingAlignmentEngine.align(
+      sentence: 'I make coffee and I eat bread with cheese.',
+      transcript: "I'll make coffee and I eat bread with cheese.",
+    );
+    expect(trailingPeriod.correctCount, 9);
+    expect(trailingPeriod.wrongCount, 0);
+  });
+
+  test('«I\'ll» كتتحسب «I» (اختصار كيرجع لأصلو)', () {
+    final result = ReadingAlignmentEngine.align(
+      sentence: 'I will go home.',
+      transcript: "I'll go home",
+    );
+    expect(result.wrongCount, 0);
+    expect(result.correctCount, 3);
+    expect(result.uncertainCount, 1);
   });
 
   test('كلام ما عندو حتى علاقة بالجملة = ما تسجلش، ماشي 0%', () {

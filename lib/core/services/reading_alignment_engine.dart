@@ -364,8 +364,8 @@ class ReadingAlignmentEngine {
       );
     }
 
-    final targetCanon = [for (final token in target) _canonical(token.normalized)];
-    final spokenCanon = [for (final token in spoken) _canonical(token.normalized)];
+    final targetWords = [for (final token in target) _compareWord(token)];
+    final spokenWords = [for (final token in spoken) _compareWord(token)];
 
     final n = target.length;
     final m = spoken.length;
@@ -378,7 +378,7 @@ class ReadingAlignmentEngine {
     }
     for (var i = 1; i <= n; i++) {
       for (var j = 1; j <= m; j++) {
-        final pair = cost[i - 1][j - 1] + _pairCost(targetCanon[i - 1], spokenCanon[j - 1]);
+        final pair = cost[i - 1][j - 1] + _pairCost(targetWords[i - 1], spokenWords[j - 1]);
         final delete = cost[i - 1][j] + _gapCost;
         final insert = cost[i][j - 1] + _gapCost;
         var best = pair;
@@ -396,14 +396,17 @@ class ReadingAlignmentEngine {
     var j = m;
     while (i > 0 || j > 0) {
       if (i > 0 && j > 0) {
-        final pair = _pairCost(targetCanon[i - 1], spokenCanon[j - 1]);
+        final pair = _pairCost(targetWords[i - 1], spokenWords[j - 1]);
         if ((cost[i][j] - (cost[i - 1][j - 1] + pair)).abs() < 1e-9) {
-          if (_isNear(targetCanon[i - 1], spokenCanon[j - 1])) meaningfulMatches++;
+          if (_sameWord(targetWords[i - 1], spokenWords[j - 1]) ||
+              _isNear(targetWords[i - 1].canon, spokenWords[j - 1].canon)) {
+            meaningfulMatches++;
+          }
           statuses[i - 1] = _classify(
             raw: target[i - 1].raw,
             heardRaw: spoken[j - 1].raw,
-            targetNorm: targetCanon[i - 1],
-            heardNorm: spokenCanon[j - 1],
+            target: targetWords[i - 1],
+            heard: spokenWords[j - 1],
             confidence: confidence,
           );
           i--;
@@ -412,7 +415,7 @@ class ReadingAlignmentEngine {
         }
       }
       if (i > 0 && (j == 0 || (cost[i][j] - (cost[i - 1][j] + _gapCost)).abs() < 1e-9)) {
-        final missingNorm = targetCanon[i - 1];
+        final missingNorm = targetWords[i - 1].canon;
         statuses[i - 1] = ReadingWordResult(
           word: target[i - 1].raw,
           // كلمة وظيفية قصيرة ضاعت من النص: مشكوك فيها، ماشي غلطة.
@@ -436,7 +439,7 @@ class ReadingAlignmentEngine {
         statuses[k] ??
             ReadingWordResult(
               word: target[k].raw,
-              status: _functionCanon.contains(targetCanon[k])
+              status: _functionCanon.contains(targetWords[k].canon)
                   ? ReadingWordStatus.uncertain
                   : ReadingWordStatus.wrong,
             ),
@@ -464,23 +467,21 @@ class ReadingAlignmentEngine {
   static ReadingWordResult _classify({
     required String raw,
     required String heardRaw,
-    required String targetNorm,
-    required String heardNorm,
+    required _CompareWord target,
+    required _CompareWord heard,
     required double confidence,
   }) {
     // 0 ولا أقل = المحرك ما عطاناش ثقة، ماشي «ثقة ضعيفة».
     final hasConfidence = confidence > 0;
     final lowConfidence = hasConfidence && confidence < lowConfidenceThreshold;
-    // خطأ حرف واحد فكلمة من 4 حروف ولا أكثر = مقبول، ماشي غلطة.
-    if (targetNorm == heardNorm || _isSmallSlip(targetNorm, heardNorm)) {
-      if (lowConfidence) {
-        return ReadingWordResult(
-          word: raw,
-          status: ReadingWordStatus.uncertain,
-          heard: heardRaw,
-          confidence: confidence,
-        );
-      }
+    final targetNorm = target.canon;
+    final heardNorm = heard.canon;
+
+    // الثقة اللي كيرجعها المحرك على الجملة كاملة ماشي على كل كلمة: ما
+    // كتخليش الكلمة اللي تطابقات بالضبط تولي «مشكوك فيها»، حيت هادشي كيخلي
+    // قراءة صحيحة كاملة بلا نتيجة على أجهزة كترجع ثقة ضعيفة.
+    // كلمة تطابقت (ولا اختصار كيرجع لأصلو، ولا خطأ حرف واحد) = صحيحة.
+    if (_sameWord(target, heard) || _isSmallSlip(targetNorm, heardNorm)) {
       return ReadingWordResult(
         word: raw,
         status: ReadingWordStatus.correct,
@@ -517,10 +518,37 @@ class ReadingAlignmentEngine {
     return ReadingWordResult(word: raw, status: ReadingWordStatus.wrong, heard: heardRaw);
   }
 
-  static double _pairCost(String a, String b) {
-    if (a == b) return 0;
-    if (_isNear(a, b)) return _nearCost;
+  static double _pairCost(_CompareWord a, _CompareWord b) {
+    if (_sameWord(a, b)) return 0;
+    if (_isNear(a.canon, b.canon)) return _nearCost;
     return _substitutionCost;
+  }
+
+  /// كلمة جاهزة للمقارنة: الشكل المطبع + أصل الاختصار إلا كانت اختصار.
+  static _CompareWord _compareWord(ReadingToken token) {
+    return _CompareWord(
+      canon: _canonical(token.normalized),
+      base: token.isContraction ? _contractionBase(token.normalized) : null,
+    );
+  }
+
+  /// أصل الاختصار: I'll ← i، we're ← we، it's ← it، I'd ← i، don't ← do.
+  static String? _contractionBase(String normalized) {
+    for (final suffix in const <String>['ll', 're', 've', 'nt', 's', 'd', 'm']) {
+      if (normalized.length >= suffix.length + 1 && normalized.endsWith(suffix)) {
+        return _canonical(normalized.substring(0, normalized.length - suffix.length));
+      }
+    }
+    return null;
+  }
+
+  /// واش الكلمتين نفس الشي: تطابق كامل، ولا اختصار كيرجع لأصلو
+  /// («I'll» مع «I»، «we're» مع «we»).
+  static bool _sameWord(_CompareWord a, _CompareWord b) {
+    if (a.canon == b.canon) return true;
+    if (a.base != null && a.base == b.canon) return true;
+    if (b.base != null && b.base == a.canon) return true;
+    return false;
   }
 
   /// خطأ صغير مقبول: حرف واحد فكلمة من 4 حروف ولا أكثر (ولا جوج فكلمة طويلة
@@ -594,7 +622,10 @@ class ReadingAlignmentEngine {
       if (raw.trim().isEmpty) continue;
       final normalized = normalizeWord(raw);
       if (normalized.isEmpty) continue;
-      tokens.add(ReadingToken(raw: raw, normalized: normalized));
+      final isContraction = raw.contains("'") || raw.contains('\u2019');
+      tokens.add(
+        ReadingToken(raw: raw, normalized: normalized, isContraction: isContraction),
+      );
     }
     return tokens;
   }
@@ -617,10 +648,18 @@ class ReadingAlignmentEngine {
 }
 
 class ReadingToken {
-  const ReadingToken({required this.raw, required this.normalized});
+  const ReadingToken({
+    required this.raw,
+    required this.normalized,
+    this.isContraction = false,
+  });
 
   final String raw;
   final String normalized;
+
+  /// الكلمة كانت مكتوبة باختصار (I'll, don't, it's...). المحرك كيرجعها
+  /// غالباً بالفوطة، وكتحتاج مقارنة خاصة باش «I'll» تتحسب «I».
+  final bool isContraction;
 }
 
 enum ReadingWordStatus { correct, uncertain, wrong }
@@ -736,4 +775,12 @@ class SentenceReadingResult {
     }
     return out;
   }
+}
+
+/// كلمة جاهزة للمقارنة: الشكل المطبع، وأصل الاختصار إلا كانت اختصار.
+class _CompareWord {
+  const _CompareWord({required this.canon, this.base});
+
+  final String canon;
+  final String? base;
 }
