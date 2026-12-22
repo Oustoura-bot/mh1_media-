@@ -44,6 +44,12 @@ class AppColors {
   static const Color accentRed = Color(0xFFFF3B3B);
   static const Color liveBadge = Color(0xFFFF3B3B);
 
+  // خط رقيق للفواصل وحدود الكروت (اتجاه B)
+  static const Color hairline = Color(0x14FFFFFF);
+
+  // خلفية شرائح صغيرة بلون orange شفاف
+  static const Color primaryGlow = Color(0x1AF89808);
+
   // لون شفاف للمؤشرات النشطة بدون خلفية بيضاوية
   static const Color transparent = Color(0x00000000);
 }
@@ -57,8 +63,8 @@ class AppDimens {
 
   // نصف القطر (Corner Radii: 16-20dp)
   static const double radiusInput = 16.0;
-  static const double radiusCard = 18.0;
-  static const double radiusButton = 18.0;
+  static const double radiusCard = 20.0;
+  static const double radiusButton = 16.0;
   static const double radiusDialog = 20.0;
 
   // الظلال والارتفاعات (Elevation = 0 دائماً)
@@ -80,8 +86,8 @@ class AppDimens {
 /// أنماط النصوص الثابتة (Typography)
 /// خط واحد للتطبيق كاملاً: Tajawal (يدعم العربية واللاتينية)
 class AppTypography {
-  static const String fontArabic = 'Tajawal';
-  static const String fontArabicFallback = 'Tajawal';
+  static const String fontArabic = 'Cairo';
+  static const String fontArabicFallback = 'Cairo';
   /// نفس الخط للاتينية لضمان تناسق الشعار والأزرار والمحادثة
   static const String fontLatin = fontArabic;
   /// خط بديل للنطق الصوتي IPA فقط: Tajawal لا يحتوي رموز IPA
@@ -90,39 +96,40 @@ class AppTypography {
   // Title: Bold 20sp
   static const TextStyle title = TextStyle(
     fontFamily: fontArabic,
-    fontSize: 20.0,
+    fontSize: 24.0,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
-    letterSpacing: -0.2,
-    height: 1.3,
+    letterSpacing: 0,
+    height: 1.35,
   );
 
   // Subtitle: Bold 16sp
   static const TextStyle subtitle = TextStyle(
     fontFamily: fontArabic,
-    fontSize: 16.0,
-    fontWeight: FontWeight.w700,
+    fontSize: 17.0,
+    fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
-    letterSpacing: -0.1,
-    height: 1.3,
+    letterSpacing: 0,
+    height: 1.4,
   );
 
   // Body: Medium 14sp
   static const TextStyle body = TextStyle(
     fontFamily: fontArabic,
-    fontSize: 14.0,
+    fontSize: 14.5,
     fontWeight: FontWeight.w500,
     color: AppColors.textPrimary,
-    height: 1.45,
+    height: 1.55,
   );
 
   // Caption: Medium 12sp
   static const TextStyle caption = TextStyle(
     fontFamily: fontArabic,
-    fontSize: 12.0,
+    fontSize: 11.5,
     fontWeight: FontWeight.w500,
     color: AppColors.textSecondary,
-    height: 1.35,
+    letterSpacing: 0.2,
+    height: 1.45,
   );
 
   // Button: Bold 16sp
@@ -400,7 +407,30 @@ class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+          side: const BorderSide(color: AppColors.hairline),
         ),
+      ),
+
+      // فواصل رقيقة بلون شفاف: تفصل بلا ما تبان خطوط قوية.
+      dividerTheme: const DividerThemeData(
+        color: AppColors.hairline,
+        thickness: 1,
+        space: 1,
+      ),
+
+      // شرائح صغيرة مدورة (المستوى، المدة، الحالة).
+      chipTheme: ChipThemeData(
+        backgroundColor: AppColors.primaryGlow,
+        selectedColor: AppColors.primaryGlow,
+        labelStyle: AppTypography.caption.copyWith(
+          color: AppColors.primary,
+          fontWeight: FontWeight.w600,
+        ),
+        side: BorderSide.none,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(999),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       ),
 
       elevatedButtonTheme: ElevatedButtonThemeData(
