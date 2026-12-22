@@ -192,10 +192,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('تعمل دون إنترنت'), findsOneWidget);
 
+      // ملي الإنترنت خدام وكلشي مزيان، الشريط كيتخبى (ما بقاش كيبان ديما).
       simulateOnline = true;
       await notifier.checkConnectivity();
       await tester.pumpAndSettle();
-      expect(find.textContaining('متصل بالإنترنت — المساعد الذكي متاح'), findsOneWidget);
+      expect(find.textContaining('متصل بالإنترنت'), findsNothing);
+      expect(find.text('فحص'), findsNothing);
     });
   });
 }
