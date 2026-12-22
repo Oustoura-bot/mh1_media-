@@ -325,7 +325,7 @@ class LocalSessionService {
     final prefs = await _getPrefs();
     // قارئ متسامح: إلا كان المفتاح مكتوب بصيغة أخرى (نص ولا لائحة مختلطة)،
     // ما كنخليوهش يطيّح تسجيل الدخول كامل.
-    final List<String> userIds;
+    late final List<String> userIds;
     try {
       userIds = prefs.getStringList(_keyProfilesList) ?? const <String>[];
     } catch (_) {
