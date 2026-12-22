@@ -704,11 +704,19 @@ class SentenceReadingResult {
   /// الكلمات اللي كتتحسب فالنسبة.
   int get countedCount => correctCount + wrongCount;
 
+  /// واش عندنا نتيجة نحسبو عليها؟
+  ///
+  /// إلا كان كلشي مشكوك فيه، ما عندناش حتى كلمة مؤكدة، فما كنعطيوش نسبة:
+  /// 100% على جملة ما تأكداتش فيها حتى كلمة كانت كذبة على المستخدم.
+  /// نفس الشي إلا ما سمعناش والو، ولا الجملة خاوية.
+  bool get hasScore => !heardNothing && countedCount > 0;
+
   /// النسبة من 100: الصحيحة من المحسوبة (المشكوك فيه ما كيتحسبش).
+  ///
+  /// إلا ما كانش عندنا نتيجة ([hasScore] = false) كنرجعو 0، وهاد الرقم ما
+  /// كيتعرضش للمستخدم كأنه نقطة: الواجهة كتعرض «—» وكتقول ليه يعاود.
   int get scorePercent {
-    if (heardNothing) return 0;
-    if (words.isEmpty) return 0;
-    if (countedCount == 0) return 100;
+    if (!hasScore) return 0;
     return ((correctCount * 100) / countedCount).round().clamp(0, 100).toInt();
   }
 
