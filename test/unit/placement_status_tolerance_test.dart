@@ -10,6 +10,11 @@ import 'package:befahm/data/repositories/user_session_repository.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  setUp(() {
+    // بلا هادشي، SharedPreferences كيبقى محافظ على القيم من الاختبار اللي قبل.
+    SharedPreferences.resetStatic();
+  });
+
   test('String عادي كيتقرا كيف كان', () async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'ej60_placement_status': 'completed',
