@@ -40,8 +40,13 @@ class CertificateService {
   /// عدد الأيام اللي خاصين للشهادة (المسار الافتراضي).
   static const int requiredDays = 60;
 
+  /// شرط الشهادة: إكمال **دورة 60 يوم كاملة**.
+  ///
+  /// كنطلبوجوج حوايج: المستخدم كمّل كل أيام خطته، والخطة نفسها 60 يوم
+  /// (ولا أكثر). خطة أقصر ما كتعطيش شهادة الدورة.
   static bool isEligible({required int completedDays, required int totalDays}) {
     if (totalDays <= 0) return false;
+    if (totalDays < requiredDays) return false;
     return completedDays >= totalDays;
   }
 

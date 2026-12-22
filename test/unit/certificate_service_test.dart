@@ -8,6 +8,10 @@ void main() {
     expect(CertificateService.isEligible(completedDays: 60, totalDays: 60), isTrue);
     expect(CertificateService.isEligible(completedDays: 61, totalDays: 60), isTrue);
     expect(CertificateService.isEligible(completedDays: 0, totalDays: 0), isFalse);
+    // خطة أقصر من 60 يوم ما كتعطيش شهادة الدورة.
+    expect(CertificateService.isEligible(completedDays: 30, totalDays: 30), isFalse);
+    expect(CertificateService.isEligible(completedDays: 60, totalDays: 90), isFalse);
+    expect(CertificateService.isEligible(completedDays: 90, totalDays: 90), isTrue);
   });
 
   test('البيانات كتتبنى بالسمية والمستوى والنتائج', () {
