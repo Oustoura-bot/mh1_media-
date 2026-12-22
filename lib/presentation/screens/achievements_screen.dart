@@ -160,6 +160,29 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                   padding: const EdgeInsets.fromLTRB(18, 6, 18, 30),
                   children: [
                     _buildStreakCard(),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      height: 42,
+                      child: OutlinedButton.icon(
+                        onPressed: () => context.push('/certificate'),
+                        icon: const Icon(Icons.workspace_premium_rounded,
+                            size: 18, color: AppColors.primary),
+                        label: const Text(
+                          'شهادة الإكمال (60 يوم)',
+                          style: TextStyle(
+                            color: AppColors.primary,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          side: const BorderSide(color: AppColors.borderTurquoise),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(AppDimens.radiusButton),
+                          ),
+                        ),
+                      ),
+                    ),
                     const SizedBox(height: 14),
                     _buildReminderCard(),
                     const SizedBox(height: 20),

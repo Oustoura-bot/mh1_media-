@@ -1,0 +1,55 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../lib/core/services/certificate_service.dart';
+
+void main() {
+  test('الشهادة كتفتح غير ملي يكمل المستخدم كل الأيام', () {
+    expect(CertificateService.isEligible(completedDays: 59, totalDays: 60), isFalse);
+    expect(CertificateService.isEligible(completedDays: 60, totalDays: 60), isTrue);
+    expect(CertificateService.isEligible(completedDays: 61, totalDays: 60), isTrue);
+    expect(CertificateService.isEligible(completedDays: 0, totalDays: 0), isFalse);
+  });
+
+  test('البيانات كتتبنى بالسمية والمستوى والنتائج', () {
+    final data = CertificateService.build(
+      learnerName: 'محي ايت مبارك',
+      levelCode: 'A2',
+      completedDays: 60,
+      totalDays: 60,
+      streakDays: 21,
+      wordsMastered: 340,
+      finishedAt: DateTime(2026, 12, 22),
+    );
+    expect(data.learnerName, 'محي ايت مبارك');
+    expect(data.levelCode, 'A2');
+    expect(data.wordsMastered, 340);
+    expect(data.dateLabel, '22/12/2026');
+    expect(data.serial, startsWith('BE-2026-'));
+  });
+
+  test('سمية خاوية كتولي «المتعلم»', () {
+    final data = CertificateService.build(
+      learnerName: '   ',
+      levelCode: 'A1',
+      completedDays: 60,
+      totalDays: 60,
+      streakDays: 0,
+      wordsMastered: 0,
+    );
+    expect(data.learnerName, 'المتعلم');
+  });
+
+  test('الرقم التسلسلي ثابت لنفس الاسم والنهار', () {
+    final a = CertificateService.serialFor(name: 'محي', date: DateTime(2026, 12, 22));
+    final b = CertificateService.serialFor(name: 'محي', date: DateTime(2026, 12, 22));
+    final c = CertificateService.serialFor(name: 'محي', date: DateTime(2026, 12, 23));
+    expect(a, b);
+    expect(a == c, isFalse);
+  });
+
+  test('نسبة التقدم', () {
+    expect(CertificateService.progress(completedDays: 30, totalDays: 60), 0.5);
+    expect(CertificateService.progress(completedDays: 90, totalDays: 60), 1.0);
+    expect(CertificateService.progress(completedDays: 0, totalDays: 0), 0);
+  });
+}
