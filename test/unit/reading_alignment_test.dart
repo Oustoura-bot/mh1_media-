@@ -258,4 +258,27 @@ void main() {
     expect(ReadingAlignmentEngine.normalizeWord('"coffee,"'), 'coffee');
     expect(ReadingAlignmentEngine.normalizeWord("don\u2019t"), 'dont');
   });
+
+  test('كل الكلمات مشكوك فيها = ما كاينة حتى نتيجة، ماشي 100%', () {
+    final result = ReadingAlignmentEngine.align(
+      sentence: sentence,
+      transcript: 'I wake up at seven every morning',
+      confidence: 0.2,
+    );
+    expect(result.uncertainCount, 7);
+    expect(result.countedCount, 0);
+    expect(result.hasScore, isFalse);
+    expect(result.scorePercent, 0);
+  });
+
+  test('جملة كلها غالطة كتتحسب 0% محسوبة، ماشي بلا نتيجة', () {
+    final result = ReadingAlignmentEngine.align(
+      sentence: sentence,
+      transcript: 'we walk down to the shop today',
+    );
+    expect(result.correctCount, 0);
+    expect(result.countedCount, 7);
+    expect(result.hasScore, isTrue);
+    expect(result.scorePercent, 0);
+  });
 }

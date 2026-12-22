@@ -695,14 +695,14 @@ class _ReadingPracticeScreenState extends State<ReadingPracticeScreen> {
                       width: 62,
                       height: 62,
                       child: CircularProgressIndicator(
-                        value: result.scorePercent / 100,
+                        value: result.hasScore ? result.scorePercent / 100 : 0,
                         strokeWidth: 6,
                         backgroundColor: AppColors.border,
                         valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
                       ),
                     ),
                     Text(
-                      '${result.scorePercent}%',
+                      result.hasScore ? '${result.scorePercent}%' : '—',
                       key: const Key('reading-score'),
                       style: const TextStyle(
                         color: AppColors.textPrimary,
@@ -719,9 +719,15 @@ class _ReadingPracticeScreenState extends State<ReadingPracticeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      result.wrongCount == 0 ? 'ما كاين حتى غلطة محسوبة' : '${result.wrongCount} غلطة محسوبة',
+                      !result.hasScore
+                          ? 'ما تأكداتش حتى كلمة — عاود قرّاها'
+                          : (result.wrongCount == 0
+                              ? 'ما كاين حتى غلطة محسوبة'
+                              : '${result.wrongCount} غلطة محسوبة'),
                       style: TextStyle(
-                        color: result.wrongCount == 0 ? _correctColor : AppColors.alert,
+                        color: !result.hasScore
+                            ? AppColors.textSecondary
+                            : (result.wrongCount == 0 ? _correctColor : AppColors.alert),
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
                       ),
@@ -937,7 +943,9 @@ class _ReadingPracticeScreenState extends State<ReadingPracticeScreen> {
                     ),
                     Text(
                       // جملة ما تسجلتش (ما سمعناش): ما كنعطيوهاش 0% كأنها غالطة.
-                      _results[i] == null ? 'ما تسجلش' : '${_results[i]!.scorePercent}%',
+                      _results[i] == null
+                          ? 'ما تسجلش'
+                          : (_results[i]!.hasScore ? '${_results[i]!.scorePercent}%' : 'ما تأكدش'),
                       style: const TextStyle(color: AppColors.textPrimary, fontSize: 11.5),
                     ),
                   ],
