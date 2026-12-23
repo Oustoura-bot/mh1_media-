@@ -20,8 +20,19 @@ class CustomTopBar extends StatelessWidget implements PreferredSizeWidget {
     this.showBrand = true,
   });
 
+  /// الارتفاع المحجوز لازم يحسب شريط الحالة، وإلا المحتوى كيدخل تحت الهيدر
+  /// فالأجهزة اللي فيها status bar (فالتستات padding كيكون 0، إذن ما كيبانش).
   @override
-  Size get preferredSize => const Size.fromHeight(AppDimens.topBarHeight);
+  Size get preferredSize {
+    var topInset = 0.0;
+    final binding = WidgetsBinding.instance.platformDispatcher;
+    final view = binding.implicitView ??
+        (binding.views.isEmpty ? null : binding.views.first);
+    if (view != null && view.devicePixelRatio > 0) {
+      topInset = view.padding.top / view.devicePixelRatio;
+    }
+    return Size.fromHeight(AppDimens.topBarHeight + topInset);
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -11,7 +11,7 @@ import '../../lib/core/theme/app_theme.dart';
 
 /// render حقيقي لتصميم ودجت «كلمة اليوم» بنفس القياسات والألوان اللي
 /// فـ`android/app/src/main/res/layout/word_of_day_widget.xml`
-/// (12dp padding، 10/19/11/12sp، ألوان التطبيق، خط Tajawal).
+/// (12dp padding، 10/19/11/12sp، ألوان التطبيق، خط Cairo).
 ///
 /// هاد الملف كيخلي التصميم يبان فـCI كصورة (artifact: ui-screenshots) باش
 /// نتحققو من التباعد والقراءة قبل ما يتجرب فالهاتف.
@@ -19,9 +19,9 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await _loadFont('Tajawal', const [
-      'assets/fonts/Tajawal-Regular.ttf',
-      'assets/fonts/Tajawal-Bold.ttf',
+    await _loadFont('Cairo', const [
+      'assets/fonts/Cairo-Regular.ttf',
+      'assets/fonts/Cairo-Bold.ttf',
     ]);
   });
 
@@ -95,7 +95,8 @@ class _WordOfDayWidgetPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      // Cairo أعلى شوية من Tajawal: padding 10 باش المحتوى يدخل فـ250x110.
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(18),

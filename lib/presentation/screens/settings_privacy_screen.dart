@@ -1099,7 +1099,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
             ),
           ),
           _noteBox(
-            'النص الكامل لسياسة الخصوصية تحط فشاشة «سياسة الخصوصية» (الحساب والتطبيق ← سياسة الخصوصية).',
+            'النص الكامل لسياسة الخصوصية تحط فشاشة «سياسة الخصوصية» (الحساب والتطبيق ثم سياسة الخصوصية).',
           ),
           const SizedBox(height: 12),
           Row(

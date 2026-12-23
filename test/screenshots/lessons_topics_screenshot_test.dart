@@ -23,7 +23,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await _loadFont('Tajawal', const ['assets/fonts/Tajawal-Regular.ttf', 'assets/fonts/Tajawal-Bold.ttf']);
+    await _loadFont('Cairo', const ['assets/fonts/Cairo-Regular.ttf', 'assets/fonts/Cairo-Bold.ttf']);
     await _loadFont('NotoSansIPA', const ['assets/fonts/NotoSansIPA-Regular.ttf']);
     await _loadFont('MaterialIcons', const [], fromSdk: true);
   });
@@ -44,6 +44,13 @@ void main() {
     await _pumpAt(tester, const Size(411, 891));
     final key = await _pumpShell(tester);
     await _capture(tester, key, 'lessons_tab_tall');
+  });
+
+  testWidgets('plan tab (home) on a phone', (tester) async {
+    await _pumpAt(tester, const Size(411, 891));
+    final key = await _pumpShell(tester, tab: MainTab.plan);
+    expect(tester.takeException(), isNull);
+    await _capture(tester, key, 'home_plan_tab');
   });
 
   testWidgets('lessons tab on a short phone — no overflow', (tester) async {
@@ -86,13 +93,13 @@ Future<void> _pumpAt(WidgetTester tester, Size logicalSize) async {
   addTearDown(tester.view.reset);
 }
 
-Future<GlobalKey> _pumpShell(WidgetTester tester) async {
+Future<GlobalKey> _pumpShell(WidgetTester tester, {MainTab tab = MainTab.lessons}) async {
   final key = GlobalKey();
   await tester.runAsync(() async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          activeTabProvider.overrideWith((ref) => MainTab.lessons),
+          activeTabProvider.overrideWith((ref) => tab),
         ],
         child: MaterialApp(
           debugShowCheckedModeBanner: false,

@@ -239,14 +239,37 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(color: AppColors.borderTurquoise),
                         ),
-                        child: Text(
-                          '${currentLevel.code} → ${targetLevel.code}',
-                          style: const TextStyle(
-                            color: AppColors.primary,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            fontFamily: AppTypography.fontLatin,
-                          ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              currentLevel.code,
+                              style: const TextStyle(
+                                color: AppColors.primary,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                                fontFamily: AppTypography.fontLatin,
+                              ),
+                            ),
+                            // سهم كأيقونة، ماشي حرف: Cairo ما فيهش ← →.
+                            const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 4),
+                              child: Icon(
+                                Icons.west_rounded,
+                                size: 13,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                            Text(
+                              targetLevel.code,
+                              style: const TextStyle(
+                                color: AppColors.primary,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                                fontFamily: AppTypography.fontLatin,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],

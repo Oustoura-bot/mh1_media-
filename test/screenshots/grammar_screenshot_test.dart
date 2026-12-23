@@ -22,10 +22,10 @@ Future<void> _loadIconFont() async {
 }
 
 Future<void> _loadFonts() async {
-  for (final family in const ['Tajawal', 'Roboto']) {
+  for (final family in const ['Cairo', 'Roboto']) {
     final loader = FontLoader(family);
-    loader.addFont(rootBundle.load('assets/fonts/Tajawal-Regular.ttf'));
-    loader.addFont(rootBundle.load('assets/fonts/Tajawal-Bold.ttf'));
+    loader.addFont(rootBundle.load('assets/fonts/Cairo-Regular.ttf'));
+    loader.addFont(rootBundle.load('assets/fonts/Cairo-Bold.ttf'));
     await loader.load();
   }
 }
@@ -46,7 +46,7 @@ Widget _frame(Widget child) => RepaintBoundary(
       key: const Key('shot'),
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(fontFamily: 'Tajawal'),
+        theme: ThemeData(fontFamily: 'Cairo'),
         home: child,
       ),
     );
