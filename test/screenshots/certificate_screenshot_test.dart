@@ -23,12 +23,12 @@ Future<void> _loadIconFont() async {
 }
 
 Future<void> _loadFonts() async {
-  for (final family in const ['Tajawal', 'NotoSansIPA']) {
-    final loader = FontLoader(family);
-    loader.addFont(rootBundle.load('assets/fonts/Tajawal-Regular.ttf'));
-    loader.addFont(rootBundle.load('assets/fonts/Tajawal-Bold.ttf'));
-    await loader.load();
-  }
+  // الخط الحالي ديال التطبيق هو Cairo (التصميم B). الشهادة كتستعملو، إذن
+  // خاصو يكون محمّل فالتست وإلا النص كيبان مربعات.
+  final loader = FontLoader('Cairo');
+  loader.addFont(rootBundle.load('assets/fonts/Cairo-Regular.ttf'));
+  loader.addFont(rootBundle.load('assets/fonts/Cairo-Bold.ttf'));
+  await loader.load();
 }
 
 Future<void> _shot(WidgetTester tester, String name) async {
