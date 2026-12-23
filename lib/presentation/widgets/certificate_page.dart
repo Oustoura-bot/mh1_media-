@@ -7,6 +7,102 @@ import '../../core/config/certificate_config.dart';
 import '../../core/services/certificate_service.dart';
 import '../../core/theme/app_theme.dart';
 
+/// لغة الشهادة: المتعلم كيختارها من بعد ما يكمل المسار.
+enum CertificateLanguage {
+  ar,
+  en;
+
+  bool get isArabic => this == CertificateLanguage.ar;
+
+  TextDirection get textDirection => isArabic ? TextDirection.rtl : TextDirection.ltr;
+
+  String get code => name;
+
+  static CertificateLanguage fromCode(String? code) =>
+      code == 'en' ? CertificateLanguage.en : CertificateLanguage.ar;
+}
+
+/// نصوص الشهادة فكل لغة.
+class _Strings {
+  const _Strings({
+    required this.courseLine,
+    required this.title,
+    required this.grantedTo,
+    required this.bodyLead,
+    required this.bodyCourse,
+    required this.bodyStats,
+    required this.daysLabel,
+    required this.wordsLabel,
+    required this.levelLabel,
+    required this.serialLabel,
+    required this.issueLabel,
+    required this.codeLabel,
+    required this.scanHint,
+    required this.sampleTitle,
+    required this.sampleNote,
+    required this.issuerRole,
+    required this.signatureRole,
+  });
+
+  final String courseLine;
+  final String title;
+  final String grantedTo;
+  final String bodyLead;
+  final String bodyCourse;
+  final String bodyStats;
+  final String daysLabel;
+  final String wordsLabel;
+  final String levelLabel;
+  final String serialLabel;
+  final String issueLabel;
+  final String codeLabel;
+  final String scanHint;
+  final String sampleTitle;
+  final String sampleNote;
+  final String issuerRole;
+  final String signatureRole;
+
+  static const ar = _Strings(
+    courseLine: 'رحلة الإنجليزية · 60 يوماً',
+    title: 'شهادة إتمام',
+    grantedTo: 'تُمنح هذه الشهادة إلى',
+    bodyLead: 'تشهد شركة',
+    bodyCourse: 'قد أكمل مسار «رحلة الإنجليزية 60 يوماً» كاملاً،',
+    bodyStats: 'كلمة، ووصل إلى مستوى',
+    daysLabel: 'يوم إتمام',
+    wordsLabel: 'كلمة متقنة',
+    levelLabel: 'المستوى · CEFR',
+    serialLabel: 'رقم الشهادة',
+    issueLabel: 'تاريخ الإصدار',
+    codeLabel: 'كود التحقق',
+    scanHint: 'امسح للتحقق',
+    sampleTitle: 'نموذج · غير موثّق',
+    sampleNote: 'التحقق مازال ماشي مفعّل',
+    issuerRole: 'شركة تطوير التطبيقات',
+    signatureRole: 'المؤسس',
+  );
+
+  static const en = _Strings(
+    courseLine: 'English Journey · 60 days',
+    title: 'Certificate of Completion',
+    grantedTo: 'This certificate is awarded to',
+    bodyLead: 'Issued by',
+    bodyCourse: 'has completed the full “60-Day English Journey”,',
+    bodyStats: 'words mastered, and reached level',
+    daysLabel: 'days completed',
+    wordsLabel: 'words mastered',
+    levelLabel: 'level · CEFR',
+    serialLabel: 'Certificate no.',
+    issueLabel: 'Issue date',
+    codeLabel: 'Verification code',
+    scanHint: 'Scan to verify',
+    sampleTitle: 'Sample · unverified',
+    sampleNote: 'verification is not enabled yet',
+    issuerRole: 'App development company',
+    signatureRole: 'Founder',
+  );
+}
+
 /// صفحة شهادة إتمام المسار: A4 أفقية (نسبة 1.414)، ستايل عصري/بريميوم.
 ///
 /// نفس الـwidget كيتستعمل فالشاشة وكيتصدر كصورة (PNG) وكصفحة PDF، إذن
@@ -15,22 +111,26 @@ class CertificatePage extends StatelessWidget {
   const CertificatePage({
     super.key,
     required this.data,
+    this.language = CertificateLanguage.ar,
     this.qrData,
     this.signatureName = 'mouh ait mbark',
-    this.signatureRole = 'المؤسس',
-    this.issuerName = 'novaPro لتطوير التطبيقات',
+    this.issuerNameAr = 'novaPro لتطوير التطبيقات',
+    this.issuerNameEn = 'novaPro App Development',
     this.verifyEnabled = CertificateConfig.verifyEnabled,
   });
 
   final CertificateData data;
 
+  /// لغة الشهادة (المتعلم كيختارها).
+  final CertificateLanguage language;
+
   /// شنو كيتحط فالـQR (افتراضيا: رابط التحقق).
   final String? qrData;
   final String signatureName;
-  final String signatureRole;
 
   /// الجهة اللي كتشهد (الشركة)، ماشي التطبيق.
-  final String issuerName;
+  final String issuerNameAr;
+  final String issuerNameEn;
 
   /// واش نعرضو QR التحقق والختم «تم التحقق».
   ///
@@ -42,65 +142,96 @@ class CertificatePage extends StatelessWidget {
   String get _qrPayload => qrData ?? CertificateConfig.verifyUrl(_verificationCode);
   String get _verificationCode => CertificateService.verificationCodeFor(data.serial);
 
+  bool get _isArabic => language.isArabic;
+  _Strings get _t => _isArabic ? _Strings.ar : _Strings.en;
+  String get _issuer => _isArabic ? issuerNameAr : issuerNameEn;
+  String get _fontFamily => AppTypography.fontLatin;
+
+  TextStyle _style(
+    TextStyle base, {
+    required Color color,
+    required double size,
+    FontWeight? weight,
+    double? height,
+    double? letterSpacing,
+  }) {
+    return base.copyWith(
+      color: color,
+      fontSize: size,
+      fontWeight: weight,
+      height: height,
+      letterSpacing: letterSpacing,
+      fontFamily: _fontFamily,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: aspectRatio,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          // كل القياسات نسبية من عرض الصفحة، باش نفس الشكل يبان فالهاتف
-          // وفالصورة المصدرة.
-          final w = constraints.maxWidth;
-          final unit = w / 1000; // 1000 = العرض المرجعي
-          return Container(
-            decoration: BoxDecoration(
-              color: AppColors.certificatePaper,
-              borderRadius: BorderRadius.circular(4 * unit),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: Stack(
-              children: [
-                // زاوية كحلية كبيرة (طابع عصري بحال المرجع).
-                Positioned(
-                  left: 0,
-                  top: 0,
-                  child: SizedBox(
-                    width: 310 * unit,
-                    height: 210 * unit,
-                    child: CustomPaint(
-                      painter: _CornerWedgePainter(color: AppColors.certificateInk),
+    return Directionality(
+      textDirection: language.textDirection,
+      child: AspectRatio(
+        aspectRatio: aspectRatio,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // كل القياسات نسبية من عرض الصفحة، باش نفس الشكل يبان فالهاتف
+            // وفالصورة المصدرة.
+            final w = constraints.maxWidth;
+            final unit = w / 1000; // 1000 = العرض المرجعي
+            return Container(
+              decoration: BoxDecoration(
+                color: AppColors.certificatePaper,
+                borderRadius: BorderRadius.circular(4 * unit),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Stack(
+                children: [
+                  // زاوية كحلية كبيرة (طابع عصري بحال المرجع).
+                  PositionedDirectional(
+                    start: 0,
+                    top: 0,
+                    child: SizedBox(
+                      width: 310 * unit,
+                      height: 210 * unit,
+                      child: CustomPaint(
+                        painter: _CornerWedgePainter(color: AppColors.certificateInk),
+                      ),
                     ),
                   ),
-                ),
-                // شريط ذهبي رفيع فالأسفل.
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: Container(height: 9 * unit, color: AppColors.primary),
-                ),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(64 * unit, 52 * unit, 64 * unit, 62 * unit),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _header(unit),
-                      _titleBlock(unit),
-                      _statsRow(unit),
-                      _bottomRow(unit, w),
-                    ],
+                  // شريط ذهبي رفيع فالأسفل.
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: Container(height: 9 * unit, color: AppColors.primary),
                   ),
-                ),
-              ],
-            ),
-          );
-        },
+                  Padding(
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      64 * unit,
+                      52 * unit,
+                      64 * unit,
+                      62 * unit,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        _header(unit),
+                        _titleBlock(unit),
+                        _statsRow(unit),
+                        _bottomRow(unit, w),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }
 
-  /// هيدر: BeFahm فوق اليمين + سطر صغير ديال المسار.
+  /// هيدر: BeFahm فوق فالبداية (يمين بالعربية / يسار بالإنجليزية).
   Widget _header(double unit) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -115,10 +246,11 @@ class CertificatePage extends StatelessWidget {
             ),
             SizedBox(height: 8 * unit),
             Text(
-              'رحلة الإنجليزية · 60 يوماً',
-              style: AppTypography.caption.copyWith(
+              _t.courseLine,
+              style: _style(
+                AppTypography.caption,
                 color: AppColors.certificateInkSoft,
-                fontSize: 11 * unit,
+                size: 11 * unit,
                 letterSpacing: 0.4 * unit,
               ),
             ),
@@ -134,14 +266,15 @@ class CertificatePage extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'شهادة إتمام',
+          _t.title,
           textAlign: TextAlign.center,
-          style: AppTypography.title.copyWith(
+          style: _style(
+            AppTypography.title,
             color: AppColors.certificateInk,
-            fontSize: 56 * unit,
-            fontWeight: FontWeight.w900,
+            size: _isArabic ? 56 * unit : 46 * unit,
+            weight: FontWeight.w900,
             height: 1.05,
-            letterSpacing: -1.2 * unit,
+            letterSpacing: _isArabic ? -1.2 * unit : -0.6 * unit,
           ),
         ),
         SizedBox(height: 14 * unit),
@@ -154,21 +287,23 @@ class CertificatePage extends StatelessWidget {
         ),
         SizedBox(height: 18 * unit),
         Text(
-          'تُمنح هذه الشهادة إلى',
+          _t.grantedTo,
           textAlign: TextAlign.center,
-          style: AppTypography.body.copyWith(
+          style: _style(
+            AppTypography.body,
             color: AppColors.certificateInkSoft,
-            fontSize: 13.5 * unit,
+            size: 13.5 * unit,
           ),
         ),
         SizedBox(height: 6 * unit),
         Text(
           data.learnerName,
           textAlign: TextAlign.center,
-          style: AppTypography.title.copyWith(
+          style: _style(
+            AppTypography.title,
             color: AppColors.primary,
-            fontSize: 38 * unit,
-            fontWeight: FontWeight.w900,
+            size: 38 * unit,
+            weight: FontWeight.w900,
           ),
         ),
         SizedBox(height: 6 * unit),
@@ -181,29 +316,32 @@ class CertificatePage extends StatelessWidget {
           ),
         ),
         SizedBox(height: 14 * unit),
-        Text(
-          'تشهد شركة $issuerName',
-          textAlign: TextAlign.center,
-          style: _paragraphStyle(unit),
-        ),
-        Text(
-          'بأن السيد ${data.learnerName} قد أكمل مسار «رحلة الإنجليزية 60 يوماً» كاملاً،',
-          textAlign: TextAlign.center,
-          style: _paragraphStyle(unit),
-        ),
-        Text(
-          'وأتقن ${data.wordsMastered} كلمة، ووصل إلى مستوى ${data.levelCode} حسب تقييم المنصة، متوافق مع CEFR.',
-          textAlign: TextAlign.center,
-          style: _paragraphStyle(unit),
-        ),
+        if (_isArabic) ...[
+          Text('${_t.bodyLead} $_issuer', textAlign: TextAlign.center, style: _paragraphStyle(unit)),
+          Text('بأن السيد ${data.learnerName} ${_t.bodyCourse}', textAlign: TextAlign.center, style: _paragraphStyle(unit)),
+          Text(
+            'وأتقن ${data.wordsMastered} ${_t.bodyStats} ${data.levelCode} حسب تقييم المنصة، متوافق مع CEFR.',
+            textAlign: TextAlign.center,
+            style: _paragraphStyle(unit),
+          ),
+        ] else ...[
+          Text('${_t.bodyLead} $_issuer', textAlign: TextAlign.center, style: _paragraphStyle(unit)),
+          Text('${data.learnerName} ${_t.bodyCourse}', textAlign: TextAlign.center, style: _paragraphStyle(unit)),
+          Text(
+            '${data.wordsMastered} ${_t.bodyStats} ${data.levelCode} according to the platform’s assessment, aligned with CEFR.',
+            textAlign: TextAlign.center,
+            style: _paragraphStyle(unit),
+          ),
+        ],
       ],
     );
   }
 
   TextStyle _paragraphStyle(double unit) {
-    return AppTypography.body.copyWith(
+    return _style(
+      AppTypography.body,
       color: AppColors.certificateInkSoft,
-      fontSize: 14.5 * unit,
+      size: 14.5 * unit,
       height: 1.85,
     );
   }
@@ -227,11 +365,11 @@ class CertificatePage extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          _stat('${data.completedDays}', 'يوم إتمام', unit),
+          _stat('${data.completedDays}', _t.daysLabel, unit),
           _statDivider(unit),
-          _stat('${data.wordsMastered}', 'كلمة متقنة', unit),
+          _stat('${data.wordsMastered}', _t.wordsLabel, unit),
           _statDivider(unit),
-          _stat(data.levelCode, 'المستوى · CEFR', unit),
+          _stat(data.levelCode, _t.levelLabel, unit),
         ],
       ),
     );
@@ -252,26 +390,27 @@ class CertificatePage extends StatelessWidget {
         Text(
           value,
           textDirection: TextDirection.ltr,
-          style: AppTypography.title.copyWith(
+          style: _style(
+            AppTypography.title,
             color: AppColors.certificateInk,
-            fontSize: 30 * unit,
-            fontWeight: FontWeight.w900,
-            fontFamily: AppTypography.fontLatin,
+            size: 30 * unit,
+            weight: FontWeight.w900,
           ),
         ),
         SizedBox(height: 2 * unit),
         Text(
           label,
-          style: AppTypography.caption.copyWith(
+          style: _style(
+            AppTypography.caption,
             color: AppColors.certificateInkSoft,
-            fontSize: 11 * unit,
+            size: 11 * unit,
           ),
         ),
       ],
     );
   }
 
-  /// تحت: التوقيع على اليمين (مع novaPro)، الحقول فالوسط، الـQR على اليسار.
+  /// تحت: التوقيع فالبداية (يمين بالعربية)، الحقول فالوسط، الـQR فالنهاية.
   Widget _bottomRow(double unit, double pageWidth) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
@@ -303,10 +442,11 @@ class CertificatePage extends StatelessWidget {
         ),
         SizedBox(height: 14 * unit),
         Text(
-          'شركة تطوير التطبيقات',
-          style: AppTypography.caption.copyWith(
+          _t.issuerRole,
+          style: _style(
+            AppTypography.caption,
             color: AppColors.certificateInkSoft,
-            fontSize: 10 * unit,
+            size: 10 * unit,
           ),
         ),
         SizedBox(height: 12 * unit),
@@ -318,19 +458,20 @@ class CertificatePage extends StatelessWidget {
         SizedBox(height: 8 * unit),
         Text(
           signatureName,
-          style: AppTypography.body.copyWith(
+          style: _style(
+            AppTypography.body,
             color: AppColors.certificateInk,
-            fontSize: 15 * unit,
-            fontWeight: FontWeight.w800,
-            fontFamily: AppTypography.fontLatin,
+            size: 15 * unit,
+            weight: FontWeight.w800,
           ),
         ),
         SizedBox(height: 1 * unit),
         Text(
-          signatureRole,
-          style: AppTypography.caption.copyWith(
+          _t.signatureRole,
+          style: _style(
+            AppTypography.caption,
             color: AppColors.certificateInkSoft,
-            fontSize: 10.5 * unit,
+            size: 10.5 * unit,
           ),
         ),
       ],
@@ -341,12 +482,12 @@ class CertificatePage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _field('رقم الشهادة', data.serial, unit),
+        _field(_t.serialLabel, data.serial, unit),
         SizedBox(height: 6 * unit),
-        _field('تاريخ الإصدار', data.dateLabel, unit),
+        _field(_t.issueLabel, data.dateLabel, unit),
         if (verifyEnabled) ...[
           SizedBox(height: 6 * unit),
-          _field('كود التحقق', _verificationCode, unit),
+          _field(_t.codeLabel, _verificationCode, unit),
         ],
       ],
     );
@@ -358,20 +499,21 @@ class CertificatePage extends StatelessWidget {
       children: [
         Text(
           '$label:',
-          style: AppTypography.caption.copyWith(
+          style: _style(
+            AppTypography.caption,
             color: AppColors.certificateInkSoft,
-            fontSize: 11 * unit,
+            size: 11 * unit,
           ),
         ),
         SizedBox(width: 6 * unit),
         Text(
           value,
           textDirection: TextDirection.ltr,
-          style: AppTypography.body.copyWith(
+          style: _style(
+            AppTypography.body,
             color: AppColors.certificateInk,
-            fontSize: 12.5 * unit,
-            fontWeight: FontWeight.w700,
-            fontFamily: AppTypography.fontLatin,
+            size: 12.5 * unit,
+            weight: FontWeight.w700,
           ),
         ),
       ],
@@ -391,20 +533,22 @@ class CertificatePage extends StatelessWidget {
         ),
         SizedBox(height: 8 * unit),
         Text(
-          'نموذج · غير موثّق',
-          style: AppTypography.caption.copyWith(
+          _t.sampleTitle,
+          style: _style(
+            AppTypography.caption,
             color: AppColors.certificateInkSoft,
-            fontSize: 10 * unit,
-            fontWeight: FontWeight.w700,
+            size: 10 * unit,
+            weight: FontWeight.w700,
             letterSpacing: 0.6 * unit,
           ),
         ),
         SizedBox(height: 2 * unit),
         Text(
-          'التحقق مازال ماشي مفعّل',
-          style: AppTypography.caption.copyWith(
+          _t.sampleNote,
+          style: _style(
+            AppTypography.caption,
             color: AppColors.certificateInkSoft,
-            fontSize: 9 * unit,
+            size: 9 * unit,
           ),
         ),
       ],
@@ -435,20 +579,21 @@ class CertificatePage extends StatelessWidget {
         ),
         SizedBox(height: 6 * unit),
         Text(
-          'امسح للتحقق',
-          style: AppTypography.caption.copyWith(
+          _t.scanHint,
+          style: _style(
+            AppTypography.caption,
             color: AppColors.certificateInkSoft,
-            fontSize: 9.5 * unit,
+            size: 9.5 * unit,
           ),
         ),
         Text(
           _verificationCode,
           textDirection: TextDirection.ltr,
-          style: AppTypography.caption.copyWith(
+          style: _style(
+            AppTypography.caption,
             color: AppColors.certificateInkSoft,
-            fontSize: 9.5 * unit,
-            fontWeight: FontWeight.w800,
-            fontFamily: AppTypography.fontLatin,
+            size: 9.5 * unit,
+            weight: FontWeight.w800,
           ),
         ),
       ],

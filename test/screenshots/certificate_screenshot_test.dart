@@ -47,6 +47,7 @@ Future<void> _pumpCertificate(
   WidgetTester tester,
   CertificateData data, {
   required bool verifyEnabled,
+  CertificateLanguage language = CertificateLanguage.ar,
 }) async {
   tester.view.physicalSize = const Size(1414, 1000);
   tester.view.devicePixelRatio = 1.0;
@@ -63,7 +64,11 @@ Future<void> _pumpCertificate(
             body: Padding(
               padding: const EdgeInsets.all(16),
               child: Center(
-                child: CertificatePage(data: data, verifyEnabled: verifyEnabled),
+                child: CertificatePage(
+                  data: data,
+                  verifyEnabled: verifyEnabled,
+                  language: language,
+                ),
               ),
             ),
           ),
@@ -162,5 +167,33 @@ void main() {
     expect(find.text('امسح للتحقق'), findsOneWidget);
     expect(find.textContaining('نموذج'), findsNothing);
     await _shot(tester, 'certificate_page_verified');
+  });
+
+  testWidgets('certificate page renders in English (LTR)', (tester) async {
+    await _loadFonts();
+    await _loadIconFont();
+    addTearDown(tester.view.reset);
+
+    final data = CertificateService.build(
+      learnerName: 'موح ايت مبارك',
+      levelCode: 'A2',
+      completedDays: 60,
+      totalDays: 60,
+      streakDays: 21,
+      wordsMastered: 340,
+      finishedAt: DateTime(2026, 12, 22),
+    );
+
+    await _pumpCertificate(
+      tester,
+      data,
+      verifyEnabled: false,
+      language: CertificateLanguage.en,
+    );
+    expect(find.text('Certificate of Completion'), findsOneWidget);
+    expect(find.text('days completed'), findsOneWidget);
+    expect(find.text('words mastered'), findsOneWidget);
+    expect(find.text('Founder'), findsOneWidget);
+    await _shot(tester, 'certificate_page_en');
   });
 }

@@ -32,6 +32,7 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
   final GlobalKey _certificateKey = GlobalKey();
   bool _loading = true;
   bool _sharing = false;
+  CertificateLanguage _language = CertificateLanguage.ar;
   CertificateData? _data;
   String? _message;
 
@@ -54,20 +55,37 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
     if (!mounted) return;
     setState(() {
       _loading = false;
+      // البوابة: أيام مكتملة فعلاً (أرقام الأيام بلا تكرار) مقابل طول الخطة.
+      // completedDayNumbers هو المصدر الحقيقي؛ completedDaysCount كيطابقو.
+      final completed = state.completedDayNumbers.length;
       if (CertificateService.isEligible(
-        completedDays: state.completedDaysCount,
+        completedDays: completed,
         totalDays: state.totalPlanDays,
       )) {
         _data = CertificateService.build(
           learnerName: profile?.displayName ?? CertificateService.fallbackLearnerName,
           levelCode: profile?.currentCefrLevel.code ?? 'A1',
-          completedDays: state.completedDaysCount,
+          completedDays: completed,
           totalDays: state.totalPlanDays,
           streakDays: state.currentStreakOn(DateTime.now()),
           wordsMastered: mastered,
         );
       }
     });
+  }
+
+  /// نص المشاركة حسب اللغة وحالة التحقق.
+  String _shareText(CertificateData data) {
+    final isAr = _language.isArabic;
+    final sample = !CertificateConfig.verifyEnabled;
+    if (isAr) {
+      return sample
+          ? 'نموذج شهادة إتمام «رحلة الإنجليزية 60 يوماً» — ${data.learnerName}'
+          : 'شهادة إتمام «رحلة الإنجليزية 60 يوماً» — ${data.learnerName}';
+    }
+    return sample
+        ? 'Sample certificate of completion — 60-Day English Journey — ${data.learnerName}'
+        : 'Certificate of completion — 60-Day English Journey — ${data.learnerName}';
   }
 
   /// كتصدر الشهادة كصورة PNG + كصفحة PDF (A4 أفقية) وكتشاركهم بجوج.
@@ -89,7 +107,7 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
       final bytes = pngData.buffer.asUint8List();
 
       final dir = await getTemporaryDirectory();
-      final base = 'befahm-certificate-${data.serial}';
+      final base = 'befahm-certificate-${data.serial}-${_language.code}';
       final pngFile = File(p.join(dir.path, '$base.png'));
       await pngFile.writeAsBytes(bytes);
 
@@ -107,9 +125,7 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
           XFile(pdfFile.path, mimeType: 'application/pdf', name: '$base.pdf'),
           XFile(pngFile.path, mimeType: 'image/png', name: '$base.png'),
         ],
-        text: CertificateConfig.verifyEnabled
-            ? 'شهادة إتمام «رحلة الإنجليزية 60 يوماً» — ${data.learnerName}'
-            : 'نموذج شهادة إتمام «رحلة الإنجليزية 60 يوماً» — ${data.learnerName}',
+        text: _shareText(data),
       );
       if (!mounted) return;
       setState(() => _message = 'تصدرت الشهادة PDF (A4 أفقي) وصورة PNG. تقدر تشاركها ولا تخبيها.');
@@ -144,9 +160,11 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
                 : ListView(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                     children: [
+                      _languageSelector(),
+                      const SizedBox(height: 10),
                       RepaintBoundary(
                         key: _certificateKey,
-                        child: CertificatePage(data: data),
+                        child: CertificatePage(data: data, language: _language),
                       ),
                       const SizedBox(height: 16),
                       SizedBox(
@@ -154,7 +172,7 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
                         child: ElevatedButton.icon(
                           onPressed: _sharing ? null : _share,
                           icon: const Icon(Icons.ios_share_rounded, size: 18),
-                          label: Text(_sharing ? 'كيتصدر...' : 'شارك الشهادة كصورة'),
+                          label: Text(_sharing ? 'كيتصدر...' : 'حمّل الشهادة (PDF + صورة)'),
                         ),
                       ),
                       if (_message != null) ...[
@@ -182,6 +200,35 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
                     ],
                   ),
       ),
+    );
+  }
+
+  Widget _languageSelector() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          'لغة الشهادة:',
+          style: AppTypography.caption.copyWith(color: AppColors.textSecondary),
+        ),
+        const SizedBox(width: 10),
+        for (final lang in CertificateLanguage.values) ...[
+          ChoiceChip(
+            label: Text(lang.isArabic ? 'العربية' : 'English'),
+            selected: _language == lang,
+            onSelected: (_) => setState(() => _language = lang),
+            labelStyle: TextStyle(
+              color: _language == lang ? AppColors.background : AppColors.textSecondary,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+            backgroundColor: AppColors.surface,
+            selectedColor: AppColors.primary,
+            side: BorderSide(color: AppColors.border),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ],
     );
   }
 

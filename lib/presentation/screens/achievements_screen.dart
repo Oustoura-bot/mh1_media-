@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/services/achievements_engine.dart';
+import '../../core/services/certificate_service.dart';
 import '../providers/session_provider.dart';
 import '../widgets/achievement_share_card.dart';
 import '../../core/services/study_reminder_settings.dart';
@@ -27,6 +28,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
   StudyReminderSettings _settings = StudyReminderSettings.defaults;
   bool _loading = true;
   bool _permissionAllowed = true;
+  bool _certificateUnlocked = false;
 
   @override
   void initState() {
@@ -43,6 +45,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
     List<AchievementProgress> achievements = const [];
     StudyReminderSettings settings = StudyReminderSettings.defaults;
     var allowed = true;
+    var certificateUnlocked = false;
 
     try {
       final userId = await UserSessionRepository().getActiveUserId();
@@ -56,6 +59,12 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
       );
       achievements = AchievementsEngine.evaluate(stats);
       allowed = await service.notificationsAllowed();
+      // الشهادة كتفتح غير ملي يكمل المسار كامل (60 يوم) من التقدم الحقيقي.
+      final learning = await UserSessionRepository().getUserLearningState();
+      certificateUnlocked = CertificateService.isEligible(
+        completedDays: learning.completedDayNumbers.length,
+        totalDays: learning.totalPlanDays,
+      );
     } catch (_) {
       stats = null;
     }
@@ -66,6 +75,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
       _achievements = achievements;
       _settings = settings;
       _permissionAllowed = allowed;
+      _certificateUnlocked = certificateUnlocked;
       _loading = false;
     });
   }
@@ -161,7 +171,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                   children: [
                     _buildStreakCard(),
                     const SizedBox(height: 10),
-                    SizedBox(
+                    if (_certificateUnlocked) SizedBox(
                       height: 42,
                       child: OutlinedButton.icon(
                         onPressed: () => context.push('/certificate'),
