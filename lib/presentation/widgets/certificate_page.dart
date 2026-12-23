@@ -187,13 +187,18 @@ class CertificatePage extends StatelessWidget {
                 children: [
                   // زاوية كحلية كبيرة (طابع عصري بحال المرجع).
                   PositionedDirectional(
-                    start: 0,
+                    // الزاوية كتكون فالمقابل ديال اللوجو: يسار بالعربية، يمين
+                    // بالإنجليزية.
+                    end: 0,
                     top: 0,
                     child: SizedBox(
                       width: 310 * unit,
                       height: 210 * unit,
                       child: CustomPaint(
-                        painter: _CornerWedgePainter(color: AppColors.certificateInk),
+                        painter: _CornerWedgePainter(
+                          color: AppColors.certificateInk,
+                          mirrored: !_isArabic,
+                        ),
                       ),
                     ),
                   ),
@@ -603,22 +608,32 @@ class CertificatePage extends StatelessWidget {
 
 /// مثلث كحلي فالزاوية (طابع عصري).
 class _CornerWedgePainter extends CustomPainter {
-  const _CornerWedgePainter({required this.color});
+  const _CornerWedgePainter({required this.color, this.mirrored = false});
 
   final Color color;
+  final bool mirrored;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final path = Path()
-      ..moveTo(0, 0)
-      ..lineTo(size.width, 0)
-      ..lineTo(0, size.height)
-      ..close();
+    final path = Path();
+    if (mirrored) {
+      path
+        ..moveTo(size.width, 0)
+        ..lineTo(0, 0)
+        ..lineTo(size.width, size.height);
+    } else {
+      path
+        ..moveTo(0, 0)
+        ..lineTo(size.width, 0)
+        ..lineTo(0, size.height);
+    }
+    path.close();
     canvas.drawPath(path, Paint()..color = color);
   }
 
   @override
-  bool shouldRepaint(covariant _CornerWedgePainter oldDelegate) => oldDelegate.color != color;
+  bool shouldRepaint(covariant _CornerWedgePainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.mirrored != mirrored;
 }
 
 /// سطر منقط رفيع (بحال المرجع).
