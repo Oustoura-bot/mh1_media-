@@ -296,7 +296,7 @@ class CertificatePage extends StatelessWidget {
         ),
         SizedBox(height: 6 * unit),
         Text(
-          'novaPro لتطوير التطبيقات',
+          'شركة تطوير التطبيقات',
           style: AppTypography.caption.copyWith(
             color: AppColors.certificateInkSoft,
             fontSize: 10 * unit,
