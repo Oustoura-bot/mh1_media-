@@ -136,8 +136,8 @@ void main() {
     expect(find.text('A2'), findsOneWidget);
     expect(find.byType(Image), findsNWidgets(2));
     // بوابة التحقق: الافتراضي نموذج — بلا QR وبلا «تم التحقق».
-    expect(find.text('نموذج'), findsOneWidget);
-    expect(find.text('تم التحقق'), findsNothing);
+    expect(find.text('نموذج · غير موثّق'), findsOneWidget);
+    expect(find.text('امسح للتحقق'), findsNothing);
     expect(find.byType(QrImageView), findsNothing);
     await _shot(tester, 'certificate_page');
   });
@@ -160,7 +160,7 @@ void main() {
     await _pumpCertificate(tester, data, verifyEnabled: true);
     expect(find.byType(QrImageView), findsOneWidget);
     expect(find.text('امسح للتحقق'), findsOneWidget);
-    expect(find.text('نموذج'), findsNothing);
+    expect(find.textContaining('نموذج'), findsNothing);
     await _shot(tester, 'certificate_page_verified');
   });
 }
