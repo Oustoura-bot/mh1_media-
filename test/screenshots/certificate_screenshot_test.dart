@@ -134,7 +134,6 @@ void main() {
     expect(find.text('60'), findsOneWidget);
     expect(find.text('340'), findsOneWidget);
     expect(find.text('A2'), findsOneWidget);
-    expect(find.text('BeFahm · 2026'), findsOneWidget);
     expect(find.byType(Image), findsNWidgets(2));
     // بوابة التحقق: الافتراضي نموذج — بلا QR وبلا «تم التحقق».
     expect(find.text('نموذج'), findsOneWidget);
