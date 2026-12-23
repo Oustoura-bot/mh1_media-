@@ -4,6 +4,7 @@ import 'dart:math' as math;
 class CertificateData {
   const CertificateData({
     required this.learnerName,
+    required this.learnerNameLatin,
     required this.levelCode,
     required this.completedDays,
     required this.totalDays,
@@ -13,7 +14,11 @@ class CertificateData {
     required this.serial,
   });
 
+  /// السمية زي ما كتكتب بالعربية فشهادة العربية.
   final String learnerName;
+
+  /// السمية بالحروف اللاتينية فشهادة الإنجليزية (ماشي السمية العربية وسط جملة إنجليزية).
+  final String learnerNameLatin;
   final String levelCode;
   final int completedDays;
   final int totalDays;
@@ -43,6 +48,70 @@ class CertificateService {
   /// السمية اللي كتتحط ملي الحساب ما عندوش display name.
   static const String fallbackLearnerName = 'متعلم BeFahm';
 
+  /// السمية اللاتينية الافتراضية ملي ما كاينش اسم لاتيني ولا عربي نترجم.
+  static const String fallbackLatinLearnerName = 'BeFahm Learner';
+
+  /// الأسماء العامة ديال السيستم — ما كنعرضوهاش فالشهادة.
+  static const Set<String> _genericNames = {'المتعلم', 'ضيف المتعلم', 'المستخدم', 'مستخدم'};
+
+  static final RegExp _arabicScript = RegExp(r'[\u0600-\u06FF]');
+
+  /// واش فالنص حروف عربية؟
+  static bool hasArabicScript(String value) => _arabicScript.hasMatch(value);
+
+  /// سمية المتعلم بالعربية: من الحساب، وإلا «متعلم BeFahm».
+  static String arabicLearnerName(String? displayName) {
+    final value = (displayName ?? '').trim();
+    if (value.isEmpty || _genericNames.contains(value)) return fallbackLearnerName;
+    return value;
+  }
+
+  /// سمية المتعلم اللاتينية للشهادة الإنجليزية.
+  ///
+  /// الترتيب: الاسم اللاتيني اللي كتبو المستخدم فالإعدادات، وإلا اسم الحساب
+  /// إلا كان أصلاً لاتيني، وإلا ترجمة حرفية بسيطة من العربي، وإلا fallback.
+  static String latinLearnerName({String? latinName, String? displayName}) {
+    final explicit = (latinName ?? '').trim();
+    if (explicit.isNotEmpty) return explicit;
+
+    final display = (displayName ?? '').trim();
+    if (display.isEmpty || _genericNames.contains(display)) return fallbackLatinLearnerName;
+    if (!hasArabicScript(display)) return display;
+
+    final transliterated = transliterateArabic(display);
+    return transliterated.isEmpty ? fallbackLatinLearnerName : transliterated;
+  }
+
+  /// ترجمة حرفية بسيطة من الحروف العربية للاتينية (للافال).
+  static const Map<String, String> _translit = {
+    'ا': 'a', 'أ': 'a', 'إ': 'i', 'آ': 'aa', 'ب': 'b', 'ت': 't', 'ث': 'th',
+    'ج': 'j', 'ح': 'h', 'خ': 'kh', 'د': 'd', 'ذ': 'dh', 'ر': 'r', 'ز': 'z',
+    'س': 's', 'ش': 'sh', 'ص': 's', 'ض': 'd', 'ط': 't', 'ظ': 'z', 'ع': '',
+    'غ': 'gh', 'ف': 'f', 'ق': 'q', 'ك': 'k', 'ل': 'l', 'م': 'm', 'ن': 'n',
+    'ه': 'h', 'و': 'ou', 'ي': 'i', 'ى': 'a', 'ة': 'a', 'ء': '', 'ئ': 'i',
+    'ؤ': 'ou',
+  };
+
+  static String transliterateArabic(String value) {
+    final buffer = StringBuffer();
+    for (final char in value.split('')) {
+      final mapped = _translit[char];
+      if (mapped != null) {
+        buffer.write(mapped);
+      } else if (char.trim().isEmpty || char == '-' || char == '_') {
+        buffer.write(' ');
+      } else if (!hasArabicScript(char)) {
+        buffer.write(char);
+      }
+    }
+    return buffer
+        .toString()
+        .split(RegExp(r'\s+'))
+        .where((word) => word.isNotEmpty)
+        .join(' ')
+        .trim();
+  }
+
   /// شرط الشهادة: إكمال **دورة 60 يوم كاملة**.
   ///
   /// كنطلبوجوج حوايج: المستخدم كمّل كل أيام خطته، والخطة نفسها 60 يوم
@@ -55,6 +124,7 @@ class CertificateService {
 
   static CertificateData build({
     required String learnerName,
+    String latinName = '',
     required String levelCode,
     required int completedDays,
     required int totalDays,
@@ -63,9 +133,10 @@ class CertificateService {
     DateTime? finishedAt,
   }) {
     final date = finishedAt ?? DateTime.now();
-    final name = learnerName.trim().isEmpty ? fallbackLearnerName : learnerName.trim();
+    final name = arabicLearnerName(learnerName);
     return CertificateData(
       learnerName: name,
+      learnerNameLatin: latinLearnerName(latinName: latinName, displayName: learnerName),
       levelCode: levelCode,
       completedDays: completedDays,
       totalDays: totalDays,

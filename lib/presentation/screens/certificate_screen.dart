@@ -64,6 +64,7 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
       )) {
         _data = CertificateService.build(
           learnerName: profile?.displayName ?? CertificateService.fallbackLearnerName,
+          latinName: profile?.latinName ?? '',
           levelCode: profile?.currentCefrLevel.code ?? 'A1',
           completedDays: completed,
           totalDays: state.totalPlanDays,
@@ -78,14 +79,15 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
   String _shareText(CertificateData data) {
     final isAr = _language.isArabic;
     final sample = !CertificateConfig.verifyEnabled;
+    final name = isAr ? data.learnerName : data.learnerNameLatin;
     if (isAr) {
       return sample
-          ? 'نموذج شهادة إتمام «رحلة الإنجليزية 60 يوماً» — ${data.learnerName}'
-          : 'شهادة إتمام «رحلة الإنجليزية 60 يوماً» — ${data.learnerName}';
+          ? 'نموذج شهادة إتمام «رحلة الإنجليزية 60 يوماً» — $name'
+          : 'شهادة إتمام «رحلة الإنجليزية 60 يوماً» — $name';
     }
     return sample
-        ? 'Sample certificate of completion — 60-Day English Journey — ${data.learnerName}'
-        : 'Certificate of completion — 60-Day English Journey — ${data.learnerName}';
+        ? 'Sample certificate of completion — 60-Day English Journey — $name'
+        : 'Certificate of completion — 60-Day English Journey — $name';
   }
 
   /// كتصدر الشهادة كصورة PNG + كصفحة PDF (A4 أفقية) وكتشاركهم بجوج.

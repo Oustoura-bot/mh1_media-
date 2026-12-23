@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/enums/cefr_level.dart';
+import '../../core/services/certificate_service.dart';
+import '../../domain/models/session_models.dart';
 import '../providers/session_provider.dart';
 import '../widgets/custom_modal_dialog.dart';
 
@@ -14,6 +16,74 @@ class ProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // إلا كان اسم الحساب أصلاً بالحروف اللاتينية، كنعمرّوه فالاسم اللاتيني
+    // باش الشهادة الإنجليزية تخرج بيه بلا ما يكتبو المستخدم مرة أخرى.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _prefillLatinName());
+  }
+
+  Future<void> _prefillLatinName() async {
+    if (!mounted) return;
+    final profile = ref.read(sessionProvider).profile;
+    if (profile == null) return;
+    if (profile.latinName.trim().isNotEmpty) return;
+    final display = profile.displayName.trim();
+    if (display.isEmpty || CertificateService.hasArabicScript(display)) return;
+    await ref
+        .read(sessionProvider.notifier)
+        .updateProfile(profile.copyWith(latinName: display));
+  }
+
+  void _showEditLatinNameDialog(BuildContext context, LocalUserProfile profile) {
+    final display = profile.displayName.trim();
+    final initial = profile.latinName.trim().isNotEmpty
+        ? profile.latinName
+        : (!CertificateService.hasArabicScript(display) ? display : '');
+    final controller = TextEditingController(text: initial);
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.surfaceModal,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppDimens.radiusDialog)),
+        title: const Text('الاسم باللاتينية', style: TextStyle(color: AppColors.textWhite)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: controller,
+              textDirection: TextDirection.ltr,
+              textAlign: TextAlign.left,
+              style: const TextStyle(color: AppColors.textWhite, fontFamily: AppTypography.fontLatin),
+              decoration: const InputDecoration(
+                hintText: 'mouh ait mbark',
+                helperText: 'كيفاش يبان اسمك فالشهادة الإنجليزية',
+                helperMaxLines: 2,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('إلغاء', style: TextStyle(color: AppColors.textMuted)),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              ref.read(sessionProvider.notifier).updateProfile(
+                    profile.copyWith(latinName: controller.text.trim()),
+                  );
+              Navigator.of(ctx).pop();
+            },
+            child: const Text('حفظ'),
+          ),
+        ],
+      ),
+    );
+  }
   void _showEditNameDialog(BuildContext context, String currentName) {
     final controller = TextEditingController(text: currentName);
 
@@ -216,6 +286,66 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         fontSize: 12,
                         fontFamily: AppTypography.fontLatin,
                       ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppDimens.spacing16),
+
+              // الاسم باللاتينية: كيبان فالشهادة الإنجليزية
+              Container(
+                padding: const EdgeInsets.all(AppDimens.spacing16),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.translate_rounded,
+                        color: AppColors.primaryTurquoise, size: 20),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'الاسم باللاتينية',
+                            style: TextStyle(
+                              color: AppColors.textWhite,
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            profile.latinName.trim().isEmpty
+                                ? 'ماشي محدد — غادي نستعملو ترجمة من الاسم العربي'
+                                : profile.latinName,
+                            textDirection: profile.latinName.trim().isEmpty
+                                ? TextDirection.rtl
+                                : TextDirection.ltr,
+                            style: TextStyle(
+                              color: profile.latinName.trim().isEmpty
+                                  ? AppColors.textMuted
+                                  : AppColors.textWhite,
+                              fontSize: 13,
+                              fontFamily: AppTypography.fontLatin,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          const Text(
+                            'كيفاش يبان اسمك فالشهادة الإنجليزية',
+                            style: TextStyle(color: AppColors.textMuted, fontSize: 11),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'تعديل الاسم باللاتينية',
+                      icon: const Icon(Icons.edit_rounded,
+                          color: AppColors.primaryTurquoise, size: 18),
+                      onPressed: () => _showEditLatinNameDialog(context, profile),
                     ),
                   ],
                 ),

@@ -41,6 +41,54 @@ void main() {
       wordsMastered: 0,
     );
     expect(data.learnerName, 'متعلم BeFahm');
+    expect(data.learnerNameLatin, 'BeFahm Learner');
+  });
+
+  test('الاسم اللاتيني من الإعدادات كيتستعمل فالشهادة الإنجليزية', () {
+    final data = CertificateService.build(
+      learnerName: 'موح ايت مبارك',
+      latinName: 'mouh ait mbark',
+      levelCode: 'A2',
+      completedDays: 60,
+      totalDays: 60,
+      streakDays: 21,
+      wordsMastered: 340,
+    );
+    expect(data.learnerName, 'موح ايت مبارك');
+    expect(data.learnerNameLatin, 'mouh ait mbark');
+  });
+
+  test('إلا كان اسم الحساب أصلاً لاتيني كيتستعمل هو نفسه', () {
+    expect(
+      CertificateService.latinLearnerName(displayName: 'Mouh Ait Mbark'),
+      'Mouh Ait Mbark',
+    );
+    expect(
+      CertificateService.latinLearnerName(latinName: '', displayName: 'mouh ait mbark'),
+      'mouh ait mbark',
+    );
+  });
+
+  test('إلا كان الاسم عربي فقط كتترجم حرفياً (بلا عربي وسط جملة إنجليزية)', () {
+    expect(
+      CertificateService.latinLearnerName(displayName: 'موح ايت مبارك'),
+      'mouh ait mbark',
+    );
+    expect(CertificateService.hasArabicScript('موح'), isTrue);
+    expect(CertificateService.hasArabicScript('mouh'), isFalse);
+  });
+
+  test('الأسماء العامة ديال السيستم ما كيبانوش فالشهادة', () {
+    final data = CertificateService.build(
+      learnerName: 'المتعلم',
+      levelCode: 'A1',
+      completedDays: 60,
+      totalDays: 60,
+      streakDays: 0,
+      wordsMastered: 0,
+    );
+    expect(data.learnerName, 'متعلم BeFahm');
+    expect(data.learnerNameLatin, 'BeFahm Learner');
   });
 
   test('الرقم التسلسلي ثابت لنفس الاسم والنهار', () {

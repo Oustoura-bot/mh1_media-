@@ -143,6 +143,10 @@ class CertificatePage extends StatelessWidget {
   String get _verificationCode => CertificateService.verificationCodeFor(data.serial);
 
   bool get _isArabic => language.isArabic;
+
+  /// السمية حسب لغة الشهادة: العربية من الحساب، الإنجليزية بالحروف اللاتينية.
+  String get _learnerName =>
+      _isArabic ? data.learnerName : data.learnerNameLatin;
   _Strings get _t => _isArabic ? _Strings.ar : _Strings.en;
   String get _issuer => _isArabic ? issuerNameAr : issuerNameEn;
   String get _fontFamily => AppTypography.fontLatin;
@@ -302,7 +306,7 @@ class CertificatePage extends StatelessWidget {
         ),
         SizedBox(height: 6 * unit),
         Text(
-          data.learnerName,
+          _learnerName,
           textAlign: TextAlign.center,
           style: _style(
             AppTypography.title,
@@ -323,7 +327,7 @@ class CertificatePage extends StatelessWidget {
         SizedBox(height: 14 * unit),
         if (_isArabic) ...[
           Text('${_t.bodyLead} $_issuer', textAlign: TextAlign.center, style: _paragraphStyle(unit)),
-          Text('بأن السيد ${data.learnerName} ${_t.bodyCourse}', textAlign: TextAlign.center, style: _paragraphStyle(unit)),
+          Text('بأن السيد $_learnerName ${_t.bodyCourse}', textAlign: TextAlign.center, style: _paragraphStyle(unit)),
           Text(
             'وأتقن ${data.wordsMastered} ${_t.bodyStats} ${data.levelCode} حسب تقييم المنصة، متوافق مع CEFR.',
             textAlign: TextAlign.center,
@@ -331,7 +335,7 @@ class CertificatePage extends StatelessWidget {
           ),
         ] else ...[
           Text('${_t.bodyLead} $_issuer', textAlign: TextAlign.center, style: _paragraphStyle(unit)),
-          Text('${data.learnerName} ${_t.bodyCourse}', textAlign: TextAlign.center, style: _paragraphStyle(unit)),
+          Text('$_learnerName ${_t.bodyCourse}', textAlign: TextAlign.center, style: _paragraphStyle(unit)),
           Text(
             '${data.wordsMastered} ${_t.bodyStats} ${data.levelCode} according to the platform’s assessment, aligned with CEFR.',
             textAlign: TextAlign.center,

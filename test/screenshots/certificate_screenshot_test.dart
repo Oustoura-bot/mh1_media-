@@ -176,6 +176,7 @@ void main() {
 
     final data = CertificateService.build(
       learnerName: 'موح ايت مبارك',
+      latinName: 'mouh ait mbark',
       levelCode: 'A2',
       completedDays: 60,
       totalDays: 60,
@@ -194,6 +195,9 @@ void main() {
     expect(find.text('days completed'), findsOneWidget);
     expect(find.text('words mastered'), findsOneWidget);
     expect(find.text('Founder'), findsOneWidget);
+    // السمية باللاتينية وسط الجملة الإنجليزية، ماشي بالعربية.
+    expect(find.text('mouh ait mbark'), findsOneWidget);
+    expect(find.textContaining('موح'), findsNothing);
     await _shot(tester, 'certificate_page_en');
   });
 }

@@ -12,6 +12,9 @@ enum LocalSessionStatus {
 class LocalUserProfile {
   final String userId;
   final String displayName;
+
+  /// السمية بالحروف اللاتينية (اختيارية) — كتستعمل فالشهادة الإنجليزية.
+  final String latinName;
   final String email;
   final String passwordHash;
   final DateTime createdAt;
@@ -30,6 +33,7 @@ class LocalUserProfile {
   const LocalUserProfile({
     required this.userId,
     required this.displayName,
+    this.latinName = '',
     this.email = '',
     this.passwordHash = '',
     required this.createdAt,
@@ -50,6 +54,7 @@ class LocalUserProfile {
     return {
       'userId': userId,
       'displayName': displayName,
+      'latinName': latinName,
       'email': email,
       'passwordHash': passwordHash,
       'createdAt': createdAt.toIso8601String(),
@@ -71,6 +76,7 @@ class LocalUserProfile {
     return LocalUserProfile(
       userId: map['userId'] as String,
       displayName: map['displayName'] as String? ?? 'المتعلم',
+      latinName: map['latinName'] as String? ?? '',
       email: map['email'] as String? ?? '',
       passwordHash: map['passwordHash'] as String? ?? '',
       createdAt: DateTime.tryParse(map['createdAt'] as String? ?? '') ?? DateTime.now(),
@@ -90,6 +96,7 @@ class LocalUserProfile {
 
   LocalUserProfile copyWith({
     String? displayName,
+    String? latinName,
     String? email,
     String? passwordHash,
     DateTime? lastActiveAt,
@@ -107,6 +114,7 @@ class LocalUserProfile {
     return LocalUserProfile(
       userId: userId,
       displayName: displayName ?? this.displayName,
+      latinName: latinName ?? this.latinName,
       email: email ?? this.email,
       passwordHash: passwordHash ?? this.passwordHash,
       createdAt: createdAt,
