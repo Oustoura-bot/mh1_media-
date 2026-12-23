@@ -195,8 +195,9 @@ void main() {
     expect(find.text('days completed'), findsOneWidget);
     expect(find.text('words mastered'), findsOneWidget);
     expect(find.text('Founder'), findsOneWidget);
-    // السمية باللاتينية وسط الجملة الإنجليزية، ماشي بالعربية.
-    expect(find.text('mouh ait mbark'), findsOneWidget);
+    // السمية باللاتينية وسط الجملة الإنجليزية، ماشي بالعربية (كتطلع جوج مرات:
+    // السمية الكبيرة + وسط الجملة).
+    expect(find.text('mouh ait mbark'), findsNWidgets(2));
     expect(find.textContaining('موح'), findsNothing);
     await _shot(tester, 'certificate_page_en');
   });
