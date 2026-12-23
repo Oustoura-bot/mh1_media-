@@ -159,7 +159,7 @@ void main() {
 
     await _pumpCertificate(tester, data, verifyEnabled: true);
     expect(find.byType(QrImageView), findsOneWidget);
-    expect(find.text('تم التحقق'), findsOneWidget);
+    expect(find.text('امسح للتحقق'), findsOneWidget);
     expect(find.text('نموذج'), findsNothing);
     await _shot(tester, 'certificate_page_verified');
   });
