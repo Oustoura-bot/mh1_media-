@@ -171,7 +171,6 @@ class AppRouter {
         builder: (context, state) => const LessonScreen(),
       ),
       GoRoute(
-      GoRoute(
         path: '/certificate',
         name: 'certificate',
         builder: (context, state) => const CertificateScreen(),
@@ -182,7 +181,6 @@ class AppRouter {
         builder: (context, state) => QuickSessionScreen(
           lessonId: state.uri.queryParameters['lesson'],
         ),
-      ),
       ),
       GoRoute(
         path: '/extra-practice',
