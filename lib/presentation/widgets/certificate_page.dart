@@ -19,6 +19,7 @@ class CertificatePage extends StatelessWidget {
     this.signatureName = 'mouh ait mbark',
     this.signatureRole = 'المؤسس، novaPro لتطوير التطبيقات',
     this.issuerName = 'novaPro لتطوير التطبيقات',
+    this.verifyEnabled = CertificateConfig.verifyEnabled,
   });
 
   final CertificateData data;
@@ -30,6 +31,11 @@ class CertificatePage extends StatelessWidget {
 
   /// الجهة اللي كتشهد (الشركة)، ماشي التطبيق.
   final String issuerName;
+
+  /// واش نعرضو QR التحقق والختم «تم التحقق».
+  ///
+  /// ما كيتعرضوش حتى يكون التحقق خدام فعلاً (شوف CertificateConfig).
+  final bool verifyEnabled;
 
   static const double aspectRatio = 1.4142; // A4 landscape
 
@@ -309,10 +315,15 @@ class CertificatePage extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         _signatureBlock(unit),
-        SizedBox(width: 26 * unit),
-        _OfficialStamp(unit: unit),
+        if (verifyEnabled) ...[
+          SizedBox(width: 26 * unit),
+          _OfficialStamp(unit: unit),
+        ],
         const Spacer(),
-        _qrBlock(unit, pageWidth),
+        if (verifyEnabled)
+          _qrBlock(unit, pageWidth)
+        else
+          _sampleBlock(unit),
       ],
     );
   }
@@ -367,6 +378,45 @@ class CertificatePage extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  /// بلاصة الـQR ملي التحقق مازال ماشي مفعّل: علامة «نموذج» واضحة.
+  Widget _sampleBlock(double unit) {
+    return Transform.rotate(
+      angle: -0.06,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 18 * unit, vertical: 10 * unit),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(6 * unit),
+          border: Border.all(
+            color: AppColors.certificateInkSoft.withValues(alpha: 0.55),
+            width: math.max(0.6, 1 * unit),
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'نموذج',
+              style: AppTypography.title.copyWith(
+                color: AppColors.certificateInkSoft,
+                fontSize: 20 * unit,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 2 * unit,
+              ),
+            ),
+            SizedBox(height: 2 * unit),
+            Text(
+              'غير موثّق — التحقق مازال ماشي مفعّل',
+              style: AppTypography.caption.copyWith(
+                color: AppColors.certificateInkSoft,
+                fontSize: 9 * unit,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

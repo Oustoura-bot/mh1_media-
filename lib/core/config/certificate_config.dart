@@ -17,6 +17,16 @@ class CertificateConfig {
     defaultValue: 'https://yfhfqzuejsfrtmryhksa.supabase.co/functions/v1/verify-certificate',
   );
 
+  /// واش التحقق بالـQR خدام فعلاً؟
+  ///
+  /// الافتراضي **false**: ما كنحطوش QR ولا «تم التحقق» فالشهادة حتى تكون
+  /// صفحة التحقق منشورة ومجرّبة (كود صحيح → نتيجة، كود غلط → لا نتيجة).
+  /// ملي تنتشر: `--dart-define=MH1_CERT_VERIFY_ENABLED=true`.
+  static const bool verifyEnabled = bool.fromEnvironment(
+    'MH1_CERT_VERIFY_ENABLED',
+    defaultValue: false,
+  );
+
   /// الرابط الكامل للكود.
   static String verifyUrl(String code) => '$verifyBaseUrl?code=$code';
 }

@@ -9,6 +9,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../core/config/certificate_config.dart';
 import '../../core/services/certificate_pdf.dart';
 import '../../core/services/certificate_service.dart';
 import '../../core/theme/app_theme.dart';
@@ -106,7 +107,9 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
           XFile(pdfFile.path, mimeType: 'application/pdf', name: '$base.pdf'),
           XFile(pngFile.path, mimeType: 'image/png', name: '$base.png'),
         ],
-        text: 'شهادة إتمام «رحلة الإنجليزية 60 يوماً» — ${data.learnerName}',
+        text: CertificateConfig.verifyEnabled
+            ? 'شهادة إتمام «رحلة الإنجليزية 60 يوماً» — ${data.learnerName}'
+            : 'نموذج شهادة إتمام «رحلة الإنجليزية 60 يوماً» — ${data.learnerName}',
       );
       if (!mounted) return;
       setState(() => _message = 'تصدرت الشهادة PDF (A4 أفقي) وصورة PNG. تقدر تشاركها ولا تخبيها.');
@@ -160,6 +163,14 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
                           _message!,
                           textAlign: TextAlign.center,
                           style: AppTypography.caption.copyWith(color: AppColors.textSecondary),
+                        ),
+                      ],
+                      if (!CertificateConfig.verifyEnabled) ...[
+                        const SizedBox(height: 10),
+                        Text(
+                          'هاد النسخة نموذج: التحقق بالـQR مازال ماشي مفعّل، والشهادة ما كتدّعيش التحقق.',
+                          textAlign: TextAlign.center,
+                          style: AppTypography.caption.copyWith(color: AppColors.textMuted),
                         ),
                       ],
                       const SizedBox(height: 12),

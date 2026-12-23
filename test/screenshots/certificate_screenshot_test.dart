@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../lib/core/services/certificate_service.dart';
 import '../../lib/core/theme/app_theme.dart';
@@ -40,6 +41,42 @@ Future<void> _shot(WidgetTester tester, String name) async {
     file.parent.createSync(recursive: true);
     file.writeAsBytesSync(data!.buffer.asUint8List());
   });
+}
+
+Future<void> _pumpCertificate(
+  WidgetTester tester,
+  CertificateData data, {
+  required bool verifyEnabled,
+}) async {
+  tester.view.physicalSize = const Size(1414, 1000);
+  tester.view.devicePixelRatio = 1.0;
+  await tester.pumpWidget(
+    RepaintBoundary(
+      key: const Key('shot'),
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.darkTheme,
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            backgroundColor: AppColors.background,
+            body: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Center(
+                child: CertificatePage(data: data, verifyEnabled: verifyEnabled),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.runAsync(() async {
+    final ctx = tester.element(find.byType(CertificatePage));
+    await precacheImage(const AssetImage('assets/images/befahm_logo.png'), ctx);
+    await precacheImage(const AssetImage('assets/images/novapro_logo.png'), ctx);
+  });
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -99,6 +136,32 @@ void main() {
     expect(find.text('A2'), findsOneWidget);
     expect(find.text('BeFahm · 2026'), findsOneWidget);
     expect(find.byType(Image), findsNWidgets(2));
+    // بوابة التحقق: الافتراضي نموذج — بلا QR وبلا «تم التحقق».
+    expect(find.text('نموذج'), findsOneWidget);
+    expect(find.text('تم التحقق'), findsNothing);
+    expect(find.byType(QrImageView), findsNothing);
     await _shot(tester, 'certificate_page');
+  });
+
+  testWidgets('certificate page verified variant shows QR + stamp', (tester) async {
+    await _loadFonts();
+    await _loadIconFont();
+    addTearDown(tester.view.reset);
+
+    final data = CertificateService.build(
+      learnerName: 'موح ايت مبارك',
+      levelCode: 'A2',
+      completedDays: 60,
+      totalDays: 60,
+      streakDays: 21,
+      wordsMastered: 340,
+      finishedAt: DateTime(2026, 12, 22),
+    );
+
+    await _pumpCertificate(tester, data, verifyEnabled: true);
+    expect(find.byType(QrImageView), findsOneWidget);
+    expect(find.text('تم التحقق'), findsOneWidget);
+    expect(find.text('نموذج'), findsNothing);
+    await _shot(tester, 'certificate_page_verified');
   });
 }
