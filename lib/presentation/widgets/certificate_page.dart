@@ -80,7 +80,7 @@ class CertificatePage extends StatelessWidget {
                   child: Container(height: 9 * unit, color: AppColors.primary),
                 ),
                 Padding(
-                  padding: EdgeInsets.fromLTRB(64 * unit, 52 * unit, 64 * unit, 46 * unit),
+                  padding: EdgeInsets.fromLTRB(64 * unit, 52 * unit, 64 * unit, 62 * unit),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -289,12 +289,19 @@ class CertificatePage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Image.asset(
-          'assets/images/novapro_logo.png',
-          height: 26 * unit,
-          fit: BoxFit.contain,
+        Container(
+          padding: EdgeInsets.symmetric(horizontal: 10 * unit, vertical: 5 * unit),
+          decoration: BoxDecoration(
+            color: AppColors.certificateInk,
+            borderRadius: BorderRadius.circular(4 * unit),
+          ),
+          child: Image.asset(
+            'assets/images/novapro_logo.png',
+            height: 22 * unit,
+            fit: BoxFit.contain,
+          ),
         ),
-        SizedBox(height: 6 * unit),
+        SizedBox(height: 14 * unit),
         Text(
           'شركة تطوير التطبيقات',
           style: AppTypography.caption.copyWith(
@@ -373,38 +380,34 @@ class CertificatePage extends StatelessWidget {
 
   /// بلاصة الـQR ملي التحقق مازال ماشي مفعّل: علامة «نموذج» واضحة.
   Widget _sampleBlock(double unit) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 18 * unit, vertical: 12 * unit),
-      decoration: BoxDecoration(
-        color: AppColors.certificateInk.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(4 * unit),
-        border: Border.all(
-          color: AppColors.certificateInkSoft.withValues(alpha: 0.45),
-          width: math.max(0.5, 0.8 * unit),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 128 * unit,
+          height: math.max(0.6, 0.8 * unit),
+          color: AppColors.certificateInkSoft.withValues(alpha: 0.4),
         ),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            'نموذج',
-            style: AppTypography.title.copyWith(
-              color: AppColors.certificateInkSoft,
-              fontSize: 18 * unit,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 3 * unit,
-            ),
+        SizedBox(height: 8 * unit),
+        Text(
+          'نموذج · غير موثّق',
+          style: AppTypography.caption.copyWith(
+            color: AppColors.certificateInkSoft,
+            fontSize: 10 * unit,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.6 * unit,
           ),
-          SizedBox(height: 3 * unit),
-          Text(
-            'غير موثّق — التحقق مازال ماشي مفعّل',
-            style: AppTypography.caption.copyWith(
-              color: AppColors.certificateInkSoft,
-              fontSize: 9 * unit,
-            ),
+        ),
+        SizedBox(height: 2 * unit),
+        Text(
+          'التحقق مازال ماشي مفعّل',
+          style: AppTypography.caption.copyWith(
+            color: AppColors.certificateInkSoft,
+            fontSize: 9 * unit,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
