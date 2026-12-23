@@ -32,7 +32,9 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
   final GlobalKey _certificateKey = GlobalKey();
   bool _loading = true;
   bool _sharing = false;
-  CertificateLanguage _language = CertificateLanguage.ar;
+  /// الشهادة كتتصدر بالإنجليزية (قرار المستخدم 23 دجنبر). الكود العربي باقي
+  /// موجود فـCertificatePage، غير ماشي معروض فالواجهة.
+  static const CertificateLanguage _language = CertificateLanguage.en;
   CertificateData? _data;
   String? _message;
 
@@ -162,8 +164,6 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
                 : ListView(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                     children: [
-                      _languageSelector(),
-                      const SizedBox(height: 10),
                       RepaintBoundary(
                         key: _certificateKey,
                         child: CertificatePage(data: data, language: _language),
@@ -174,7 +174,7 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
                         child: ElevatedButton.icon(
                           onPressed: _sharing ? null : _share,
                           icon: const Icon(Icons.ios_share_rounded, size: 18),
-                          label: Text(_sharing ? 'كيتصدر...' : 'حمّل الشهادة (PDF + صورة)'),
+                          label: Text(_sharing ? 'Preparing…' : 'Download certificate'),
                         ),
                       ),
                       if (_message != null) ...[
@@ -202,35 +202,6 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
                     ],
                   ),
       ),
-    );
-  }
-
-  Widget _languageSelector() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Text(
-          'لغة الشهادة:',
-          style: AppTypography.caption.copyWith(color: AppColors.textSecondary),
-        ),
-        const SizedBox(width: 10),
-        for (final lang in CertificateLanguage.values) ...[
-          ChoiceChip(
-            label: Text(lang.isArabic ? 'العربية' : 'English'),
-            selected: _language == lang,
-            onSelected: (_) => setState(() => _language = lang),
-            labelStyle: TextStyle(
-              color: _language == lang ? AppColors.background : AppColors.textSecondary,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-            ),
-            backgroundColor: AppColors.surface,
-            selectedColor: AppColors.primary,
-            side: BorderSide(color: AppColors.border),
-          ),
-          const SizedBox(width: 8),
-        ],
-      ],
     );
   }
 
