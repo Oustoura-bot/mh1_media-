@@ -105,9 +105,8 @@ class CertificatePage extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Spacer(),
         Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Image.asset(
               'assets/images/befahm_logo.png',
@@ -125,6 +124,7 @@ class CertificatePage extends StatelessWidget {
             ),
           ],
         ),
+        const Spacer(),
       ],
     );
   }
