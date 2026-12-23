@@ -415,22 +415,31 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                     const SizedBox(height: 16),
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text('المستوى الحالي:', style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: AppColors.primaryTurquoise.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: AppColors.primaryTurquoise),
-                          ),
-                          child: Text(
-                            profile.currentCefrLevel.label,
-                            style: const TextStyle(
-                              color: AppColors.primaryTurquoise,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13,
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerEnd,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primaryTurquoise.withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(color: AppColors.primaryTurquoise),
+                                ),
+                                child: Text(
+                                  profile.currentCefrLevel.label,
+                                  style: const TextStyle(
+                                    color: AppColors.primaryTurquoise,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -438,10 +447,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                     const Divider(color: AppColors.border, height: 24),
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text('المستوى المستهدف:', style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
-                        DropdownButton<CefrLevel>(
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerEnd,
+                              child: DropdownButton<CefrLevel>(
                           value: profile.targetCefrLevel,
                           dropdownColor: AppColors.surface,
                           underline: const SizedBox(),
@@ -461,6 +476,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                   );
                             }
                           },
+                              ),
+                            ),
+                          ),
                         ),
                       ],
                     ),

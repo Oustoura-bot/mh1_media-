@@ -163,8 +163,10 @@ class CertificatePage extends StatelessWidget {
       color: color,
       fontSize: size,
       fontWeight: weight,
-      height: height,
-      letterSpacing: letterSpacing,
+      // ارتفاع السطر صريح: الشهادة ما كتاخدش metrics ديال ثيم التطبيق
+      // (Cairo أعرض/أطول)، وإلا المحتوى كيتجاوز A4.
+      height: height ?? 1.2,
+      letterSpacing: letterSpacing ?? 0,
       fontFamily: _fontFamily,
     );
   }
@@ -274,16 +276,22 @@ class CertificatePage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          _t.title,
-          textAlign: TextAlign.center,
-          style: _style(
-            AppTypography.title,
-            color: AppColors.certificateInk,
-            size: _isArabic ? 56 * unit : 46 * unit,
-            weight: FontWeight.w900,
-            height: 1.05,
-            letterSpacing: _isArabic ? -1.2 * unit : -0.6 * unit,
+        // سطر واحد دايماً: إلا كان الخط أعرض من المساحة كيتصغّر بدل ما يتقسم.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.center,
+          child: Text(
+            _t.title,
+            maxLines: 1,
+            textAlign: TextAlign.center,
+            style: _style(
+              AppTypography.title,
+              color: AppColors.certificateInk,
+              size: _isArabic ? 56 * unit : 46 * unit,
+              weight: FontWeight.w900,
+              height: 1.05,
+              letterSpacing: _isArabic ? -1.2 * unit : -0.6 * unit,
+            ),
           ),
         ),
         SizedBox(height: 14 * unit),
@@ -305,14 +313,19 @@ class CertificatePage extends StatelessWidget {
           ),
         ),
         SizedBox(height: 6 * unit),
-        Text(
-          _learnerName,
-          textAlign: TextAlign.center,
-          style: _style(
-            AppTypography.title,
-            color: AppColors.primary,
-            size: 38 * unit,
-            weight: FontWeight.w900,
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.center,
+          child: Text(
+            _learnerName,
+            maxLines: 1,
+            textAlign: TextAlign.center,
+            style: _style(
+              AppTypography.title,
+              color: AppColors.primary,
+              size: 38 * unit,
+              weight: FontWeight.w900,
+            ),
           ),
         ),
         SizedBox(height: 6 * unit),
@@ -350,8 +363,8 @@ class CertificatePage extends StatelessWidget {
     return _style(
       AppTypography.body,
       color: AppColors.certificateInkSoft,
-      size: 14.5 * unit,
-      height: 1.85,
+      size: 14 * unit,
+      height: 1.65,
     );
   }
 
