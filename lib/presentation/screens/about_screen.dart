@@ -190,7 +190,6 @@ class _AboutScreenState extends State<AboutScreen> {
                   _devRow('mouh ait mbark', 'مبرمج التطبيق', Icons.code, 'mh1_media', rowHeight, gap),
                   _devRow('Abdennacer Chakir', 'مصمم واجهة المستخدم', Icons.brush, 'ab__chakir', rowHeight, gap),
                   _devRow('Med Amine', 'النشر والتواصل مع المستخدمين', Icons.campaign, 'leosedeas', rowHeight, gap),
-                  _devRow('Mohamed Elkahya', 'مطور مساعد', Icons.engineering_rounded, 'm.elkahyagk', rowHeight, gap),
                 ],
               ),
             ),

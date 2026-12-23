@@ -17,6 +17,18 @@ class NativeRecorderService {
     return path;
   }
 
+  /// أعلى amplitude من آخر مرة (0 إلا ما كانش تسجيل ولا الجسر ما خدمش).
+  ///
+  /// كتستعمل باش نلقاو حدود الهضرة داخل التسجيل ونحيدو السكات.
+  Future<int> amplitude() async {
+    try {
+      final value = await _channel.invokeMethod<int>('amplitude');
+      return value ?? 0;
+    } catch (_) {
+      return 0;
+    }
+  }
+
   /// كيسالي التسجيل وكيرجع مسار الملف (null إلا ما كانش تسجيل جاري).
   Future<String?> stop() => _channel.invokeMethod<String>('stop');
 
