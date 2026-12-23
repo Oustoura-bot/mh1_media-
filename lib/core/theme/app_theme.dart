@@ -70,6 +70,7 @@ class AppDimens {
   static const double radiusInput = 16.0;
   static const double radiusCard = 20.0;
   static const double radiusButton = 16.0;
+  static const double radiusChip = 999.0;
   static const double radiusDialog = 20.0;
 
   // الظلال والارتفاعات (Elevation = 0 دائماً)
@@ -435,7 +436,7 @@ class AppTheme {
         ),
         side: BorderSide.none,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(AppDimens.radiusChip),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       ),

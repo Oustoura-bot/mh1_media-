@@ -99,7 +99,9 @@ void main() {
     await tester.pump();
 
     expect(find.text('ملاحظات تدريبية تقريبية'), findsOneWidget);
-    expect(find.textContaining('I have'), findsOneWidget);
+    // الجملة بعد التصحيح ولّات كلمات قابلة للضغط (دوس على كلمة = معنى + صوت)،
+    // إذن كنأكدو أن أول كلمة ديالها كاينة بدل نص واحد.
+    expect(find.byKey(const Key('correction-word-0')), findsOneWidget);
 
     late Uint8List bytes;
     await tester.runAsync(() async {

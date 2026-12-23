@@ -14,6 +14,7 @@ class HomeWidgetService {
 
   static const String keyWord = 'befahm_widget_word';
   static const String keyMeaning = 'befahm_widget_meaning';
+  static const String keyExample = 'befahm_widget_example';
   static const String keyDue = 'befahm_widget_due';
   static const String keySchedule = 'befahm_widget_schedule';
 
@@ -27,6 +28,7 @@ class HomeWidgetService {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(keyWord, plan.todayWord);
       await prefs.setString(keyMeaning, plan.todayMeaning);
+      await prefs.setString(keyExample, plan.todayExample);
       await prefs.setInt(keyDue, plan.dueCount);
       await prefs.setString(keySchedule, plan.encodeSchedule());
       await _channel.invokeMethod<bool>('refresh');

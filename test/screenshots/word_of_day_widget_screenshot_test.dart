@@ -26,7 +26,7 @@ void main() {
   });
 
   testWidgets('word of the day widget layout renders to a PNG', (tester) async {
-    tester.view.physicalSize = const Size(250 * 3, 110 * 3);
+    tester.view.physicalSize = const Size(250 * 3, 140 * 3);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
 
@@ -45,11 +45,12 @@ void main() {
                 body: Center(
                   child: SizedBox(
                     width: 250,
-                    height: 110,
+                    height: 140,
                     child: _WordOfDayWidgetPreview(
                       title: 'كلمة اليوم · 3 مستحقة',
                       word: 'passport',
                       meaning: 'جواز سفر',
+                      example: 'Please keep your passport in your hand.',
                     ),
                   ),
                 ),
@@ -64,6 +65,7 @@ void main() {
 
     expect(find.text('passport'), findsOneWidget);
     expect(find.text('راجع دابا'), findsOneWidget);
+    expect(find.textContaining('passport in your hand'), findsOneWidget);
 
     late Uint8List bytes;
     await tester.runAsync(() async {
@@ -86,11 +88,13 @@ class _WordOfDayWidgetPreview extends StatelessWidget {
     required this.title,
     required this.word,
     required this.meaning,
+    required this.example,
   });
 
   final String title;
   final String word;
   final String meaning;
+  final String example;
 
   @override
   Widget build(BuildContext context) {
@@ -136,6 +140,18 @@ class _WordOfDayWidgetPreview extends StatelessWidget {
               color: AppColors.textSecondary,
               fontSize: 11,
               height: 1.15,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            example,
+            textDirection: TextDirection.ltr,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 10.5,
+              height: 1.25,
             ),
           ),
           const SizedBox(height: 8),

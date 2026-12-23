@@ -25,6 +25,7 @@ import '../screens/extra_practice_screen.dart';
 import '../screens/listening_screen.dart';
 import '../screens/personal_dictionary_screen.dart';
 import '../screens/stories_screen.dart';
+import '../screens/writing_practice_screen.dart';
 import '../screens/story_reading_screen.dart';
 import '../screens/podcast_screen.dart';
 import '../screens/podcast_episode_screen.dart';
@@ -49,6 +50,7 @@ import '../screens/shadowing_screen.dart';
 import '../screens/weekly_goal_screen.dart';
 import '../screens/spaced_repetition_screen.dart';
 import '../screens/stats_progress_screen.dart';
+import '../screens/quick_session_screen.dart';
 import '../screens/study_time_screen.dart';
 import '../screens/vocabulary_screen.dart';
 import '../screens/voice_tutor_screen.dart';
@@ -169,9 +171,18 @@ class AppRouter {
         builder: (context, state) => const LessonScreen(),
       ),
       GoRoute(
+      GoRoute(
         path: '/certificate',
         name: 'certificate',
         builder: (context, state) => const CertificateScreen(),
+      ),
+      GoRoute(
+        path: '/quick-session',
+        name: 'quick-session',
+        builder: (context, state) => QuickSessionScreen(
+          lessonId: state.uri.queryParameters['lesson'],
+        ),
+      ),
       ),
       GoRoute(
         path: '/extra-practice',
@@ -221,6 +232,11 @@ class AppRouter {
         name: 'podcast-episode',
         builder: (context, state) =>
             PodcastEpisodeScreen(episodeId: state.pathParameters['id'] ?? ''),
+      ),
+      GoRoute(
+        path: '/writing',
+        name: 'writing',
+        builder: (context, state) => const WritingPracticeScreen(),
       ),
       GoRoute(
         path: '/grammar',

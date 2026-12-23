@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ودجت «كلمة اليوم»: كلمة إنجليزية + معناها بالعربية + زر «راجع دابا».
+<!-- ودجت «كلمة اليوم»: كلمة إنجليزية + معناها بالعربية + مثال قصير + زر «راجع دابا».
      RemoteViews كتقبل غير الـviews البسيطة، إذن التصميم LinearLayout + TextView.
      القياسات مطابقة لـwidget_preview_test.dart (النسخة المرئية فالاختبار). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -50,6 +50,21 @@
         android:fontFamily="@font/tajawal_regular"
         android:includeFontPadding="false"
         android:text="@string/widget_default_meaning" />
+
+    <TextView
+        android:id="@+id/widget_example"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textDirection="ltr"
+        android:textAlignment="viewStart"
+        android:textColor="@color/text_secondary"
+        android:textSize="10.5sp"
+        android:fontFamily="@font/tajawal_regular"
+        android:includeFontPadding="false"
+        android:text="@string/widget_default_example" />
 
     <TextView
         android:id="@+id/widget_review"

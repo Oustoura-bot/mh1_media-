@@ -10,6 +10,7 @@ class VocabularyIndex {
   const VocabularyIndex._();
 
   static Map<String, Map<String, String>>? _byId;
+  static Map<String, Map<String, String>>? _byEn;
   static List<Map<String, String>>? _ordered;
 
   static List<Map<String, String>> get _allWords {
@@ -24,6 +25,8 @@ class VocabularyIndex {
           'id': (word['id'] ?? '').trim(),
           'en': en,
           'ar': (word['ar'] ?? '').trim(),
+          'phonetic': (word['phonetic'] ?? '').trim(),
+          'example': (word['example'] ?? '').trim(),
         });
       }
     }
@@ -35,6 +38,8 @@ class VocabularyIndex {
           'id': (word['id'] ?? '').trim(),
           'en': en,
           'ar': (word['ar'] ?? '').trim(),
+          'phonetic': (word['phonetic'] ?? '').trim(),
+          'example': (word['example'] ?? '').trim(),
         });
       }
     }
@@ -62,6 +67,23 @@ class VocabularyIndex {
           });
     });
     _byId = map;
+    return map;
+  }
+
+  /// الكلمة (بحروف صغيرة) → {id, en, ar, phonetic, example}.
+  ///
+  /// كتستعمل فـ«دوس على أي كلمة»: المتعلم كيدوس على كلمة فقصة ولا فبودكاست
+  /// وكنلقاو معناها من نفس مفردات المنهج. أول ظهور للكلمة كيربح.
+  static Map<String, Map<String, String>> get byEn {
+    final cached = _byEn;
+    if (cached != null) return cached;
+    final map = <String, Map<String, String>>{};
+    for (final word in _allWords) {
+      final en = (word['en'] ?? '').trim().toLowerCase();
+      if (en.isEmpty) continue;
+      map.putIfAbsent(en, () => word);
+    }
+    _byEn = map;
     return map;
   }
 

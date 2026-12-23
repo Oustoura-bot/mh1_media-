@@ -9,6 +9,7 @@ class HomeWidgetDay {
     required this.dateKey,
     required this.word,
     required this.meaning,
+    this.example = '',
   });
 
   /// `yyyy-MM-dd` بالتوقيت المحلي للهاتف (نفس الصيغة اللي كتقرا فـKotlin).
@@ -16,10 +17,14 @@ class HomeWidgetDay {
   final String word;
   final String meaning;
 
+  /// مثال إنجليزي قصير من المنهج (اختياري).
+  final String example;
+
   Map<String, String> toMap() => <String, String>{
         'd': dateKey,
         'w': word,
         'm': meaning,
+        if (example.isNotEmpty) 'e': example,
       };
 }
 
@@ -39,8 +44,19 @@ class HomeWidgetPlan {
 
   String get todayMeaning => days.isEmpty ? '' : days.first.meaning;
 
+  String get todayExample => days.isEmpty ? '' : days.first.example;
+
   String encodeSchedule() =>
       jsonEncode(days.map((day) => day.toMap()).toList(growable: false));
+
+  /// المثال كيتقصّر باش يدخل فودجت صغير (سطرين): أول 60 حرف تقريباً.
+  static String _shortExample(String raw) {
+    final text = raw.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (text.length <= 64) return text;
+    final cut = text.substring(0, 64);
+    final space = cut.lastIndexOf(' ');
+    return '${space > 30 ? cut.substring(0, space) : cut}…';
+  }
 
   static String dateKeyFor(DateTime date) {
     final month = date.month.toString().padLeft(2, '0');
@@ -106,6 +122,7 @@ class HomeWidgetPlan {
             dateKey: dateKeyFor(CalendarDate.addDays(today, index)),
             word: word['en'] ?? '',
             meaning: word['ar'] ?? '',
+            example: _shortExample(word['example'] ?? ''),
           ),
         );
       }

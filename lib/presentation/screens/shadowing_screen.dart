@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
@@ -6,11 +7,13 @@ import 'package:flutter/material.dart';
 import '../../core/services/microphone_permission_service.dart';
 import '../../core/services/native_recorder_service.dart';
 import '../../core/services/phrase_audio_assets.dart';
+import '../../core/services/shadowing_score_service.dart';
 import '../../core/services/shadowing_take_store.dart';
 import '../../core/services/text_to_speech_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/datasources/local/content/shadowing_sentences_data.dart';
 import '../widgets/custom_top_bar.dart';
+import '../widgets/shadowing_score_card.dart';
 
 /// وضع «الظل الصوتي» (Shadowing): كتسمع الجملة بالصوت الواضح المرفق مع
 /// التطبيق، كتعاودها بصوتك، وكتسمع التسجيل ديالك حدا النموذج، وكتخبي أحسن
@@ -39,6 +42,9 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
   String? _statusAr;
   Timer? _timer;
   int _recordSeconds = 0;
+
+  /// درجة تقريبية لآخر تسجيل (مدة + إيقاع + واش فيه صوت). ماشي تقييم نطق.
+  ShadowingScore? _score;
 
   @override
   void initState() {
@@ -190,6 +196,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
         _isRecording = true;
         _recordSeconds = 0;
         _recordedPath = null;
+        _score = null;
         _statusAr = 'كيتسجل... عاود الجملة دابا.';
       });
       _timer?.cancel();
@@ -232,7 +239,52 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
       final takes = await _store.recordAttempt(sentence.en);
       if (!mounted) return;
       setState(() => _takes = takes);
+      final score = await _scoreRecording(sentence, path);
+      if (!mounted) return;
+      setState(() => _score = score);
     }
+  }
+
+  /// مدة النموذج من الملف المرفق (بلا ما نبدل المشغل اللي كيتسمع بيه).
+  Future<Duration?> _modelDuration(String sentenceEn) async {
+    final asset = await PhraseAudioAssets.resolveBundled(sentenceEn);
+    if (asset == null) return null;
+    final probe = AudioPlayer();
+    try {
+      await probe.setSource(AssetSource(_relativeAsset(asset)));
+      return await probe.getDuration();
+    } catch (_) {
+      return null;
+    } finally {
+      await probe.dispose();
+    }
+  }
+
+  /// كتحسب الدرجة التقريبية: المدة، الإيقاع، وواش التسجيل فيه صوت.
+  Future<ShadowingScore?> _scoreRecording(
+    ShadowingSentence sentence,
+    String path,
+  ) async {
+    var bytes = 0;
+    try {
+      bytes = await File(path).length();
+    } catch (_) {
+      bytes = 0;
+    }
+    final model = await _modelDuration(sentence.en);
+    // إلا ما قدرناش نقيسو النموذج، كنقدّرو 2.4 كلمة فالثانية (إيقاع هادي).
+    final wordCount = sentence.en
+        .split(RegExp(r'\s+'))
+        .where((word) => word.trim().isNotEmpty)
+        .length;
+    final modelDuration = model ??
+        Duration(milliseconds: (wordCount / 2.4 * 1000).round().clamp(600, 60000).toInt());
+    return ShadowingScoreService.evaluate(
+      wordCount: wordCount,
+      userDuration: Duration(seconds: _recordSeconds),
+      modelDuration: modelDuration,
+      fileBytes: bytes,
+    );
   }
 
   Future<void> _saveBest() async {
@@ -491,6 +543,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
               _active = null;
               _recordedPath = null;
               _statusAr = null;
+              _score = null;
             }),
             icon: const Icon(Icons.arrow_forward_rounded, size: 16, color: AppColors.primary),
             label: const Text(
@@ -619,6 +672,10 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
             ],
           ),
         ),
+        if (_score != null) ...[
+          const SizedBox(height: 12),
+          ShadowingScoreCard(score: _score!),
+        ],
         if (_statusAr != null) ...[
           const SizedBox(height: 12),
           Text(

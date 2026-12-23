@@ -10,6 +10,7 @@ import '../../data/datasources/local/content/podcast_data.dart';
 import '../../data/datasources/local/content/podcast_quiz_data.dart';
 import '../../domain/models/podcast_models.dart';
 import '../widgets/custom_top_bar.dart';
+import '../widgets/tappable_english_text.dart';
 
 /// شاشة حلقة بودكاست: تشغيل الصوت، سرعة 0.75 ولا 1.0، النص الكامل والكلمات.
 ///
@@ -668,22 +669,26 @@ class _PodcastEpisodeScreenState extends State<PodcastEpisodeScreen> {
                                         ),
                                       ),
                                       const SizedBox(height: 2),
-                                      Text(
-                                        line.text,
+                                      TappableEnglishText(
+                                        text: line.text,
+                                        tapKeyPrefix: 'podcast-word',
                                         style: const TextStyle(
                                           color: AppColors.textPrimary,
                                           fontSize: 12.5,
                                           height: 1.65,
+                                          fontFamily: AppTypography.fontLatin,
                                         ),
                                       ),
                                     ],
                                   )
-                                : Text(
-                                    line.text,
+                                : TappableEnglishText(
+                                    text: line.text,
+                                    tapKeyPrefix: 'podcast-word',
                                     style: const TextStyle(
                                       color: AppColors.textPrimary,
                                       fontSize: 12.5,
                                       height: 1.65,
+                                      fontFamily: AppTypography.fontLatin,
                                     ),
                                   ),
                           ),
