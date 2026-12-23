@@ -189,10 +189,14 @@ jobs:
             --dart-define=MH1_SUPABASE_ANON_KEY=sb_publishable_azBf4zAwYmCRgp8uKNyFVg_BoT3Kois
           )
 
-          flutter build apk --release --build-number=$BN "${SUPABASE_DEFINES[@]}"
+          # --obfuscate + --split-debug-info: كيصغّرو libapp.so (رموز الديباغ
+          # كتخرج من الـAPK)، وهادشي كيخلي نسخة arm64 تحت 50 MiB باش تدوز فتيليغرام.
+          flutter build apk --release --build-number=$BN \
+            --obfuscate --split-debug-info=build/symbols "${SUPABASE_DEFINES[@]}"
           mv build/app/outputs/flutter-apk/app-release.apk "befahm-preview-universal-$BN.apk"
 
-          flutter build apk --release --target-platform android-arm64 --build-number=$BN "${SUPABASE_DEFINES[@]}"
+          flutter build apk --release --target-platform android-arm64 --build-number=$BN \
+            --obfuscate --split-debug-info=build/symbols "${SUPABASE_DEFINES[@]}"
           mv build/app/outputs/flutter-apk/app-release.apk "befahm-preview-arm64-$BN.apk"
 
       # حارس أمان: حتى إلا رجع شي حد ومرّر المفتاح بالغلط، البناء كيفشل
