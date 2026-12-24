@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/services/offline_tts_service.dart';
+import '../../core/services/tts_router.dart';
 import '../../core/services/curriculum_service.dart';
 import '../../core/services/lesson_lookup.dart';
 import '../../core/services/study_time_history.dart';
@@ -319,7 +319,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
                   ),
                   IconButton(
                     onPressed: () {
-                      OfflineTtsService().speak(item['word']!);
+                      TtsRouter.instance.speak(item['word']!);
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text('نطق "${item['word']}" أوفلاين'),
@@ -495,7 +495,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
                   IconButton(
                     icon: const Icon(Icons.volume_up_rounded, color: AppColors.primaryTurquoise, size: 20),
                     onPressed: () {
-                      OfflineTtsService().speak(item['phraseEn']!);
+                      TtsRouter.instance.speak(item['phraseEn']!);
                     },
                   ),
                 ],
@@ -634,7 +634,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> with SingleTickerPr
                       IconButton(
                         icon: const Icon(Icons.volume_up_rounded, color: AppColors.primaryTurquoise, size: 18),
                         onPressed: () {
-                          OfflineTtsService().speak(line['en']!);
+                          TtsRouter.instance.speak(line['en']!);
                         },
                       ),
                     ],

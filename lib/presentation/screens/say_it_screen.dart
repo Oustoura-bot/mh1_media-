@@ -99,11 +99,11 @@ class _SayItScreenState extends ConsumerState<SayItScreen> {
     }
   }
 
-  /// المدرب كيهدر: عربي إلا كان صوت عربي منصّب، وإلا إنجليزي (باش ما يسكتش أبداً).
-  Future<void> _speakCoach(String text) async {
-    if (!_coachEnabled || text.trim().isEmpty) return;
-    final ok = await _coach.speak(text);
-    if (!ok) debugPrint('SayIt coach could not speak: $text');
+  /// كيهدر مقاطع (كل مقطع من الملف المرفق ديالو إلا كان).
+  Future<void> _speakCoachSegments(List<String> segments) async {
+    if (!_coachEnabled) return;
+    final ok = await _coach.speakSegments(segments);
+    if (!ok) debugPrint('SayIt coach could not speak: $segments');
   }
 
   CoachVoiceLanguage get _coachLanguage => _coach.language;
@@ -112,8 +112,8 @@ class _SayItScreenState extends ConsumerState<SayItScreen> {
   void _announcePrompt({required bool isNext}) {
     final prompt = _current();
     if (prompt == null) return;
-    unawaited(_speakCoach(
-      CoachVoiceService.announceLine(_coachLanguage, prompt.ar, isNext: isNext),
+    unawaited(_speakCoachSegments(
+      CoachVoiceService.announceSegments(_coachLanguage, prompt.ar, isNext: isNext),
     ));
   }
 
@@ -320,8 +320,8 @@ class _SayItScreenState extends ConsumerState<SayItScreen> {
       }
     });
     // المدرب كيهدر بعد الجواب (عربي إلا كان الصوت العربي، وإلا إنجليزي).
-    unawaited(_speakCoach(
-      CoachVoiceService.verdictLine(
+    unawaited(_speakCoachSegments(
+      CoachVoiceService.verdictSegments(
         _coachLanguage,
         result.verdict,
         correctCount: _correct,

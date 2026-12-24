@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'phrase_audio_assets.dart';
+import 'audio_playback_service.dart';
 
 import 'say_it_engine.dart';
 
@@ -70,6 +72,34 @@ class CoachVoiceService {
     return null;
   }
 
+  /// ملفات صوت المدرب المرفقة مع التطبيق (بصوت بشري مولّد).
+  static const String coachAudioRoot = 'assets/audio/coach';
+
+  static String audioPathFor(String text) =>
+      '$coachAudioRoot/${PhraseAudioAssets.keyFor(text)}.ogg';
+
+  final AudioPlaybackService _player = AudioPlaybackService();
+
+  /// كتشغل الملف المرفق إلا كان، وإلا كترجع false (فنرجعو لـTTS).
+  Future<bool> playBundled(String text) async {
+    final path = audioPathFor(text);
+    try {
+      await rootBundle.load(path);
+    } catch (_) {
+      return false;
+    }
+    return _player.playAssetAndWait(path);
+  }
+
+  /// واش النص فيه حروف عربية؟ (باش ما نقراوش نص إنجليزي بصوت عربي).
+  static final RegExp _arabicScript = RegExp(r'[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]');
+
+  static bool containsArabic(String text) => _arabicScript.hasMatch(text);
+
+  /// اللغة المناسبة للنص: العربي للمحرك العربي، الإنجليزي للمحرك الإنجليزي.
+  static CoachVoiceLanguage languageForText(String text) =>
+      containsArabic(text) ? CoachVoiceLanguage.arabic : CoachVoiceLanguage.english;
+
   /// جملة إعلان الجملة الجديدة.
   static String announceLine(
     CoachVoiceLanguage language,
@@ -117,6 +147,58 @@ class CoachVoiceService {
     'واصل!',
     'رائع!',
   ];
+
+  /// جمّل المدرب مقسّمة لمقاطع (باش كل مقطع يتقرا من الملف المرفق ديالو).
+  static List<String> announceSegments(
+    CoachVoiceLanguage language,
+    String arabicSentence, {
+    required bool isNext,
+  }) {
+    if (language == CoachVoiceLanguage.arabic) {
+      return [isNext ? 'الآن.' : 'قل هذه الجملة بالإنجليزية.', arabicSentence];
+    }
+    return [announceLine(language, arabicSentence, isNext: isNext)];
+  }
+
+  /// مقاطع جواب المدرب.
+  static List<String> verdictSegments(
+    CoachVoiceLanguage language,
+    SayItVerdict verdict, {
+    required int correctCount,
+  }) {
+    final cheer = _encouragementsAr[correctCount % _encouragementsAr.length];
+    if (language == CoachVoiceLanguage.arabic) {
+      switch (verdict) {
+        case SayItVerdict.correct:
+          return ['صحيح، أحسنت.', cheer];
+        case SayItVerdict.close:
+          return ['قريب، أكمل.'];
+        case SayItVerdict.wrong:
+        case SayItVerdict.noSpeech:
+          return ['أعد المحاولة.'];
+      }
+    }
+    return [verdictLine(language, verdict, correctCount: correctCount)];
+  }
+
+  /// كتنطق مقاطع واحد ورا الآخر: كل مقطع من الملف المرفق ديالو، وإلا TTS.
+  Future<bool> speakSegments(List<String> segments) async {
+    final parts = segments.where((s) => s.trim().isNotEmpty).toList();
+    if (parts.isEmpty) return false;
+    // باش `waitUntilIdle` تخدم حتى مع الملفات المرفقة (ماشي غير TTS).
+    _idle ??= Completer<void>();
+    var ok = true;
+    try {
+      for (final part in parts) {
+        final spoke = await speak(part);
+        ok = ok && spoke;
+        if (!spoke) break;
+      }
+    } finally {
+      _finishSpeaking();
+    }
+    return ok;
+  }
 
   /// كتهيّئ المحرك وكتشوف واش كاين صوت عربي. كتعاود المحاولة إلا فشلات.
   Future<void> ensureReady() async {
@@ -184,9 +266,12 @@ class CoachVoiceService {
   /// كترجع `true` إلا المحرك قبل النطق. كتعاود محاولة وحدة بعد إعادة تهيئة.
   Future<bool> speak(String text, {CoachVoiceLanguage? force}) async {
     if (text.trim().isEmpty) return false;
+    // 1) ملف صوت مرفق (الأفضل جودة)، وإلا 2) محرك النطق فالجهاز.
+    if (await playBundled(text)) return true;
     for (var attempt = 0; attempt < 2; attempt++) {
       await ensureReady();
-      final language = force ?? this.language;
+      // التوجيه حسب لغة النص نفسو: نص إنجليزي كيتقرا دايماً بصوت إنجليزي.
+      final language = force ?? languageForText(text);
       final locale = language == CoachVoiceLanguage.arabic
           ? (_arabicLocale ?? englishLocale)
           : englishLocale;

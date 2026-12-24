@@ -78,6 +78,7 @@ flutter:
     - assets/audio/words/
     - assets/audio/podcast/
     - assets/audio/sentences/
+    - assets/audio/coach/
     - assets/audio/placement/
   fonts:
     - family: Cairo
