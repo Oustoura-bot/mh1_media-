@@ -8,6 +8,9 @@ class WritingNotebookEntry {
   final String taskId;
   final String level;
 
+  /// نوع الفقرة (argumentative، descriptive…) إلا كان التمرين عندو نوع.
+  final String type;
+
   /// النص اللي كتبو المتعلم (بحال ما كتبو).
   final String text;
   final int wordCount;
@@ -21,6 +24,7 @@ class WritingNotebookEntry {
     required this.id,
     required this.taskId,
     required this.level,
+    this.type = '',
     required this.text,
     required this.wordCount,
     required this.sentenceCount,
@@ -35,6 +39,7 @@ class WritingNotebookEntry {
       'id': id,
       'taskId': taskId,
       'level': level,
+      'type': type,
       'text': text,
       'wordCount': wordCount,
       'sentenceCount': sentenceCount,
@@ -53,6 +58,7 @@ class WritingNotebookEntry {
       id: id,
       taskId: (map['taskId'] as String?) ?? '',
       level: (map['level'] as String?) ?? '',
+      type: (map['type'] as String?) ?? '',
       text: text,
       wordCount: (map['wordCount'] as num?)?.toInt() ?? 0,
       sentenceCount: (map['sentenceCount'] as num?)?.toInt() ?? 0,
