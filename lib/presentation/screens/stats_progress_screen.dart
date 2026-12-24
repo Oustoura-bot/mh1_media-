@@ -128,6 +128,29 @@ class _StatsProgressScreenState extends ConsumerState<StatsProgressScreen> {
                   ),
                   const SizedBox(height: 12),
                   _weeklyGoalButton(context),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    height: 40,
+                    child: OutlinedButton.icon(
+                      onPressed: () => context.push('/before-after'),
+                      icon: const Icon(Icons.graphic_eq_rounded,
+                          size: 16, color: AppColors.primary),
+                      label: const Text(
+                        'قبل/بعد: سمع الفرق فصوتك',
+                        style: TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: AppColors.borderTurquoise),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppDimens.radiusButton),
+                        ),
+                      ),
+                    ),
+                  ),
                   const SizedBox(height: 18),
 
                   // بطاقة الإنجاز الفعلي اليومي

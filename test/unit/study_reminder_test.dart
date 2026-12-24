@@ -388,6 +388,23 @@ class _FakeNotifications implements LocalNotificationsAdapter {
   }
 
   @override
+  Future<void> scheduleOnce({
+    required int id,
+    required String title,
+    required String body,
+    required DateTime fireAt,
+    required bool exact,
+  }) async {
+    scheduled.add(_ScheduledNotification(
+      id: id,
+      title: title,
+      body: body,
+      firstFire: fireAt,
+      exact: exact,
+    ));
+  }
+
+  @override
   Future<void> cancel(int id) async {
     cancelled.add(id);
   }
