@@ -256,6 +256,63 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
                   ),
                 ),
                 const SizedBox(height: 10),
+                // «قولها بالإنجليزية»: معنى بالعربية ← المتعلم كيقولها بالإنجليزية
+                // ← تصحيح فوري بالصوت، كلشي محلي.
+                InkWell(
+                  borderRadius: BorderRadius.circular(18),
+                  onTap: () => context.push('/say-it'),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 34,
+                          height: 34,
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryTurquoiseGlow,
+                            borderRadius: BorderRadius.circular(10),
+                            border:
+                                Border.all(color: AppColors.borderTurquoise),
+                          ),
+                          child: const Icon(Icons.translate_rounded,
+                              color: AppColors.primary, size: 18),
+                        ),
+                        const SizedBox(width: 10),
+                        const Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'قولها بالإنجليزية',
+                                style: TextStyle(
+                                  color: AppColors.textPrimary,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              SizedBox(height: 3),
+                              Text(
+                                'جملة بالعربية ← قولها بالإنجليزية ← تصحيح فوري بالصوت',
+                                style: TextStyle(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 10.5),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(Icons.chevron_left_rounded,
+                            color: AppColors.primary, size: 18),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
                 // تدريب زايد: دروس اختيارية برا خطة 60 يوم
                 InkWell(
                   borderRadius: BorderRadius.circular(18),
