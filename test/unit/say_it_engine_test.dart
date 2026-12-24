@@ -51,6 +51,15 @@ void main() {
     expect(result.headlineAr, contains('I am hungry.'));
   });
 
+  test('correction keeps the English sentence LTR-isolated', () {
+    final result = SayItEngine.evaluate(
+      targetEn: 'Hello, how are you?',
+      spokenEn: 'hello',
+    );
+    // \u2066\u2026\u2069: بلا هاد العزل، علامة الاستفهام كتقلب لبداية الجملة.
+    expect(result.headlineAr, contains('\u2066Hello, how are you?\u2069'));
+  });
+
   test('empty speech asks for a retry', () {
     final result = SayItEngine.evaluate(targetEn: 'I am hungry.', spokenEn: '  ');
     expect(result.verdict, SayItVerdict.noSpeech);
