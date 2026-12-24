@@ -22,10 +22,10 @@ Future<void> _loadIconFont() async {
 }
 
 Future<void> _loadFonts() async {
-  for (final family in const ['Tajawal', 'NotoSansIPA']) {
+  for (final family in const ['Cairo', 'NotoSansIPA']) {
     final loader = FontLoader(family);
-    loader.addFont(rootBundle.load('assets/fonts/Tajawal-Regular.ttf'));
-    loader.addFont(rootBundle.load('assets/fonts/Tajawal-Bold.ttf'));
+    loader.addFont(rootBundle.load('assets/fonts/Cairo-Regular.ttf'));
+    loader.addFont(rootBundle.load('assets/fonts/Cairo-Bold.ttf'));
     await loader.load();
   }
 }

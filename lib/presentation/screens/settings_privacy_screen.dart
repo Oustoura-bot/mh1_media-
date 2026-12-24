@@ -941,7 +941,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
           _cardHeader(Icons.sync_rounded, 'المزامنة والخصوصية'),
           const SizedBox(height: 12),
           // ارتفاع ثابت: نص الحالة كيتبدل (سطر ولا جوج) وما خاصوش يبدل طول الصفحة.
-          const SizedBox(height: 44, child: ConnectionStatusBanner()),
+          const SizedBox(height: 44, child: ConnectionStatusBanner(alwaysShow: true, showRetryButton: true)),
           const SizedBox(height: 8),
           _settingRow(
             title: 'تفعيل المساعد الذكي عند توفر الإنترنت',

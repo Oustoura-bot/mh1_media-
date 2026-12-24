@@ -8,15 +8,25 @@ class ConnectionStatusBanner extends ConsumerWidget {
   final bool showRetryButton;
   final VoidCallback? onRetryPressed;
 
+  /// فالشاشات العادية الشريط كيبان غير ملي كاين مشكل حقيقي.
+  /// الإعدادات كتستعمل `alwaysShow: true` باش تبقى التشخيص متاح.
+  final bool alwaysShow;
+
   const ConnectionStatusBanner({
     super.key,
-    this.showRetryButton = true,
+    this.showRetryButton = false,
     this.onRetryPressed,
+    this.alwaysShow = false,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final network = ref.watch(networkStatusProvider);
+
+    // متصل وكلشي مزيان؟ ما كيبانش والو.
+    final healthy =
+        network.isOnline && !network.isChecking && !network.isConnecting;
+    if (!alwaysShow && healthy) return const SizedBox.shrink();
 
     final Color indicatorColor;
     final IconData icon;
