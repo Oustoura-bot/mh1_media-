@@ -131,9 +131,15 @@ class TextToSpeechService {
   }
 
   Future<bool> setLocale(String localeId) async {
-    _currentLocale = localeId == 'en_GB' || localeId == 'en-GB'
-        ? 'en_GB'
-        : 'en_US';
+    final normalized = localeId.replaceAll('-', '_');
+    if (normalized.startsWith('ar')) {
+      // المدرب فـ«قولها بالإنجليزية» كيهدر بالعربية.
+      _currentLocale = 'ar_SA';
+    } else if (normalized == 'en_GB') {
+      _currentLocale = 'en_GB';
+    } else {
+      _currentLocale = 'en_US';
+    }
     return _adapter.setLanguage(_currentLocale);
   }
 
