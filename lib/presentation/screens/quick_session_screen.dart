@@ -167,6 +167,10 @@ class _QuickSessionScreenState extends ConsumerState<QuickSessionScreen> {
       _saveError = error;
       _nextActiveDay = nextDay;
     });
+    // نهاية الجلسة بنجاح: مؤثر «سالا» (كيحترم سويتش المؤثرات والصامت).
+    if (error == null) {
+      _effect(() => SoundEffectsService.instance.complete());
+    }
   }
 
   @override
