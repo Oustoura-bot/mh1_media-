@@ -77,7 +77,7 @@ class CoachVoiceService {
     required bool isNext,
   }) {
     if (language == CoachVoiceLanguage.arabic) {
-      return isNext ? 'دابا. $arabicSentence' : 'قول هاد الجملة بالإنجليزية. $arabicSentence';
+      return isNext ? 'الآن. $arabicSentence' : 'قل هذه الجملة بالإنجليزية. $arabicSentence';
     }
     return isNext ? 'Now. Say it in English.' : 'Say this sentence in English.';
   }
@@ -92,12 +92,12 @@ class CoachVoiceService {
     if (language == CoachVoiceLanguage.arabic) {
       switch (verdict) {
         case SayItVerdict.correct:
-          return 'صحيحة، مزيان. $cheer';
+          return 'صحيح، أحسنت. $cheer';
         case SayItVerdict.close:
-          return 'قريب، كمّل.';
+          return 'قريب، أكمل.';
         case SayItVerdict.wrong:
         case SayItVerdict.noSpeech:
-          return 'عاود.';
+          return 'أعد المحاولة.';
       }
     }
     switch (verdict) {
@@ -112,11 +112,10 @@ class CoachVoiceService {
   }
 
   static const List<String> _encouragementsAr = [
-    'برافو!',
-    'مزيان عليك!',
-    'كمّل هكا!',
-    'الله يبارك!',
-    'زوينة!',
+    'ممتاز!',
+    'عمل جيد!',
+    'واصل!',
+    'رائع!',
   ];
 
   /// كتهيّئ المحرك وكتشوف واش كاين صوت عربي. كتعاود المحاولة إلا فشلات.

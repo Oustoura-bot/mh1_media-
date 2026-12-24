@@ -33,7 +33,7 @@ void main() {
         'أنا جوعان',
         isNext: false,
       );
-      expect(line, contains('قول'));
+      expect(line, startsWith('قل هذه الجملة بالإنجليزية.'));
       expect(line, contains('أنا جوعان'));
       expect(
         CoachVoiceService.announceLine(
@@ -41,7 +41,7 @@ void main() {
           'أنا جوعان',
           isNext: true,
         ),
-        contains('دابا'),
+        startsWith('الآن.'),
       );
     });
 
@@ -61,14 +61,14 @@ void main() {
         SayItVerdict.correct,
         correctCount: 0,
       );
-      expect(correct, contains('صحيحة'));
+      expect(correct, contains('صحيح، أحسنت'));
       expect(
         CoachVoiceService.verdictLine(
           CoachVoiceLanguage.arabic,
           SayItVerdict.wrong,
           correctCount: 0,
         ),
-        'عاود.',
+        'أعد المحاولة.',
       );
       expect(
         CoachVoiceService.verdictLine(
@@ -77,6 +77,116 @@ void main() {
           correctCount: 0,
         ),
         'Try again.',
+      );
+    });
+  });
+
+  group('الفصحى فالجمل المنطوقة', () {
+    test('ما كايناش كلمات دارجة', () {
+      const darija = [
+        'دابا',
+        'مزيان',
+        'عاود',
+        'كمّل',
+        'هكا',
+        'زوينة',
+        'برافو',
+        'بزاف',
+        'دغيا',
+        'شنو',
+        'ديال',
+        'كيدير',
+      ];
+      final spoken = <String>[];
+      for (var i = 0; i < 6; i++) {
+        for (final isNext in [true, false]) {
+          spoken.add(
+            CoachVoiceService.announceLine(
+              CoachVoiceLanguage.arabic,
+              'أنا جوعان',
+              isNext: isNext,
+            ),
+          );
+        }
+        for (final verdict in SayItVerdict.values) {
+          spoken.add(
+            CoachVoiceService.verdictLine(
+              CoachVoiceLanguage.arabic,
+              verdict,
+              correctCount: i,
+            ),
+          );
+        }
+      }
+      for (final line in spoken) {
+        for (final word in darija) {
+          expect(line.contains(word), isFalse,
+              reason: 'جملة منطوقة فيها دارجة («$word»): $line');
+        }
+      }
+    });
+
+    test('الجمل المنطوقة فصحى وواضحة', () {
+      expect(
+        CoachVoiceService.announceLine(
+          CoachVoiceLanguage.arabic,
+          'أنا جوعان',
+          isNext: true,
+        ),
+        startsWith('الآن.'),
+      );
+      expect(
+        CoachVoiceService.announceLine(
+          CoachVoiceLanguage.arabic,
+          'أنا جوعان',
+          isNext: false,
+        ),
+        startsWith('قل هذه الجملة بالإنجليزية.'),
+      );
+      expect(
+        CoachVoiceService.verdictLine(
+          CoachVoiceLanguage.arabic,
+          SayItVerdict.correct,
+          correctCount: 0,
+        ),
+        contains('صحيح، أحسنت'),
+      );
+      expect(
+        CoachVoiceService.verdictLine(
+          CoachVoiceLanguage.arabic,
+          SayItVerdict.close,
+          correctCount: 0,
+        ),
+        'قريب، أكمل.',
+      );
+      for (final verdict in [SayItVerdict.wrong, SayItVerdict.noSpeech]) {
+        expect(
+          CoachVoiceService.verdictLine(
+            CoachVoiceLanguage.arabic,
+            verdict,
+            correctCount: 0,
+          ),
+          'أعد المحاولة.',
+        );
+      }
+    });
+
+    test('الإنجليزي ما تبدلش', () {
+      expect(
+        CoachVoiceService.announceLine(
+          CoachVoiceLanguage.english,
+          'أنا جوعان',
+          isNext: true,
+        ),
+        'Now. Say it in English.',
+      );
+      expect(
+        CoachVoiceService.verdictLine(
+          CoachVoiceLanguage.english,
+          SayItVerdict.correct,
+          correctCount: 0,
+        ),
+        startsWith('Correct. Well done!'),
       );
     });
   });

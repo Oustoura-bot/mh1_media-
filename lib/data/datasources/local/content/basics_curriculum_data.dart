@@ -457,7 +457,7 @@ class BasicsCurriculumData {
       ],
       exercises: [
         {'question': 'Which verb means يحتاج؟', 'options': ['need', 'go', 'come', 'have'], 'correctIndex': 0, 'explanation': 'Need تعني يحتاج.'},
-        {'question': 'I ___ a car.', 'options': ['have', 'has', 'am', 'is'], 'correctIndex': 0, 'explanation': 'مع I نقول have.'},
+        {'question': 'I ____ a car.', 'options': ['have', 'has', 'am', 'is'], 'correctIndex': 0, 'explanation': 'مع I نقول have.'},
       ],
       usageNotesAr: [
         '"some" فالسؤال المهذب، و"any" فالنفي.',
@@ -508,7 +508,7 @@ class BasicsCurriculumData {
       ],
       exercises: [
         {'question': 'Which verb means يشرب؟', 'options': ['drink', 'eat', 'read', 'buy'], 'correctIndex': 0, 'explanation': 'Drink تعني يشرب.'},
-        {'question': 'She ___ in a shop.', 'options': ['works', 'work', 'working', 'worked'], 'correctIndex': 0, 'explanation': 'مع she نضيف s: works.'},
+        {'question': 'She ____ in a shop.', 'options': ['works', 'work', 'working', 'worked'], 'correctIndex': 0, 'explanation': 'مع she نضيف s: works.'},
       ],
       usageNotesAr: [
         '"in the evening" ماشي "in evening".',
@@ -983,7 +983,7 @@ class BasicsCurriculumData {
       ],
       exercises: [
         {'question': 'Under means:', 'options': ['تحت', 'فوق', 'بين', 'بجانب'], 'correctIndex': 0, 'explanation': 'Under هي تحت.'},
-        {'question': 'The book is ___ the table.', 'options': ['on', 'at', 'from', 'to'], 'correctIndex': 0, 'explanation': 'On للشيء فوق السطح.'},
+        {'question': 'The book is ____ the table.', 'options': ['on', 'at', 'from', 'to'], 'correctIndex': 0, 'explanation': 'On للشيء فوق السطح.'},
       ],
       usageNotesAr: [
         '"on the table"، "under the newspaper"، "behind the door".',
@@ -1091,7 +1091,7 @@ class BasicsCurriculumData {
       ],
       exercises: [
         {'question': 'Tonight means:', 'options': ['الليلة', 'غداً', 'أمس', 'لاحقاً'], 'correctIndex': 0, 'explanation': 'Tonight هي الليلة.'},
-        {'question': 'I ___ call you later.', 'options': ['will', 'did', 'am', 'has'], 'correctIndex': 0, 'explanation': 'Will للمستقبل.'},
+        {'question': 'I ____ call you later.', 'options': ['will', 'did', 'am', 'has'], 'correctIndex': 0, 'explanation': 'Will للمستقبل.'},
       ],
       usageNotesAr: [
         '"going to" للخطط، و"will" للقرار فالحين.',
@@ -1302,7 +1302,7 @@ class BasicsCurriculumData {
       ],
       exercises: [
         {'question': 'Which word means غداء؟', 'options': ['lunch', 'dinner', 'breakfast', 'bed'], 'correctIndex': 0, 'explanation': 'Lunch هي غداء.'},
-        {'question': 'I ___ up at six.', 'options': ['wake', 'wakes', 'waking', 'woke up'], 'correctIndex': 0, 'explanation': 'مع I نقول wake.'},
+        {'question': 'I ____ up at six.', 'options': ['wake', 'wakes', 'waking', 'woke up'], 'correctIndex': 0, 'explanation': 'مع I نقول wake.'},
       ],
       usageNotesAr: [
         'الروتين كيتقال فالمضارع البسيط.',
