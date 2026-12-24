@@ -31,6 +31,7 @@ import '../screens/podcast_screen.dart';
 import '../screens/podcast_episode_screen.dart';
 import '../screens/reading_practice_screen.dart';
 import '../screens/before_after_screen.dart';
+import '../screens/certificate_screen.dart';
 import '../screens/lesson_screen.dart';
 import '../screens/mistakes_screen.dart';
 import '../screens/lessons_topics_screen.dart';
@@ -188,6 +189,11 @@ class AppRouter {
         path: '/before-after',
         name: 'before-after',
         builder: (context, state) => const BeforeAfterScreen(),
+      ),
+      GoRoute(
+        path: '/certificate',
+        name: 'certificate',
+        builder: (context, state) => const CertificateScreen(),
       ),
       GoRoute(
         path: '/extra-practice',

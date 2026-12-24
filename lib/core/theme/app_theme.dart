@@ -52,6 +52,11 @@ class AppColors {
 
   // لون شفاف للمؤشرات النشطة بدون خلفية بيضاوية
   static const Color transparent = Color(0x00000000);
+
+  // ورقة الشهادة: خلفية فاتحة بحال المرجع + حبر كحلي.
+  static const Color certificatePaper = Color(0xFFFDFCF8);
+  static const Color certificateInk = Color(0xFF0E1B2C);
+  static const Color certificateInkSoft = Color(0xFF5F6672);
 }
 
 /// أبعاد وشبكة التباعد المعتمدة (8dp Grid & Geometry)
