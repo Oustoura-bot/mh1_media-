@@ -136,6 +136,29 @@ void main() {
     expect(ParagraphTypesData.exerciseById('nope'), isNull);
   });
 
+  test('every type has at least four exercises, argumentative the most', () {
+    final counts = <String, int>{};
+    for (final type in ParagraphTypesData.types) {
+      counts[type.code] = ParagraphTypesData.exercisesFor(type).length;
+    }
+    expect(counts['argumentative'], greaterThanOrEqualTo(6));
+    for (final entry in counts.entries) {
+      expect(entry.value, greaterThanOrEqualTo(4), reason: entry.key);
+    }
+    expect(counts['argumentative'],
+        counts.values.reduce((a, b) => a > b ? a : b));
+
+    // كل التمارين فمستوى B1 ولا B2 — نفس مستوى 1Bac.
+    for (final exercise in ParagraphTypesData.exercises) {
+      expect(
+        exercise.level == CefrLevel.b1 || exercise.level == CefrLevel.b2,
+        isTrue,
+        reason: '${exercise.id}: ${exercise.levelCode}',
+      );
+    }
+    expect(ParagraphTypesData.exercises.length, greaterThanOrEqualTo(20));
+  });
+
   test('the argumentative exercises cover the school topics of 1Bac', () {
     final list = ParagraphTypesData.exercisesFor(
       ParagraphTypesData.argumentative,
