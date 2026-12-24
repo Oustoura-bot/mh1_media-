@@ -1283,15 +1283,16 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
         children: [
           Row(
             children: [
-              Text(
-                isTyped ? 'ملاحظات على البنية والروابط' : 'التصحيح',
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
+              Expanded(
+                child: Text(
+                  isTyped ? 'ملاحظات على البنية والروابط' : 'التصحيح',
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
-              const Spacer(),
               if (isTyped)
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
@@ -1658,15 +1659,18 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
                           ),
                         ],
                         const SizedBox(width: 8),
-                        Text(
-                          '${ParagraphEvaluator.wordsLabelAr(entry.wordCount)} · '
-                          '${ParagraphEvaluator.sentencesLabelAr(entry.sentenceCount)}',
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 10.5,
+                        Expanded(
+                          child: Text(
+                            '${ParagraphEvaluator.wordsLabelAr(entry.wordCount)} · '
+                            '${ParagraphEvaluator.sentencesLabelAr(entry.sentenceCount)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 10.5,
+                            ),
                           ),
                         ),
-                        const Spacer(),
                         Text(
                           '${entry.percent}٪',
                           style: const TextStyle(
