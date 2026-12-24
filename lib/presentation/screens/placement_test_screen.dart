@@ -39,7 +39,15 @@ class PlacementTestScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('اختبار تحديد المستوى التكيفي'),
+        title: const FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            'اختبار تحديد المستوى التكيفي',
+            maxLines: 1,
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+        ),
         leading: IconButton(
           icon: const Icon(Icons.close_rounded, color: AppColors.textWhite),
           onPressed: () {
