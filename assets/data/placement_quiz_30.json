@@ -15,7 +15,7 @@
       "id": "q_voc_01",
       "skill": "vocabulary",
       "level": "A1",
-      "question": "At the airport counter: 'Excuse me, could you please show me your ________ and boarding pass?'",
+      "question": "At the airport counter: 'Excuse me, could you please show me your ____ and boarding pass?'",
       "options": ["ticket", "passport", "visa", "receipt"],
       "correct_index": 1,
       "explanation_ar": "الوثيقة الأساسية التي تُطلب مصاحبة لبطاقة الصعود في مكتب المطار هي passport (جواز السفر)."
@@ -24,7 +24,7 @@
       "id": "q_voc_02",
       "skill": "vocabulary",
       "level": "A1",
-      "question": "After the football match: 'Our team worked hard and managed to ________ the opening goal in the final minute.'",
+      "question": "After the football match: 'Our team worked hard and managed to ____ the opening goal in the final minute.'",
       "options": ["concede", "defend", "miss", "score"],
       "correct_index": 3,
       "explanation_ar": "في سياق كرة القدم، نستخدم الفعل score مع a goal (يسجل هدفاً)."
@@ -33,7 +33,7 @@
       "id": "q_voc_03",
       "skill": "vocabulary",
       "level": "A1",
-      "question": "At the hotel reception: 'I have a ________ under the name of Omar for two nights.'",
+      "question": "At the hotel reception: 'I have a ____ under the name of Omar for two nights.'",
       "options": ["reservation", "confirmation", "appointment", "cancellation"],
       "correct_index": 0,
       "explanation_ar": "في الفنادق، نستخدم كلمة reservation بمعنى حجز غرفة مسبق."
@@ -42,7 +42,7 @@
       "id": "q_voc_04",
       "skill": "vocabulary",
       "level": "A2",
-      "question": "Working on a laptop: 'Make sure to save your work frequently so you do not ________ important project files.'",
+      "question": "Working on a laptop: 'Make sure to save your work frequently so you do not ____ important project files.'",
       "options": ["alter", "ignore", "lose", "share"],
       "correct_index": 2,
       "explanation_ar": "في سياق إدارة المستندات الرقمية، الحفظ المتكرر يحمي من lose files (فقدان الملفات)."
@@ -51,7 +51,7 @@
       "id": "q_voc_05",
       "skill": "vocabulary",
       "level": "A2",
-      "question": "Before traveling abroad: 'It is always a good idea to ________ foreign currency before you land.'",
+      "question": "Before traveling abroad: 'It is always a good idea to ____ foreign currency before you land.'",
       "options": ["deposit", "exchange", "transfer", "withdraw"],
       "correct_index": 1,
       "explanation_ar": "المصطلح المناسب لتبديل العملات المحلية بالأجنبية هو exchange currency."
@@ -60,7 +60,7 @@
       "id": "q_voc_06",
       "skill": "vocabulary",
       "level": "A2",
-      "question": "In a software company: 'The mobile app crashed because of an unexpected software ________ in the latest update.'",
+      "question": "In a software company: 'The mobile app crashed because of an unexpected software ____ in the latest update.'",
       "options": ["feature", "update", "patch", "bug"],
       "correct_index": 3,
       "explanation_ar": "في علوم الحاسوب والبرمجة، يُطلق على العطل أو الخطأ البرمجي غير المتوقع اسم bug."
@@ -69,7 +69,7 @@
       "id": "q_voc_07",
       "skill": "vocabulary",
       "level": "B1",
-      "question": "Regarding project schedule: 'The meeting was ________ until Thursday morning because the project lead was delayed.'",
+      "question": "Regarding project schedule: 'The meeting was ____ until Thursday morning because the project lead was delayed.'",
       "options": ["postponed", "cancelled", "scheduled", "conducted"],
       "correct_index": 0,
       "explanation_ar": "الفعل postponed يعني تأجيل الموعد إلى وقت لاحق (until Thursday) دون إلغائه نهائياً."
@@ -78,7 +78,7 @@
       "id": "q_voc_08",
       "skill": "vocabulary",
       "level": "B1",
-      "question": "In football training: 'The coach praised the defender for his exceptional ________ and stamina across the ninety minutes.'",
+      "question": "In football training: 'The coach praised the defender for his exceptional ____ and stamina across the ninety minutes.'",
       "options": ["tactics", "technique", "endurance", "discipline"],
       "correct_index": 2,
       "explanation_ar": "المصطلح المتوافق مع stamina (القدرة البدنية) هو endurance (قوة التحمل والاستمرارية)."
@@ -87,7 +87,7 @@
       "id": "q_voc_09",
       "skill": "vocabulary",
       "level": "B2",
-      "question": "In technology innovation: 'Cloud infrastructure provides ________ solutions that can grow seamlessly as user demand increases.'",
+      "question": "In technology innovation: 'Cloud infrastructure provides ____ solutions that can grow seamlessly as user demand increases.'",
       "options": ["automated", "scalable", "customized", "centralized"],
       "correct_index": 1,
       "explanation_ar": "الحلول القابلة للتوسع واستيعاب نمو المستخدمين والبيانات تُوصف هندسياً بـ scalable."
@@ -96,7 +96,7 @@
       "id": "q_voc_10",
       "skill": "vocabulary",
       "level": "B2",
-      "question": "In international travel negotiations: 'The airline offered a full voucher to ________ passengers affected by the sudden cancellation.'",
+      "question": "In international travel negotiations: 'The airline offered a full voucher to ____ passengers affected by the sudden cancellation.'",
       "options": ["reprimand", "reassure", "notify", "compensate"],
       "correct_index": 3,
       "explanation_ar": "تقديم قسيمة تعويضية للركاب المتضررين من الإلغاء يعبر عنه بالفعل compensate (يعوّض مالياً/خدمياً)."
@@ -105,7 +105,7 @@
       "id": "q_grm_01",
       "skill": "grammar",
       "level": "A1",
-      "question": "Every day before work, Sami ________ a cup of black coffee while reading tech news.",
+      "question": "Every day before work, Sami ____ a cup of black coffee while reading tech news.",
       "options": ["drinks", "is drinking", "drink", "drank"],
       "correct_index": 0,
       "explanation_ar": "المضارع البسيط للتعبير عن عادة يومية (Every day) مع الفاعل المفرد الغائب (Sami) يتطلب إضافة s للشخص الثالث: drinks."
@@ -114,7 +114,7 @@
       "id": "q_grm_02",
       "skill": "grammar",
       "level": "A1",
-      "question": "Look at the stadium right now! The players ________ out onto the pitch.",
+      "question": "Look at the stadium right now! The players ____ ____ out onto the pitch.",
       "options": ["walk", "walks", "are walking", "have walked"],
       "correct_index": 2,
       "explanation_ar": "وجود الدلالة (Look! ... right now) يشير إلى حدث يقع لحظة الحديث، لذا نستخدم المضارع المستمر: are walking."
@@ -123,7 +123,7 @@
       "id": "q_grm_03",
       "skill": "grammar",
       "level": "A1",
-      "question": "Yesterday evening, we ________ our flight tickets online through the travel agency app.",
+      "question": "Yesterday evening, we ____ our flight tickets online through the travel agency app.",
       "options": ["have booked", "booked", "are booking", "book"],
       "correct_index": 1,
       "explanation_ar": "الماضي البسيط هو الصحيح لوجود دلالة زمنية محددة في الماضي (Yesterday evening): booked."
@@ -132,7 +132,7 @@
       "id": "q_grm_04",
       "skill": "grammar",
       "level": "A2",
-      "question": "I don't have ________ luggage today; only this small carry-on backpack.",
+      "question": "I don't have ____ luggage today; only this small carry-on backpack.",
       "options": ["many", "few", "several", "much"],
       "correct_index": 3,
       "explanation_ar": "كلمة luggage اسم غير معدود (uncountable)، لذا نستخدم معها much في الجمل المنفية."
@@ -141,7 +141,7 @@
       "id": "q_grm_05",
       "skill": "grammar",
       "level": "A2",
-      "question": "The goalkeeper was tired because he ________ three difficult shots in ten minutes.",
+      "question": "The goalkeeper was tired because he ____ ____ three difficult shots in ten minutes.",
       "options": ["had stopped", "has stopped", "was stopping", "stopped"],
       "correct_index": 0,
       "explanation_ar": "نستخدم الماضي التام (had stopped) للدلالة على حدث وقع واكتمل قبل حدث ماضٍ آخر (was tired)."
@@ -150,7 +150,7 @@
       "id": "q_grm_06",
       "skill": "grammar",
       "level": "A2",
-      "question": "If you install this offline translator on your mobile phone, it ________ you during your vacation.",
+      "question": "If you install this offline translator on your mobile phone, it ____ ____ you during your vacation.",
       "options": ["helps", "helped", "will help", "would help"],
       "correct_index": 2,
       "explanation_ar": "الجملة الشرطية الأولى (First Conditional): مضارع بسيط في فعل الشرط (install) يتبعه will + المصدر (will help)."
@@ -159,7 +159,7 @@
       "id": "q_grm_07",
       "skill": "grammar",
       "level": "B1",
-      "question": "Since 2021, our tech engineering department ________ five cross-platform applications.",
+      "question": "Since 2021, our tech engineering department ____ ____ five cross-platform applications.",
       "options": ["developed", "has developed", "is developing", "develops"],
       "correct_index": 1,
       "explanation_ar": "مع حرف الجر Since وتاريخ ماضٍ ممتد حتى الوقت الحاضر، نستخدم زمن المضارع التام: has developed."
@@ -168,7 +168,7 @@
       "id": "q_grm_08",
       "skill": "grammar",
       "level": "B1",
-      "question": "The tactical analysis video ________ by the head coach before the players entered the locker room.",
+      "question": "The tactical analysis video ____ ____ ____ by the head coach before the players entered the locker room.",
       "options": ["reviewed", "was reviewing", "is reviewed", "had been reviewed"],
       "correct_index": 3,
       "explanation_ar": "مبني للمجهول في زمن الماضي التام لوقوع الحدث قبل دخول اللاعبين: had been reviewed."
@@ -177,7 +177,7 @@
       "id": "q_grm_09",
       "skill": "grammar",
       "level": "B2",
-      "question": "Had we checked the boarding gate departure screen earlier, we ________ our connecting flight.",
+      "question": "Had we checked the boarding gate departure screen earlier, we ____ ____ ____ ____ our connecting flight.",
       "options": ["would not have missed", "will not miss", "did not miss", "would not miss"],
       "correct_index": 0,
       "explanation_ar": "صيغة القلب في الشرط الثالث (Inversion in Third Conditional): Had we checked ... would not have missed."
@@ -186,7 +186,7 @@
       "id": "q_grm_10",
       "skill": "grammar",
       "level": "B2",
-      "question": "The lead developer insisted that the new database module ________ thoroughly tested before production deployment.",
+      "question": "The lead developer insisted that the new database module ____ thoroughly tested before production deployment.",
       "options": ["is", "was", "be", "were"],
       "correct_index": 2,
       "explanation_ar": "صيغة الـ Subjunctive بعد أفعال الطلب والإصرار (insisted that + subject + bare infinitive 'be')."

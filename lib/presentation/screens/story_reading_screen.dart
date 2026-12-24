@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../core/services/offline_tts_service.dart';
+import '../../core/services/tts_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/datasources/local/content/stories_data.dart';
 import '../../data/repositories/story_progress_repository.dart';
@@ -20,7 +20,7 @@ class StoryReadingScreen extends ConsumerStatefulWidget {
 
 class _StoryReadingScreenState extends ConsumerState<StoryReadingScreen> {
   final StoryProgressRepository _repo = StoryProgressRepository();
-  final OfflineTtsService _tts = OfflineTtsService();
+  final TtsRouter _tts = TtsRouter.instance;
   bool _isPlaying = false;
   String? _selectedWord;
   bool _read = false;

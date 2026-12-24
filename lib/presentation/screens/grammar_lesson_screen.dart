@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/services/grammar_progress_service.dart';
-import '../../core/services/offline_tts_service.dart';
+import '../../core/services/tts_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/datasources/local/content/grammar_data.dart';
 import '../../domain/models/grammar_models.dart';
@@ -20,7 +20,7 @@ class GrammarLessonScreen extends StatefulWidget {
 }
 
 class _GrammarLessonScreenState extends State<GrammarLessonScreen> {
-  final OfflineTtsService _tts = OfflineTtsService();
+  final TtsRouter _tts = TtsRouter.instance;
   final GrammarProgressService _progress = const GrammarProgressService();
 
   GrammarLesson? _lesson;
