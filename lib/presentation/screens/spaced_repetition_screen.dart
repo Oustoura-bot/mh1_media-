@@ -42,6 +42,9 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
   final SpeechService _speechService = SpeechService();
   bool _isFlipped = false;
 
+  /// واش المتعلم حاول يقلب بلا ما يكتب حتى حاجة (باش نطلبوا منو يكتب).
+  bool _needsAnswer = false;
+
   /// وضع الاستماع: تسمع الكلمة وتكتبها، بلا صورة وبلا معنى ظاهر.
   bool _listeningMode = false;
 
@@ -270,6 +273,18 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
     );
   }
 
+  /// القلب مسموح غير من بعد ما يكتب الكلمة. بلا كتابة = ما كتقلبش، وكنقولو ليه.
+  void _flipCard() {
+    if (_typed.text.trim().isEmpty) {
+      setState(() => _needsAnswer = true);
+      return;
+    }
+    setState(() {
+      _isFlipped = true;
+      _needsAnswer = false;
+    });
+  }
+
   Future<void> _handleReview(ReviewCard card, bool isSuccess) async {
     if (isSuccess) {
       SoundEffectsService.instance.correct();
@@ -292,6 +307,7 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
     if (!mounted) return;
     setState(() {
       _isFlipped = false;
+      _needsAnswer = false;
       _typed.clear();
       _heardWord = '';
       _pronunciationStatus = null;
@@ -312,7 +328,7 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
   @override
   Widget build(BuildContext context) {
     final leitnerState = ref.watch(leitnerProvider);
-    final dueCards = leitnerState.dueCards;
+    final dueCards = leitnerState.allDueCards;
     final boxCounts = leitnerState.boxCounts;
 
     return Scaffold(
@@ -670,11 +686,12 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
   }
 
   Widget _buildWordPicture(Map<String, String> details, {required double size}) {
+    // بلا صندوق زايد: الصورة كتاخد قدّها بوحدها، باش ما تبقاش بلاصة خاوية.
     return WordPicture(
       id: details['id'] ?? '',
       word: details['word']!,
       topicKey: details['topicKey'] ?? '',
-      size: size + 30,
+      size: size,
     );
   }
 
@@ -923,6 +940,19 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
                   const SizedBox(height: 16),
 
                   if (!_isFlipped) ...[
+                    if (_needsAnswer)
+                      const Padding(
+                        padding: EdgeInsets.only(bottom: 8),
+                        child: Text(
+                          'كتب الكلمة بالإنجليزية قبل ما تقلب البطاقة.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: AppColors.accentAmber,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
                     Directionality(
                       textDirection: TextDirection.ltr,
                       child: TextField(
@@ -931,7 +961,7 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
                         autocorrect: false,
                         enableSuggestions: false,
                         textInputAction: TextInputAction.done,
-                        onSubmitted: (_) => setState(() => _isFlipped = true),
+                        onSubmitted: (_) => _flipCard(),
                         style: const TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 20,
@@ -956,10 +986,10 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
                         foregroundColor: AppColors.background,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                       ),
-                      onPressed: () => setState(() => _isFlipped = true),
-                      child: Text(
-                        _typed.text.trim().isEmpty ? 'اقلب البطاقة' : 'تحقق من الإجابة',
-                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      onPressed: _flipCard,
+                      child: const Text(
+                        'تحقق من الإجابة',
+                        style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                     ),
                   ] else ...[
@@ -973,22 +1003,50 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
                         ),
                       ),
                     if (_typed.text.trim().isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Directionality(
-                          textDirection: TextDirection.ltr,
-                          child: Text(
-                            _isTypedCorrect(details['word']!, _typed.text)
-                                ? '✓ ${_typed.text.trim()}'
-                                : '✗ ${_typed.text.trim()}',
-                            style: TextStyle(
-                              color: _isTypedCorrect(details['word']!, _typed.text)
-                                  ? AppColors.primary
-                                  : AppColors.error,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
+                      Container(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: AppColors.background,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: _isTypedCorrect(details['word']!, _typed.text)
+                                ? AppColors.primary
+                                : AppColors.error,
                           ),
+                        ),
+                        child: Column(
+                          children: [
+                            Directionality(
+                              textDirection: TextDirection.ltr,
+                              child: Text(
+                                _isTypedCorrect(details['word']!, _typed.text)
+                                    ? '✓ ${_typed.text.trim()}'
+                                    : '✗ ${_typed.text.trim()}',
+                                style: TextStyle(
+                                  color: _isTypedCorrect(details['word']!, _typed.text)
+                                      ? AppColors.primary
+                                      : AppColors.error,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                            if (!_isTypedCorrect(details['word']!, _typed.text)) ...[
+                              const SizedBox(height: 4),
+                              Directionality(
+                                textDirection: TextDirection.ltr,
+                                child: Text(
+                                  'الصحيح: ${details['word']!}',
+                                  style: const TextStyle(
+                                    color: AppColors.primary,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
                     Row(
