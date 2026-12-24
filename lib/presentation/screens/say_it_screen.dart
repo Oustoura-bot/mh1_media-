@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/services/coach_voice_service.dart';
 import '../../core/services/connectivity_service.dart';
 import '../../core/services/lesson_lookup.dart';
 import '../../core/services/microphone_permission_service.dart';
@@ -15,7 +17,6 @@ import '../../core/services/text_to_speech_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
 import '../../data/datasources/local/content/say_it_bank.dart';
-import '../../data/repositories/user_session_repository.dart';
 import '../providers/selected_lesson_provider.dart';
 import '../widgets/custom_top_bar.dart';
 
@@ -34,6 +35,11 @@ class SayItScreen extends ConsumerStatefulWidget {
 class _SayItScreenState extends ConsumerState<SayItScreen> {
   final AudioPlayer _player = AudioPlayer();
   final TextToSpeechService _tts = TextToSpeechService();
+
+  /// صوت المدرب: محرك خاص بيه (ماشي محرك النطق الإنجليزي) باش العربية تخدم.
+  final CoachVoiceService _coach = CoachVoiceService();
+  bool _coachEnabled = true;
+  bool _arabicMissing = false;
   final SpeechRecognitionService _stt = SpeechRecognitionService();
   final MicrophonePermissionService _permission = MicrophonePermissionService();
   final ConnectivityService _connectivity = ConnectivityService();
@@ -54,71 +60,61 @@ class _SayItScreenState extends ConsumerState<SayItScreen> {
   int _attempts = 0;
   int _streak = 0;
 
-  /// المدرب الصوتي (TTS عربي): كيتقفل من الزر فالشاشة ولا من سويتش «النطق التلقائي».
-  bool _coachMuted = false;
-  bool _voiceAllowed = true;
-
-  static const List<String> _encouragements = [
-    'برافو!',
-    'مزيان عليك!',
-    'كمّل هكا!',
-    'الله يبارك!',
-    'زوينة!',
-  ];
-
   @override
   void initState() {
     super.initState();
-    _loadVoicePref();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _announcePrompt(isNext: false);
+    _bootstrapCoach();
+  }
+
+  /// كتحمّل سويتش «صوت المدرب»، وتهيّئ محرك النطق، وكتشوف واش كاين صوت عربي.
+  Future<void> _bootstrapCoach() async {
+    var enabled = true;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      enabled = prefs.getBool(CoachVoiceService.prefsKey) ?? true;
+    } catch (e) {
+      debugPrint('SayIt coach prefs failed: $e');
+    }
+    await _coach.ensureReady();
+    if (!mounted) return;
+    setState(() {
+      _coachEnabled = enabled;
+      _arabicMissing = !_coach.arabicAvailable;
     });
+    if (enabled) _announcePrompt(isNext: false);
   }
 
-  /// «تشغيل النطق التلقائي» فالإعدادات: إلا كان مقفول، المدرب ما كيهدرش.
-  Future<void> _loadVoicePref() async {
+  Future<void> _setCoachEnabled(bool value) async {
+    setState(() => _coachEnabled = value);
     try {
-      final settings = await UserSessionRepository().getUserSettings();
-      final allowed = (settings['autoPlayAudio'] as bool?) ?? true;
-      if (mounted) setState(() => _voiceAllowed = allowed);
-    } catch (_) {
-      // بلا إعدادات: نخليو النطق مفعّل (السلوك الافتراضي).
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(CoachVoiceService.prefsKey, value);
+    } catch (e) {
+      debugPrint('SayIt coach prefs save failed: $e');
+    }
+    if (!value) {
+      await _coach.stop();
+    } else {
+      _announcePrompt(isNext: false);
     }
   }
 
-  /// المدرب كيهدر بالعربية. كيرجع بلا ما يهدر إلا كان مكتّم ولا الصوت مقفول.
+  /// المدرب كيهدر: عربي إلا كان صوت عربي منصّب، وإلا إنجليزي (باش ما يسكتش أبداً).
   Future<void> _speakCoach(String text) async {
-    if (_coachMuted || !_voiceAllowed || text.trim().isEmpty) return;
-    try {
-      await _tts.setLocale('ar_SA');
-      await _tts.speak(text);
-    } catch (_) {
-      // بلا محرك نطق (اختبارات، ولا هاتف بلا TTS): ما كاين ما نديرو.
-    }
+    if (!_coachEnabled || text.trim().isEmpty) return;
+    final ok = await _coach.speak(text);
+    if (!ok) debugPrint('SayIt coach could not speak: $text');
   }
 
-  /// إعلان الجملة الجديدة: الأولى بالتعليمة، واللي من بعدها بـ«دابا» + الجملة.
+  CoachVoiceLanguage get _coachLanguage => _coach.language;
+
+  /// إعلان الجملة الجديدة.
   void _announcePrompt({required bool isNext}) {
     final prompt = _current();
     if (prompt == null) return;
-    final text = isNext
-        ? 'دابا. ${prompt.ar}'
-        : 'قول هاد الجملة بالإنجليزية. ${prompt.ar}';
-    unawaited(_speakCoach(text));
-  }
-
-  /// جملة المدرب بعد الجواب.
-  String _coachLineFor(SayItResult result) {
-    switch (result.verdict) {
-      case SayItVerdict.correct:
-        final cheer = _encouragements[_correct % _encouragements.length];
-        return 'صحيحة، مزيان. $cheer';
-      case SayItVerdict.close:
-        return 'قريب، كمّل.';
-      case SayItVerdict.wrong:
-      case SayItVerdict.noSpeech:
-        return 'عاود.';
-    }
+    unawaited(_speakCoach(
+      CoachVoiceService.announceLine(_coachLanguage, prompt.ar, isNext: isNext),
+    ));
   }
 
   @override
@@ -126,6 +122,7 @@ class _SayItScreenState extends ConsumerState<SayItScreen> {
     _typing.dispose();
     _player.dispose();
     _tts.stop();
+    _coach.stop();
     if (_listening) {
       _stt.cancelListening();
     }
@@ -217,7 +214,6 @@ class _SayItScreenState extends ConsumerState<SayItScreen> {
     }
     if (!played) {
       try {
-        await _tts.setLocale('en_US');
         await _tts.setSpeed(0.9);
         await _tts.speak(prompt.en);
       } catch (_) {}
@@ -255,6 +251,8 @@ class _SayItScreenState extends ConsumerState<SayItScreen> {
     }
 
     await _player.stop();
+    // كنسناو صوت المدرب يسالي (بلا ما نقطعوه) قبل ما يبدا الميكرو.
+    await _coach.waitUntilIdle();
     await _tts.stop();
     final online = await _connectivity.hasInternetConnection();
     if (!mounted) return;
@@ -321,16 +319,21 @@ class _SayItScreenState extends ConsumerState<SayItScreen> {
         }
       }
     });
-    // المدرب كيهدر بعد الجواب (كيتخطى إلا كان مكتّم ولا الصوت مقفول).
-    unawaited(_speakCoach(_coachLineFor(result)));
-    // إلا ما كانتش صحيحة، كنسمعوه الجواب الصحيح من بعد ما يسالي المدرب،
-    // باش ما يتلاقاوش جوج أصوات فوق بعضهم.
+    // المدرب كيهدر بعد الجواب (عربي إلا كان الصوت العربي، وإلا إنجليزي).
+    unawaited(_speakCoach(
+      CoachVoiceService.verdictLine(
+        _coachLanguage,
+        result.verdict,
+        correctCount: _correct,
+      ),
+    ));
+    // الجواب الصحيح كيتسمع من بعد ما يسالي المدرب، باش ما يتلاقاوش جوج أصوات.
     if (result.verdict != SayItVerdict.correct &&
         result.verdict != SayItVerdict.noSpeech) {
-      unawaited(Future<void>.delayed(
-        const Duration(milliseconds: 1200),
-        _playModel,
-      ));
+      unawaited(() async {
+        await _coach.waitUntilIdle();
+        await _playModel();
+      }());
     }
   }
 
@@ -411,25 +414,22 @@ class _SayItScreenState extends ConsumerState<SayItScreen> {
                           ),
                         ),
                       ),
-                      // زر صغير: تقفل/تشعل صوت المدرب بوحدو.
+                      // زر صوت المدرب: كيبين واش الصوت شاعل ولا مكتّم.
                       IconButton(
-                        tooltip: _coachMuted ? 'شغّل صوت المدرب' : 'سكّت صوت المدرب',
+                        tooltip: _coachEnabled
+                            ? 'سكّت صوت المدرب'
+                            : 'شغّل صوت المدرب',
                         visualDensity: VisualDensity.compact,
                         icon: Icon(
-                          _coachMuted
-                              ? Icons.volume_off_rounded
-                              : Icons.volume_up_rounded,
-                          color: _coachMuted ? AppColors.textMuted : AppColors.primary,
+                          _coachEnabled
+                              ? Icons.volume_up_rounded
+                              : Icons.volume_off_rounded,
+                          color: _coachEnabled
+                              ? AppColors.primary
+                              : AppColors.textMuted,
                           size: 20,
                         ),
-                        onPressed: () {
-                          setState(() => _coachMuted = !_coachMuted);
-                          if (_coachMuted) {
-                            _tts.stop();
-                          } else {
-                            _announcePrompt(isNext: false);
-                          }
-                        },
+                        onPressed: () => _setCoachEnabled(!_coachEnabled),
                       ),
                     ],
                   ),
@@ -443,6 +443,10 @@ class _SayItScreenState extends ConsumerState<SayItScreen> {
                       height: 1.5,
                     ),
                   ),
+                  if (_coachEnabled && _arabicMissing) ...[
+                    const SizedBox(height: 10),
+                    _buildArabicMissingBanner(),
+                  ],
                   const SizedBox(height: 12),
                   _buildStats(),
                   const SizedBox(height: 12),
@@ -500,6 +504,61 @@ class _SayItScreenState extends ConsumerState<SayItScreen> {
                   ),
                 ],
               ),
+      ),
+    );
+  }
+
+  /// تنبيه: ما كاينش صوت عربي فالهاتف — المدرب كيهدر بالإنجليزية، وهاد الزر
+  /// كيحل إعدادات النطق ديال النظام باش يتنصّب.
+  Widget _buildArabicMissingBanner() {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.info_outline_rounded,
+                  color: AppColors.primary, size: 16),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'صوت العربية ماشي منصّب فالهاتف، إذن المدرب كيهدر بالإنجليزية.',
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 11.5,
+                    height: 1.5,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: () async {
+                final opened = await _coach.openSystemTtsSettings();
+                if (!mounted) return;
+                if (!opened) {
+                  setState(() => _statusAr =
+                      'ما قدرناش نفتحو الإعدادات. دخل بيدك: الإعدادات ← اللغة والإدخال ← تحويل النص إلى كلام ← تثبيت بيانات الصوت ← العربية.');
+                }
+              },
+              icon: const Icon(Icons.download_rounded, size: 16),
+              label: const Text('ثبّت صوت العربية'),
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                visualDensity: VisualDensity.compact,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

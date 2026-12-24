@@ -75,6 +75,32 @@ class MainActivity : FlutterActivity() {
             },
         )
 
+        // 2.5) صوت المدرب: كتحل شاشة إعدادات النطق ديال النظام باش المستخدم
+        // ينصّب حزمة الصوت العربي (بلا هادشي المدرب كيهدر بالإنجليزية).
+        MethodChannel(messenger, "befahm/tts_settings").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "open" -> {
+                    var opened = false
+                    try {
+                        startActivity(Intent("com.android.settings.TTS_SETTINGS"))
+                        opened = true
+                    } catch (error: Exception) {
+                        opened = false
+                    }
+                    if (!opened) {
+                        try {
+                            startActivity(Intent(android.provider.Settings.ACTION_SETTINGS))
+                            opened = true
+                        } catch (error: Exception) {
+                            opened = false
+                        }
+                    }
+                    result.success(opened)
+                }
+                else -> result.notImplemented()
+            }
+        }
+
         // 3) وضع «الظل الصوتي»: تسجيل صوت المتعلم فملف m4a.
         val recorder = ShadowingRecorder(applicationContext)
         shadowingRecorder = recorder
