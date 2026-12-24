@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/services/microphone_permission_service.dart';
-import '../../core/services/offline_tts_service.dart';
+import '../../core/services/tts_router.dart';
 import '../../core/services/reading_alignment_engine.dart';
 import '../../core/services/reading_speech_engine.dart';
 import '../../core/theme/app_theme.dart';
@@ -43,7 +43,7 @@ class _ReadingPracticeScreenState extends State<ReadingPracticeScreen> {
 
   late final ReadingSpeechEngine _speech = widget.speechEngine ?? SpeechToTextReadingEngine();
   final MicrophonePermissionService _permissions = MicrophonePermissionService();
-  final OfflineTtsService _tts = OfflineTtsService();
+  final TtsRouter _tts = TtsRouter.instance;
 
   Story? _story;
   int _index = 0;

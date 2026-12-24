@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/content/phonics_data.dart';
-import '../../core/services/offline_tts_service.dart';
+import '../../core/services/tts_router.dart';
 import '../../core/theme/app_theme.dart';
 
 /// أصوات الإنجليزية (Phonics): 44 صوتاً مع شرح عربي وكلمات للتقليد بصوت رجل واضح
@@ -14,7 +14,7 @@ class PhonicsScreen extends StatefulWidget {
 
 class _PhonicsScreenState extends State<PhonicsScreen> {
   String _kind = 'vowel';
-  final _tts = OfflineTtsService();
+  final _tts = TtsRouter.instance;
 
   static const _tabs = {
     'vowel': 'حروف علة',

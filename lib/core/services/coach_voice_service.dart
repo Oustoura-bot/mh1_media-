@@ -70,6 +70,15 @@ class CoachVoiceService {
     return null;
   }
 
+  /// واش النص فيه حروف عربية؟ (باش ما نقراوش نص إنجليزي بصوت عربي).
+  static final RegExp _arabicScript = RegExp(r'[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]');
+
+  static bool containsArabic(String text) => _arabicScript.hasMatch(text);
+
+  /// اللغة المناسبة للنص: العربي للمحرك العربي، الإنجليزي للمحرك الإنجليزي.
+  static CoachVoiceLanguage languageForText(String text) =>
+      containsArabic(text) ? CoachVoiceLanguage.arabic : CoachVoiceLanguage.english;
+
   /// جملة إعلان الجملة الجديدة.
   static String announceLine(
     CoachVoiceLanguage language,
@@ -186,7 +195,8 @@ class CoachVoiceService {
     if (text.trim().isEmpty) return false;
     for (var attempt = 0; attempt < 2; attempt++) {
       await ensureReady();
-      final language = force ?? this.language;
+      // التوجيه حسب لغة النص نفسو: نص إنجليزي كيتقرا دايماً بصوت إنجليزي.
+      final language = force ?? languageForText(text);
       final locale = language == CoachVoiceLanguage.arabic
           ? (_arabicLocale ?? englishLocale)
           : englishLocale;
