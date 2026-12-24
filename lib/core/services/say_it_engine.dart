@@ -34,7 +34,9 @@ class SayItResult {
       case SayItVerdict.close:
         return 'قريب بزاف — كمّل الكلمات اللي ناقصة.';
       case SayItVerdict.wrong:
-        return 'صحّح كلامك: قول «$targetEn»';
+        // \u2066…\u2069 (LTR isolate): الجملة الإنجليزية كتبقى LTR وسط السطر
+        // العربي، وإلا علامة الاستفهام كتقلب للبداية («?Hello»).
+        return 'صحّح كلامك: قول «\u2066$targetEn\u2069»';
       case SayItVerdict.noSpeech:
         return 'ما سمعناش كلام واضح. عاود بصوت عالي شوية.';
     }

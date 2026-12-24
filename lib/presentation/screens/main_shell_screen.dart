@@ -297,8 +297,11 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
                                 ),
                               ),
                               SizedBox(height: 3),
+                              // سطرين بالماكسيموم: الكارطة كتبقى بنفس علو اللي حداها.
                               Text(
-                                'جملة بالعربية ← قولها بالإنجليزية ← تصحيح فوري بالصوت',
+                                'قول الجملة بالإنجليزية، وكتصلح فوراً',
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                     color: AppColors.textSecondary,
                                     fontSize: 10.5),

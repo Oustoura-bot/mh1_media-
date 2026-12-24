@@ -348,9 +348,11 @@ class _SayItScreenState extends ConsumerState<SayItScreen> {
                   _buildMicButton(),
                   if (_liveTranscript.isNotEmpty && _listening) ...[
                     const SizedBox(height: 10),
+                    // «سمعت:» بالعربية (RTL)، والنص المسجل معزول LTR باش
+                    // ما يتقلبش ترتيبو وسط السطر.
                     Text(
-                      'سمعت: $_liveTranscript',
-                      textDirection: TextDirection.ltr,
+                      'سمعت: \u2066$_liveTranscript\u2069',
+                      textDirection: TextDirection.rtl,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         color: AppColors.textSecondary,
@@ -660,8 +662,8 @@ class _SayItScreenState extends ConsumerState<SayItScreen> {
           if (_spoken.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
-              'سمعت: $_spoken',
-              textDirection: TextDirection.ltr,
+              'سمعت: \u2066$_spoken\u2069',
+              textDirection: TextDirection.rtl,
               style: const TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 11.5,
