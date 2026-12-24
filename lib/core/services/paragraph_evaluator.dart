@@ -381,7 +381,14 @@ class ParagraphEvaluator {
       missingLinkWords: missingLinkWords,
       checks: checks,
       score: score,
-      summaryAr: _summaryAr(score, passed, checks.length, task.type),
+      summaryAr: _summaryAr(
+        score: score,
+        passed: passed,
+        total: checks.length,
+        type: task.type,
+        structurePassed: structurePassed,
+        structureTotal: typeChecks.length,
+      ),
       isEmpty: false,
     );
   }
@@ -396,28 +403,44 @@ class ParagraphEvaluator {
         'و${task.maxWords} كلمة) على هاد الموضوع، من بعد دوس على «صحّح الفقرة».';
   }
 
-  static String _summaryAr(
-    double score,
-    int passed,
-    int total,
-    ParagraphType? type,
-  ) {
+  static String _summaryAr({
+    required double score,
+    required int passed,
+    required int total,
+    required ParagraphType? type,
+    required int structurePassed,
+    required int structureTotal,
+  }) {
+    if (type != null) {
+      // فقرة من نوع: الحكم على الخطوات، ماشي نسبة على المقال.
+      final steps = '$structurePassed من $structureTotal خطوات';
+      if (structurePassed == structureTotal) {
+        return 'مزيان بزاف: $steps. النوع: ${type.labelAr}. الفقرة كاملة على '
+            'المستوى المطلوب — قارنها بالفقرة النموذجية وسجلها فالدفتر.';
+      }
+      if (structurePassed * 2 >= structureTotal) {
+        return 'قريبة: $steps. النوع: ${type.labelAr}. بقاو '
+            '${structureTotal - structurePassed} ديال الخطوات — صلحهم فالنص '
+            'وعاود صحح.';
+      }
+      return 'مازال خاصها خدمة: $steps. النوع: ${type.labelAr}. ابدا بالبنية: '
+          'شوف خطوات النوع فالفوق، وكتب كل خطوة بجملة وحدة.';
+    }
     final percent = (score * 100).round();
-    final typeLine = type == null ? '' : ' النوع: ${type.labelAr}.';
     if (passed == total) {
-      return 'مزيان بزاف: $percent٪.$typeLine الفقرة كاملة على المستوى المطلوب. '
+      return 'مزيان بزاف: $percent٪. الفقرة كاملة على المستوى المطلوب. '
           'قارنها بالفقرة النموذجية وسجلها فالدفتر.';
     }
     if (percent >= 70) {
-      return 'قريبة: $percent٪.$typeLine بقاو ${total - passed} ديال الحوايج باش '
+      return 'قريبة: $percent٪. بقاو ${total - passed} ديال الحوايج باش '
           'تكمل. صلحهم فالنص وعاود صحح.';
     }
     if (percent >= 40) {
-      return 'بداية مزيانة: $percent٪.$typeLine شوف الفحوصات الحمراء وصلحهم وحدة '
+      return 'بداية مزيانة: $percent٪. شوف الفحوصات الحمراء وصلحهم وحدة '
           'بوحدة، من بعد عاود صحح.';
     }
-    return 'مازال خاصها خدمة: $percent٪.$typeLine ابدا بالبنية: شوف خطوات النوع '
-        'فالفوق، وكتب كل خطوة بجملة وحدة.';
+    return 'مازال خاصها خدمة: $percent٪. ابدا بالقالب: جملة رئيسية، جوج دعم، '
+        'وجملة ختام — كل جملة بالإنجليزية وكتسالي بنقطة.';
   }
 
   // -------------------------------------------------------- فحوصات النوع
