@@ -353,7 +353,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
                               ),
                               SizedBox(height: 3),
                               Text(
-                                'موضوع لكل مستوى (A1–C1) — تصحيح بلا إنترنت ودفتر للفقرات',
+                                'حجاجية، وصفية، سردية، تفسيرية ورأي — تصحيح بلا إنترنت ودفتر',
                                 style: TextStyle(
                                     color: AppColors.textSecondary,
                                     fontSize: 10.5),

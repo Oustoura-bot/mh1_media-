@@ -3,14 +3,17 @@ import 'package:go_router/go_router.dart';
 import '../../core/enums/cefr_level.dart';
 import '../../core/services/paragraph_evaluator.dart';
 import '../../core/theme/app_theme.dart';
+import '../../data/datasources/local/content/paragraph_types_data.dart';
 import '../../data/datasources/local/content/paragraph_writing_data.dart';
 import '../../data/repositories/user_session_repository.dart';
 import '../../data/repositories/writing_notebook_repository.dart';
 import '../../domain/models/writing_models.dart';
 import '../widgets/custom_top_bar.dart';
 
-/// «كتابة فقرة»: المتعلم كيكتب 4 حتى 6 جمل على موضوع ديال مستواه،
-/// والتصحيح كيتم محلياً (بلا إنترنت وبلا أي API)، وكل فقرة كتتسجل فدفتر.
+/// «كتابة فقرة»: المتعلم كيتعلم كيفاش يكتب فقرة من كل نوع (حجاجية، وصفية،
+/// سردية، تفسيرية، رأي)، ومن بعد كيكتب فقرة كاملة على تمرين، والتصحيح كيتم
+/// محلياً (بلا إنترنت وبلا أي API) وكيتحقق من بنية النوع، وكل فقرة كتتسجل
+/// فدفتر.
 ///
 /// الشاشة كتبنى كاملة على التصميم اللي كاين: نفس الألوان (`AppColors`)، نفس
 /// البطاقات، نفس الشريط العلوي. ما كتزيدش أي عنصر برا هاد اللغة البصرية.
@@ -28,7 +31,16 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
 
   CefrLevel _level = CefrLevel.a1;
 
-  /// الموضوع المختار داخل المستوى (0 حتى 9).
+  /// «أنواع الفقرات» (الافتراضي) ولا «مواضيع بالمستوى».
+  bool _typesMode = true;
+
+  /// النوع المختار فهاد اللحظة.
+  ParagraphType _type = ParagraphTypesData.defaultType;
+
+  /// التمرين المختار داخل النوع.
+  int _exerciseIndex = 0;
+
+  /// الموضوع المختار داخل المستوى (0 حتى 9) — وضع «مواضيع بالمستوى».
   int _topicIndex = 0;
   ParagraphEvaluation? _evaluation;
   bool _saved = false;
@@ -48,6 +60,20 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
     super.dispose();
   }
 
+  // ------------------------------------------------------------ الاختيارات
+
+  List<ParagraphTask> get _exercises =>
+      ParagraphTypesData.exercisesFor(_type);
+
+  ParagraphTask? get _exercise {
+    final list = _exercises;
+    if (list.isEmpty) return null;
+    final index = _exerciseIndex < 0
+        ? 0
+        : (_exerciseIndex >= list.length ? list.length - 1 : _exerciseIndex);
+    return list[index];
+  }
+
   List<ParagraphTask> get _topics =>
       ParagraphWritingData.topicsForLevel(_level);
 
@@ -59,6 +85,9 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
         : (_topicIndex >= topics.length ? topics.length - 1 : _topicIndex);
     return topics[index];
   }
+
+  /// الموضوع اللي كيتكتب عليه دابا (حسب الوضع).
+  ParagraphTask? get _activeTask => _typesMode ? _exercise : _task;
 
   Future<void> _load() async {
     var userId = 'user_guest_01';
@@ -75,9 +104,19 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
     setState(() {
       _userId = userId;
       _level = level;
+      _exerciseIndex = _closestExerciseIndex(level);
       _entries = entries;
       _loading = false;
     });
+  }
+
+  /// التمرين اللي كيبدا بيه: اللي فمستوى المتعلم، ولا الأول.
+  int _closestExerciseIndex(CefrLevel level) {
+    final list = ParagraphTypesData.exercisesFor(_type);
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].level == level) return i;
+    }
+    return 0;
   }
 
   /// C2 ما عندوش موضوع دابا، و Pre-A1 كيبدا من A1.
@@ -85,6 +124,34 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
     if (ParagraphWritingData.levels.contains(level)) return level;
     if (level.isHigherOrEqual(CefrLevel.c1)) return CefrLevel.c1;
     return CefrLevel.a1;
+  }
+
+  void _selectMode(bool typesMode) {
+    if (_typesMode == typesMode) return;
+    setState(() {
+      _typesMode = typesMode;
+      _evaluation = null;
+      _saved = false;
+    });
+  }
+
+  void _selectType(ParagraphType type) {
+    if (_type.code == type.code) return;
+    setState(() {
+      _type = type;
+      _exerciseIndex = _closestExerciseIndex(_level);
+      _evaluation = null;
+      _saved = false;
+    });
+  }
+
+  void _selectExercise(int index) {
+    if (_exerciseIndex == index) return;
+    setState(() {
+      _exerciseIndex = index;
+      _evaluation = null;
+      _saved = false;
+    });
   }
 
   void _selectLevel(CefrLevel level) {
@@ -117,7 +184,7 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
   }
 
   void _evaluate() {
-    final task = _task;
+    final task = _activeTask;
     if (task == null) return;
     setState(() {
       _evaluation = ParagraphEvaluator.evaluate(
@@ -129,17 +196,20 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
   }
 
   Future<void> _saveToNotebook() async {
-    final task = _task;
+    final task = _activeTask;
     final evaluation = _evaluation;
     if (task == null || evaluation == null || evaluation.isEmpty) return;
     final entry = WritingNotebookEntry(
       id: 'wr_${DateTime.now().microsecondsSinceEpoch}',
       taskId: task.id,
       level: task.levelCode,
+      type: task.type?.code ?? '',
       text: _controller.text.trim(),
       wordCount: evaluation.wordCount,
       sentenceCount: evaluation.sentenceCount,
-      score: evaluation.score,
+      score: task.type != null
+          ? evaluation.structurePercent / 100
+          : evaluation.score,
       createdAt: DateTime.now(),
     );
     final updated = await _notebook.add(userId: _userId, entry: entry);
@@ -158,9 +228,11 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
     });
   }
 
+  // ---------------------------------------------------------------- البناء
+
   @override
   Widget build(BuildContext context) {
-    final task = _task;
+    final task = _activeTask;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: CustomTopBar(
@@ -189,15 +261,31 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'كتب 4 حتى 6 جمل بالإنجليزية على موضوع ديال مستواك. التصحيح '
-                    'كيتدار فالهاتف بلا إنترنت، وكل فقرة كتتسجل فدفترك.',
+                    _typesMode
+                        ? 'اختار نوع الفقرة، اقرا البنية والروابط والفقرة '
+                            'النموذجية، ومن بعد كتب فقرة من نفس النوع. التصحيح '
+                            'كيتحقق من بنية النوع بلا إنترنت.'
+                        : 'كتب 4 حتى 6 جمل بالإنجليزية على موضوع ديال مستواك. '
+                            'التصحيح كيتدار فالهاتف بلا إنترنت، وكل فقرة '
+                            'كتتسجل فدفترك.',
                     style: AppTypography.caption.copyWith(height: 1.5),
                   ),
-                  const SizedBox(height: 14),
-                  _buildLevelFilters(),
-                  const SizedBox(height: 10),
-                  _buildTopicPicker(),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 12),
+                  _buildModeSwitch(),
+                  const SizedBox(height: 12),
+                  if (_typesMode) ...[
+                    _buildTypeChips(),
+                    const SizedBox(height: 12),
+                    _buildTypeCard(_type),
+                    const SizedBox(height: 12),
+                    _buildExercisePicker(),
+                    const SizedBox(height: 12),
+                  ] else ...[
+                    _buildLevelFilters(),
+                    const SizedBox(height: 10),
+                    _buildTopicPicker(),
+                    const SizedBox(height: 14),
+                  ],
                   if (task == null)
                     const AppEmptyState(
                       textArabic: 'ما كاين حتى موضوع لهاد المستوى',
@@ -206,8 +294,10 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
                   else ...[
                     _buildTaskCard(task),
                     const SizedBox(height: 12),
-                    _buildTemplateCard(task),
-                    const SizedBox(height: 12),
+                    if (!_typesMode) ...[
+                      _buildTemplateCard(task),
+                      const SizedBox(height: 12),
+                    ],
                     _buildWordsCard(task),
                     const SizedBox(height: 12),
                     _buildEditor(task),
@@ -215,14 +305,451 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
                     if (_evaluation != null) ...[
                       _buildEvaluationCard(task, _evaluation!),
                       const SizedBox(height: 12),
-                      _buildModelCard(task),
-                      const SizedBox(height: 12),
+                      if (!_typesMode && task.modelParagraph.isNotEmpty) ...[
+                        _buildModelCard(task),
+                        const SizedBox(height: 12),
+                      ],
                     ],
                   ],
                   _buildNotebookCard(),
                 ],
               ),
       ),
+    );
+  }
+
+  // ----------------------------------------------------------- وضع الشاشة
+
+  Widget _buildModeSwitch() {
+    return Row(
+      children: [
+        Expanded(
+          child: _modeButton(
+            key: const Key('writing-mode-types'),
+            label: 'أنواع الفقرات',
+            selected: _typesMode,
+            onTap: () => _selectMode(true),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: _modeButton(
+            key: const Key('writing-mode-levels'),
+            label: 'مواضيع بالمستوى',
+            selected: !_typesMode,
+            onTap: () => _selectMode(false),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _modeButton({
+    required Key key,
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      key: key,
+      onTap: onTap,
+      child: Container(
+        height: 34,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: selected ? AppColors.primaryTurquoiseGlow : AppColors.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: selected ? AppColors.primary : AppColors.border,
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: selected ? AppColors.primary : AppColors.textSecondary,
+            fontSize: 11.5,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+    );
+  }
+
+  // -------------------------------------------------------------- الأنواع
+
+  Widget _buildTypeChips() {
+    return SizedBox(
+      height: 32,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        children: [
+          for (var i = 0; i < ParagraphTypesData.types.length; i++) ...[
+            if (i != 0) const SizedBox(width: 6),
+            _typeChip(ParagraphTypesData.types[i]),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _typeChip(ParagraphType type) {
+    final selected = _type.code == type.code;
+    return GestureDetector(
+      onTap: () => _selectType(type),
+      child: Container(
+        key: Key('writing-type-${type.code}'),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.primary : AppColors.surface,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: selected ? AppColors.primary : AppColors.border,
+          ),
+        ),
+        child: Text(
+          type.labelAr,
+          style: TextStyle(
+            color: selected ? AppColors.background : AppColors.textSecondary,
+            fontSize: 11.5,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// درس النوع: البنية، الروابط، الفقرة النموذجية، والأخطاء الشائعة.
+  Widget _buildTypeCard(ParagraphType type) {
+    return Container(
+      key: const Key('writing-type-card'),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: AppColors.borderTurquoise),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryTurquoiseGlow,
+                  borderRadius: BorderRadius.circular(9),
+                  border: Border.all(color: AppColors.borderTurquoise),
+                ),
+                child: const Icon(Icons.school_rounded,
+                    color: AppColors.primary, size: 16),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'كيفاش تكتب فقرة ${type.labelAr}',
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              _typeBadge(type),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            type.descAr,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 11.5,
+              height: 1.6,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            type.whenAr,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 10.5,
+              height: 1.55,
+            ),
+          ),
+          const SizedBox(height: 12),
+          _sectionTitle('البنية', 'كل خطوة = جملة وحدة بالإنجليزية'),
+          const SizedBox(height: 8),
+          for (var i = 0; i < type.structure.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 20,
+                    height: 20,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryTurquoiseGlow,
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: AppColors.borderTurquoise),
+                    ),
+                    child: Text(
+                      '${i + 1}',
+                      style: const TextStyle(
+                        color: AppColors.primary,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.bold,
+                        fontFamily: AppTypography.fontLatin,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          type.structure[i].labelAr,
+                          style: const TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          type.structure[i].hintAr,
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 10.5,
+                            height: 1.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          const Divider(color: AppColors.border, height: 18),
+          _sectionTitle('الروابط', 'دوس على الرابط باش يتزاد فالنص'),
+          const SizedBox(height: 8),
+          for (final group in type.connectorGroups)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    group.labelAr,
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 1),
+                  Text(
+                    group.hintAr,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 10,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (final item in group.items) _linkChip(item),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          const Divider(color: AppColors.border, height: 18),
+          _sectionTitle('فقرة نموذجية', type.modelTitleAr),
+          const SizedBox(height: 8),
+          for (final sentence in type.modelParagraph)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    sentence.en,
+                    textDirection: TextDirection.ltr,
+                    textAlign: TextAlign.left,
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 12,
+                      height: 1.5,
+                      fontFamily: AppTypography.fontLatin,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    sentence.ar,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 10.5,
+                      height: 1.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          if (type.mistakesAr.isNotEmpty) ...[
+            const Divider(color: AppColors.border, height: 18),
+            _sectionTitle('أخطاء شائعة', 'تجنبهم فهاد النوع'),
+            const SizedBox(height: 8),
+            for (final mistake in type.mistakesAr)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(Icons.error_outline_rounded,
+                        color: AppColors.alert, size: 14),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        mistake,
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 10.5,
+                          height: 1.5,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _sectionTitle(String title, String subtitle) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 12.5,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          subtitle,
+          style: const TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: 10,
+            height: 1.4,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _typeBadge(ParagraphType type) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceLight,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Text(
+        type.labelAr,
+        style: const TextStyle(
+          color: AppColors.textSecondary,
+          fontSize: 10,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+
+  /// تمارين النوع: كل واحد عندو موضوع ومستوى.
+  Widget _buildExercisePicker() {
+    final exercises = _exercises;
+    if (exercises.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'تمارين',
+          style: TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 12.5,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 6),
+        SizedBox(
+          height: 32,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: exercises.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 6),
+            itemBuilder: (context, index) {
+              final exercise = exercises[index];
+              final selected = index == _exerciseIndex;
+              return GestureDetector(
+                onTap: () => _selectExercise(index),
+                child: Container(
+                  key: Key('writing-exercise-$index'),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? AppColors.primaryTurquoiseGlow
+                        : AppColors.surface,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: selected ? AppColors.primary : AppColors.border,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        exercise.levelCode,
+                        style: TextStyle(
+                          color: selected
+                              ? AppColors.primary
+                              : AppColors.textSecondary,
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.bold,
+                          fontFamily: AppTypography.fontLatin,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        exercise.titleShortAr,
+                        style: TextStyle(
+                          color: selected
+                              ? AppColors.textPrimary
+                              : AppColors.textSecondary,
+                          fontSize: 11,
+                          fontWeight:
+                              selected ? FontWeight.bold : FontWeight.normal,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 
@@ -392,6 +919,10 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
                 ),
               ),
               const SizedBox(width: 8),
+              if (task.type != null) ...[
+                _typeBadge(task.type!),
+                const SizedBox(width: 4),
+              ],
               _levelBadge(task.levelCode),
             ],
           ),
@@ -484,7 +1015,7 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
             style: TextStyle(color: AppColors.textSecondary, fontSize: 10.5),
           ),
           const SizedBox(height: 10),
-          for (var i = 0; i < task.structure.length; i++)
+          for (var i = 0; i < task.steps.length; i++)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Row(
@@ -515,7 +1046,7 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          task.structure[i].labelAr,
+                          task.steps[i].labelAr,
                           style: const TextStyle(
                             color: AppColors.textPrimary,
                             fontSize: 11.5,
@@ -524,7 +1055,7 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          task.structure[i].hintAr,
+                          task.steps[i].hintAr,
                           style: const TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 10.5,
@@ -545,6 +1076,7 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
   // -------------------------------------------------------------- الكلمات
 
   Widget _buildWordsCard(ParagraphTask task) {
+    final showConnectors = task.type == null;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -555,9 +1087,9 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'كلمات المستوى',
-            style: TextStyle(
+          Text(
+            task.type == null ? 'كلمات المستوى' : 'كلمات مفيدة',
+            style: const TextStyle(
               color: AppColors.textPrimary,
               fontSize: 13,
               fontWeight: FontWeight.bold,
@@ -565,8 +1097,11 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            'استعمل على الأقل ${task.minKeyWords} من هاد الكلمات (دوس على الكلمة '
-            'باش تزيدها فالنص).',
+            task.minKeyWords > 0
+                ? 'استعمل على الأقل ${task.minKeyWords} من هاد الكلمات (دوس على '
+                    'الكلمة باش تزيدها فالنص).'
+                : 'كلمات كتعاونك فالموضوع (دوس على الكلمة باش تزيدها فالنص). '
+                    'ماشي إجبارية.',
             style: AppTypography.caption.copyWith(
               fontSize: 10.5,
               height: 1.5,
@@ -580,23 +1115,25 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
               for (final word in task.keyWords) _wordChip(word),
             ],
           ),
-          const SizedBox(height: 12),
-          const Text(
-            'روابط الربط',
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
+          if (showConnectors) ...[
+            const SizedBox(height: 12),
+            const Text(
+              'روابط الربط',
+              style: TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
             ),
-          ),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (final link in task.linkWords) _linkChip(link),
-            ],
-          ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final link in task.linkWords) _linkChip(link),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -636,6 +1173,7 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
         ),
         child: Text(
           link,
+          textDirection: TextDirection.ltr,
           style: const TextStyle(
             color: AppColors.primary,
             fontSize: 11,
@@ -726,6 +1264,7 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
   // ------------------------------------------------------------ التصحيح
 
   Widget _buildEvaluationCard(ParagraphTask task, ParagraphEvaluation evaluation) {
+    final isTyped = task.type != null;
     final passed = evaluation.checks.length - evaluation.failedChecks.length;
     return Container(
       padding: const EdgeInsets.all(16),
@@ -743,38 +1282,81 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
         children: [
           Row(
             children: [
-              const Text(
-                'التصحيح',
-                style: TextStyle(
+              Text(
+                isTyped ? 'ملاحظات على البنية والروابط' : 'التصحيح',
+                style: const TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               const Spacer(),
-              Text(
-                '${evaluation.percent}٪',
-                style: TextStyle(
-                  color: evaluation.percent >= 70
-                      ? AppColors.primary
-                      : AppColors.alert,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  fontFamily: AppTypography.fontLatin,
+              if (isTyped)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    const Text(
+                      'بنية النوع',
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 9,
+                      ),
+                    ),
+                    Text(
+                      '${evaluation.structurePassed}/${evaluation.structureTotal}',
+                      style: TextStyle(
+                        color: evaluation.structurePassed ==
+                                evaluation.structureTotal
+                            ? AppColors.primary
+                            : AppColors.alert,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        fontFamily: AppTypography.fontLatin,
+                      ),
+                    ),
+                  ],
+                )
+              else
+                Text(
+                  '${evaluation.percent}٪',
+                  style: TextStyle(
+                    color: evaluation.percent >= 70
+                        ? AppColors.primary
+                        : AppColors.alert,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    fontFamily: AppTypography.fontLatin,
+                  ),
                 ),
-              ),
             ],
           ),
           const SizedBox(height: 4),
           Text(
-            '${ParagraphEvaluator.wordsLabelAr(evaluation.wordCount)} · '
-            '${ParagraphEvaluator.sentencesLabelAr(evaluation.sentenceCount)} · '
-            '$passed من ${evaluation.checks.length} فحوصات',
+            isTyped
+                ? '${ParagraphEvaluator.wordsLabelAr(evaluation.wordCount)} · '
+                    '${ParagraphEvaluator.sentencesLabelAr(evaluation.sentenceCount)} · '
+                    'الشكل: ${evaluation.formPassed}/${evaluation.formTotal} · '
+                    'النوع: ${evaluation.structurePassed}/${evaluation.structureTotal}'
+                : '${ParagraphEvaluator.wordsLabelAr(evaluation.wordCount)} · '
+                    '${ParagraphEvaluator.sentencesLabelAr(evaluation.sentenceCount)} · '
+                    '$passed من ${evaluation.checks.length} فحوصات',
             style: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 10.5,
             ),
           ),
+          if (isTyped) ...[
+            const SizedBox(height: 6),
+            const Text(
+              'هادي ملاحظات على البنية والروابط (واش كتبت الخطوات)، ماشي نقطة '
+              'على جودة الأفكار — المحتوى كيتقيم من عند الأستاذ.',
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 10,
+                height: 1.5,
+              ),
+            ),
+          ],
           const SizedBox(height: 10),
           Text(
             evaluation.summaryAr,
@@ -941,8 +1523,12 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
 
   Widget _buildNotebookCard() {
     final byLevel = <String, List<WritingNotebookEntry>>{};
+    final byType = <String, List<WritingNotebookEntry>>{};
     for (final entry in _entries) {
       byLevel.putIfAbsent(entry.level, () => []).add(entry);
+      if (entry.type.isNotEmpty) {
+        byType.putIfAbsent(entry.type, () => []).add(entry);
+      }
     }
 
     return Container(
@@ -993,7 +1579,7 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
           if (_entries.isEmpty)
             const Text(
               'مازال ما سجلت حتى فقرة. كتب فقرة، صححها، ومن بعد دوس على '
-              '«زيدها فالدفتر» باش تشوف تقدمك من مستوى لمستوى.',
+              '«زيدها فالدفتر» باش تشوف تقدمك من نوع لنوع ومن مستوى لمستوى.',
               style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 11,
@@ -1027,6 +1613,32 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
                     ],
                   ),
                 ),
+            for (final type in ParagraphTypesData.types)
+              if (byType[type.code] != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Row(
+                    children: [
+                      _typeBadge(type),
+                      const SizedBox(width: 8),
+                      Text(
+                        '${byType[type.code]!.length} فقرة',
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 11,
+                        ),
+                      ),
+                      const Spacer(),
+                      Text(
+                        'أحسن نتيجة: ${_bestPercent(byType[type.code]!)}٪',
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 10.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
             const Divider(color: AppColors.border, height: 18),
             for (final entry in _entries.take(5))
               Padding(
@@ -1037,6 +1649,13 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
                     Row(
                       children: [
                         _levelBadge(entry.level),
+                        if (entry.type.isNotEmpty) ...[
+                          const SizedBox(width: 4),
+                          _typeBadge(
+                            ParagraphTypesData.byCode(entry.type) ??
+                                ParagraphTypesData.defaultType,
+                          ),
+                        ],
                         const SizedBox(width: 8),
                         Text(
                           '${ParagraphEvaluator.wordsLabelAr(entry.wordCount)} · '
