@@ -25,6 +25,7 @@ import '../screens/extra_practice_screen.dart';
 import '../screens/listening_screen.dart';
 import '../screens/personal_dictionary_screen.dart';
 import '../screens/stories_screen.dart';
+import '../screens/writing_practice_screen.dart';
 import '../screens/story_reading_screen.dart';
 import '../screens/podcast_screen.dart';
 import '../screens/podcast_episode_screen.dart';
@@ -224,6 +225,11 @@ class AppRouter {
         name: 'podcast-episode',
         builder: (context, state) =>
             PodcastEpisodeScreen(episodeId: state.pathParameters['id'] ?? ''),
+      ),
+      GoRoute(
+        path: '/writing',
+        name: 'writing',
+        builder: (context, state) => const WritingPracticeScreen(),
       ),
       GoRoute(
         path: '/grammar',
