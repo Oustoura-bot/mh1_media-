@@ -15,6 +15,7 @@ import '../../core/services/text_to_speech_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/datasources/local/content/comprehensive_curriculum_data.dart';
 import '../../data/datasources/local/content/say_it_bank.dart';
+import '../../data/repositories/user_session_repository.dart';
 import '../providers/selected_lesson_provider.dart';
 import '../widgets/custom_top_bar.dart';
 
@@ -52,6 +53,73 @@ class _SayItScreenState extends ConsumerState<SayItScreen> {
   int _correct = 0;
   int _attempts = 0;
   int _streak = 0;
+
+  /// المدرب الصوتي (TTS عربي): كيتقفل من الزر فالشاشة ولا من سويتش «النطق التلقائي».
+  bool _coachMuted = false;
+  bool _voiceAllowed = true;
+
+  static const List<String> _encouragements = [
+    'برافو!',
+    'مزيان عليك!',
+    'كمّل هكا!',
+    'الله يبارك!',
+    'زوينة!',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadVoicePref();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _announcePrompt(isNext: false);
+    });
+  }
+
+  /// «تشغيل النطق التلقائي» فالإعدادات: إلا كان مقفول، المدرب ما كيهدرش.
+  Future<void> _loadVoicePref() async {
+    try {
+      final settings = await UserSessionRepository().getUserSettings();
+      final allowed = (settings['autoPlayAudio'] as bool?) ?? true;
+      if (mounted) setState(() => _voiceAllowed = allowed);
+    } catch (_) {
+      // بلا إعدادات: نخليو النطق مفعّل (السلوك الافتراضي).
+    }
+  }
+
+  /// المدرب كيهدر بالعربية. كيرجع بلا ما يهدر إلا كان مكتّم ولا الصوت مقفول.
+  Future<void> _speakCoach(String text) async {
+    if (_coachMuted || !_voiceAllowed || text.trim().isEmpty) return;
+    try {
+      await _tts.setLocale('ar_SA');
+      await _tts.speak(text);
+    } catch (_) {
+      // بلا محرك نطق (اختبارات، ولا هاتف بلا TTS): ما كاين ما نديرو.
+    }
+  }
+
+  /// إعلان الجملة الجديدة: الأولى بالتعليمة، واللي من بعدها بـ«دابا» + الجملة.
+  void _announcePrompt({required bool isNext}) {
+    final prompt = _current();
+    if (prompt == null) return;
+    final text = isNext
+        ? 'دابا. ${prompt.ar}'
+        : 'قول هاد الجملة بالإنجليزية. ${prompt.ar}';
+    unawaited(_speakCoach(text));
+  }
+
+  /// جملة المدرب بعد الجواب.
+  String _coachLineFor(SayItResult result) {
+    switch (result.verdict) {
+      case SayItVerdict.correct:
+        final cheer = _encouragements[_correct % _encouragements.length];
+        return 'صحيحة، مزيان. $cheer';
+      case SayItVerdict.close:
+        return 'قريب، كمّل.';
+      case SayItVerdict.wrong:
+      case SayItVerdict.noSpeech:
+        return 'عاود.';
+    }
+  }
 
   @override
   void dispose() {
@@ -106,6 +174,7 @@ class _SayItScreenState extends ConsumerState<SayItScreen> {
       _listening = false;
       _resetPrompt();
     });
+    _announcePrompt(isNext: false);
   }
 
   void _next() {
@@ -117,6 +186,7 @@ class _SayItScreenState extends ConsumerState<SayItScreen> {
       _listening = false;
       _resetPrompt();
     });
+    _announcePrompt(isNext: true);
   }
 
   // ------------------------------------------------------------------ الصوت
@@ -147,6 +217,7 @@ class _SayItScreenState extends ConsumerState<SayItScreen> {
     }
     if (!played) {
       try {
+        await _tts.setLocale('en_US');
         await _tts.setSpeed(0.9);
         await _tts.speak(prompt.en);
       } catch (_) {}
@@ -250,10 +321,16 @@ class _SayItScreenState extends ConsumerState<SayItScreen> {
         }
       }
     });
-    // ملي ما تكونش صحيحة، كنسمعوه الجواب الصحيح دغيا باش يصلح.
+    // المدرب كيهدر بعد الجواب (كيتخطى إلا كان مكتّم ولا الصوت مقفول).
+    unawaited(_speakCoach(_coachLineFor(result)));
+    // إلا ما كانتش صحيحة، كنسمعوه الجواب الصحيح من بعد ما يسالي المدرب،
+    // باش ما يتلاقاوش جوج أصوات فوق بعضهم.
     if (result.verdict != SayItVerdict.correct &&
         result.verdict != SayItVerdict.noSpeech) {
-      unawaited(_playModel());
+      unawaited(Future<void>.delayed(
+        const Duration(milliseconds: 1200),
+        _playModel,
+      ));
     }
   }
 
@@ -314,15 +391,47 @@ class _SayItScreenState extends ConsumerState<SayItScreen> {
                 ),
               )
             : ListView(
-                padding: const EdgeInsets.fromLTRB(18, 6, 18, 26),
+                // + viewPadding.bottom: باش آخر سطر ما يدخلش تحت شريط النظام.
+                padding: EdgeInsets.fromLTRB(
+                  18,
+                  6,
+                  18,
+                  26 + MediaQuery.viewPaddingOf(context).bottom,
+                ),
                 children: [
-                  const Text(
-                    'قولها بالإنجليزية',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 21,
-                      fontWeight: FontWeight.w800,
-                    ),
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'قولها بالإنجليزية',
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 21,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      // زر صغير: تقفل/تشعل صوت المدرب بوحدو.
+                      IconButton(
+                        tooltip: _coachMuted ? 'شغّل صوت المدرب' : 'سكّت صوت المدرب',
+                        visualDensity: VisualDensity.compact,
+                        icon: Icon(
+                          _coachMuted
+                              ? Icons.volume_off_rounded
+                              : Icons.volume_up_rounded,
+                          color: _coachMuted ? AppColors.textMuted : AppColors.primary,
+                          size: 20,
+                        ),
+                        onPressed: () {
+                          setState(() => _coachMuted = !_coachMuted);
+                          if (_coachMuted) {
+                            _tts.stop();
+                          } else {
+                            _announcePrompt(isNext: false);
+                          }
+                        },
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 6),
                   const Text(
@@ -380,7 +489,7 @@ class _SayItScreenState extends ConsumerState<SayItScreen> {
                   ],
                   const SizedBox(height: 18),
                   const Text(
-                    'كلشي كيتصير فالهاتف: الصوت والتعرف والتقييم بلا إنترنت، '
+                    'كلشي كيتقصر فالهاتف: الصوت والتعرف والتقييم بلا إنترنت، '
                     'وبلا أي حساب ولا مفتاح.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
