@@ -36,6 +36,26 @@ class AudioPlaybackService {
     }
   }
 
+  /// كتشغل ملف من assets وكتسنى يسالي (باش ما يتلاقاوش جوج أصوات).
+  Future<bool> playAssetAndWait(String assetPath,
+      {double playbackRate = 1.0, Duration timeout = const Duration(seconds: 20)}) async {
+    if (assetPath.trim().isEmpty) return false;
+    try {
+      await _player.stop();
+      await _player.setPlaybackRate(playbackRate);
+      final done = _player.onPlayerComplete.first;
+      await _player.play(AssetSource(normalizeAssetPath(assetPath)));
+      _isPlaying = true;
+      await done.timeout(timeout, onTimeout: () {});
+      _isPlaying = false;
+      return true;
+    } catch (e) {
+      _isPlaying = false;
+      debugPrint('AudioPlaybackService wait error: $e');
+      return false;
+    }
+  }
+
   /// تشغيل ملف من مساحة التطبيق (حزمة الصوت المنزلة).
   Future<bool> playFile(String filePath, {double playbackRate = 1.0}) async {
     if (filePath.trim().isEmpty) return false;
