@@ -547,7 +547,7 @@ class _SayItScreenState extends ConsumerState<SayItScreen> {
                 if (!mounted) return;
                 if (!opened) {
                   setState(() => _statusAr =
-                      'ما قدرناش نفتحو الإعدادات. دخل بيدك: الإعدادات ← اللغة والإدخال ← تحويل النص إلى كلام ← تثبيت بيانات الصوت ← العربية.');
+                      'ما قدرناش نفتحو الإعدادات. دخل بيدك: الإعدادات ثم اللغة والإدخال ثم تحويل النص إلى كلام ثم تثبيت بيانات الصوت ثم العربية.');
                 }
               },
               icon: const Icon(Icons.download_rounded, size: 16),
