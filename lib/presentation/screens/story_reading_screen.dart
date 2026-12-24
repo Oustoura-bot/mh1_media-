@@ -2,14 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/services/tts_router.dart';
-import '../../core/services/word_lookup_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/datasources/local/content/stories_data.dart';
 import '../../data/repositories/story_progress_repository.dart';
 import '../../domain/models/story_models.dart';
 import '../widgets/custom_top_bar.dart';
-import '../widgets/tappable_english_text.dart';
-import '../widgets/word_meaning_sheet.dart';
 
 /// شاشة قراءة قصة: النص، الضغط على الكلمة باش تشوف ترجمتها، والاستماع.
 class StoryReadingScreen extends ConsumerStatefulWidget {
@@ -98,13 +95,51 @@ class _StoryReadingScreenState extends ConsumerState<StoryReadingScreen> {
   }
 
   void _onWordTap(String rawWord, Story story) {
-    final cleaned = WordLookupService.normalize(rawWord);
+    final cleaned = rawWord
+        .replaceAll(RegExp(r"[^A-Za-z'\- ]"), '')
+        .trim()
+        .toLowerCase();
     if (cleaned.isEmpty) return;
+    final translation = story.glossary[cleaned];
     setState(() => _selectedWord = cleaned);
-    showWordMeaningSheet(
-      context,
-      rawWord: rawWord,
-      glossary: story.glossary,
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (context) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 26),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    cleaned,
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.volume_up_rounded, color: AppColors.primary),
+                  onPressed: () => _tts.speak(cleaned),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              translation ?? 'ما كايناش فالترجمة ديال هاد القصة.',
+              style: const TextStyle(color: AppColors.textSecondary, fontSize: 13, height: 1.5),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -316,18 +351,32 @@ class _TappableSentence extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final words = sentence.en.split(' ');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        TappableEnglishText(
-          text: sentence.en,
-          onWordTap: onWordTap,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 14.5,
-            height: 1.5,
-            fontFamily: AppTypography.fontLatin,
-          ),
+        Wrap(
+          spacing: 0,
+          runSpacing: 2,
+          // النص الإنجليزي كيتقرا من اليسار لليمين واخا الصفحة RTL.
+          textDirection: TextDirection.ltr,
+          alignment: WrapAlignment.start,
+          children: [
+            for (final word in words)
+              InkWell(
+                onTap: () => onWordTap(word),
+                child: Text(
+                  '$word ',
+                  textDirection: TextDirection.ltr,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 14.5,
+                    height: 1.5,
+                    fontFamily: AppTypography.fontLatin,
+                  ),
+                ),
+              ),
+          ],
         ),
         const SizedBox(height: 4),
         Text(
