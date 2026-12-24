@@ -381,6 +381,7 @@ class _WritingPracticeScreenState extends State<WritingPracticeScreen> {
     return SizedBox(
       height: 32,
       child: ListView(
+        key: const Key('writing-type-chips'),
         scrollDirection: Axis.horizontal,
         children: [
           for (var i = 0; i < ParagraphTypesData.types.length; i++) ...[

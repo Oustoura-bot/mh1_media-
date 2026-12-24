@@ -35,6 +35,16 @@ void main() {
     });
   }
 
+  /// الشاشة طويلة (الدرس كامل فوق المحرر)، فكنسكروليو حتى المحرر.
+  Future<void> revealEditor(WidgetTester tester) async {
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('writing-correct')),
+      400,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pump();
+  }
+
   const argumentativeParagraph =
       'In my opinion, students should not use mobile phones during school '
       'hours. First, phones take the attention of students away from the '
@@ -46,7 +56,7 @@ void main() {
 
   testWidgets('the screen opens on the paragraph types with the lesson',
       (tester) async {
-    await pumpScreen(tester, const Size(420, 3400));
+    await pumpScreen(tester, const Size(700, 3400));
 
     expect(find.text('كتابة فقرة'), findsOneWidget);
     expect(find.byKey(const Key('writing-mode-types')), findsOneWidget);
@@ -89,6 +99,7 @@ void main() {
       (tester) async {
     await pumpScreen(tester, const Size(420, 3400));
 
+    await revealEditor(tester);
     await tester.enterText(
       find.byKey(const Key('writing-input')),
       argumentativeParagraph,
@@ -173,6 +184,7 @@ void main() {
   testWidgets('an empty paragraph cannot be saved', (tester) async {
     await pumpScreen(tester, const Size(540, 2600));
 
+    await revealEditor(tester);
     await tester.ensureVisible(find.byKey(const Key('writing-correct')));
     await tester.pump();
     await tester.tap(find.byKey(const Key('writing-correct')));
