@@ -17,9 +17,9 @@ void main() {
   setUpAll(() async {
     // الخط الحقيقي ديال التطبيق: بلا هادشي القياسات كاتبدل والـlayout
     // كايتصرف بشكل ما كاينش فالتطبيق.
-    await _loadFont('Tajawal', const [
-      'assets/fonts/Tajawal-Regular.ttf',
-      'assets/fonts/Tajawal-Bold.ttf',
+    await _loadFont('Cairo', const [
+      'assets/fonts/Cairo-Regular.ttf',
+      'assets/fonts/Cairo-Bold.ttf',
     ]);
   });
 

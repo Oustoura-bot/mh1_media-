@@ -64,7 +64,7 @@ class _StudyTimeScreenState extends ConsumerState<StudyTimeScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         title: const Text('الإشعارات مازال مطفية', style: TextStyle(color: AppColors.textWhite, fontSize: 16, fontWeight: FontWeight.bold)),
         content: const Text(
-          'إلا رفضت الإذن، ما تقدرش توصلك التذكيرات. تقدر تفعّلها من إعدادات الهاتف: BeFahm ← الإشعارات.',
+          'إلا رفضت الإذن، ما تقدرش توصلك التذكيرات. تقدر تفعّلها من إعدادات الهاتف: BeFahm ثم الإشعارات.',
           style: TextStyle(color: AppColors.textMuted, fontSize: 13, height: 1.5),
         ),
         actions: [

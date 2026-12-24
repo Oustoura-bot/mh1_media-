@@ -460,7 +460,7 @@ class PlacementTestScreen extends ConsumerWidget {
                           }
                         },
                   child: Text(
-                    !session.showFeedback ? 'تأكيد الإجابة' : 'السؤال التالي (تكيفي) →',
+                    !session.showFeedback ? 'تأكيد الإجابة' : 'السؤال التالي (تكيفي)  - ',
                     style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900),
                   ),
                 ),
