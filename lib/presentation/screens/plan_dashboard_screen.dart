@@ -375,6 +375,57 @@ class _PlanDashboardScreenState extends ConsumerState<PlanDashboardScreen> {
               ],
             ),
 
+            // 2.b جلسة «5 دقايق»: نسخة مصغرة من درس اليوم للنهار المزدحم.
+            const SizedBox(height: 12),
+            InkWell(
+              onTap: () {
+                ref.read(selectedLessonIdProvider.notifier).state =
+                    todayLesson.id;
+                context.push('/quick-session');
+              },
+              borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+                  border: Border.all(color: AppColors.borderTurquoise),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.bolt_rounded, color: AppColors.primary, size: 22),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            isTodayDone
+                                ? 'نهارك عامر؟ جلسة 5 دقايق باش تثبّت'
+                                : 'نهار مزدحم؟ جلسة 5 دقايق وكافي',
+                            style: AppTypography.body.copyWith(
+                              color: AppColors.textPrimary,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'نفس كلمات درس اليوم، تمارين أقصر، واليوم كيتحسب كامل.',
+                            style: AppTypography.caption.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Icon(Icons.arrow_forward_ios_rounded,
+                        color: AppColors.primary, size: 14),
+                  ],
+                ),
+              ),
+            ),
+
             // 3. تنبيه الاستدراك عند وجود أيام فائتة
             if (state.hasMissedDays) ...[
               const SizedBox(height: 16),
