@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../core/services/privacy_settings.dart';
+import '../../core/services/coach_voice_service.dart';
 import '../../core/services/sound_effects_service.dart';
 import '../../core/services/speech_service.dart';
 import '../../core/services/study_reminder_settings.dart';
@@ -47,6 +48,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
 
   /// المؤثرات الصوتية (صحيحة/غالطة/نهاية/ضغطة) — ON افتراضياً.
   bool _soundEffects = true;
+  bool _coachVoice = true;
   double _speechRate = 1.0;
   bool _darkMode = true;
   bool _offlineOnly = false;
@@ -109,6 +111,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
     final lastBackupRaw = prefs.getString(_lastBackupKey);
     final lastSyncOk = prefs.getBool(_lastSyncOkKey) ?? true;
     final soundEffects = prefs.getBool(SoundEffectsService.prefsKey) ?? true;
+    final coachVoice = prefs.getBool(CoachVoiceService.prefsKey) ?? true;
     if (!mounted) return;
     setState(() {
       _reminder = reminder;
@@ -123,6 +126,7 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
       _lastBackupAt = lastBackupRaw == null ? null : DateTime.tryParse(lastBackupRaw);
       _lastSyncOk = lastSyncOk;
       _soundEffects = soundEffects;
+      _coachVoice = coachVoice;
       _isLoading = false;
       _loadedOnce = true;
     });
@@ -855,6 +859,18 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
               onChanged: (val) {
                 setState(() => _autoPlayAudio = val);
                 _persistSettings(autoPlayAudio: val);
+              },
+            ),
+          ),
+          _settingRow(
+            title: 'صوت المدرب فـ«قولها بالإنجليزية»',
+            subtitle: 'كيهدر بالعربية، وإلا بالإنجليزية إلا ما كانش صوت عربي منصّب فالهاتف',
+            control: _switchControl(
+              value: _coachVoice,
+              onChanged: (val) async {
+                setState(() => _coachVoice = val);
+                final prefs = await SharedPreferences.getInstance();
+                await prefs.setBool(CoachVoiceService.prefsKey, val);
               },
             ),
           ),
