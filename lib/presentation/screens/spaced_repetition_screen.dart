@@ -286,6 +286,8 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
   }
 
   Future<void> _handleReview(ReviewCard card, bool isSuccess) async {
+    // شحال من بطاقة كانت مستحقة قبل هاد المراجعة، باش نعرفو واش هادي هي الأخيرة.
+    final dueBefore = ref.read(leitnerProvider).dueCards.length;
     if (isSuccess) {
       SoundEffectsService.instance.correct();
     } else {
@@ -312,6 +314,10 @@ class _SpacedRepetitionScreenState extends ConsumerState<SpacedRepetitionScreen>
       _heardWord = '';
       _pronunciationStatus = null;
     });
+    // سالا الجرد: مؤثر «سالا» ملي ما بقات حتى بطاقة مستحقة.
+    if (dueBefore <= 1 && ref.read(leitnerProvider).dueCards.isEmpty) {
+      SoundEffectsService.instance.complete();
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
