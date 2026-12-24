@@ -42,7 +42,9 @@ class StudyReminderCoordinator {
         goalMinutes: settings.goalMinutes,
       );
 
+      final word = await service.dailyWord(now: moment);
       await service.apply(
+        word: word,
         settings: settings,
         todayMinutes: todayMinutes,
         goalMinutes: settings.goalMinutes,
