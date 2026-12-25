@@ -7,6 +7,9 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'phrase_audio_assets.dart';
 import 'audio_playback_service.dart';
 
+/// لاعب ملفات الصوت المرفقة (قابل للحقن فالتيستات).
+typedef BundledAudioPlayer = Future<bool> Function(String text);
+
 import 'say_it_engine.dart';
 
 /// لغة صوت المدرب: عربية إلا كان صوت عربي منصّب فالهاتف، وإلا إنجليزية.
@@ -20,9 +23,14 @@ enum CoachVoiceLanguage { arabic, english }
 ///
 /// كل شي محلي: بلا إنترنت وبلا أي API.
 class CoachVoiceService {
-  CoachVoiceService({FlutterTts? tts}) : _tts = tts ?? FlutterTts();
+  CoachVoiceService({FlutterTts? tts, BundledAudioPlayer? bundledAudio})
+      : _tts = tts ?? FlutterTts(),
+        _bundledAudio = bundledAudio;
 
   final FlutterTts _tts;
+
+  /// لاعب الصوت المرفق (قابل للحقن فالتيستات).
+  final BundledAudioPlayer? _bundledAudio;
 
   /// قناة أندرويد: كتحل شاشة إعدادات النطق ديال النظام باش المستخدم ينصّب
   /// حزمة الصوت العربي.
@@ -81,7 +89,12 @@ class CoachVoiceService {
   final AudioPlaybackService _player = AudioPlaybackService();
 
   /// كتشغل الملف المرفق إلا كان، وإلا كترجع false (فنرجعو لـTTS).
+  ///
+  /// مهم: إلا لقا الملف وشتغل، `speak()` كترجع بلا ما تعيّط على TTS — باش ما
+  /// يهدرش جوج أصوات على نفس الجملة.
   Future<bool> playBundled(String text) async {
+    final injected = _bundledAudio;
+    if (injected != null) return injected(text);
     final path = audioPathFor(text);
     try {
       await rootBundle.load(path);
@@ -307,10 +320,16 @@ class CoachVoiceService {
   }
 
   /// كتسنى الصوت يسالي بلا ما تقتلو (كنستعملوها قبل ما يبدا الميكرو).
-  Future<void> waitUntilIdle({Duration timeout = const Duration(seconds: 6)}) async {
+  Future<void> waitUntilIdle({Duration timeout = const Duration(seconds: 30)}) async {
     final idle = _idle;
     if (idle == null) return;
     await idle.future.timeout(timeout, onTimeout: () {});
+  }
+
+  /// واش المدرب مازال كيهدر دابا؟
+  bool get isSpeaking {
+    final idle = _idle;
+    return idle != null && !idle.isCompleted;
   }
 
   void _finishSpeaking() {
