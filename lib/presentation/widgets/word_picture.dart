@@ -3,7 +3,7 @@ import '../../core/content/word_emoji.dart';
 import '../../core/theme/app_theme.dart';
 
 /// صورة الكلمة: مقطع متحرك قصير إن وُجد (assets/videos/<id>.gif)، ثم الصورة
-/// (assets/images/words/<id>.png)، ثم الإيموجي. تُستعمل في المراجعة والدروس.
+/// (assets/images/words/<id>.webp)، ثم الإيموجي. تُستعمل في المراجعة والدروس.
 class WordPicture extends StatelessWidget {
   final String id;
   final String word;
@@ -43,7 +43,7 @@ class WordPicture extends StatelessWidget {
         fit: BoxFit.cover,
         gaplessPlayback: true,
         errorBuilder: (_, __, ___) => Image.asset(
-          'assets/images/words/$id.png',
+          'assets/images/words/$id.webp',
           width: size,
           height: size,
           fit: BoxFit.cover,
