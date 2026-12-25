@@ -9,6 +9,9 @@ import 'audio_playback_service.dart';
 
 import 'say_it_engine.dart';
 
+/// لاعب ملفات الصوت المرفقة (قابل للحقن فالتيستات).
+typedef BundledAudioPlayer = Future<bool> Function(String text);
+
 /// لغة صوت المدرب: عربية إلا كان صوت عربي منصّب فالهاتف، وإلا إنجليزية.
 enum CoachVoiceLanguage { arabic, english }
 
@@ -20,9 +23,14 @@ enum CoachVoiceLanguage { arabic, english }
 ///
 /// كل شي محلي: بلا إنترنت وبلا أي API.
 class CoachVoiceService {
-  CoachVoiceService({FlutterTts? tts}) : _tts = tts ?? FlutterTts();
+  CoachVoiceService({FlutterTts? tts, BundledAudioPlayer? bundledAudio})
+      : _tts = tts ?? FlutterTts(),
+        _bundledAudio = bundledAudio;
 
   final FlutterTts _tts;
+
+  /// لاعب الصوت المرفق (قابل للحقن فالتيستات).
+  final BundledAudioPlayer? _bundledAudio;
 
   /// قناة أندرويد: كتحل شاشة إعدادات النطق ديال النظام باش المستخدم ينصّب
   /// حزمة الصوت العربي.
@@ -81,7 +89,12 @@ class CoachVoiceService {
   final AudioPlaybackService _player = AudioPlaybackService();
 
   /// كتشغل الملف المرفق إلا كان، وإلا كترجع false (فنرجعو لـTTS).
+  ///
+  /// مهم: إلا لقا الملف وشتغل، `speak()` كترجع بلا ما تعيّط على TTS — باش ما
+  /// يهدرش جوج أصوات على نفس الجملة.
   Future<bool> playBundled(String text) async {
+    final injected = _bundledAudio;
+    if (injected != null) return injected(text);
     final path = audioPathFor(text);
     try {
       await rootBundle.load(path);
@@ -107,7 +120,9 @@ class CoachVoiceService {
     required bool isNext,
   }) {
     if (language == CoachVoiceLanguage.arabic) {
-      return isNext ? 'الآن. $arabicSentence' : 'قل هذه الجملة بالإنجليزية. $arabicSentence';
+      return isNext
+          ? 'الآن. $arabicSentence'
+          : 'ما هي هذه الجملة بالإنجليزية؟ $arabicSentence';
     }
     return isNext ? 'Now. Say it in English.' : 'Say this sentence in English.';
   }
@@ -122,12 +137,13 @@ class CoachVoiceService {
     if (language == CoachVoiceLanguage.arabic) {
       switch (verdict) {
         case SayItVerdict.correct:
-          return 'صحيح، أحسنت. $cheer';
+          return 'أحسنت. $cheer';
         case SayItVerdict.close:
-          return 'قريب، أكمل.';
+          return 'قريب جدًا.';
         case SayItVerdict.wrong:
+          return 'أعد المحاولة مرة أخرى.';
         case SayItVerdict.noSpeech:
-          return 'أعد المحاولة.';
+          return 'حاول مجددًا.';
       }
     }
     switch (verdict) {
@@ -155,7 +171,10 @@ class CoachVoiceService {
     required bool isNext,
   }) {
     if (language == CoachVoiceLanguage.arabic) {
-      return [isNext ? 'الآن.' : 'قل هذه الجملة بالإنجليزية.', arabicSentence];
+      return [
+        isNext ? 'الآن.' : 'ما هي هذه الجملة بالإنجليزية؟',
+        arabicSentence,
+      ];
     }
     return [announceLine(language, arabicSentence, isNext: isNext)];
   }
@@ -170,12 +189,13 @@ class CoachVoiceService {
     if (language == CoachVoiceLanguage.arabic) {
       switch (verdict) {
         case SayItVerdict.correct:
-          return ['صحيح، أحسنت.', cheer];
+          return ['أحسنت.', cheer];
         case SayItVerdict.close:
-          return ['قريب، أكمل.'];
+          return ['قريب جدًا.'];
         case SayItVerdict.wrong:
+          return ['أعد المحاولة مرة أخرى.'];
         case SayItVerdict.noSpeech:
-          return ['أعد المحاولة.'];
+          return ['حاول مجددًا.'];
       }
     }
     return [verdictLine(language, verdict, correctCount: correctCount)];
@@ -307,7 +327,7 @@ class CoachVoiceService {
   }
 
   /// كتسنى الصوت يسالي بلا ما تقتلو (كنستعملوها قبل ما يبدا الميكرو).
-  Future<void> waitUntilIdle({Duration timeout = const Duration(seconds: 6)}) async {
+  Future<void> waitUntilIdle({Duration timeout = const Duration(seconds: 30)}) async {
     final idle = _idle;
     if (idle == null) return;
     await idle.future.timeout(timeout, onTimeout: () {});

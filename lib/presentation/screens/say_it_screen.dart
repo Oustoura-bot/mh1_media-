@@ -191,6 +191,14 @@ class _SayItScreenState extends ConsumerState<SayItScreen> {
   Future<void> _playModel() async {
     final prompt = _current();
     if (prompt == null) return;
+    // ما نطلقوش صوت الجملة والمدرب مازال كيهدر: كنسناوه، وإلا كنوقفوه.
+    await _coach.waitUntilIdle();
+    if (_coach.isSpeaking) {
+      await _coach.stop();
+    }
+    try {
+      await _tts.stop();
+    } catch (_) {}
     if (mounted) {
       setState(() {
         _busy = true;
