@@ -33,7 +33,7 @@ void main() {
         'أنا جوعان',
         isNext: false,
       );
-      expect(line, startsWith('قل هذه الجملة بالإنجليزية.'));
+      expect(line, startsWith('ما هي هذه الجملة بالإنجليزية؟'));
       expect(line, contains('أنا جوعان'));
       expect(
         CoachVoiceService.announceLine(
@@ -61,14 +61,14 @@ void main() {
         SayItVerdict.correct,
         correctCount: 0,
       );
-      expect(correct, contains('صحيح، أحسنت'));
+      expect(correct, startsWith('أحسنت.'));
       expect(
         CoachVoiceService.verdictLine(
           CoachVoiceLanguage.arabic,
           SayItVerdict.wrong,
           correctCount: 0,
         ),
-        'أعد المحاولة.',
+        'أعد المحاولة مرة أخرى.',
       );
       expect(
         CoachVoiceService.verdictLine(
@@ -141,7 +141,7 @@ void main() {
           'أنا جوعان',
           isNext: false,
         ),
-        startsWith('قل هذه الجملة بالإنجليزية.'),
+        startsWith('ما هي هذه الجملة بالإنجليزية؟'),
       );
       expect(
         CoachVoiceService.verdictLine(
@@ -149,7 +149,7 @@ void main() {
           SayItVerdict.correct,
           correctCount: 0,
         ),
-        contains('صحيح، أحسنت'),
+        startsWith('أحسنت.'),
       );
       expect(
         CoachVoiceService.verdictLine(
@@ -157,18 +157,24 @@ void main() {
           SayItVerdict.close,
           correctCount: 0,
         ),
-        'قريب، أكمل.',
+        'قريب جدًا.',
       );
-      for (final verdict in [SayItVerdict.wrong, SayItVerdict.noSpeech]) {
-        expect(
-          CoachVoiceService.verdictLine(
-            CoachVoiceLanguage.arabic,
-            verdict,
-            correctCount: 0,
-          ),
-          'أعد المحاولة.',
-        );
-      }
+      expect(
+        CoachVoiceService.verdictLine(
+          CoachVoiceLanguage.arabic,
+          SayItVerdict.wrong,
+          correctCount: 0,
+        ),
+        'أعد المحاولة مرة أخرى.',
+      );
+      expect(
+        CoachVoiceService.verdictLine(
+          CoachVoiceLanguage.arabic,
+          SayItVerdict.noSpeech,
+          correctCount: 0,
+        ),
+        'حاول مجددًا.',
+      );
     });
 
     test('الإنجليزي ما تبدلش', () {

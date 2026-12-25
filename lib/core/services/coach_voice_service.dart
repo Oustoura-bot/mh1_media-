@@ -120,7 +120,9 @@ class CoachVoiceService {
     required bool isNext,
   }) {
     if (language == CoachVoiceLanguage.arabic) {
-      return isNext ? 'الآن. $arabicSentence' : 'قل هذه الجملة بالإنجليزية. $arabicSentence';
+      return isNext
+          ? 'الآن. $arabicSentence'
+          : 'ما هي هذه الجملة بالإنجليزية؟ $arabicSentence';
     }
     return isNext ? 'Now. Say it in English.' : 'Say this sentence in English.';
   }
@@ -135,12 +137,13 @@ class CoachVoiceService {
     if (language == CoachVoiceLanguage.arabic) {
       switch (verdict) {
         case SayItVerdict.correct:
-          return 'صحيح، أحسنت. $cheer';
+          return 'أحسنت. $cheer';
         case SayItVerdict.close:
-          return 'قريب، أكمل.';
+          return 'قريب جدًا.';
         case SayItVerdict.wrong:
+          return 'أعد المحاولة مرة أخرى.';
         case SayItVerdict.noSpeech:
-          return 'أعد المحاولة.';
+          return 'حاول مجددًا.';
       }
     }
     switch (verdict) {
@@ -168,7 +171,10 @@ class CoachVoiceService {
     required bool isNext,
   }) {
     if (language == CoachVoiceLanguage.arabic) {
-      return [isNext ? 'الآن.' : 'قل هذه الجملة بالإنجليزية.', arabicSentence];
+      return [
+        isNext ? 'الآن.' : 'ما هي هذه الجملة بالإنجليزية؟',
+        arabicSentence,
+      ];
     }
     return [announceLine(language, arabicSentence, isNext: isNext)];
   }
@@ -183,12 +189,13 @@ class CoachVoiceService {
     if (language == CoachVoiceLanguage.arabic) {
       switch (verdict) {
         case SayItVerdict.correct:
-          return ['صحيح، أحسنت.', cheer];
+          return ['أحسنت.', cheer];
         case SayItVerdict.close:
-          return ['قريب، أكمل.'];
+          return ['قريب جدًا.'];
         case SayItVerdict.wrong:
+          return ['أعد المحاولة مرة أخرى.'];
         case SayItVerdict.noSpeech:
-          return ['أعد المحاولة.'];
+          return ['حاول مجددًا.'];
       }
     }
     return [verdictLine(language, verdict, correctCount: correctCount)];
