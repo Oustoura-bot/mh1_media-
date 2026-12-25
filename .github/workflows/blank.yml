@@ -52,7 +52,6 @@ jobs:
       - name: Set up Flutter SDK
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: "3.27.1"
           channel: stable
           cache: true
 
@@ -133,7 +132,6 @@ jobs:
       - name: Set up Flutter SDK
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: "3.27.1"
           channel: stable
           cache: true
 
@@ -175,6 +173,17 @@ jobs:
       # نسخ المعاينة هي اللي كتوزع للتسترات، وأي مفتاح داخلها كيتستخرج بسهولة.
       # إذن ما كنمرروش MH1_GEMINI_API_KEY ولا MH1_ALLOW_DIRECT_AI_KEY: المساعد
       # كيخدم بالمحرك المحلي (offline tutor)، ونسخة الإنتاج كتخدم عبر الوكيل.
+
+      # الموديل المحلي (Gemma 3 270M int4) كيتحمّل وقت البناء وكيدخل فـassets.
+      # ما كيتكوميتاش فالجيت (GitHub كيرفض ملفات >100MB)، والتطبيق كيخدم بلا إنترنت.
+      - name: Download the bundled local model
+        run: |
+          mkdir -p assets/models
+          curl -L --fail --retry 3 \
+            -o assets/models/gemma-3-270m-it-Q4_K_M.gguf \
+            https://huggingface.co/unsloth/gemma-3-270m-it-GGUF/resolve/main/gemma-3-270m-it-Q4_K_M.gguf
+          ls -l assets/models/
+
       - name: Build preview APKs (universal + arm64)
         run: |
           # build-number عالٍ حتى تُثبَّت فوق نسخ التقسيم القديمة (كانت 1001/2001/4001)،
@@ -297,7 +306,6 @@ jobs:
       - name: Set up Flutter SDK
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: "3.27.1"
           channel: stable
           cache: true
 

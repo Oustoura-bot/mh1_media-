@@ -27,6 +27,7 @@ import '../providers/session_provider.dart';
 import '../widgets/connection_status_banner.dart';
 import '../widgets/custom_modal_dialog.dart';
 import '../widgets/custom_top_bar.dart';
+import 'local_coach_screen.dart';
 
 /// شاشة الإعدادات والخصوصية وتخصيص الخطة (Settings & Privacy Screen)
 /// الخطة ثابتة (60 يوماً، 15 دقيقة، هدف المحادثة). تحفظ تفضيلات الصوت وتتيح إعادة اختبار تحديد المستوى أو تسجيل الخروج أو حذف الحساب.
@@ -860,6 +861,18 @@ class _SettingsPrivacyScreenState extends ConsumerState<SettingsPrivacyScreen> {
                 setState(() => _autoPlayAudio = val);
                 _persistSettings(autoPlayAudio: val);
               },
+            ),
+          ),
+          _settingRow(
+            title: 'المدرب المحلي (تجريبي)',
+            subtitle: 'موديل صغير مدمج كيخدم بلا إنترنت — إلا فشل كيرجع للمدرب العادي',
+            control: TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => const LocalCoachScreen(),
+                ),
+              ),
+              child: const Text('فتح'),
             ),
           ),
           _settingRow(

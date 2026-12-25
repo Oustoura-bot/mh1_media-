@@ -32,6 +32,11 @@ if (flutterVersionName == null) {
 }
 
 android {
+    // الموديل المحلي (GGUF) ما كيتضغطش: الضغط كيخسر الوقت وكيكسّر التحميل المباشر.
+    androidResources {
+        noCompress 'gguf'
+    }
+
     namespace "com.englishjourney.english_journey_60"
     compileSdk = 35
     buildToolsVersion = "35.0.0"

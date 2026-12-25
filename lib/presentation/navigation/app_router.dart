@@ -44,6 +44,7 @@ import '../screens/pronunciation_practice_screen.dart';
 import '../screens/quiz_result_screen.dart';
 import '../screens/legal_text_screen.dart';
 import '../screens/settings_privacy_screen.dart';
+import '../screens/local_coach_screen.dart';
 import '../screens/say_it_screen.dart';
 import '../screens/shadowing_screen.dart';
 import '../screens/weekly_goal_screen.dart';
@@ -343,6 +344,11 @@ class AppRouter {
         path: '/settings',
         name: 'settings',
         builder: (context, state) => const SettingsPrivacyScreen(),
+      ),
+      GoRoute(
+        path: '/local-coach',
+        name: 'local-coach',
+        builder: (context, state) => const LocalCoachScreen(),
       ),
       GoRoute(
         path: '/home',
