@@ -7,10 +7,10 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'phrase_audio_assets.dart';
 import 'audio_playback_service.dart';
 
+import 'say_it_engine.dart';
+
 /// لاعب ملفات الصوت المرفقة (قابل للحقن فالتيستات).
 typedef BundledAudioPlayer = Future<bool> Function(String text);
-
-import 'say_it_engine.dart';
 
 /// لغة صوت المدرب: عربية إلا كان صوت عربي منصّب فالهاتف، وإلا إنجليزية.
 enum CoachVoiceLanguage { arabic, english }
