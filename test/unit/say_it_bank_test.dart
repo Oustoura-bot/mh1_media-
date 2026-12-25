@@ -22,8 +22,11 @@ void main() {
     for (final prompt in SayItBank.everyday) {
       expect(ids.add(prompt.id), isTrue, reason: 'id مكرر: ${prompt.id}');
     }
-    expect(SayItBank.everyday.length,
-        ShadowingSentencesData.sentences.length);
+    // 50 جملة جديدة (say_it_extra_data) + 60 جملة الظل الصوتي القديمة.
+    expect(
+      SayItBank.everyday.length,
+      ShadowingSentencesData.sentences.length + 50,
+    );
   });
 
   test('topic filtering returns only that topic', () {

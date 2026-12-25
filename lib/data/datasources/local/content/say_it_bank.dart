@@ -1,5 +1,6 @@
 import 'comprehensive_curriculum_data.dart';
 import 'shadowing_sentences_data.dart';
+import 'say_it_extra_data.dart';
 
 /// جملة واحدة فبنك «قولها بالإنجليزية»:
 /// المعنى بالعربية اللي كيبدا بيه المتعلم، والجملة الإنجليزية اللي خاصو يقولها.
@@ -40,17 +41,36 @@ class SayItBank {
   static const String lessonTopicNameAr = 'جمل الدرس';
 
   /// مجالات البنك اليومي (نفس تصنيف بنك الظل الصوتي).
-  static List<String> get everydayTopics => ShadowingSentencesData.topics;
+  static List<String> get everydayTopics => [
+        ...SayItExtraBank.fieldNamesAr.keys,
+        ...ShadowingSentencesData.topics,
+      ];
 
   static String topicNameAr(String key) {
     if (key == lessonTopicKey) return lessonTopicNameAr;
-    return ShadowingSentencesData.topicNamesAr[key] ?? key;
+    return SayItExtraBank.fieldNamesAr[key] ??
+        ShadowingSentencesData.topicNamesAr[key] ??
+        key;
   }
 
   /// الجمل اليومية: اللي عندها ملف صوت مرفق مع التطبيق.
+  ///
+  /// المصدر الأول هو 50 جملة جديدة (8 مجالات، كلها بصوت إنجليزي مرفق)،
+  /// وبعدها 60 جملة الظل الصوتي القديمة (بقاو كمرجع، ما كيتقراوش بالعربي).
   static List<SayItPrompt> get everyday {
     final out = <SayItPrompt>[];
     var index = 0;
+    for (final sentence in SayItExtraBank.sentences) {
+      if (sentence.en.trim().isEmpty || sentence.ar.trim().isEmpty) continue;
+      out.add(SayItPrompt(
+        id: 'sayit_new_${index++}',
+        en: sentence.en,
+        ar: sentence.ar,
+        topicKey: sentence.fieldKey,
+        topicNameAr: sentence.fieldNameAr,
+        level: 'A2',
+      ));
+    }
     for (final sentence in ShadowingSentencesData.sentences) {
       if (sentence.en.trim().isEmpty || sentence.ar.trim().isEmpty) continue;
       out.add(SayItPrompt(
