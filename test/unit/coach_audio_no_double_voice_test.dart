@@ -57,6 +57,8 @@ class _FakeTts extends FlutterTts {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   test('نص عندو ملف صوت مرفق: TTS ما كيتعيّطش عليه حتى مرة', () async {
     final tts = _FakeTts();
     final coach = CoachVoiceService(
