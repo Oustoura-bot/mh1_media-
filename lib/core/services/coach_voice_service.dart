@@ -333,12 +333,6 @@ class CoachVoiceService {
     await idle.future.timeout(timeout, onTimeout: () {});
   }
 
-  /// واش المدرب مازال كيهدر دابا؟
-  bool get isSpeaking {
-    final idle = _idle;
-    return idle != null && !idle.isCompleted;
-  }
-
   void _finishSpeaking() {
     final idle = _idle;
     _idle = null;
