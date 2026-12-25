@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:befahm/core/services/coach_voice_service.dart';
 import 'package:befahm/core/services/phrase_audio_assets.dart';
 import 'package:befahm/data/datasources/local/content/grammar_data.dart';
+import 'package:befahm/data/datasources/local/content/shadowing_sentences_data.dart';
 import 'package:befahm/data/datasources/local/content/say_it_bank.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -28,12 +29,14 @@ void main() {
     expect(missing, isEmpty, reason: 'جمل بلا ملف صوت: $missing');
   });
 
-  test('جمل say-it العربية (60) عندها ملف صوت', () {
-    final prompts = SayItBank.everyday;
+  test('جمل الظل الصوتي العربية (60) عندها ملف صوت', () {
+    // هاد الـ60 بقاو فالمشروع كمرجع (الشاشة ما كتستعملش الصوت العربي دابا)،
+    // والجمل الـ50 الجديدة عندها صوت إنجليزي فقط.
+    final prompts = ShadowingSentencesData.sentences;
     expect(prompts.length, greaterThanOrEqualTo(50));
     final missing = prompts
-        .where((p) => !File(CoachVoiceService.audioPathFor(p.ar)).existsSync())
-        .map((p) => p.ar)
+        .where((s) => !File(CoachVoiceService.audioPathFor(s.ar)).existsSync())
+        .map((s) => s.ar)
         .toList();
     expect(missing, isEmpty, reason: 'جمل عربية بلا ملف صوت: $missing');
   });
