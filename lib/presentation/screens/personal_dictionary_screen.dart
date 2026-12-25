@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../core/services/offline_tts_service.dart';
+import '../../core/services/tts_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/repositories/personal_dictionary_repository.dart';
 import '../widgets/custom_top_bar.dart';
@@ -18,7 +18,7 @@ class PersonalDictionaryScreen extends ConsumerStatefulWidget {
 
 class _PersonalDictionaryScreenState extends ConsumerState<PersonalDictionaryScreen> {
   final PersonalDictionaryRepository _repo = PersonalDictionaryRepository();
-  final OfflineTtsService _tts = OfflineTtsService();
+  final TtsRouter _tts = TtsRouter.instance;
   List<WeakWord> _words = const [];
   bool _loading = true;
 
@@ -218,7 +218,7 @@ class WeakReviewScreen extends ConsumerStatefulWidget {
 
 class _WeakReviewScreenState extends ConsumerState<WeakReviewScreen> {
   final PersonalDictionaryRepository _repo = PersonalDictionaryRepository();
-  final OfflineTtsService _tts = OfflineTtsService();
+  final TtsRouter _tts = TtsRouter.instance;
   List<WeakWord> _words = const [];
   int _index = 0;
   bool _revealed = false;

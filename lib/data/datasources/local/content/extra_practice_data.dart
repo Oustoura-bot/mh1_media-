@@ -84,7 +84,7 @@ class ExtraPracticeData {
     ],
     exercises: [
       {'type': 'mcq', 'questionEn': 'What do you show at the check-in desk?', 'questionAr': 'شنو كتورّي فمكتب التسجيل؟', 'options': ['Your passport', 'Your shoes', 'Your lunch', 'Your book'], 'correctIndex': 0},
-      {'type': 'fill', 'questionEn': 'I would like a ________ seat, please.', 'questionAr': 'بغيت مقعد حد الشرجم، عافاك.', 'options': ['window', 'water', 'winter', 'wonder'], 'correctIndex': 0},
+      {'type': 'fill', 'questionEn': 'I would like a ____ seat, please.', 'questionAr': 'بغيت مقعد حد الشرجم، عافاك.', 'options': ['window', 'water', 'winter', 'wonder'], 'correctIndex': 0},
       {'type': 'translate', 'questionEn': 'How do you say this in English?', 'questionAr': 'كيف تقول «واش الطيارة متأخرة؟» بالإنجليزية؟', 'options': ['Is the flight delayed?', 'Is the flight full?', 'Is the flight new?', 'Is the flight long?'], 'correctIndex': 0},
     ],
   );
@@ -135,7 +135,7 @@ class ExtraPracticeData {
     ],
     exercises: [
       {'type': 'mcq', 'questionEn': 'Where do you get your room key?', 'questionAr': 'فين كتاخد مفتاح الغرفة؟', 'options': ['At reception', 'In the elevator', 'At breakfast', 'On the third floor'], 'correctIndex': 0},
-      {'type': 'fill', 'questionEn': 'Is breakfast ________ in the price?', 'questionAr': 'واش الفطور مشمول فالثمن؟', 'options': ['included', 'invited', 'opened', 'arrived'], 'correctIndex': 0},
+      {'type': 'fill', 'questionEn': 'Is breakfast ____ in the price?', 'questionAr': 'واش الفطور مشمول فالثمن؟', 'options': ['included', 'invited', 'opened', 'arrived'], 'correctIndex': 0},
       {'type': 'translate', 'questionEn': 'How do you say this in English?', 'questionAr': 'كيف تقول «عندي حجز لجوج ليالي» بالإنجليزية؟', 'options': ['I have a reservation for two nights.', 'I have a room for two people.', 'I have a ticket for two nights.', 'I have a table for two nights.'], 'correctIndex': 0},
     ],
   );
@@ -186,7 +186,7 @@ class ExtraPracticeData {
     ],
     exercises: [
       {'type': 'mcq', 'questionEn': 'What does experience mean?', 'questionAr': 'شنو كتعني experience؟', 'options': ['Work you did before', 'A new phone', 'A day off', 'A train ticket'], 'correctIndex': 0},
-      {'type': 'fill', 'questionEn': 'I work well in a ________.', 'questionAr': 'كنخدم مزيان ففريق.', 'options': ['team', 'time', 'table', 'train'], 'correctIndex': 0},
+      {'type': 'fill', 'questionEn': 'I work well in a ____.', 'questionAr': 'كنخدم مزيان ففريق.', 'options': ['team', 'time', 'table', 'train'], 'correctIndex': 0},
       {'type': 'translate', 'questionEn': 'How do you say this in English?', 'questionAr': 'كيف تقول «فوقاش نقدر نبدا؟» بالإنجليزية؟', 'options': ['When can I start?', 'Where can I sit?', 'Who can I ask?', 'How can I stop?'], 'correctIndex': 0},
     ],
   );
@@ -237,7 +237,7 @@ class ExtraPracticeData {
     ],
     exercises: [
       {'type': 'mcq', 'questionEn': 'What do you ask to know the price?', 'questionAr': 'شنو كتسول باش تعرف الثمن؟', 'options': ['How much is it?', 'How old is it?', 'How far is it?', 'How long is it?'], 'correctIndex': 0},
-      {'type': 'fill', 'questionEn': 'Can I have half a ________ of cheese, please?', 'questionAr': 'عافاك نص كيلو ديال الجبن.', 'options': ['kilo', 'key', 'kid', 'kit'], 'correctIndex': 0},
+      {'type': 'fill', 'questionEn': 'Can I have half a ____ of cheese, please?', 'questionAr': 'عافاك نص كيلو ديال الجبن.', 'options': ['kilo', 'key', 'kid', 'kit'], 'correctIndex': 0},
       {'type': 'translate', 'questionEn': 'How do you say this in English?', 'questionAr': 'كيف تقول «هادشي غالي بزاف» بالإنجليزية؟', 'options': ['That is too expensive.', 'That is too far.', 'That is too late.', 'That is too small.'], 'correctIndex': 0},
     ],
   );
@@ -288,7 +288,7 @@ class ExtraPracticeData {
     ],
     exercises: [
       {'type': 'mcq', 'questionEn': 'Who works in a pharmacy?', 'questionAr': 'شكون كيخدم فالصيدلية؟', 'options': ['A pharmacist', 'A pilot', 'A waiter', 'A driver'], 'correctIndex': 0},
-      {'type': 'fill', 'questionEn': 'Take one tablet ________ a day.', 'questionAr': 'خد قرص مرتين فالنهار.', 'options': ['twice', 'two', 'twenty', 'together'], 'correctIndex': 0},
+      {'type': 'fill', 'questionEn': 'Take one tablet ____ a day.', 'questionAr': 'خد قرص مرتين فالنهار.', 'options': ['twice', 'two', 'twenty', 'together'], 'correctIndex': 0},
       {'type': 'translate', 'questionEn': 'How do you say this in English?', 'questionAr': 'كيف تقول «عندي صداع فالراس» بالإنجليزية؟', 'options': ['I have a headache.', 'I have a toothbrush.', 'I have a holiday.', 'I have a handbag.'], 'correctIndex': 0},
     ],
   );
@@ -338,7 +338,7 @@ class ExtraPracticeData {
     ],
     exercises: [
       {'type': 'mcq', 'questionEn': 'What does go straight mean?', 'questionAr': 'شنو كتعني go straight؟', 'options': ['Do not turn', 'Turn back', 'Stop here', 'Run fast'], 'correctIndex': 0},
-      {'type': 'fill', 'questionEn': 'Turn ________ at the traffic light.', 'questionAr': 'دور ليمين عند ضوء السير.', 'options': ['right', 'write', 'rice', 'ride'], 'correctIndex': 0},
+      {'type': 'fill', 'questionEn': 'Turn ____ at the traffic light.', 'questionAr': 'دور ليمين عند ضوء السير.', 'options': ['right', 'write', 'rice', 'ride'], 'correctIndex': 0},
       {'type': 'translate', 'questionEn': 'How do you say this in English?', 'questionAr': 'كيف تقول «واش بعيدة من هنا؟» بالإنجليزية؟', 'options': ['Is it far from here?', 'Is it free from here?', 'Is it full from here?', 'Is it fast from here?'], 'correctIndex': 0},
     ],
   );
@@ -389,7 +389,7 @@ class ExtraPracticeData {
     ],
     exercises: [
       {'type': 'mcq', 'questionEn': 'What do you ask for at the end of the meal?', 'questionAr': 'شنو كتطلب فآخر الماكلة؟', 'options': ['The bill', 'The menu', 'The waiter', 'The kitchen'], 'correctIndex': 0},
-      {'type': 'fill', 'questionEn': 'Can I see the ________, please?', 'questionAr': 'عافاك واش نقدر نشوف قائمة الماكلة؟', 'options': ['menu', 'money', 'minute', 'map'], 'correctIndex': 0},
+      {'type': 'fill', 'questionEn': 'Can I see the ____, please?', 'questionAr': 'عافاك واش نقدر نشوف قائمة الماكلة؟', 'options': ['menu', 'money', 'minute', 'map'], 'correctIndex': 0},
       {'type': 'translate', 'questionEn': 'How do you say this in English?', 'questionAr': 'كيف تقول «واش هاد الماكلة حارة؟» بالإنجليزية؟', 'options': ['Is this dish spicy?', 'Is this dish sweet?', 'Is this dish ready?', 'Is this dish small?'], 'correctIndex': 0},
     ],
   );
@@ -440,7 +440,7 @@ class ExtraPracticeData {
     ],
     exercises: [
       {'type': 'mcq', 'questionEn': 'What does hold on mean on the phone?', 'questionAr': 'شنو كتعني hold on فالتيليفون؟', 'options': ['Wait a moment', 'Hang up', 'Call later', 'Speak louder'], 'correctIndex': 0},
-      {'type': 'fill', 'questionEn': 'Can I take a ________?', 'questionAr': 'واش نقدر ناخد رسالة؟', 'options': ['message', 'meeting', 'menu', 'map'], 'correctIndex': 0},
+      {'type': 'fill', 'questionEn': 'Can I take a ____?', 'questionAr': 'واش نقدر ناخد رسالة؟', 'options': ['message', 'meeting', 'menu', 'map'], 'correctIndex': 0},
       {'type': 'translate', 'questionEn': 'How do you say this in English?', 'questionAr': 'كيف تقول «غادي نعاود نعيط ليك» بالإنجليزية؟', 'options': ['I will call you back.', 'I will come back.', 'I will pay you back.', 'I will write it down.'], 'correctIndex': 0},
     ],
   );
@@ -491,7 +491,7 @@ class ExtraPracticeData {
     ],
     exercises: [
       {'type': 'mcq', 'questionEn': 'What do you do to take money out?', 'questionAr': 'شنو كتدير باش تخرج الفلوس؟', 'options': ['Withdraw', 'Deposit', 'Sign', 'Transfer'], 'correctIndex': 0},
-      {'type': 'fill', 'questionEn': 'Please ________ here.', 'questionAr': 'وقع هنا، عافاك.', 'options': ['sign', 'sing', 'sit', 'send'], 'correctIndex': 0},
+      {'type': 'fill', 'questionEn': 'Please ____ here.', 'questionAr': 'وقع هنا، عافاك.', 'options': ['sign', 'sing', 'sit', 'send'], 'correctIndex': 0},
       {'type': 'translate', 'questionEn': 'How do you say this in English?', 'questionAr': 'كيف تقول «بغيت نفتح حساب» بالإنجليزية؟', 'options': ['I would like to open an account.', 'I would like to open a window.', 'I would like to close the door.', 'I would like to change the card.'], 'correctIndex': 0},
     ],
   );
@@ -542,7 +542,7 @@ class ExtraPracticeData {
     ],
     exercises: [
       {'type': 'mcq', 'questionEn': 'What do you do when something does not work?', 'questionAr': 'شنو كتدير ملي شي حاجة ما كتخدمش؟', 'options': ['Restart it', 'Sell it', 'Eat it', 'Paint it'], 'correctIndex': 0},
-      {'type': 'fill', 'questionEn': 'Please ________ the router.', 'questionAr': 'عاود شعل الراوتر، عافاك.', 'options': ['restart', 'rest', 'return', 'repeat'], 'correctIndex': 0},
+      {'type': 'fill', 'questionEn': 'Please ____ the router.', 'questionAr': 'عاود شعل الراوتر، عافاك.', 'options': ['restart', 'rest', 'return', 'repeat'], 'correctIndex': 0},
       {'type': 'translate', 'questionEn': 'How do you say this in English?', 'questionAr': 'كيف تقول «ما نقدرش نتصل بالويفي» بالإنجليزية؟', 'options': ['I cannot connect to the wifi.', 'I cannot open the window.', 'I cannot find the wifi.', 'I cannot pay the bill.'], 'correctIndex': 0},
     ],
   );

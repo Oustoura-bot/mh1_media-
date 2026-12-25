@@ -26,13 +26,13 @@ class GrammarData {
       ],
       exercises: [
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: I ___ a teacher.',
+          promptAr: 'عمّر البلاصة: I ____ a teacher.',
           options: ["am", "is", "are"],
           correctIndex: 0,
           explanationAr: 'مع I دايماً كنستعملو am.',
         ),
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: She ___ my sister.',
+          promptAr: 'عمّر البلاصة: She ____ my sister.',
           options: ["am", "is", "are"],
           correctIndex: 1,
           explanationAr: 'مع she (هي) كنستعملو is.',
@@ -69,13 +69,13 @@ class GrammarData {
       ],
       exercises: [
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: He ___ every day.',
+          promptAr: 'عمّر البلاصة: He ____ every day.',
           options: ["work", "works", "working"],
           correctIndex: 1,
           explanationAr: 'مع he زيدنا s: works.',
         ),
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: I ___ tea in the evening.',
+          promptAr: 'عمّر البلاصة: I ____ tea in the evening.',
           options: ["drinks", "drink", "drinking"],
           correctIndex: 1,
           explanationAr: 'مع I الفعل كيبقى بلا s: drink.',
@@ -112,13 +112,13 @@ class GrammarData {
       ],
       exercises: [
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: She ___ now.',
+          promptAr: 'عمّر البلاصة: She ____ ____ now.',
           options: ["study", "is studying", "studies"],
           correctIndex: 1,
           explanationAr: 'دابا بالضبط: is + studying.',
         ),
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: They ___ football at the moment.',
+          promptAr: 'عمّر البلاصة: They ____ ____ football at the moment.',
           options: ["are playing", "play", "is playing"],
           correctIndex: 0,
           explanationAr: 'مع they كنستعملو are + الفعل + ing.',
@@ -130,7 +130,7 @@ class GrammarData {
           explanationAr: 'لحاجة كتوقع دابا: am reading.',
         ),
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: He ___ TV right now.',
+          promptAr: 'عمّر البلاصة: He ____ ____ TV right now.',
           options: ["watches", "watch", "is watching"],
           correctIndex: 2,
           explanationAr: 'right now = دابا، إذن المضارع المستمر.',
@@ -155,13 +155,13 @@ class GrammarData {
       ],
       exercises: [
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: I ___ my friend yesterday.',
+          promptAr: 'عمّر البلاصة: I ____ my friend yesterday.',
           options: ["visit", "visited", "visiting"],
           correctIndex: 1,
           explanationAr: 'yesterday = البارح، إذن الماضي: visited.',
         ),
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: She ___ to school this morning.',
+          promptAr: 'عمّر البلاصة: She ____ to school this morning.',
           options: ["go", "goed", "went"],
           correctIndex: 2,
           explanationAr: 'go فعل شاذ، الماضي ديالو went.',
@@ -198,13 +198,13 @@ class GrammarData {
       ],
       exercises: [
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: I ___ TV when she called.',
+          promptAr: 'عمّر البلاصة: I ____ ____ TV when she called.',
           options: ["watched", "was watching", "watch"],
           correctIndex: 1,
           explanationAr: 'كان كيتفرج ملي عيطت: was watching.',
         ),
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: They ___ football at 5 pm.',
+          promptAr: 'عمّر البلاصة: They ____ ____ football at 5 pm.',
           options: ["were playing", "was playing", "played"],
           correctIndex: 0,
           explanationAr: 'مع they كنستعملو were + ing.',
@@ -216,7 +216,7 @@ class GrammarData {
           explanationAr: 'مع he: was + working.',
         ),
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: It ___ when we left the house.',
+          promptAr: 'عمّر البلاصة: It ____ ____ when we left the house.',
           options: ["rained", "was raining", "rains"],
           correctIndex: 1,
           explanationAr: 'كانت كتشتي فداك الوقت: was raining.',
@@ -242,13 +242,13 @@ class GrammarData {
       ],
       exercises: [
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: I ___ my keys. (ما لقيتهمش دابا)',
+          promptAr: 'عمّر البلاصة: I ____ ____ my keys. (ما لقيتهمش دابا)',
           options: ["lose", "lost", "have lost"],
           correctIndex: 2,
           explanationAr: 'النتيجة كاينة دابا: have lost.',
         ),
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: She ___ in Rabat since 2020.',
+          promptAr: 'عمّر البلاصة: She ____ ____ in Rabat since 2020.',
           options: ["lives", "has lived", "lived"],
           correctIndex: 1,
           explanationAr: 'since 2020 وكتسمر دابا: has lived.',
@@ -260,7 +260,7 @@ class GrammarData {
           explanationAr: 'yesterday وقت محدد، إذن الماضي البسيط.',
         ),
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: They ___ already eaten.',
+          promptAr: 'عمّر البلاصة: They ____ already eaten.',
           options: ["have", "has", "are"],
           correctIndex: 0,
           explanationAr: 'مع they كنستعملو have + eaten.',
@@ -285,7 +285,7 @@ class GrammarData {
       ],
       exercises: [
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: I ___ call you later.',
+          promptAr: 'عمّر البلاصة: I ____ call you later.',
           options: ["will", "wills", "am will"],
           correctIndex: 0,
           explanationAr: 'will ما كتبدلش: I will.',
@@ -297,7 +297,7 @@ class GrammarData {
           explanationAr: 'will not + الفعل فالمصدر.',
         ),
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: They ___ arrive at 8.',
+          promptAr: 'عمّر البلاصة: They ____ arrive at 8.',
           options: ["will", "are will", "wills"],
           correctIndex: 0,
           explanationAr: 'مع they حتى هو will بلا تغيير.',
@@ -328,13 +328,13 @@ class GrammarData {
       ],
       exercises: [
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: I ___ visit my grandmother on Friday.',
+          promptAr: 'عمّر البلاصة: I ____ ____ ____ visit my grandmother on Friday.',
           options: ["am going to", "will going to", "going to"],
           correctIndex: 0,
           explanationAr: 'الخطة: am going to + الفعل.',
         ),
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: Look! The glass ___ fall.',
+          promptAr: 'عمّر البلاصة: Look! The glass ____ ____ ____ fall.',
           options: ["will", "is going to", "goes to"],
           correctIndex: 1,
           explanationAr: 'دليل كتشوفو دابا: is going to.',
@@ -372,13 +372,13 @@ class GrammarData {
       ],
       exercises: [
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: ___ you speak French?',
+          promptAr: 'عمّر البلاصة: ____ you speak French?',
           options: ["Do", "Does", "Are"],
           correctIndex: 0,
           explanationAr: 'مع you: Do you...?',
         ),
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: ___ she work with you?',
+          promptAr: 'عمّر البلاصة: ____ she work with you?',
           options: ["Do", "Does", "Is"],
           correctIndex: 1,
           explanationAr: 'مع she فالمضارع: Does.',
@@ -390,7 +390,7 @@ class GrammarData {
           explanationAr: 'Where + do + you + الفعل.',
         ),
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: ___ he tired yesterday?',
+          promptAr: 'عمّر البلاصة: ____ he tired yesterday?',
           options: ["Did", "Was", "Does"],
           correctIndex: 1,
           explanationAr: 'فعل الكينونة فالماضي: Was he tired?',
@@ -421,7 +421,7 @@ class GrammarData {
           explanationAr: 'الأمر: الفعل فالمصدر بلا فاعل.',
         ),
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: ___ touch that! It is hot.',
+          promptAr: 'عمّر البلاصة: ____ touch that! It is hot.',
           options: ["Not", "Don't", "No"],
           correctIndex: 1,
           explanationAr: "النهي: Don't + الفعل.",
@@ -459,19 +459,19 @@ class GrammarData {
       ],
       exercises: [
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: I saw ___ elephant at the zoo.',
+          promptAr: 'عمّر البلاصة: I saw ____ elephant at the zoo.',
           options: ["a", "an", "the"],
           correctIndex: 1,
           explanationAr: 'elephant كتبدا بصوت متحرك، إذن an.',
         ),
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: He is ___ teacher.',
+          promptAr: 'عمّر البلاصة: He is ____ teacher.',
           options: ["a", "an", "the"],
           correctIndex: 0,
           explanationAr: 'teacher كتبدا بصوت ساكن، إذن a.',
         ),
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: ___ moon is beautiful tonight.',
+          promptAr: 'عمّر البلاصة: ____ moon is beautiful tonight.',
           options: ["A", "An", "The"],
           correctIndex: 2,
           explanationAr: 'القمر واحد ما كاينش غيره: the moon.',
@@ -520,7 +520,7 @@ class GrammarData {
           explanationAr: 'جمع شاذ: children.',
         ),
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: I have three ___.',
+          promptAr: 'عمّر البلاصة: I have three ____.',
           options: ["book", "books", "bookes"],
           correctIndex: 1,
           explanationAr: 'ثلاثة كتب: books.',
@@ -546,19 +546,19 @@ class GrammarData {
       ],
       exercises: [
         GrammarExercise(
-          promptAr: 'اختار الصحيح: How ___ sugar do you take?',
+          promptAr: 'اختار الصحيح: How ____ sugar do you take?',
           options: ["many", "much", "a"],
           correctIndex: 1,
           explanationAr: 'sugar غير معدود، إذن much.',
         ),
         GrammarExercise(
-          promptAr: 'اختار الصحيح: I have ___ information for you.',
+          promptAr: 'اختار الصحيح: I have ____ information for you.',
           options: ["an", "some", "many"],
           correctIndex: 1,
           explanationAr: 'information غير معدود: some information.',
         ),
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: There are ___ books on the shelf.',
+          promptAr: 'عمّر البلاصة: There are ____ books on the shelf.',
           options: ["much", "many", "a"],
           correctIndex: 1,
           explanationAr: 'books معدود: many books.',
@@ -590,19 +590,19 @@ class GrammarData {
       ],
       exercises: [
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: Please call ___.',
+          promptAr: 'عمّر البلاصة: Please call ____.',
           options: ["I", "me", "my"],
           correctIndex: 1,
           explanationAr: 'من بعد الفعل كنستعملو ضمير المفعول: me.',
         ),
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: ___ is my brother.',
+          promptAr: 'عمّر البلاصة: ____ is my brother.',
           options: ["He", "Him", "His"],
           correctIndex: 0,
           explanationAr: 'فاعل الجملة: He.',
         ),
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: I saw ___ at the market.',
+          promptAr: 'عمّر البلاصة: I saw ____ at the market.',
           options: ["they", "them", "their"],
           correctIndex: 1,
           explanationAr: 'مفعول: them.',
@@ -634,19 +634,19 @@ class GrammarData {
       ],
       exercises: [
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: This is ___ bag. (ديالها)',
+          promptAr: 'عمّر البلاصة: This is ____ bag. (ديالها)',
           options: ["his", "her", "she"],
           correctIndex: 1,
           explanationAr: 'her = ديالها، وكترجع لمرا.',
         ),
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: That is ___ house. (ديال علي)',
+          promptAr: 'عمّر البلاصة: That is ____ ____ house. (ديال علي)',
           options: ["Ali house", "Ali's house", "Ali of house"],
           correctIndex: 1,
           explanationAr: "الملكية مع الناس: Ali's house.",
         ),
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: ___ teacher is from Spain. (الأستاذ ديالنا)',
+          promptAr: 'عمّر البلاصة: ____ teacher is from Spain. (الأستاذ ديالنا)',
           options: ["Our", "Us", "We"],
           correctIndex: 0,
           explanationAr: 'قبل الاسم: Our teacher.',
@@ -678,25 +678,25 @@ class GrammarData {
       ],
       exercises: [
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: The book is ___ the table.',
+          promptAr: 'عمّر البلاصة: The book is ____ the table.',
           options: ["in", "on", "at"],
           correctIndex: 1,
           explanationAr: 'فوق سطح: on the table.',
         ),
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: I was born ___ 2000.',
+          promptAr: 'عمّر البلاصة: I was born ____ 2000.',
           options: ["in", "on", "at"],
           correctIndex: 0,
           explanationAr: 'العام كياخد in: in 2000.',
         ),
         GrammarExercise(
-          promptAr: "عمّر البلاصة: The class starts ___ 9 o'clock.",
+          promptAr: "عمّر البلاصة: The class starts ____ 9 o'clock.",
           options: ["in", "on", "at"],
           correctIndex: 2,
           explanationAr: 'الساعة كتاخد at.',
         ),
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: The pharmacy is ___ the mosque. (قبالة)',
+          promptAr: 'عمّر البلاصة: The pharmacy is ____ ____ the mosque. (قبالة)',
           options: ["across from", "under", "in"],
           correctIndex: 0,
           explanationAr: 'قبالة = across from.',
@@ -722,19 +722,19 @@ class GrammarData {
       ],
       exercises: [
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: My house is ___ than yours.',
+          promptAr: 'عمّر البلاصة: My house is ____ than yours.',
           options: ["big", "bigger", "more big"],
           correctIndex: 1,
           explanationAr: 'big قصيرة: bigger than.',
         ),
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: This book is ___ than that one.',
+          promptAr: 'عمّر البلاصة: This book is ____ ____ than that one.',
           options: ["more interesting", "interestinger", "most interesting"],
           correctIndex: 0,
           explanationAr: 'interesting طويلة: more interesting.',
         ),
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: He is ___ player in the team.',
+          promptAr: 'عمّر البلاصة: He is ____ ____ player in the team.',
           options: ["the better", "the best", "better"],
           correctIndex: 1,
           explanationAr: 'التفضيل ديال good: the best.',
@@ -766,19 +766,19 @@ class GrammarData {
       ],
       exercises: [
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: She ___ swim very well.',
+          promptAr: 'عمّر البلاصة: She ____ swim very well.',
           options: ["can", "cans", "can to"],
           correctIndex: 0,
           explanationAr: 'can ما كتاخدش s.',
         ),
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: You ___ see a doctor. (نصيحة)',
+          promptAr: 'عمّر البلاصة: You ____ see a doctor. (نصيحة)',
           options: ["must", "should", "can to"],
           correctIndex: 1,
           explanationAr: 'النصيحة بـ should.',
         ),
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: You ___ smoke here. It is forbidden.',
+          promptAr: 'عمّر البلاصة: You ____ ____ smoke here. It is forbidden.',
           options: ["must not", "should not", "can"],
           correctIndex: 0,
           explanationAr: 'ممنوع = must not.',
@@ -810,13 +810,13 @@ class GrammarData {
       ],
       exercises: [
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: ___ a book on the desk.',
+          promptAr: 'عمّر البلاصة: ____ ____ a book on the desk.',
           options: ["There is", "There are", "There have"],
           correctIndex: 0,
           explanationAr: 'اسم واحد: There is.',
         ),
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: ___ five people in the room.',
+          promptAr: 'عمّر البلاصة: ____ ____ five people in the room.',
           options: ["There is", "There are", "It is"],
           correctIndex: 1,
           explanationAr: 'جمع: There are.',
@@ -828,7 +828,7 @@ class GrammarData {
           explanationAr: 'السؤال: Is there + اسم واحد؟',
         ),
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: ___ any water in the bottle?',
+          promptAr: 'عمّر البلاصة: ____ ____ any water in the bottle?',
           options: ["Is there", "Are there", "There is"],
           correctIndex: 0,
           explanationAr: 'water غير معدود، إذن Is there.',
@@ -854,7 +854,7 @@ class GrammarData {
       ],
       exercises: [
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: I ___ drink coffee in the morning.',
+          promptAr: 'عمّر البلاصة: I ____ drink coffee in the morning.',
           options: ["always", "always am", "drink always"],
           correctIndex: 0,
           explanationAr: 'ظرف التكرار قبل الفعل: I always drink.',
@@ -866,7 +866,7 @@ class GrammarData {
           explanationAr: 'quick + ly = quickly.',
         ),
         GrammarExercise(
-          promptAr: 'عمّر البلاصة: She speaks English ___.',
+          promptAr: 'عمّر البلاصة: She speaks English ____.',
           options: ["good", "well", "goodly"],
           correctIndex: 1,
           explanationAr: 'ظرف الكيفية ديال good هو well.',
